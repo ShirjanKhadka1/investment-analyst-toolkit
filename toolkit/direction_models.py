@@ -196,8 +196,12 @@ def _standardisation(X):
 
 
 def _standardise(row, means, stds):
+    # Width-generic (Round 11, PR 11.3): iterates len(row), not
+    # len(FEATURE_NAMES), so the 5-day evaluation can reuse the
+    # logistic fitter on 5-wide rows. The 1-day rows are always
+    # 7-wide, so 8.2 behaviour is unchanged.
     return [0.0 if stds[j] == 0 else (row[j] - means[j]) / stds[j]
-            for j in range(len(FEATURE_NAMES))]
+            for j in range(len(row))]
 
 
 # ---------------------------------------------------------------------------
@@ -264,7 +268,11 @@ def fit_gaussian_nb(X, y):
             params["classes"][cls] = None
             continue
         stats = []
-        for j in range(len(FEATURE_NAMES)):
+        # Width-generic (Round 11, PR 11.3): iterates len(X[0]),
+        # not len(FEATURE_NAMES), so the 5-day evaluation can
+        # reuse this fitter on 5-wide rows. The 1-day rows are
+        # always 7-wide, so 8.2 behaviour is unchanged.
+        for j in range(len(X[0])):
             col = [row[j] for row in rows]
             var = _population_std(col) ** 2
             stats.append((_mean(col), max(var, 1e-6)))
