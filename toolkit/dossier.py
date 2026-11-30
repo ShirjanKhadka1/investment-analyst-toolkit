@@ -42,6 +42,15 @@ reason a dossier memo passes where a hand-written note does not:
   it, so the Reality Checker blocks the dossier and names it. Write
   triggers against the filed values instead ("revenue below the
   filed FY 2025 revenue").
+- Currency (Round 11, PR 11.2): a money figure carries its filed
+  currency (the XBRL unit the value was read in — "EUR" for ASML,
+  "USD" for Apple), written after the number ("32,667,300,000 EUR").
+  The checker grammar treats a bare currency code after a number
+  as presentation, not a claim, so the label never breaks the
+  number audit. The price close carries the price currency (USD
+  for a Nasdaq close); when the DCF per-share value and the last
+  close are in different currencies the memo says so and never
+  compares them as if they were one currency.
 
 Template map (protocol test 7): every dossier section maps to one
 of the 8 research templates in ``finance-research-agents/templates/``.
@@ -212,7 +221,21 @@ def _display_peer_label(symbol, index):
     return str(symbol)
 
 
-def _value(field, value, unit, source, period, status, reason=""):
+def _currency_code(unit):
+    """An XBRL unit key as a currency code, or None.
+
+    Money units are three-letter codes ("EUR", "USD"); share
+    counts ("shares") and anything else are not a currency and
+    return None, so only money figures get a currency label.
+    """
+    if isinstance(unit, str) and len(unit) == 3 and unit.isalpha() \
+            and unit.isupper():
+        return unit
+    return None
+
+
+def _value(field, value, unit, source, period, status, reason="",
+           currency=None):
     """One dossier value record."""
     return {
         "field": field,
@@ -222,6 +245,7 @@ def _value(field, value, unit, source, period, status, reason=""):
         "period": period,
         "status": status,
         "reason": reason,
+        "currency": currency,
     }
 
 
@@ -354,13 +378,16 @@ def _edgar_values(edgar_facts, as_of):
         record = _value(
             field, _round2(found["value"]), "", _EDGAR_SOURCE, period,
             "filed",
-            f"{found.get('form') or 'filing'} filed {found.get('filed')}")
+            f"{found.get('form') or 'filing'} filed {found.get('filed')}",
+            currency=_currency_code(found.get("unit")))
         record["filed"] = found.get("filed")
+        record["tag"] = _tag
+        record["taxonomy"] = _taxonomy
         records.append(record)
     return records
 
 
-def _prices_section(prices, as_of):
+def _prices_section(prices, as_of, price_currency=None):
     """Price section from a fetch model (or an injected simple dict).
 
     Accepts the ``fetch_prices_with_volumes`` model shape
@@ -368,7 +395,10 @@ def _prices_section(prices, as_of):
     {source, last_close, last_date} dict. A last date after ``as_of``
     is look-ahead: the section is UNKNOWN with the reason stated.
     A stale or missing series is UNKNOWN, never an invented close
-    (protocol test 2).
+    (protocol test 2). ``price_currency`` is the currency the
+    closes are quoted in (USD for a Nasdaq close); it is recorded
+    on the price record so the memo never mixes it with the
+    filing currency silently.
     """
     if not prices:
         return _unknown("last_close", "no prices supplied"), None
@@ -386,7 +416,8 @@ def _prices_section(prices, as_of):
             "last_close",
             f"last price date {last_date} is after as_of {as_of}"), None
     record = _value("last_close", _round2(last_close), "", source,
-                    last_date, "filed", f"last close {last_date}")
+                    last_date, "filed", f"last close {last_date}",
+                    currency=price_currency)
     closes = None
     if prices.get("pairs"):
         closes = [float(close) for _date, close in prices["pairs"]]
@@ -431,12 +462,14 @@ def _peers_section(peers, reason=None):
             "medians": medians}
 
 
-def _derived_values(values):
+def _derived_values(values, currency=None):
     """DERIVED values from filed fundamentals (formula stated each).
 
     Net margin, free cash flow (operating cash flow minus capex),
     earnings per share, net debt. A derived value needs every input
     filed; otherwise it is UNKNOWN with the missing input named.
+    ``currency`` is the reporting currency the money derivations
+    are in (the filed currency); percentages carry no currency.
     """
     by_field = {v["field"]: v for v in values}
 
@@ -466,7 +499,8 @@ def _derived_values(values):
         derived.append(_value(
             "free_cash_flow", _round2(ocf - capex), "",
             "DERIVED: operating_cash_flow - capex",
-            by_field["operating_cash_flow"]["period"], "DERIVED"))
+            by_field["operating_cash_flow"]["period"], "DERIVED",
+            currency=currency))
     else:
         derived.append(_unknown(
             "free_cash_flow",
@@ -476,7 +510,8 @@ def _derived_values(values):
         derived.append(_value(
             "eps", _round2(net_income / shares), "",
             "DERIVED: net_income / shares_outstanding",
-            by_field["net_income"]["period"], "DERIVED"))
+            by_field["net_income"]["period"], "DERIVED",
+            currency=currency))
     else:
         derived.append(_unknown(
             "eps", "needs filed net_income and shares_outstanding"))
@@ -486,7 +521,8 @@ def _derived_values(values):
         derived.append(_value(
             "net_debt", _round2(liabilities - cash), "",
             "DERIVED: total_liabilities - cash",
-            by_field["total_liabilities"]["period"], "DERIVED"))
+            by_field["total_liabilities"]["period"], "DERIVED",
+            currency=currency))
     else:
         derived.append(_unknown(
             "net_debt", "needs filed total_liabilities and cash"))
@@ -665,6 +701,14 @@ def build_dossier(inputs):
             and the ``edgar.get_sic_peers`` discovery result — recorded
             in the dossier and the event log, never rendered as a
             memo number),
+        currency (optional: the reporting currency the filed
+            figures are in, e.g. "EUR" — stated on every money
+            figure in the memo; when absent no currency is stated),
+        price_currency (optional: the currency the price closes
+            are quoted in, e.g. "USD" for a Nasdaq close — when it
+            differs from ``currency`` the memo says the DCF
+            per-share value and the last close are not directly
+            comparable),
         dcf (optional {free_cash_flows, discount_rate, terminal_growth,
             terminal_year_fcf}),
         risks (optional list of {risk, trigger}),
@@ -687,6 +731,8 @@ def build_dossier(inputs):
         raise ValueError("build_dossier needs an as_of date")
     run_id = inputs.get("run_id") or f"dossier-{ticker}-{as_of}"
     ts = inputs.get("ts") or f"{as_of}T00:00:00Z"
+    currency = inputs.get("currency") or None
+    price_currency = inputs.get("price_currency") or None
 
     events = []
     seq = [0]
@@ -725,7 +771,7 @@ def build_dossier(inputs):
             for field in DOSSIER_EDGAR_CONCEPTS]
         event("tool_result", tool="fundamentals", status="ok",
               detail="no fundamentals source supplied")
-    derived = _derived_values(values)
+    derived = _derived_values(values, currency=currency)
     values = values + derived
     # One tool_result carries every fundamentals number (filed and
     # DERIVED) — this is the evidence the memo's Financials section
@@ -753,7 +799,7 @@ def build_dossier(inputs):
     # --- Step 2 (Financial is folded into values above; prices) ---
     event("step_started", step="financial")
     price_record, price_info = _prices_section(
-        inputs.get("prices"), as_of)
+        inputs.get("prices"), as_of, price_currency=price_currency)
     if price_record["status"] == "filed":
         event("tool_result", tool="prices", status="ok",
               detail=(f"last_close {price_record['value']} on "
@@ -870,6 +916,8 @@ def build_dossier(inputs):
         "sic": inputs.get("sic") or "UNKNOWN",
         "sic_description": inputs.get("sic_description") or "UNKNOWN",
         "sic_peers": inputs.get("sic_peers"),
+        "currency": currency,
+        "price_currency": price_currency,
         "run_id": run_id,
         "values": values,
         "forensic": forensic,
@@ -1036,13 +1084,22 @@ def _field_value(dossier, field):
 
 
 def _field_line(record):
-    """One Financials line for a value record."""
+    """One Financials line for a value record.
+
+    A money figure carries its filed currency after the number
+    ("32,667,300,000 EUR") — the checker grammar reads the
+    number and ignores the bare currency code, so the label
+    never breaks the number audit.
+    """
     if record["status"] == "UNKNOWN":
         return f"{record['field']}: UNKNOWN ({record['reason']})"
     period = _safe_period(record["period"])
     suffix = f", {period}" if period else ""
+    currency = record.get("currency")
+    currency_text = f" {currency}" if currency else ""
     return (f"{record['field']}: "
             f"{_fmt_number(record['value'], record['unit'])}"
+            f"{currency_text}"
             f" ({record['source']}{suffix})")
 
 
@@ -1061,6 +1118,26 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
     company = dossier["company_name"]
     exchange = dossier["exchange"]
     industry = dossier["industry"]
+    currency = dossier.get("currency")
+    price_currency = dossier.get("price_currency")
+    # Two money figures are directly comparable unless both
+    # currencies are known and differ; when they differ (ASML: EUR
+    # filings, USD close) the memo says so and never compares
+    # them as if they were one currency. When either currency is
+    # unknown the old behaviour stands (the comparison is made,
+    # as for the synthetic fixtures, which carry no currency).
+    currencies_differ = (
+        currency is not None and price_currency is not None
+        and currency != price_currency)
+
+    def money(key, entry_currency=None):
+        """Formatted number for an evidence-table key, with currency."""
+        text = _num(dossier, key)
+        if text is None:
+            return None
+        code = entry_currency or currency
+        return f"{text} {code}" if code else text
+
     lines = [f"# Dossier — {ticker} ({exchange}) — as of {as_of}", ""]
 
     def section(name, body):
@@ -1070,8 +1147,8 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
 
     # --- Thesis (initiation §1) ---
     thesis = [f"{company} ({ticker}, {exchange}) is a {industry} company."]
-    revenue = _num(dossier, "revenue")
-    net_income = _num(dossier, "net_income")
+    revenue = money("revenue")
+    net_income = money("net_income")
     margin = _num(dossier, "net_margin_pct")
     period = ""
     record = _field_value(dossier, "revenue")
@@ -1088,12 +1165,18 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
                       + " Net income is UNKNOWN.")
     else:
         thesis.append("Revenue is UNKNOWN: no filed fundamentals.")
-    close = _num(dossier, "last_close")
-    per_share = _num(dossier, "dcf_per_share")
+    close = money("last_close", price_currency)
+    per_share = money("dcf_per_share")
     if per_share is not None and close is not None:
-        thesis.append(
-            f"DCF per-share value {per_share} against a last close of "
-            f"{close}.")
+        if not currencies_differ:
+            thesis.append(
+                f"DCF per-share value {per_share} against a last close "
+                f"of {close}.")
+        else:
+            thesis.append(
+                f"DCF per-share value {per_share} against a last close "
+                f"of {close} (different currencies — not directly "
+                "comparable).")
     elif per_share is not None:
         thesis.append(f"DCF per-share value {per_share}.")
     elif close is not None:
@@ -1109,8 +1192,14 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
         section("Industry", [f"Industry: {industry}."])
 
     # --- Financials (initiation §4) ---
-    section("Financials",
-            [_field_line(record) for record in dossier["values"]])
+    financials_lines = []
+    if currency:
+        financials_lines.append(
+            f"All amounts in {currency} unless stated otherwise "
+            "(filed currency).")
+    financials_lines.extend(
+        _field_line(record) for record in dossier["values"])
+    section("Financials", financials_lines)
 
     # --- Forensic (forensic-checklist) ---
     section("Forensic", list(dossier["forensic"]["flags"]))
@@ -1120,20 +1209,28 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
     vlines = []
     dcf = valuation["dcf"]
     if dcf is not None:
-        fcfs = "; ".join(_fmt_number(f) for f in dcf["free_cash_flows"])
+        fcfs = "; ".join(
+            f"{_fmt_number(f)} {currency}" if currency else _fmt_number(f)
+            for f in dcf["free_cash_flows"])
         vlines.append(
             f"DCF enterprise value "
-            f"{_num(dossier, 'dcf_enterprise_value')}. Inputs: free cash "
+            f"{money('dcf_enterprise_value')}. Inputs: free cash "
             f"flows {fcfs}; discount rate "
             f"{_num(dossier, 'dcf_discount_rate')}; terminal growth "
             f"{_num(dossier, 'dcf_terminal_growth')}; terminal-year free "
-            f"cash flow {_num(dossier, 'dcf_terminal_year_fcf')}.")
+            f"cash flow {money('dcf_terminal_year_fcf')}.")
         if dcf["per_share"] is not None:
             shares = _field_value(dossier, "shares_outstanding")
+            equity_text = (f"{_fmt_number(dcf['equity_value'])} "
+                           f"{currency}" if currency
+                           else f"{_fmt_number(dcf['equity_value'])}")
+            debt_text = (f"{_fmt_number(dcf['net_debt'])} {currency}"
+                         if currency
+                         else f"{_fmt_number(dcf['net_debt'])}")
             vlines.append(
-                f"DCF per-share value {_num(dossier, 'dcf_per_share')} "
-                f"(equity value {_fmt_number(dcf['equity_value'])} less "
-                f"net debt {_fmt_number(dcf['net_debt'])}, divided by "
+                f"DCF per-share value {money('dcf_per_share')} "
+                f"(equity value {equity_text} less "
+                f"net debt {debt_text}, divided by "
                 f"{_fmt_number(shares['value'])} shares).")
         else:
             vlines.append(
@@ -1141,7 +1238,7 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
                 f"{dcf['per_share_reason']}.")
         vlines.append(
             f"Downside case: DCF at terminal growth 0.00% gives "
-            f"enterprise value {_num(dossier, 'dcf_downside_value')}.")
+            f"enterprise value {money('dcf_downside_value')}.")
     for reason in valuation["not_built"]:
         vlines.append(f"Valuation not built: {reason}."
                       if not reason.startswith(("DCF", "Comps"))
@@ -1155,8 +1252,11 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
     for comp in valuation["comps"] or []:
         key = f"comps_{comp['method']}_implied_price"
         multiple_key = f"comps_{comp['method']}_multiple"
-        line = (f"{comp['method']} implied price {_num(dossier, key)} "
-                f"({comp['metric']} {_fmt_number(comp['metric_value'])} x "
+        metric_text = (f"{_fmt_number(comp['metric_value'])} {currency}"
+                       if currency
+                       else f"{_fmt_number(comp['metric_value'])}")
+        line = (f"{comp['method']} implied price {money(key)} "
+                f"({comp['metric']} {metric_text} x "
                 f"multiple {_num(dossier, multiple_key)}, "
                 f"{comp['multiple_source']}).")
         vlines.append(line)
@@ -1185,9 +1285,17 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
         "Any risk trigger in Key risks firing.",
     ]
     if per_share is not None and close is not None:
-        change.append(
-            f"A close below the DCF per-share value of {per_share} "
-            "would change the valuation read.")
+        if not currencies_differ:
+            change.append(
+                f"A close below the DCF per-share value of {per_share} "
+                "would change the valuation read.")
+        else:
+            change.append(
+                "The DCF per-share value and the last close are in "
+                "different currencies, so no close level is compared "
+                "against the DCF value here — a comparison needs a "
+                "currency conversion, which this dossier does not "
+                "perform.")
     section("What would change my mind", change)
 
     # --- Open questions (initiation §8) ---
@@ -1242,8 +1350,14 @@ def render_dossier_memo(dossier, gate_verdict="BLOCK"):
     if per_share is not None:
         bull.append(f"DCF per-share value {per_share}.")
     if close is not None and per_share is not None:
-        bear.append(
-            f"Last close {close} against DCF per-share value {per_share}.")
+        if not currencies_differ:
+            bear.append(
+                f"Last close {close} against DCF per-share value "
+                f"{per_share}.")
+        else:
+            bear.append(
+                f"Last close {close}; DCF per-share value {per_share} "
+                "(different currencies — not directly comparable).")
     if dossier["risks"]:
         count = dossier["evidence"]["counts"]["risk_count"]
         bear.append(
@@ -1476,6 +1590,13 @@ def fetch_dossier_inputs(ticker, as_of, *, include_stooq=False,
     inputs with ``sic_peers`` None and the failure in
     ``peers_reason``, so the dossier's peers section is UNKNOWN
     with the reason stated instead of the whole fetch failing.
+    The reporting ``currency`` is read from the XBRL unit of the
+    revenue tag in the fetched facts ("EUR" for a 20-F filer
+    reporting in euros, "USD" for a US filer) — never assumed.
+    The price currency is NOT set here: the Yahoo price model
+    carries no currency, so callers that know the listing
+    currency (USD for a Nasdaq close) pass ``price_currency``
+    themselves.
     Network only — never call from tests.
     """
     from .connectors import fetch_prices_with_volumes
@@ -1484,6 +1605,16 @@ def fetch_dossier_inputs(ticker, as_of, *, include_stooq=False,
     submissions = edgar.fetch_submissions(cik, user_agent=user_agent)
     prices = fetch_prices_with_volumes(
         ticker, kind="stock", include_stooq=include_stooq)
+    currency = None
+    for _taxonomy, tag in DOSSIER_EDGAR_CONCEPTS["revenue"]:
+        body = facts.get("facts", {}).get(_taxonomy, {}).get(tag)
+        if body:
+            for unit in body.get("units", {}):
+                currency = _currency_code(unit)
+                if currency:
+                    break
+        if currency:
+            break
     sic = str(submissions.get("sic") or "")
     sic_description = submissions.get("sicDescription") or "UNKNOWN"
     exchanges = submissions.get("exchanges") or []
@@ -1503,6 +1634,7 @@ def fetch_dossier_inputs(ticker, as_of, *, include_stooq=False,
         "exchange": exchanges[0] if exchanges else "UNKNOWN",
         "industry": sic_description,
         "sic": sic, "sic_description": sic_description,
+        "currency": currency,
         "edgar_facts": facts,
         "submissions": submissions,
         "prices": prices,
