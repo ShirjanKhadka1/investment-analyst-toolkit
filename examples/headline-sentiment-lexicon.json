@@ -1,0 +1,54 @@
+{
+  "_note": "Headline sentiment lexicon, Round 11 PR 11.1. Word lists copied VERBATIM from toolkit/rules_mode.py (the programme pre-existing lexicon: _POSITIVE_EN/_NEGATIVE_EN/_POSITIVE_NE/_NEGATIVE_NE) and committed as a fixture BEFORE any 11.1 sentiment is computed from it, so the scorer reads the lists from this file, never from code tuned after seeing the headlines. Matching convention (toolkit/headlines.py): a word counts at most once per headline (substring presence, case-insensitive for English, as in rules_mode.sentiment_score).",
+  "negative_en": [
+    "loss",
+    "fall",
+    "drop",
+    "decline",
+    "fraud",
+    "default",
+    "penalty",
+    "probe",
+    "crash",
+    "slump",
+    "weak",
+    "lawsuit"
+  ],
+  "negative_ne": [
+    "घाटा",
+    "गिरावट",
+    "घट्यो",
+    "हानि",
+    "ठगी",
+    "संकट",
+    "ghata",
+    "ghirawat",
+    "ghatyo",
+    "sankat"
+  ],
+  "positive_en": [
+    "growth",
+    "profit",
+    "record",
+    "surge",
+    "gain",
+    "rise",
+    "dividend",
+    "bonus",
+    "expansion",
+    "recovery",
+    "strong"
+  ],
+  "positive_ne": [
+    "वृद्धि",
+    "नाफा",
+    "लाभ",
+    "बढ्यो",
+    "बढेको",
+    "सुधार",
+    "badhyo",
+    "nafa",
+    "labh",
+    "badheko"
+  ]
+}
