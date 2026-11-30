@@ -238,3 +238,75 @@ def test_publish_genesis_orphan_second_publish_noop_and_tamper_refused(
     # Publishing to main is refused outright.
     with pytest.raises(ValueError, match="refusing to publish"):
         _refresh.publish(out, AS_OF, "main", repo_root=repo)
+
+
+def _to_crlf(directory):
+    """Rewrite every file under a directory with CRLF line
+    endings (what text-mode writes produce on Windows)."""
+    for p in sorted(Path(directory).rglob("*")):
+        if p.is_file():
+            data = p.read_bytes().replace(b"\r\n", b"\n")
+            p.write_bytes(data.replace(b"\n", b"\r\n"))
+
+
+def test_publish_invariant_crlf_vs_lf_is_not_tampering(tmp_path):
+    """The invariant compares content, not line endings.
+
+    Regression for PR #73 (Windows-only CI failure): on
+    Windows the local recordings are CRLF (text-mode writes)
+    while the worktree checkout is LF (git normalises on
+    commit), so a raw byte comparison refused every publish
+    of a later as_of as tampering. CRLF vs LF must not
+    refuse; a real content change in an older dir still
+    must.
+    """
+    out = tmp_path / "out"
+    worktree = tmp_path / "worktree"
+    content = b'{\n  "a": 1\n}\n'
+    (out / AS_OF).mkdir(parents=True)
+    (out / AS_OF / "dossier-eval-results.json").write_bytes(
+        content.replace(b"\n", b"\r\n"))
+    (worktree / AS_OF).mkdir(parents=True)
+    (worktree / AS_OF / "dossier-eval-results.json").write_bytes(content)
+    # Identical content, CRLF vs LF: no refusal.
+    _refresh._check_publish_invariant(out, AS_OF_NEXT, worktree)
+    # A real content change in the older dir: refused.
+    (out / AS_OF / "dossier-eval-results.json").write_bytes(
+        b'{\n  "a": 2\n}\n')
+    with pytest.raises(RuntimeError, match="publish refused"):
+        _refresh._check_publish_invariant(out, AS_OF_NEXT, worktree)
+
+
+def test_publish_crlf_recordings_windows_line_endings(
+        tmp_path, monkeypatch):
+    """Full publish flow under Windows conditions: CRLF
+    recordings + core.autocrlf=true (the Windows git
+    default, injected via GIT_CONFIG_* so it holds on every
+    platform). Genesis, no-op second publish, and the later
+    as_of publish must all succeed; a tampered older
+    recording is still refused. Without the CRLF
+    normalisation in _check_publish_invariant, the later
+    as_of publish raised "publish refused" for the older
+    dir (PR #73, Windows-only CI failure)."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.autocrlf")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
+    repo, _origin = _make_git_repo(tmp_path)
+    out = tmp_path / "refresh"
+    assert _run(out)["action"] == "recorded"
+    _to_crlf(out)
+    assert _refresh.publish(
+        out, AS_OF, "data/dossier-refresh",
+        repo_root=repo) is not None
+    assert _refresh.publish(
+        out, AS_OF, "data/dossier-refresh", repo_root=repo) is None
+    assert _run(out, as_of=AS_OF_NEXT)["action"] == "recorded"
+    _to_crlf(out / AS_OF_NEXT)
+    assert _refresh.publish(
+        out, AS_OF_NEXT, "data/dossier-refresh",
+        repo_root=repo) is not None
+    tampered = out / AS_OF / "refresh-summary.json"
+    tampered.write_text("tampered\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="publish refused"):
+        _refresh.publish(out, AS_OF_NEXT, "data/dossier-refresh",
+                         repo_root=repo)

@@ -450,6 +450,20 @@ def _seed_from_branch(out_dir, branch, repo_root):
     return True
 
 
+def _normalised_bytes(path):
+    """File bytes with CRLF normalised to LF.
+
+    Recordings are written in text mode, so on Windows they
+    carry CRLF; git normalises to LF on commit (and the repo
+    pins *.json to LF in .gitattributes), so the worktree
+    checkout is LF. The invariant is about content, not line
+    endings — compare normalised bytes so a Windows checkout
+    does not look like a tampered recording. A real content
+    change still differs after normalisation and is refused.
+    """
+    return Path(path).read_bytes().replace(b"\r\n", b"\n")
+
+
 def _check_publish_invariant(out_dir, as_of, worktree):
     """Fail loudly unless the push touches only the current as_of dir.
 
@@ -466,7 +480,7 @@ def _check_publish_invariant(out_dir, as_of, worktree):
         remote = worktree / rel
         if not remote.exists():
             continue
-        if remote.read_bytes() == path.read_bytes():
+        if _normalised_bytes(remote) == _normalised_bytes(path):
             continue  # identical: no change, nothing to refuse
         if rel.parts[0] != as_of:
             raise RuntimeError(
