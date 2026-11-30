@@ -47,6 +47,13 @@ EXPECTED = {
         "dossier_sourced_count": 23, "rules_sourced_count": 4,
         "sections_covered_count": 10, "win": True,
     },
+    "real-asml": {
+        "status": "complete", "reality_checker": "Pass",
+        "unsourced_numbers": 0, "unparseable_numbers": 0,
+        "numbers_checked": 62, "numbers_grounded": 62,
+        "dossier_sourced_count": 23, "rules_sourced_count": 4,
+        "sections_covered_count": 10, "win": True,
+    },
 }
 
 
@@ -54,6 +61,11 @@ def test_eval_fixtures_exist():
     assert (FIXTURE_DIR / "synthetic-edgar-facts.json").exists()
     assert (FIXTURE_DIR / "bnt-runbook-baseline.json").exists()
     assert (REPO_ROOT / "examples" / "real-aapl-2026-11-27.json").exists()
+    assert (REPO_ROOT / "examples" / "real-asml-2026-11-27.json").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-3559-browse-edgar-page1.html").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-3559-browse-edgar-page2.html").exists()
 
 
 def test_real_filer_row_carries_peer_and_sic_detail(tmp_path):
@@ -77,6 +89,42 @@ def test_real_filer_row_carries_peer_and_sic_detail(tmp_path):
     assert row["valuation"]["dcf_per_share"] == 114.74
     assert row["valuation"]["comps"][0]["implied_price"] == 256.89
     assert row["valuation"]["comps"][0]["multiple"] == 28.23
+    assert row["sourced_concepts"] == 11
+    assert row["total_concepts"] == 11
+
+
+def test_real_asml_row_carries_peer_sic_and_currency_detail(tmp_path):
+    output = tmp_path / "results.json"
+    assert eval_suite.main(["--date", "2026-11-28",
+                            "--output", str(output)]) == 0
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    row = {r["fixture"]: r for r in summary["fixtures"]}["real-asml"]
+    assert row["sic"] == "3559"
+    assert row["sic_description"] == "Special Industry Machinery, NEC"
+    assert row["sic_rows_parsed"] == 118
+    assert row["sic_pages"] == 2
+    assert row["sic_peers_with_ticker"] == 14
+    assert row["sic_without_ticker"] == 103
+    assert row["comps_peers"] == ["ACLS", "CRCT", "ERII", "LRCX",
+                                  "SOTK", "VECO"]
+    assert row["peer_multiples"][0]["ticker"] == "ACLS"
+    assert row["peer_multiples"][0]["pe_ratio"] == 26.31
+    assert [item["ticker"] for item in row["peer_exclusions"]] == [
+        "ACMR", "ASYS", "AZTA", "CVV", "NANO", "GLGI", "TRT", "VELO"]
+    assert row["valuation"]["dcf_enterprise_value"] == 156724626590.33
+    assert row["valuation"]["dcf_per_share"] == 359.83
+    assert row["valuation"]["comps"][0]["implied_price"] == 741.67
+    assert row["valuation"]["comps"][0]["multiple"] == 29.75
+    assert row["currency"] == "EUR"
+    assert row["price_currency"] == "USD"
+    assert row["sourced_concepts"] == 11
+    assert row["total_concepts"] == 11
+    assert row["filed_values"]["revenue"] == {
+        "value": 32667300000.0, "currency": "EUR",
+        "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "taxonomy": "us-gaap", "period": "FY 2025",
+        "filed": "2026-02-25"}
+    assert row["filed_values"]["shares_outstanding"]["currency"] is None
 
 
 def test_eval_returns_win_with_pinned_numbers(tmp_path):
@@ -88,7 +136,8 @@ def test_eval_returns_win_with_pinned_numbers(tmp_path):
     assert summary["verdict"] == "win"
     assert summary["date"] == "2026-11-28"
     rows = {row["fixture"]: row for row in summary["fixtures"]}
-    assert set(rows) == {"synthetic-edgar", "demo-csvs", "real-aapl"}
+    assert set(rows) == {"synthetic-edgar", "demo-csvs", "real-aapl",
+                         "real-asml"}
     for name, expected in EXPECTED.items():
         row = rows[name]
         for key, value in expected.items():

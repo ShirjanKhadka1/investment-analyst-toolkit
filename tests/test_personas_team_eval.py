@@ -53,6 +53,33 @@ def test_eval_exits_zero_and_writes_summary(tmp_path):
     assert sentiment["sources"] == ["EDGAR submissions (data.sec.gov)"]
     assert sentiment["score"] is None
     assert sentiment["total_counted"] == 0
+    # Round 11.2: the same team, measured on the second filer.
+    assert summary["asml_verdict"] == "win"
+    asml = summary["asml"]
+    assert asml["run_id"] == "personas-team-asml-2026-11-27"
+    assert asml["symbol"] == "ASML"
+    assert asml["as_of"] == "2026-11-27"
+    assert asml["filer"] == "ASML HOLDING NV"
+    assert asml["sic"] == "3559"
+    assert asml["last_close"] == pytest.approx(1325.82)
+    assert asml["n_sourced"] == 4
+    asml_scores = asml["scores"]
+    assert [asml_scores[k]["score"]
+            for k in personas_team.PERSONA_KEYS] == [
+        "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
+    asml_stances = asml["stances"]
+    assert asml_stances["us_large_cap_fundamentals"]["stance"] == \
+        "constructive"
+    assert asml_stances["etf_index"]["stance"] == "constructive"
+    assert asml_stances["fx_macro"]["stance"] == "cautious"
+    assert asml_stances["crypto"]["stance"] == "cautious"
+    assert asml_stances["earnings"]["stance"] == "UNKNOWN"
+    asml_agreement = asml["agreement"]
+    assert asml_agreement["rate"] == pytest.approx(1.0 / 3.0)
+    assert asml_agreement["matching_pairs"] == 2
+    assert asml_agreement["n_pairs"] == 6
+    assert asml["sentiment"]["label"] == "NO HEADLINES"
+    assert asml["sentiment"]["headline_count"] == 0
 
 
 def test_eval_summary_reproducible(tmp_path):
