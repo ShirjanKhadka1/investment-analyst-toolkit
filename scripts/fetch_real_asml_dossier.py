@@ -70,7 +70,6 @@ ROOT = Path(__file__).resolve().parent.parent
 TICKER = "ASML"
 CIK = 937966
 AS_OF = "2026-11-27"
-DEFAULT_OUTPUT = ROOT / "examples" / "real-asml-2026-11-27.json"
 FIXTURE_DIR = ROOT / "tests" / "fixtures"
 
 # DCF assumptions (caller-supplied, stated in the model card):
@@ -99,26 +98,26 @@ def _subset_facts(facts):
             "facts": kept}
 
 
-def _yahoo_pairs(ticker):
-    """Yahoo closes truncated to dates <= AS_OF (last must be AS_OF)."""
+def _yahoo_pairs(ticker, as_of):
+    """Yahoo closes truncated to dates <= as_of (last must be as_of)."""
     model = fetch_prices_with_volumes(ticker, kind="stock")
     pairs = [[str(date), float(close)]
              for date, close in (model.get("pairs") or [])]
-    pairs = [pair for pair in pairs if pair[0] <= AS_OF]
+    pairs = [pair for pair in pairs if pair[0] <= as_of]
     if not pairs:
-        raise RuntimeError(f"no Yahoo closes for {ticker} by {AS_OF}")
-    if pairs[-1][0] != AS_OF:
+        raise RuntimeError(f"no Yahoo closes for {ticker} by {as_of}")
+    if pairs[-1][0] != as_of:
         raise RuntimeError(
             f"last Yahoo close for {ticker} is {pairs[-1][0]}, "
-            f"not as_of {AS_OF}")
+            f"not as_of {as_of}")
     return {"source": model.get("source") or "yahoo", "pairs": pairs}
 
 
-def _peer_multiple(peer, user_agent):
+def _peer_multiple(peer, user_agent, as_of):
     """P/E for one discovered peer, or (None, reason) to exclude it.
 
-    Price is the Yahoo last close as of AS_OF; EPS is the peer's
-    latest annual net income / shares outstanding filed by AS_OF.
+    Price is the Yahoo last close as of as_of; EPS is the peer's
+    latest annual net income / shares outstanding filed by as_of.
     """
     ticker = peer["ticker"]
     try:
@@ -126,7 +125,7 @@ def _peer_multiple(peer, user_agent):
     except Exception as exc:  # noqa: BLE001 - reason is recorded
         return None, f"no Yahoo price: {exc}"
     price_pairs = [(str(d), float(c)) for d, c in
-                   (price_model.get("pairs") or []) if str(d) <= AS_OF]
+                   (price_model.get("pairs") or []) if str(d) <= as_of]
     if not price_pairs:
         return None, "no Yahoo close by as_of"
     price_date, price = price_pairs[-1]
@@ -137,12 +136,12 @@ def _peer_multiple(peer, user_agent):
         return None, f"no EDGAR facts: {exc}"
     try:
         net_income = edgar.annual_value_as_of(
-            facts, "us-gaap", "NetIncomeLoss", AS_OF)
+            facts, "us-gaap", "NetIncomeLoss", as_of)
     except ValueError:
         return None, "no NetIncomeLoss filed by as_of"
     try:
         shares = edgar.annual_value_as_of(
-            facts, "us-gaap", "CommonStockSharesOutstanding", AS_OF)
+            facts, "us-gaap", "CommonStockSharesOutstanding", as_of)
     except ValueError:
         return None, "no CommonStockSharesOutstanding filed by as_of"
     if not shares["value"]:
@@ -172,8 +171,27 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: --as-of re-runs the fetch for a different
+    # date (the dossier-refresh runner calls this with the current
+    # as_of). The default is the original 11.2 as_of, so a bare run
+    # still reproduces the committed fixture path.
+    parser.add_argument("--as-of", default=None,
+                        help="as-of date YYYY-MM-DD "
+                        f"(default: {AS_OF})")
+    # Round 11, PR 11.3: where to record the SIC browse-edgar
+    # pages. The default is the committed test fixtures; the
+    # dossier-refresh runner passes its dated out dir so a refresh
+    # never rewrites the committed recordings.
+    parser.add_argument("--sic-pages-dir", default=None,
+                        help="directory for the SIC browse-edgar "
+                        "page recordings "
+                        f"(default: {FIXTURE_DIR})")
     args = parser.parse_args(argv)
-    output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    as_of = args.as_of or AS_OF
+    sic_pages_dir = (Path(args.sic_pages_dir) if args.sic_pages_dir
+                     else FIXTURE_DIR)
+    output = (Path(args.output) if args.output else
+              ROOT / "examples" / f"real-asml-{as_of}.json")
     contact = os.environ.get("EDGAR_CONTACT_EMAIL", "").strip()
     if not contact or "@" not in contact:
         print("FAIL: set EDGAR_CONTACT_EMAIL to a contact email "
@@ -185,7 +203,7 @@ def main(argv=None):
     assert cik == CIK, f"unexpected CIK for ASML: {cik}"
     submissions = edgar.fetch_submissions(cik, user_agent=user_agent)
     facts = edgar.fetch_company_facts(cik, user_agent=user_agent)
-    prices = _yahoo_pairs(TICKER)
+    prices = _yahoo_pairs(TICKER, as_of)
 
     # SIC browse-edgar pages, recorded byte-identical as fixtures.
     sic = str(submissions["sic"])
@@ -197,12 +215,13 @@ def main(argv=None):
         sic, exclude_cik=cik, user_agent=user_agent)
     for name, html in (("sic-3559-browse-edgar-page1.html", page1),
                        ("sic-3559-browse-edgar-page2.html", page2)):
-        (FIXTURE_DIR / name).write_text(html, encoding="utf-8")
+        sic_pages_dir.mkdir(parents=True, exist_ok=True)
+        (sic_pages_dir / name).write_text(html, encoding="utf-8")
 
     multiples = []
     exclusions = []
     for peer in sic_peers["peers"]:
-        multiple, reason = _peer_multiple(peer, user_agent)
+        multiple, reason = _peer_multiple(peer, user_agent, as_of)
         if multiple is None:
             exclusions.append({"cik": peer["cik"], "name": peer["name"],
                                "ticker": peer["ticker"], "reason": reason})
@@ -211,7 +230,7 @@ def main(argv=None):
 
     fixture = {
         "ticker": TICKER,
-        "as_of": AS_OF,
+        "as_of": as_of,
         "fetched_at": datetime.now(timezone.utc).isoformat(
             timespec="seconds"),
         "cik": cik,
@@ -235,7 +254,7 @@ def main(argv=None):
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"real ASML fixture — as_of {AS_OF}")
+    print(f"real ASML fixture — as_of {as_of}")
     print(f"  filer: {fixture['company_name']} CIK {cik} "
           f"SIC {sic} ({fixture['sic_description']})")
     print(f"  taxonomies in companyfacts: "

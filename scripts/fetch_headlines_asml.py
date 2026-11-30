@@ -41,25 +41,37 @@ from toolkit import headlines as headlines_mod
 ROOT = Path(__file__).resolve().parent.parent
 AS_OF = "2026-11-27"
 ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
-DEFAULT_OUTPUT = ROOT / "examples" / "headlines-asml-2026-11-27.json"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: --as-of / --input derive the headlines
+    # from a different recording (the dossier-refresh runner passes
+    # its freshly fetched ASML recording). Defaults reproduce the
+    # committed 11.2 recording.
+    parser.add_argument("--as-of", default=None,
+                        help="as-of date YYYY-MM-DD "
+                        f"(default: {AS_OF})")
+    parser.add_argument("--input", default=None,
+                        help="ASML dossier recording path "
+                        f"(default: {ASML_FIXTURE})")
     args = parser.parse_args(argv)
-    output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    as_of = args.as_of or AS_OF
+    input_path = Path(args.input) if args.input else ASML_FIXTURE
+    output = (Path(args.output) if args.output else
+              ROOT / "examples" / f"headlines-asml-{as_of}.json")
 
-    asml = json.loads(ASML_FIXTURE.read_text(encoding="utf-8"))
-    if asml["as_of"] != AS_OF:
+    asml = json.loads(input_path.read_text(encoding="utf-8"))
+    if asml["as_of"] != as_of:
         raise RuntimeError(
-            f"ASML fixture as_of {asml['as_of']} != {AS_OF}")
+            f"ASML fixture as_of {asml['as_of']} != {as_of}")
     found = headlines_mod.filings_to_headlines(
-        asml["submissions"], AS_OF)
+        asml["submissions"], as_of)
 
     fixture = {
-        "as_of": AS_OF,
+        "as_of": as_of,
         "cik": asml["cik"],
         "company_name": asml["company_name"],
         "ticker": asml["ticker"],
@@ -79,7 +91,7 @@ def main(argv=None):
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"headlines — as_of {AS_OF}, "
+    print(f"headlines — as_of {as_of}, "
           f"in-window {headlines_mod.FRESHNESS_DAYS} days")
     if not found:
         print("  (none: most recent 6-K 2026-10-14 is 44 days "
