@@ -99,12 +99,22 @@ MODELS_5D = ("logistic_gd", "gaussian_nb", "score_fixed",
 BASELINES_5D = ("coin_flip", "base_rate", "direction_rule")
 
 __all__ = [
-    "FEATURE_NAMES_5D", "WARMUP_5D", "TRAIN_SIZE_5D", "HORIZON_5D",
-    "MODELS_5D", "BASELINES_5D", "SCORE_WEIGHTS_5D",
-    "BOOTSTRAP_SEED_5D", "direction_features_5d", "feature_rows_5d",
-    "score_fixed_proba", "walk_forward_direction_5d",
-    "compare_direction_models_5d", "brier_score", "log_score",
+    "BASELINES_5D",
+    "BOOTSTRAP_SEED_5D",
+    "FEATURE_NAMES_5D",
+    "HORIZON_5D",
+    "MODELS_5D",
+    "SCORE_WEIGHTS_5D",
+    "TRAIN_SIZE_5D",
+    "WARMUP_5D",
+    "brier_score",
+    "compare_direction_models_5d",
+    "direction_features_5d",
+    "feature_rows_5d",
+    "log_score",
     "reliability_bins",
+    "score_fixed_proba",
+    "walk_forward_direction_5d",
 ]
 
 

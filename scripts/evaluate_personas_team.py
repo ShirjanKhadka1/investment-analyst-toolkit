@@ -114,14 +114,41 @@ def main(argv=None):
                         help="run date YYYY-MM-DD (default: today UTC)")
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: point the runs at freshly fetched
+    # recordings (the dossier-refresh runner). Defaults are the
+    # committed recordings.
+    parser.add_argument("--aapl-fixture", default=None,
+                        help="AAPL dossier recording path "
+                        f"(default: {AAPL_FIXTURE})")
+    parser.add_argument("--asml-fixture", default=None,
+                        help="ASML dossier recording path "
+                        f"(default: {ASML_FIXTURE})")
+    parser.add_argument("--market-fixture", default=None,
+                        help="market-context recording path "
+                        f"(default: {MARKET_FIXTURE})")
+    parser.add_argument("--headlines-fixture", default=None,
+                        help="AAPL headlines recording path "
+                        f"(default: {HEADLINES_FIXTURE})")
+    parser.add_argument("--headlines-asml-fixture", default=None,
+                        help="ASML headlines recording path "
+                        f"(default: {HEADLINES_ASML_FIXTURE})")
     args = parser.parse_args(argv)
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    aapl_path = Path(args.aapl_fixture) if args.aapl_fixture else AAPL_FIXTURE
+    asml_path = Path(args.asml_fixture) if args.asml_fixture else ASML_FIXTURE
+    market_path = (Path(args.market_fixture) if args.market_fixture
+                   else MARKET_FIXTURE)
+    headlines_path = (Path(args.headlines_fixture)
+                      if args.headlines_fixture else HEADLINES_FIXTURE)
+    headlines_asml_path = (Path(args.headlines_asml_fixture)
+                           if args.headlines_asml_fixture
+                           else HEADLINES_ASML_FIXTURE)
 
-    aapl = json.loads(AAPL_FIXTURE.read_text(encoding="utf-8"))
-    market = json.loads(MARKET_FIXTURE.read_text(encoding="utf-8"))
+    aapl = json.loads(aapl_path.read_text(encoding="utf-8"))
+    market = json.loads(market_path.read_text(encoding="utf-8"))
     headlines_fixture = json.loads(
-        HEADLINES_FIXTURE.read_text(encoding="utf-8"))
+        headlines_path.read_text(encoding="utf-8"))
     lexicon = headlines_mod.load_lexicon(LEXICON_FIXTURE)
     result = personas_team.run_personas_team(
         aapl, market, headlines_fixture, lexicon)
@@ -169,9 +196,9 @@ def main(argv=None):
     }
 
     # --- Round 11.2: the same team on the second filer (ASML) ---
-    asml = json.loads(ASML_FIXTURE.read_text(encoding="utf-8"))
+    asml = json.loads(asml_path.read_text(encoding="utf-8"))
     headlines_asml = json.loads(
-        HEADLINES_ASML_FIXTURE.read_text(encoding="utf-8"))
+        headlines_asml_path.read_text(encoding="utf-8"))
     asml_result = personas_team.run_personas_team(
         asml, market, headlines_asml, lexicon,
         run_id=personas_team.RUN_ID_ASML, symbol="ASML",

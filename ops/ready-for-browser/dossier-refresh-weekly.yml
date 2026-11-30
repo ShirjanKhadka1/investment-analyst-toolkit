@@ -1,0 +1,61 @@
+# Weekly dossier refresh — STAGED, NOT DEPLOYED (Round 11, PR 11.3).
+# The owner deploys it himself: copy this file to
+# .github/workflows/dossier-refresh-weekly.yml on main and enable it
+# in Actions. Do NOT enable it before the 11.3 implementation PR
+# merges — the protocol (docs/round-11-protocol.md §11.3) must merge
+# first, and no refresh recording may exist before the protocol does.
+# Purpose: once a week, re-fetch the real AAPL + ASML dossiers
+# (EDGAR submissions + companyfacts + Yahoo closes + SIC peers +
+# peer multiples), the market-context recording and both headline
+# recordings, re-run the dossier eval and the personas team eval
+# against the fresh recordings, and commit the results to the DATA
+# branch (data/dossier-refresh) — NEVER to main.
+# Safety (same discipline as the volatility ledger): the runner
+# seeds the local recordings from the data branch before running,
+# so prior recordings load; a run with no new filing and no new
+# close is a clean NO-OP (nothing written, nothing committed —
+# never a forced commit); publish() refuses to push unless the
+# diff touches only the current as_of directory (older recordings
+# are immutable). A failing eval is published with its exact
+# reason and the run exits 1 — the failure is recorded, not hidden.
+# The data branch is created --orphan, so it holds data only (the
+# volatility ledger's branch was created from main's tip and
+# carries a full copy of main's code tree; this one does not).
+# Secret required before enabling: EDGAR_CONTACT_EMAIL (a repo
+# secret holding a contact email for the SEC User-Agent — the
+# fetchers refuse to run without it, and it is never written to
+# any file).
+name: Weekly dossier refresh
+
+on:
+  schedule:
+    # 22:30 UTC Sundays — after the NYSE close (21:00 UTC) and
+    # after the week's last session, so the as_of bar is complete.
+    - cron: "30 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the weekly dossier-refresh step
+        env:
+          EDGAR_CONTACT_EMAIL: ${{ secrets.EDGAR_CONTACT_EMAIL }}
+        run: |
+          # The script seeds the local recordings from the data
+          # branch itself (genesis when the branch does not exist
+          # yet), determines as_of as the last COMPLETE bar, fetches
+          # fresh recordings, no-ops when nothing is new, runs both
+          # evals against the fresh recordings, and publishes the
+          # dated directory to the data branch.
+          python3 scripts/dossier_refresh.py --out data/dossier-refresh --publish-branch data/dossier-refresh --publish

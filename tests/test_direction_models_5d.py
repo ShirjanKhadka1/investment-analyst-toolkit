@@ -337,7 +337,7 @@ def test_eval_script_fails_without_fixture(tmp_path):
                              / "evaluate_direction_models_5d.py"),
          "--fixture", str(tmp_path / "missing.json"),
          "--output", str(tmp_path / "out.json")],
-        capture_output=True, text=True, cwd=str(ROOT))
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
     assert proc.returncode == 2
     assert "fixture missing" in proc.stderr
     assert not (tmp_path / "out.json").exists()
@@ -386,7 +386,7 @@ def test_eval_script_on_committed_fixture(tmp_path):
                              / "evaluate_direction_models_5d.py"),
          "--fixture", str(FIXTURE), "--date", "2026-11-30",
          "--output", str(out)],
-        capture_output=True, text=True, cwd=str(ROOT))
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
     assert proc.returncode == 0, proc.stderr[-2000:]
     assert "VERDICT:" in proc.stdout
     summary = json.loads(out.read_text(encoding="utf-8"))
@@ -412,7 +412,7 @@ def test_eval_script_on_committed_fixture(tmp_path):
                              / "evaluate_direction_models_5d.py"),
          "--fixture", str(FIXTURE), "--date", "2026-11-30",
          "--output", str(out2)],
-        capture_output=True, text=True, cwd=str(ROOT))
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
     assert proc2.returncode == 0, proc2.stderr[-2000:]
     summary2 = json.loads(out2.read_text(encoding="utf-8"))
     assert summary2["pooled"] == summary["pooled"]

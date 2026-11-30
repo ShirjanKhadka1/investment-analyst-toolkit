@@ -162,8 +162,13 @@ def demo_fixture_inputs():
     }
 
 
-def real_filer_inputs():
+def real_filer_inputs(fixture_path=None):
     """Inputs for the real AAPL dossier, from the committed recording.
+
+    ``fixture_path`` overrides the committed recording (Round 11,
+    PR 11.3: the dossier-refresh runner points the eval at its
+    freshly fetched recording). The default is the committed
+    ``examples/real-aapl-2026-11-27.json``.
 
     Every number comes from ``examples/real-aapl-2026-11-27.json``
     (the live fetch, committed by
@@ -177,7 +182,9 @@ def real_filer_inputs():
     the fixture — flat for the stated years, at the stated
     discount rate and terminal growth.
     """
-    fixture = json.loads(REAL_FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_FIXTURE)
+        .read_text(encoding="utf-8"))
     facts = fixture["edgar_facts"]
     as_of = fixture["as_of"]
     ocf, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
@@ -234,8 +241,13 @@ def real_filer_inputs():
 REAL_ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
 
 
-def real_asml_inputs():
+def real_asml_inputs(fixture_path=None):
     """Inputs for the real ASML dossier, from the committed recording.
+
+    ``fixture_path`` overrides the committed recording (Round 11,
+    PR 11.3: the dossier-refresh runner points the eval at its
+    freshly fetched recording). The default is the committed
+    ``examples/real-asml-2026-11-27.json``.
 
     Round 11, PR 11.2 — the second real filer. Every number
     comes from ``examples/real-asml-2026-11-27.json`` (the live
@@ -254,7 +266,9 @@ def real_asml_inputs():
     compares the EUR DCF per-share value against the USD last
     close as if they were one currency.
     """
-    fixture = json.loads(REAL_ASML_FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_ASML_FIXTURE)
+        .read_text(encoding="utf-8"))
     facts = fixture["edgar_facts"]
     as_of = fixture["as_of"]
     ocf, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
@@ -309,7 +323,7 @@ def real_asml_inputs():
     }
 
 
-def real_asml_detail():
+def real_asml_detail(fixture_path=None):
     """The real-ASML run's provenance detail for the eval summary.
 
     Same shape as :func:`real_filer_detail`, plus the currency
@@ -318,9 +332,11 @@ def real_asml_detail():
     carries the full second-filer evidence, not just the
     win/loss row.
     """
-    fixture = json.loads(REAL_ASML_FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_ASML_FIXTURE)
+        .read_text(encoding="utf-8"))
     sic_peers = fixture["sic_peers"]
-    inputs = real_asml_inputs()
+    inputs = real_asml_inputs(fixture_path)
     result = dossier.run_dossier(inputs)
     filed_values = {}
     for record in result["dossier"]["values"]:
@@ -360,7 +376,7 @@ def real_asml_detail():
     }
 
 
-def real_filer_detail():
+def real_filer_detail(fixture_path=None):
     """The real run's provenance detail for the eval summary.
 
     SIC discovery, the peer table (multiples and exclusions) and
@@ -368,9 +384,11 @@ def real_filer_detail():
     so the summary JSON carries the full real-filer evidence, not
     just the win/loss row.
     """
-    fixture = json.loads(REAL_FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_FIXTURE)
+        .read_text(encoding="utf-8"))
     sic_peers = fixture["sic_peers"]
-    inputs = real_filer_inputs()
+    inputs = real_filer_inputs(fixture_path)
     result = dossier.run_dossier(inputs)
     sourced_concepts = len(
         [v for v in result["dossier"]["values"]
@@ -542,6 +560,15 @@ def main(argv=None):
                         help="run date YYYY-MM-DD (default: today UTC)")
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: point the real-filer runs at freshly
+    # fetched recordings (the dossier-refresh runner). Defaults are
+    # the committed recordings.
+    parser.add_argument("--aapl-fixture", default=None,
+                        help="AAPL dossier recording path "
+                        f"(default: {REAL_FIXTURE})")
+    parser.add_argument("--asml-fixture", default=None,
+                        help="ASML dossier recording path "
+                        f"(default: {REAL_ASML_FIXTURE})")
     args = parser.parse_args(argv)
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
@@ -557,11 +584,11 @@ def main(argv=None):
         evaluate_fixture("demo-csvs",
                          demo_fixture_inputs(), run_date),
         evaluate_fixture("real-aapl",
-                         real_filer_inputs(), run_date,
-                         extra=real_filer_detail()),
+                         real_filer_inputs(args.aapl_fixture), run_date,
+                         extra=real_filer_detail(args.aapl_fixture)),
         evaluate_fixture("real-asml",
-                         real_asml_inputs(), run_date,
-                         extra=real_asml_detail()),
+                         real_asml_inputs(args.asml_fixture), run_date,
+                         extra=real_asml_detail(args.asml_fixture)),
     ]
     bnt = {
         "note": baseline["note"],

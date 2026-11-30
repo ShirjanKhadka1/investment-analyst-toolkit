@@ -35,25 +35,37 @@ from toolkit import headlines as headlines_mod
 ROOT = Path(__file__).resolve().parent.parent
 AS_OF = "2026-11-27"
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
-DEFAULT_OUTPUT = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: --as-of / --input derive the headlines
+    # from a different recording (the dossier-refresh runner passes
+    # its freshly fetched AAPL recording). Defaults reproduce the
+    # committed 11.1 recording.
+    parser.add_argument("--as-of", default=None,
+                        help="as-of date YYYY-MM-DD "
+                        f"(default: {AS_OF})")
+    parser.add_argument("--input", default=None,
+                        help="AAPL dossier recording path "
+                        f"(default: {AAPL_FIXTURE})")
     args = parser.parse_args(argv)
-    output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    as_of = args.as_of or AS_OF
+    input_path = Path(args.input) if args.input else AAPL_FIXTURE
+    output = (Path(args.output) if args.output else
+              ROOT / "examples" / f"headlines-aapl-{as_of}.json")
 
-    aapl = json.loads(AAPL_FIXTURE.read_text(encoding="utf-8"))
-    if aapl["as_of"] != AS_OF:
+    aapl = json.loads(input_path.read_text(encoding="utf-8"))
+    if aapl["as_of"] != as_of:
         raise RuntimeError(
-            f"AAPL fixture as_of {aapl['as_of']} != {AS_OF}")
+            f"AAPL fixture as_of {aapl['as_of']} != {as_of}")
     found = headlines_mod.filings_to_headlines(
-        aapl["submissions"], AS_OF)
+        aapl["submissions"], as_of)
 
     fixture = {
-        "as_of": AS_OF,
+        "as_of": as_of,
         "cik": aapl["cik"],
         "company_name": aapl["company_name"],
         "ticker": aapl["ticker"],
@@ -73,7 +85,7 @@ def main(argv=None):
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"headlines — as_of {AS_OF}, "
+    print(f"headlines — as_of {as_of}, "
           f"in-window {headlines_mod.FRESHNESS_DAYS} days")
     for head in found:
         print(f"  {head['date']} {head['text']} "

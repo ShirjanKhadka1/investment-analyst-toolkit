@@ -41,7 +41,6 @@ from toolkit.connectors import fetch_prices_with_volumes
 
 ROOT = Path(__file__).resolve().parent.parent
 AS_OF = "2026-11-27"
-DEFAULT_OUTPUT = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
 
 # symbol -> role in the team run. The role is documentation only;
 # the input builder reads the series by symbol.
@@ -53,18 +52,18 @@ SERIES = (
 )
 
 
-def _yahoo_pairs(symbol):
-    """Yahoo closes truncated to dates <= AS_OF (last must be AS_OF)."""
+def _yahoo_pairs(symbol, as_of):
+    """Yahoo closes truncated to dates <= as_of (last must be as_of)."""
     model = fetch_prices_with_volumes(symbol, kind="stock")
     pairs = [[str(date), float(close)]
              for date, close in (model.get("pairs") or [])]
-    pairs = [pair for pair in pairs if pair[0] <= AS_OF]
+    pairs = [pair for pair in pairs if pair[0] <= as_of]
     if not pairs:
-        raise RuntimeError(f"no Yahoo closes for {symbol} by {AS_OF}")
-    if pairs[-1][0] != AS_OF:
+        raise RuntimeError(f"no Yahoo closes for {symbol} by {as_of}")
+    if pairs[-1][0] != as_of:
         raise RuntimeError(
             f"last Yahoo close for {symbol} is {pairs[-1][0]}, "
-            f"not as_of {AS_OF}")
+            f"not as_of {as_of}")
     return {"symbol": symbol, "source": model.get("source") or "yahoo",
             "pairs": pairs}
 
@@ -73,17 +72,26 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    # Round 11, PR 11.3: --as-of re-runs the fetch for a different
+    # date (the dossier-refresh runner calls this with the current
+    # as_of). The default is the original 10.3 as_of.
+    parser.add_argument("--as-of", default=None,
+                        help="as-of date YYYY-MM-DD "
+                        f"(default: {AS_OF})")
     args = parser.parse_args(argv)
-    output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    as_of = args.as_of or AS_OF
+    output = (Path(args.output) if args.output else
+              ROOT / "examples"
+              / f"personas-team-inputs-{as_of}.json")
 
     series = {}
     for symbol, role in SERIES:
-        record = _yahoo_pairs(symbol)
+        record = _yahoo_pairs(symbol, as_of)
         record["role"] = role
         series[symbol] = record
 
     fixture = {
-        "as_of": AS_OF,
+        "as_of": as_of,
         "fetched_at": datetime.now(timezone.utc).isoformat(
             timespec="seconds"),
         "series": series,
@@ -92,7 +100,7 @@ def main(argv=None):
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"personas team market inputs — as_of {AS_OF}")
+    print(f"personas team market inputs — as_of {as_of}")
     for symbol, record in series.items():
         pairs = record["pairs"]
         print(f"  {symbol}: Yahoo {len(pairs)} bars, "
