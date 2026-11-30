@@ -1,21 +1,23 @@
 """Evaluate the personas team run on the real AAPL fixture.
 
-Round 10, PR 10.3. Runs the five global personas against the
-committed AAPL recording (10.2) plus the market-context
-recording (this PR), scores each persona section, reduces each
-section to a stance by the fixed rules in
-``docs/round-10-protocol.md`` section 10.3, and measures
-cross-persona agreement. Prints everything in full — no
-summary-only reporting — and writes
+Round 11, PR 11.1 (was Round 10, PR 10.3). Runs the five global
+personas against the committed AAPL recording (10.2) plus the
+market-context recording (10.3) plus the headline recording
+(11.1), scores each persona section, reduces each section to a
+stance by the fixed rules in ``docs/round-10-protocol.md``
+section 10.3 and the Round 11.1 prior-year fallback, and
+measures cross-persona agreement. Prints everything in full —
+no summary-only reporting — and writes
 ``docs/personas-team-eval-results.json``.
 
-Exit 0 on WIN (the team runs with no crashes, every persona
-section is scored, and the agreement rate is computed).
-Exit 1 ("no edge") if any persona section crashes or fewer
-than 2 personas produce a non-UNKNOWN stance (so no agreement
-rate exists). The agreement rate is measured against the chance
-baseline (1/3 for three stances) but is never thresholded: a
-rate at chance is a measurement, not a failure.
+Exit 0 on WIN. The 11.1 win rule (pre-registered): the team run
+carries >= 1 sourced in-window headline with a labelled
+LOW-CONFIDENCE sentiment, AND the earnings persona produces a
+consensus stance or a PRIOR-YEAR stance, AND the agreement rate
+is computed, AND the estimates-source research doc
+(``docs/earnings-estimates-sources.md``) is published. A half
+that fails is "no edge" for that half, published with its exact
+reason — never claimed on its strength.
 
 Usage:
   python3 scripts/evaluate_personas_team.py [--date YYYY-MM-DD]
@@ -30,11 +32,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from toolkit import headlines as headlines_mod
 from toolkit import personas_team
 
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
 MARKET_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
+HEADLINES_FIXTURE = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
+LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
+ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
 
@@ -50,22 +56,60 @@ def main(argv=None):
 
     aapl = json.loads(AAPL_FIXTURE.read_text(encoding="utf-8"))
     market = json.loads(MARKET_FIXTURE.read_text(encoding="utf-8"))
-    result = personas_team.run_personas_team(aapl, market)
+    headlines_fixture = json.loads(
+        HEADLINES_FIXTURE.read_text(encoding="utf-8"))
+    lexicon = headlines_mod.load_lexicon(LEXICON_FIXTURE)
+    result = personas_team.run_personas_team(
+        aapl, market, headlines_fixture, lexicon)
 
     scores = result["scores"]
     stances = result["stances"]
     agreement = result["agreement"]
+    sentiment = result["sentiment"]
     n_sourced = sum(1 for s in scores.values()
                     if s["score"] == "sourced")
+    # 11.1 half verdicts (pre-registered win rule).
+    headline_win = (sentiment["headline_count"] >= 1
+                    and sentiment["label"] == "LOW-CONFIDENCE")
+    headline_reason = (
+        f"{sentiment['headline_count']} in-window headline(s), "
+        f"sentiment {sentiment['label']}"
+        if headline_win else
+        f"no in-window headline with a labelled sentiment "
+        f"({sentiment['headline_count']} headline(s), "
+        f"label {sentiment['label']})")
+    earnings_stance = stances["earnings"]
+    earnings_basis = earnings_stance.get("basis")
+    earnings_win = (earnings_stance["stance"] != "UNKNOWN"
+                    and earnings_basis in ("consensus", "PRIOR-YEAR"))
+    earnings_reason = (
+        f"stance {earnings_stance['stance']} ({earnings_basis})"
+        if earnings_win else
+        "earnings persona stays UNKNOWN on AAPL (no consensus "
+        "source and no derivable prior-year values)")
+    doc_published = ESTIMATES_DOC.exists()
     # Win = the team runs (a crashing section raises out of
-    # run_personas_team and exits non-zero) and the agreement
-    # rate is computed (>= 2 non-UNKNOWN stances). A non-UNKNOWN
-    # stance implies a sourced section, so no separate sourced
-    # threshold is needed.
-    win = agreement["rate"] is not None
+    # run_personas_team and exits non-zero), the agreement rate
+    # is computed (>= 2 non-UNKNOWN stances), both halves win,
+    # and the estimates-source research doc is published. A
+    # non-UNKNOWN stance implies a sourced section, so no
+    # separate sourced threshold is needed. The agreement rate
+    # is measured against the chance baseline (1/3 for three
+    # stances) but is never thresholded: a rate at chance is a
+    # measurement, not a failure.
+    win = (agreement["rate"] is not None and headline_win
+           and earnings_win and doc_published)
+    verdicts = {
+        "headline": "win" if headline_win else "no edge",
+        "earnings": "win" if earnings_win else "no edge",
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if win else "no edge",
+        "verdicts": verdicts,
+        "headline_reason": headline_reason,
+        "earnings_reason": earnings_reason,
+        "estimates_doc_published": doc_published,
         "run_id": result["run_id"],
         "symbol": result["symbol"],
         "market": result["market"],
@@ -92,8 +136,10 @@ def main(argv=None):
     for key in personas_team.PERSONA_KEYS:
         score = scores[key]
         stance = stances[key]
+        basis = stance.get("basis")
+        basis_text = f" basis={basis}" if basis else ""
         print(f"  [{key}] score={score['score']} "
-              f"stance={stance['stance']}")
+              f"stance={stance['stance']}{basis_text}")
         print(f"    score: {score['reason']}")
         if score["sourced_values"]:
             print(f"    sourced: {', '.join(score['sourced_values'])}")
@@ -116,7 +162,22 @@ def main(argv=None):
           f"rsi_14={tech['rsi_14']:.2f} "
           f"vol_daily={tech['volatility_daily_pct']:.2f}% "
           f"n_bars={tech['n_bars']} (not a persona stance)")
-    print(f"  [sentiment] label={result['sentiment']['label']}")
+    print(f"  [sentiment] label={sentiment['label']} "
+          f"score={sentiment['score']} "
+          f"positive={sentiment['positive']} "
+          f"negative={sentiment['negative']} "
+          f"total_counted={sentiment['total_counted']} "
+          f"headlines={sentiment['headline_count']} "
+          f"sources={', '.join(sentiment['sources']) or 'none'}")
+    for item in sentiment["items"]:
+        print(f"    {item['date']} [{item['stance']}] "
+              f"pos={item['pos_hits']} neg={item['neg_hits']} "
+              f"{item['text']} ({item['source']})")
+    print(f"  [headline half] {verdicts['headline']}: {headline_reason}")
+    print(f"  [earnings half] {verdicts['earnings']}: {earnings_reason}")
+    print(f"  [estimates doc] "
+          f"{'published' if doc_published else 'MISSING'}: "
+          f"{ESTIMATES_DOC.name}")
     print(f"\nVERDICT: {'WIN' if win else 'NO EDGE'} "
           f"({n_sourced}/5 personas sourced)")
     print(f"wrote {output}")

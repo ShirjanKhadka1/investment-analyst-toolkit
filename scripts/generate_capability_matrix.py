@@ -535,12 +535,19 @@ REPOS = [
           "tests/test_agent_team.py"),
          (("Analyst team roles (fundamentals / market / news / "
           "sentiment)"),
-          "partial",
-          ("toolkit/rules_mode.py covers deterministic analyst outputs; "
-          "the news-sentiment agent lives in finance-research-agents. "
-          "The executable team that would call them is unmerged PR #29 "
-          "(see the debate row); Round 9.1 hardens it."),
-          "tests/test_rules_mode.py"),
+          "implemented",
+          ("toolkit/rules_mode.py covers deterministic analyst "
+           "outputs; Round 11.1 adds the news feed inside this "
+           "repo: toolkit/headlines.py derives 8-K/6-K headlines "
+           "from the EDGAR submissions index (30-day freshness) "
+           "and scores them with the committed lexicon fixture, "
+           "labelled LOW-CONFIDENCE, wired into the personas team "
+           "run (docs/personas-team-model-card.md). The LLM "
+           "news-sentiment agent still lives in "
+           "finance-research-agents, and the executable team that "
+           "would call them is unmerged PR #29 (see the debate "
+           "row)."),
+          "tests/test_headlines.py"),
          (("Risk-management debate (aggressive / neutral / "
           "conservative)"),
           "partial",

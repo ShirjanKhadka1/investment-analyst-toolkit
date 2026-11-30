@@ -24,10 +24,15 @@ from __future__ import annotations
 
 import itertools
 import math
+from pathlib import Path
 
 from toolkit import dossier as dossier_mod
 from toolkit import edgar as edgar_mod
+from toolkit import headlines as headlines_mod
 from toolkit import rules_mode
+
+LEXICON_FIXTURE = (Path(__file__).resolve().parent.parent
+                   / "examples" / "headline-sentiment-lexicon.json")
 
 __all__ = [
     "agreement_rate",
@@ -170,6 +175,39 @@ def _fundamentals_metrics(facts, as_of):
     return {k: v for k, v in metrics.items() if v is not None}
 
 
+def _quarter_values(facts, annual_as_of, ytd_quarter_end, as_of):
+    """One fiscal quarter, derived: annual filing minus YTD 10-Q.
+
+    ``annual_as_of`` is the ranking date for the annual filing
+    (the fiscal year-end, read before the next year's filing);
+    ``ytd_quarter_end`` is the Q3 quarter end whose year-to-date
+    figure is subtracted. EPS uses the dossier's convention (net
+    income / shares outstanding). Returns {"revenue", "net_income",
+    "eps"} (EPS rounded to 2dp, the dossier convention), or None
+    when any leg cannot be derived from the filings.
+    """
+    concepts = dossier_mod.DOSSIER_EDGAR_CONCEPTS
+    revenue = _annual_value(facts, concepts["revenue"], annual_as_of)
+    net_income = _annual_value(facts, concepts["net_income"], annual_as_of)
+    shares = _annual_value(
+        facts, concepts["shares_outstanding"], annual_as_of)
+    if revenue is None or net_income is None or shares is None:
+        return None
+    revenue_ytd = _fiscal_ytd_value(
+        facts, "RevenueFromContractWithCustomerExcludingAssessedTax",
+        ytd_quarter_end, as_of)
+    income_ytd = _fiscal_ytd_value(
+        facts, "NetIncomeLoss", ytd_quarter_end, as_of)
+    if revenue_ytd is None or income_ytd is None:
+        return None
+    q_revenue = revenue["value"] - revenue_ytd["val"]
+    q_income = net_income["value"] - income_ytd["val"]
+    if not shares["value"]:
+        return None
+    return {"revenue": q_revenue, "net_income": q_income,
+            "eps": round(q_income / shares["value"], 2)}
+
+
 def _earnings_events(facts, as_of):
     """The most recent earnings event, from the filer's filings.
 
@@ -183,53 +221,71 @@ def _earnings_events(facts, as_of):
     reported values, never with an invented expectation. The
     event date is the 10-K filed date: the sourced date the Q4
     results entered the filed record.
+
+    Round 11.1 fallback: the same derivation is run for the
+    prior-year same quarter (Q4 FY2025 = FY2025 annual minus Q3
+    FY2025 YTD), so the earnings persona can compare reported
+    against prior-year. The comparison is labelled PRIOR-YEAR in
+    every output and is never called a consensus surprise.
+    Guidance stays UNKNOWN: no guidance figure is derivable
+    from the companyfacts/submissions record this programme
+    parses (the earnings press release is an 8-K exhibit, not
+    parsed here).
     """
-    concepts = dossier_mod.DOSSIER_EDGAR_CONCEPTS
-    revenue = _annual_value(facts, concepts["revenue"], as_of)
-    net_income = _annual_value(facts, concepts["net_income"], as_of)
-    shares = _annual_value(
-        facts, concepts["shares_outstanding"], as_of)
-    if revenue is None or net_income is None or shares is None:
+    current = _quarter_values(facts, as_of, "2026-06-27", as_of)
+    if current is None:
         return []
-    revenue_ytd = _fiscal_ytd_value(
-        facts, "RevenueFromContractWithCustomerExcludingAssessedTax",
-        "2026-06-27", as_of)
-    income_ytd = _fiscal_ytd_value(
-        facts, "NetIncomeLoss", "2026-06-27", as_of)
-    if revenue_ytd is None or income_ytd is None:
-        return []
-    q4_revenue = revenue["value"] - revenue_ytd["val"]
-    q4_income = net_income["value"] - income_ytd["val"]
-    if not shares["value"]:
-        return []
-    q4_eps = round(q4_income / shares["value"], 2)
-    return [{
+    revenue = _annual_value(
+        facts, dossier_mod.DOSSIER_EDGAR_CONCEPTS["revenue"], as_of)
+    event = {
         "date": revenue.get("filed", as_of),
-        "reported_revenue": q4_revenue,
-        "reported_eps": q4_eps,
+        "reported_revenue": current["revenue"],
+        "reported_eps": current["eps"],
         "expected_eps": None,
         "expected_revenue": None,
         "guidance": "UNKNOWN",
         "derivation": "Q4 FY2026 = FY2026 annual filing minus "
                       "9-month year-to-date (Q3 10-Q); EPS = Q4 net "
                       "income / shares outstanding (dossier convention)",
-    }]
+    }
+    prior = _quarter_values(facts, "2026-09-26", "2025-06-28", as_of)
+    if prior is not None:
+        event["prior_year_eps"] = prior["eps"]
+        event["prior_year_revenue"] = prior["revenue"]
+        event["comparison"] = "PRIOR-YEAR"
+        event["prior_year_derivation"] = (
+            "Q4 FY2025 = FY2025 annual filing minus 9-month "
+            "year-to-date (Q3 FY2025 10-Q); EPS = Q4 net income / "
+            "shares outstanding (dossier convention)")
+    return [event]
 
 
-def build_personas_team_inputs(aapl_fixture, market_fixture):
-    """Inputs for run_global_rules_team, from the two fixtures.
+def build_personas_team_inputs(aapl_fixture, market_fixture,
+                               headlines_fixture=None):
+    """Inputs for run_global_rules_team, from the fixtures.
 
     ``aapl_fixture`` is the 10.2 recording
     (examples/real-aapl-2026-11-27.json); ``market_fixture`` is
-    this PR's recording
-    (examples/personas-team-inputs-2026-11-27.json). Both share
-    as_of 2026-11-27.
+    the 10.3 recording
+    (examples/personas-team-inputs-2026-11-27.json); the optional
+    ``headlines_fixture`` is the 11.1 recording
+    (examples/headlines-aapl-2026-11-27.json). All share as_of
+    2026-11-27. Without a headlines fixture the team carries no
+    headlines, exactly as in 10.3.
     """
     as_of = aapl_fixture["as_of"]
     if market_fixture["as_of"] != as_of:
         raise ValueError(
             "market fixture as_of "
             f"{market_fixture['as_of']} != AAPL as_of {as_of}")
+    headline_rows = []
+    if headlines_fixture is not None:
+        if headlines_fixture["as_of"] != as_of:
+            raise ValueError(
+                "headlines fixture as_of "
+                f"{headlines_fixture['as_of']} != AAPL as_of {as_of}")
+        headline_rows = headlines_mod.in_window(
+            headlines_fixture.get("headlines") or [], as_of)
     facts = aapl_fixture["edgar_facts"]
     closes = [float(close) for _date, close
               in aapl_fixture["prices"]["pairs"]]
@@ -259,7 +315,7 @@ def build_personas_team_inputs(aapl_fixture, market_fixture):
                       "pair_change_1y_pct": fx_change},
         "crypto_metrics": crypto,
         "earnings_events": _earnings_events(facts, as_of),
-        "headlines": [],
+        "headlines": headline_rows,
         "_provenance": {
             "as_of": as_of,
             "spy_window": {"base_date": spy_base, "last_date": as_of,
@@ -269,6 +325,9 @@ def build_personas_team_inputs(aapl_fixture, market_fixture):
             "btc_window": {"base_date": btc_pairs[0][0],
                            "last_date": as_of,
                            "n_bars": len(btc_pairs)},
+            "headline_count": len(headline_rows),
+            "headline_sources": sorted(
+                {h.get("source", "UNKNOWN") for h in headline_rows}),
         },
     }
 
@@ -304,10 +363,17 @@ def score_persona_section(persona_key, section):
             k for k, v in (section.get("computed") or {}).items()
             if v is not None)
     elif persona_key == "earnings":
+        # Only the COMPUTED comparisons count: a surprise against
+        # a consensus expectation, or a comparison against the
+        # prior-year same quarter (Round 11.1 fallback). Reported
+        # values alone never source the section (the 10.3 rule):
+        # they are recorded in the input builder, not laundered
+        # into the section.
         sourced = []
         for event in section.get("events") or []:
-            for name in ("reported_eps", "reported_revenue",
-                         "eps_surprise_pct", "revenue_surprise_pct"):
+            for name in ("eps_surprise_pct", "revenue_surprise_pct",
+                         "eps_vs_prior_year_pct",
+                         "revenue_vs_prior_year_pct"):
                 if isinstance(event.get(name), (int, float)):
                     sourced.append(f"{event.get('date')}:{name}")
     else:
@@ -412,22 +478,56 @@ def stance_for_persona(persona_key, section):
         surprises = [event[name] for name in
                      ("eps_surprise_pct", "revenue_surprise_pct")
                      if isinstance(event.get(name), (int, float))]
-        if not surprises:
-            return {"persona": persona_key, "stance": "UNKNOWN",
-                    "reason": "most recent event carries no computable "
-                              "surprise (no consensus expectation in any "
-                              "public source this programme uses)",
-                    "detail": {"event_date": event.get("date")}}
-        if all(s > 0 for s in surprises):
-            stance = "constructive"
-        elif all(s < 0 for s in surprises):
-            stance = "cautious"
-        else:
-            stance = "neutral"
-        return {"persona": persona_key, "stance": stance,
-                "reason": f"most recent event surprises {surprises}",
-                "detail": {"event_date": event.get("date"),
-                           "surprises": surprises}}
+        if surprises:
+            if all(s > 0 for s in surprises):
+                stance = "constructive"
+            elif all(s < 0 for s in surprises):
+                stance = "cautious"
+            else:
+                stance = "neutral"
+            return {"persona": persona_key, "stance": stance,
+                    "basis": "consensus",
+                    "reason": "most recent event surprises "
+                              f"{surprises} against consensus "
+                              "expectations",
+                    "detail": {"event_date": event.get("date"),
+                               "basis": "consensus",
+                               "surprises": surprises}}
+        # Round 11.1 fallback: no consensus source exists in the
+        # programme (see docs/earnings-estimates-sources.md), so
+        # the stance compares reported against the prior-year same
+        # quarter. Labelled PRIOR-YEAR in every output; never
+        # called a consensus surprise.
+        prior = [event[name] for name in
+                 ("eps_vs_prior_year_pct", "revenue_vs_prior_year_pct")
+                 if isinstance(event.get(name), (int, float))]
+        if prior:
+            if all(p > 0 for p in prior):
+                stance = "constructive"
+            elif all(p < 0 for p in prior):
+                stance = "cautious"
+            else:
+                stance = "neutral"
+            return {"persona": persona_key, "stance": stance,
+                    "basis": "PRIOR-YEAR",
+                    "reason": ("PRIOR-YEAR: most recent event vs "
+                               "prior-year same quarter "
+                               f"{prior} (EPS, revenue) — beat on "
+                               "both is constructive, miss on both "
+                               "cautious, mixed neutral; never a "
+                               "consensus surprise"),
+                    "detail": {"event_date": event.get("date"),
+                               "basis": "PRIOR-YEAR",
+                               "eps_vs_prior_year_pct":
+                                   event.get("eps_vs_prior_year_pct"),
+                               "revenue_vs_prior_year_pct": event.get(
+                                   "revenue_vs_prior_year_pct")}}
+        return {"persona": persona_key, "stance": "UNKNOWN",
+                "reason": "most recent event carries no computable "
+                          "surprise (no consensus expectation in any "
+                          "public source this programme uses) and no "
+                          "derivable prior-year same-quarter values",
+                "detail": {"event_date": event.get("date")}}
     raise ValueError(f"unknown persona {persona_key!r}")
 
 
@@ -478,6 +578,7 @@ _SECTION_KEY = {
 
 
 def run_personas_team(aapl_fixture, market_fixture,
+                      headlines_fixture=None, lexicon=None,
                       run_id=RUN_ID):
     """Run the five personas on the AAPL fixture and score them.
 
@@ -486,8 +587,15 @@ def run_personas_team(aapl_fixture, market_fixture,
     fixtures re-run byte-identically). Raises if any persona
     section crashes; a section a persona cannot evaluate is
     UNKNOWN with a reason, never a filled-in value.
+
+    ``headlines_fixture`` is the 11.1 headline recording; the
+    sentiment is the lexicon score over its in-window headlines,
+    labelled LOW-CONFIDENCE (``toolkit.headlines``), never a
+    validated signal and never part of the agreement rate.
+    ``lexicon`` defaults to the committed lexicon fixture.
     """
-    inputs = build_personas_team_inputs(aapl_fixture, market_fixture)
+    inputs = build_personas_team_inputs(
+        aapl_fixture, market_fixture, headlines_fixture)
     provenance = inputs.pop("_provenance")
     sections = rules_mode.run_global_rules_team(
         "AAPL", "us", inputs)
@@ -500,6 +608,10 @@ def run_personas_team(aapl_fixture, market_fixture,
     stance_values = {k: v["stance"] for k, v in stances.items()}
     agreement = agreement_rate(stance_values)
     technical = sections.get("technical") or {}
+    if lexicon is None:
+        lexicon = headlines_mod.load_lexicon(LEXICON_FIXTURE)
+    sentiment = headlines_mod.lexicon_sentiment(
+        inputs["headlines"], lexicon)
     return {
         "run_id": run_id,
         "symbol": "AAPL",
@@ -521,9 +633,7 @@ def run_personas_team(aapl_fixture, market_fixture,
                 technical.get("volatility_daily_pct"),
             "n_bars": technical.get("n_bars"),
         },
-        "sentiment": {
-            "label": (sections.get("sentiment") or {}).get("label"),
-        },
+        "sentiment": sentiment,
         "provenance": provenance,
         "sections": sections,
     }
