@@ -1,10 +1,17 @@
 {
   "agreement": {
     "chance_baseline": 0.3333333333333333,
-    "matching_pairs": 2,
-    "n_pairs": 6,
-    "n_personas": 4,
+    "matching_pairs": 4,
+    "n_pairs": 10,
+    "n_personas": 5,
     "pairs": [
+      {
+        "a": "crypto",
+        "b": "earnings",
+        "match": false,
+        "stance_a": "cautious",
+        "stance_b": "constructive"
+      },
       {
         "a": "crypto",
         "b": "etf_index",
@@ -24,6 +31,27 @@
         "b": "us_large_cap_fundamentals",
         "match": false,
         "stance_a": "cautious",
+        "stance_b": "constructive"
+      },
+      {
+        "a": "earnings",
+        "b": "etf_index",
+        "match": true,
+        "stance_a": "constructive",
+        "stance_b": "constructive"
+      },
+      {
+        "a": "earnings",
+        "b": "fx_macro",
+        "match": false,
+        "stance_a": "constructive",
+        "stance_b": "cautious"
+      },
+      {
+        "a": "earnings",
+        "b": "us_large_cap_fundamentals",
+        "match": true,
+        "stance_a": "constructive",
         "stance_b": "constructive"
       },
       {
@@ -48,12 +76,15 @@
         "stance_b": "constructive"
       }
     ],
-    "rate": 0.3333333333333333,
-    "reason": "2 of 6 persona pairs agree"
+    "rate": 0.4,
+    "reason": "4 of 10 persona pairs agree"
   },
   "as_of": "2026-11-27",
-  "date": "2026-11-28",
+  "date": "2026-11-30",
+  "earnings_reason": "stance constructive (PRIOR-YEAR)",
+  "estimates_doc_published": true,
   "filer": "Apple Inc.",
+  "headline_reason": "2 in-window headline(s), sentiment LOW-CONFIDENCE",
   "last_close": 358.5400085449219,
   "market": "us",
   "provenance": {
@@ -68,6 +99,10 @@
       "last_date": "2026-11-27",
       "n_bars": 260
     },
+    "headline_count": 2,
+    "headline_sources": [
+      "EDGAR submissions (data.sec.gov)"
+    ],
     "spy_window": {
       "base_date": "2025-11-28",
       "last_date": "2026-11-27",
@@ -91,9 +126,12 @@
     },
     "earnings": {
       "persona": "earnings",
-      "reason": "no concrete value traced to an input",
-      "score": "UNKNOWN",
-      "sourced_values": []
+      "reason": "2 concrete value(s) traced to an input",
+      "score": "sourced",
+      "sourced_values": [
+        "2026-11-03:eps_vs_prior_year_pct",
+        "2026-11-03:revenue_vs_prior_year_pct"
+      ]
     },
     "etf_index": {
       "persona": "etf_index",
@@ -124,7 +162,34 @@
     }
   },
   "sentiment": {
-    "label": "NO HEADLINES"
+    "headline_count": 2,
+    "items": [
+      {
+        "date": "2026-11-02",
+        "neg_hits": 0,
+        "pos_hits": 0,
+        "source": "EDGAR submissions (data.sec.gov)",
+        "stance": "unclassified",
+        "text": "Form 8-K - Item 2.02 Results of Operations and Financial Condition; Item 9.01 Financial Statements and Exhibits"
+      },
+      {
+        "date": "2026-11-09",
+        "neg_hits": 0,
+        "pos_hits": 0,
+        "source": "EDGAR submissions (data.sec.gov)",
+        "stance": "unclassified",
+        "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits"
+      }
+    ],
+    "label": "LOW-CONFIDENCE",
+    "negative": 0,
+    "note": "lexicon keyword count only - not evidence about fundamentals and not a signal; LOW-CONFIDENCE in every output that carries it",
+    "positive": 0,
+    "score": null,
+    "sources": [
+      "EDGAR submissions (data.sec.gov)"
+    ],
+    "total_counted": 0
   },
   "sic": "3571",
   "sic_description": "Electronic Computers",
@@ -138,12 +203,16 @@
       "stance": "cautious"
     },
     "earnings": {
+      "basis": "PRIOR-YEAR",
       "detail": {
-        "event_date": "2026-11-03"
+        "basis": "PRIOR-YEAR",
+        "eps_vs_prior_year_pct": 13.440860215053752,
+        "event_date": "2026-11-03",
+        "revenue_vs_prior_year_pct": 11.721937032771846
       },
       "persona": "earnings",
-      "reason": "most recent event carries no computable surprise (no consensus expectation in any public source this programme uses)",
-      "stance": "UNKNOWN"
+      "reason": "PRIOR-YEAR: most recent event vs prior-year same quarter [13.440860215053752, 11.721937032771846] (EPS, revenue) \u2014 beat on both is constructive, miss on both cautious, mixed neutral; never a consensus surprise",
+      "stance": "constructive"
     },
     "etf_index": {
       "detail": {
@@ -185,5 +254,9 @@
     "rsi_14": 37.546749264166294,
     "volatility_daily_pct": 1.5729405745492606
   },
-  "verdict": "win"
+  "verdict": "win",
+  "verdicts": {
+    "earnings": "win",
+    "headline": "win"
+  }
 }

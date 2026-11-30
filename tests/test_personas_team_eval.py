@@ -24,25 +24,35 @@ def test_eval_exits_zero_and_writes_summary(tmp_path):
     assert code == 0
     summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
+    assert summary["verdicts"] == {"headline": "win",
+                                   "earnings": "win"}
+    assert summary["estimates_doc_published"] is True
     assert summary["run_id"] == personas_team.RUN_ID
     assert summary["symbol"] == "AAPL"
     assert summary["as_of"] == "2026-11-27"
     assert summary["last_close"] == pytest.approx(358.54)
     scores = summary["scores"]
     assert sum(1 for s in scores.values()
-               if s["score"] == "sourced") == 4
-    assert scores["earnings"]["score"] == "UNKNOWN"
+               if s["score"] == "sourced") == 5
+    assert scores["earnings"]["score"] == "sourced"
     stances = summary["stances"]
     assert stances["us_large_cap_fundamentals"]["stance"] == "constructive"
     assert stances["etf_index"]["stance"] == "constructive"
     assert stances["fx_macro"]["stance"] == "cautious"
     assert stances["crypto"]["stance"] == "cautious"
-    assert stances["earnings"]["stance"] == "UNKNOWN"
+    assert stances["earnings"]["stance"] == "constructive"
+    assert stances["earnings"]["basis"] == "PRIOR-YEAR"
     agreement = summary["agreement"]
-    assert agreement["rate"] == pytest.approx(1.0 / 3.0)
-    assert agreement["matching_pairs"] == 2
-    assert agreement["n_pairs"] == 6
+    assert agreement["rate"] == pytest.approx(0.4)
+    assert agreement["matching_pairs"] == 4
+    assert agreement["n_pairs"] == 10
     assert agreement["chance_baseline"] == pytest.approx(1.0 / 3.0)
+    sentiment = summary["sentiment"]
+    assert sentiment["label"] == "LOW-CONFIDENCE"
+    assert sentiment["headline_count"] == 2
+    assert sentiment["sources"] == ["EDGAR submissions (data.sec.gov)"]
+    assert sentiment["score"] is None
+    assert sentiment["total_counted"] == 0
 
 
 def test_eval_summary_reproducible(tmp_path):

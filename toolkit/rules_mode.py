@@ -588,6 +588,12 @@ def earnings_check(events):
     ``expected_revenue``, ``guidance`` ("raised"/"maintained"/
     "lowered"). Surprise is computed only when both reported and
     expected are supplied; otherwise it is UNKNOWN, never assumed.
+    Round 11.1 adds the prior-year fallback: when an event also
+    carries ``prior_year_eps`` / ``prior_year_revenue`` (the same
+    quarter a year earlier, derived from the filings), the
+    ``eps_vs_prior_year_pct`` / ``revenue_vs_prior_year_pct``
+    comparison is computed the same way. A prior-year comparison
+    is never a consensus surprise and is never labelled one.
     """
     out = []
     for event in events:
@@ -601,6 +607,17 @@ def earnings_check(events):
             expected = event.get(expected_key)
             if reported is not None and expected not in (None, 0):
                 row[name] = (reported - expected) / abs(expected) * 100.0
+            else:
+                row[name] = "UNKNOWN"
+        for reported_key, prior_key, name in (
+                ("reported_eps", "prior_year_eps",
+                 "eps_vs_prior_year_pct"),
+                ("reported_revenue", "prior_year_revenue",
+                 "revenue_vs_prior_year_pct")):
+            reported = event.get(reported_key)
+            prior = event.get(prior_key)
+            if reported is not None and prior not in (None, 0):
+                row[name] = (reported - prior) / abs(prior) * 100.0
             else:
                 row[name] = "UNKNOWN"
         flags = []

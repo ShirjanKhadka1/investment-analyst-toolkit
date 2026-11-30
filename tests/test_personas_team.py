@@ -17,6 +17,8 @@ from toolkit import personas_team, rules_mode
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
 MARKET_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
+HEADLINES_FIXTURE = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
+LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 SYNTHETIC = ROOT / "tests" / "fixtures" / "personas-team-synthetic.json"
 
 
@@ -66,7 +68,35 @@ def test_build_inputs_from_real_fixtures():
     assert event["reported_eps"] == pytest.approx(2.11)
     assert event["expected_eps"] is None
     assert event["expected_revenue"] is None
+    # Round 11.1 fallback: the prior-year same quarter is
+    # derived the same way (FY2025 annual minus Q3 FY2025 YTD).
+    assert event["prior_year_revenue"] == 102466000000
+    assert event["prior_year_eps"] == pytest.approx(1.86)
+    assert event["comparison"] == "PRIOR-YEAR"
     assert inputs["headlines"] == []
+
+
+def test_build_inputs_with_headlines_fixture():
+    aapl = _load(AAPL_FIXTURE)
+    market = _load(MARKET_FIXTURE)
+    headlines_fixture = _load(HEADLINES_FIXTURE)
+    inputs = personas_team.build_personas_team_inputs(
+        aapl, market, headlines_fixture)
+    assert len(inputs["headlines"]) == 2
+    assert inputs["headlines"][0]["date"] == "2026-11-02"
+    assert inputs["_provenance"]["headline_count"] == 2
+    assert inputs["_provenance"]["headline_sources"] == [
+        "EDGAR submissions (data.sec.gov)"]
+
+
+def test_build_inputs_rejects_mismatched_headlines_as_of():
+    aapl = _load(AAPL_FIXTURE)
+    market = _load(MARKET_FIXTURE)
+    headlines_fixture = _load(HEADLINES_FIXTURE)
+    headlines_fixture = dict(headlines_fixture, as_of="2026-11-26")
+    with pytest.raises(ValueError, match="as_of"):
+        personas_team.build_personas_team_inputs(
+            aapl, market, headlines_fixture)
 
 
 def test_build_inputs_rejects_mismatched_as_of():
@@ -100,6 +130,19 @@ def test_score_sourced_vs_unknown():
          "reported_revenue": 100.0}])
     assert personas_team.score_persona_section(
         "earnings", reported_only)["score"] == "UNKNOWN"
+    # Round 11.1 fallback: a prior-year comparison is a concrete
+    # value, so the section is sourced — without laundering the
+    # reported values themselves into the section.
+    prior_year = rules_mode.earnings_check([
+        {"date": "2026-10-30", "reported_eps": 1.2,
+         "reported_revenue": 100.0, "prior_year_eps": 1.0,
+         "prior_year_revenue": 95.0}])
+    scored = personas_team.score_persona_section(
+        "earnings", prior_year)
+    assert scored["score"] == "sourced"
+    assert scored["sourced_values"] == [
+        "2026-10-30:eps_vs_prior_year_pct",
+        "2026-10-30:revenue_vs_prior_year_pct"]
     with pytest.raises(ValueError):
         personas_team.score_persona_section("no_such_persona", {})
 
@@ -134,6 +177,41 @@ def test_stance_rules_synthetic_fixture():
         "earnings", section)["stance"] == "UNKNOWN"
     with pytest.raises(ValueError):
         personas_team.stance_for_persona("no_such_persona", {})
+
+
+def test_stance_earnings_prior_year_fallback():
+    """Round 11.1: no consensus -> prior-year comparison, labelled."""
+    # Beat on both -> constructive, PRIOR-YEAR.
+    section = rules_mode.earnings_check([
+        {"date": "2026-10-30", "reported_eps": 1.2,
+         "reported_revenue": 100.0, "prior_year_eps": 1.0,
+         "prior_year_revenue": 95.0}])
+    stance = personas_team.stance_for_persona("earnings", section)
+    assert stance["stance"] == "constructive"
+    assert stance["basis"] == "PRIOR-YEAR"
+    assert stance["detail"]["eps_vs_prior_year_pct"] == pytest.approx(20.0)
+    # Miss on both -> cautious.
+    section = rules_mode.earnings_check([
+        {"date": "2026-10-30", "reported_eps": 0.8,
+         "reported_revenue": 90.0, "prior_year_eps": 1.0,
+         "prior_year_revenue": 95.0}])
+    assert personas_team.stance_for_persona(
+        "earnings", section)["stance"] == "cautious"
+    # Mixed -> neutral.
+    section = rules_mode.earnings_check([
+        {"date": "2026-10-30", "reported_eps": 1.2,
+         "reported_revenue": 90.0, "prior_year_eps": 1.0,
+         "prior_year_revenue": 95.0}])
+    assert personas_team.stance_for_persona(
+        "earnings", section)["stance"] == "neutral"
+    # A consensus surprise still wins over the fallback.
+    section = rules_mode.earnings_check([
+        {"date": "2026-10-30", "reported_eps": 1.2, "expected_eps": 1.0,
+         "reported_revenue": 100.0, "expected_revenue": 95.0,
+         "prior_year_eps": 1.0, "prior_year_revenue": 95.0}])
+    stance = personas_team.stance_for_persona("earnings", section)
+    assert stance["stance"] == "constructive"
+    assert stance["basis"] == "consensus"
 
 
 def test_stance_fundamentals_counts_healthy_vs_flagged():
@@ -194,27 +272,55 @@ def test_run_personas_team_real_aapl():
     assert result["as_of"] == "2026-11-27"
     assert result["last_close"] == pytest.approx(358.54)
     scores = result["scores"]
+    # Round 11.1: earnings is sourced now (PRIOR-YEAR fallback),
+    # so all five personas are sourced.
     assert [scores[k]["score"] for k in personas_team.PERSONA_KEYS] == [
-        "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
+        "sourced", "sourced", "sourced", "sourced", "sourced"]
     stances = result["stances"]
     assert stances["us_large_cap_fundamentals"]["stance"] == "constructive"
     assert stances["etf_index"]["stance"] == "constructive"
     assert stances["fx_macro"]["stance"] == "cautious"
     assert stances["crypto"]["stance"] == "cautious"
-    assert stances["earnings"]["stance"] == "UNKNOWN"
+    assert stances["earnings"]["stance"] == "constructive"
+    assert stances["earnings"]["basis"] == "PRIOR-YEAR"
+    assert stances["earnings"]["detail"][
+        "eps_vs_prior_year_pct"] == pytest.approx(13.44, abs=0.01)
+    assert stances["earnings"]["detail"][
+        "revenue_vs_prior_year_pct"] == pytest.approx(11.72, abs=0.01)
     agreement = result["agreement"]
-    assert agreement["n_personas"] == 4
-    assert agreement["n_pairs"] == 6
-    assert agreement["matching_pairs"] == 2
-    assert agreement["rate"] == pytest.approx(1.0 / 3.0)
+    assert agreement["n_personas"] == 5
+    assert agreement["n_pairs"] == 10
+    assert agreement["matching_pairs"] == 4
+    assert agreement["rate"] == pytest.approx(0.4)
     # Technical is reported alongside, not a persona stance.
     assert result["technical"]["n_bars"] == 251
     assert result["technical"]["rsi_14"] is not None
+    # No headlines fixture passed: sentiment stays NO HEADLINES.
     assert result["sentiment"]["label"] == "NO HEADLINES"
+    assert result["sentiment"]["headline_count"] == 0
     # All five persona sections plus technical and sentiment ran.
     assert set(result["sections"]) >= {
         "us_fundamentals", "etf_index", "fx_macro", "crypto",
         "earnings", "technical", "sentiment"}
+
+
+def test_run_personas_team_real_aapl_with_headlines():
+    """Round 11.1: the run carries sourced headlines + sentiment."""
+    aapl = _load(AAPL_FIXTURE)
+    market = _load(MARKET_FIXTURE)
+    headlines_fixture = _load(HEADLINES_FIXTURE)
+    result = personas_team.run_personas_team(
+        aapl, market, headlines_fixture)
+    sentiment = result["sentiment"]
+    assert sentiment["label"] == "LOW-CONFIDENCE"
+    assert sentiment["headline_count"] == 2
+    assert sentiment["sources"] == ["EDGAR submissions (data.sec.gov)"]
+    # The filed 8-K headlines carry no lexicon word: score None,
+    # 0 counted words — an honest zero, never a forced read.
+    assert sentiment["score"] is None
+    assert sentiment["total_counted"] == 0
+    assert result["stances"]["earnings"]["basis"] == "PRIOR-YEAR"
+    assert result["agreement"]["rate"] == pytest.approx(0.4)
 
 
 def test_run_personas_team_reproducible():
