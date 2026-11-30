@@ -23,6 +23,16 @@ dossier from the committed live recording
   filings. The real run is reported alongside the two fixture
   wins, in full: unsourced count, Reality Checker verdict,
   section coverage, per-concept filed values, peer table.
+- second real filer (Round 11, PR 11.2): the committed ASML
+  recording (``examples/real-asml-2026-11-27.json``, ASML as of
+  2026-11-27) — companyfacts subset, submissions (SIC 3559
+  Special Industry Machinery, NEC), 250 Yahoo NASDAQ closes to
+  2026-11-27, SIC peer discovery (118 rows, 14 ticker-mapped
+  peers) and the peers' P/E multiples. The filed figures are in
+  EUR (20-F) while the closes are in USD; the DCF forecast is
+  the filed FY2025 free cash flow, flat for 5 years, at the
+  recorded assumptions. Reported alongside the AAPL run, in
+  full, with the sourced-concept count next to AAPL's.
 
 Baselines (pre-registered in the Round 9 protocol before any
 fixture ran):
@@ -187,6 +197,11 @@ def real_filer_inputs():
         "sic": fixture["sic"],
         "sic_description": fixture["sic_description"],
         "sic_peers": fixture["sic_peers"],
+        # AAPL files in USD and its Nasdaq close is in USD; the
+        # fixture predates the currency fields, so both are
+        # stated here (see docs/dossier-model-card.md).
+        "currency": fixture.get("currency", "USD"),
+        "price_currency": fixture.get("price_currency", "USD"),
         "edgar_facts": facts,
         "prices": fixture["prices"],
         "peers": [
@@ -216,16 +231,112 @@ def real_filer_inputs():
     }
 
 
-def real_filer_detail():
-    """The real run's provenance detail for the eval summary.
+REAL_ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
 
-    SIC discovery, the peer table (multiples and exclusions) and
-    the DCF assumptions, straight from the committed recording —
-    so the summary JSON carries the full real-filer evidence, not
-    just the win/loss row.
+
+def real_asml_inputs():
+    """Inputs for the real ASML dossier, from the committed recording.
+
+    Round 11, PR 11.2 — the second real filer. Every number
+    comes from ``examples/real-asml-2026-11-27.json`` (the live
+    fetch, committed by ``scripts/fetch_real_asml_dossier.py``)
+    — nothing is typed here except the two risk wordings and
+    the next-event label, which are caller-supplied prose with
+    no bare numbers (the same pattern as the AAPL run). The DCF
+    forecast is built from the filed free cash flow (operating
+    cash flow minus capex, both read from the recording with
+    the dossier's own point-in-time reader) plus the
+    assumptions recorded in the fixture — flat for the stated
+    years, at the stated discount rate and terminal growth.
+    The filed figures are in EUR (the 20-F's reporting
+    currency) while the Yahoo NASDAQ closes are in USD: the
+    dossier states the currency on every figure and never
+    compares the EUR DCF per-share value against the USD last
+    close as if they were one currency.
     """
-    fixture = json.loads(REAL_FIXTURE.read_text(encoding="utf-8"))
+    fixture = json.loads(REAL_ASML_FIXTURE.read_text(encoding="utf-8"))
+    facts = fixture["edgar_facts"]
+    as_of = fixture["as_of"]
+    ocf, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
+        facts, dossier.DOSSIER_EDGAR_CONCEPTS["operating_cash_flow"],
+        as_of)
+    capex, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
+        facts, dossier.DOSSIER_EDGAR_CONCEPTS["capex"], as_of)
+    filed_fcf = ocf["value"] - capex["value"]
+    assumptions = fixture["dcf_assumptions"]
+    years = assumptions["forecast_years"]
+    terminal_growth = assumptions["terminal_growth"]
+    return {
+        "ticker": fixture["ticker"], "as_of": as_of,
+        "company_name": fixture["company_name"],
+        "exchange": fixture["exchange"],
+        "industry": fixture["sic_description"],
+        "sic": fixture["sic"],
+        "sic_description": fixture["sic_description"],
+        "sic_peers": fixture["sic_peers"],
+        "currency": fixture["currency"],
+        "price_currency": fixture["price_currency"],
+        "edgar_facts": facts,
+        "prices": fixture["prices"],
+        "peers": [
+            {"symbol": peer["ticker"], "metric": "pe_ratio",
+             "value": peer["pe_ratio"],
+             "source": "SEC EDGAR SIC 3559 peer P/E "
+                       "(Yahoo close / EDGAR EPS)"}
+            for peer in fixture["peer_multiples"]],
+        "dcf": {
+            "free_cash_flows": [filed_fcf] * years,
+            "discount_rate": assumptions["discount_rate"],
+            "terminal_growth": terminal_growth,
+            "terminal_year_fcf": round(
+                filed_fcf * (1 + terminal_growth), 2),
+        },
+        "risks": [
+            {"risk": "Revenue concentration in lithography systems",
+             "trigger": "Next 20-F revenue below the filed FY 2025 "
+                        "revenue"},
+            {"risk": "Debt refinancing as liabilities grow",
+             "trigger": "Total liabilities above the filed FY 2025 "
+                        "level in the next filing"},
+        ],
+        # The 20-F deadline for a foreign private issuer is 4
+        # months after the fiscal year-end (2026-12-31), so
+        # 2027-04-30 — a derived due date, not a filed fact
+        # (ASML filed its FY2025 20-F early, on 2026-02-25).
+        "next_event": {"event": "FY 2026 20-F filing",
+                       "due_date": "2027-04-30"},
+        "ts": f"{as_of}T00:00:00Z",
+    }
+
+
+def real_asml_detail():
+    """The real-ASML run's provenance detail for the eval summary.
+
+    Same shape as :func:`real_filer_detail`, plus the currency
+    split (EUR filings, USD close) and the per-concept filed
+    values with the taxonomy tag used — so the summary JSON
+    carries the full second-filer evidence, not just the
+    win/loss row.
+    """
+    fixture = json.loads(REAL_ASML_FIXTURE.read_text(encoding="utf-8"))
     sic_peers = fixture["sic_peers"]
+    inputs = real_asml_inputs()
+    result = dossier.run_dossier(inputs)
+    filed_values = {}
+    for record in result["dossier"]["values"]:
+        if record["status"] == "filed":
+            filed_values[record["field"]] = {
+                "value": record["value"],
+                "currency": record.get("currency"),
+                "tag": record.get("tag"),
+                "taxonomy": record.get("taxonomy"),
+                "period": record["period"],
+                "filed": record.get("filed"),
+            }
+    sourced_concepts = len(
+        [v for v in result["dossier"]["values"]
+         if v["status"] == "filed"
+         and v["field"] in dossier.DOSSIER_EDGAR_CONCEPTS])
     return {
         "sic": fixture["sic"],
         "sic_description": fixture["sic_description"],
@@ -241,6 +352,49 @@ def real_filer_detail():
         "last_close": fixture["prices"]["pairs"][-1][1],
         "last_close_date": fixture["prices"]["pairs"][-1][0],
         "price_bars": len(fixture["prices"]["pairs"]),
+        "currency": fixture["currency"],
+        "price_currency": fixture["price_currency"],
+        "filed_values": filed_values,
+        "sourced_concepts": sourced_concepts,
+        "total_concepts": len(dossier.DOSSIER_EDGAR_CONCEPTS),
+    }
+
+
+def real_filer_detail():
+    """The real run's provenance detail for the eval summary.
+
+    SIC discovery, the peer table (multiples and exclusions) and
+    the DCF assumptions, straight from the committed recording —
+    so the summary JSON carries the full real-filer evidence, not
+    just the win/loss row.
+    """
+    fixture = json.loads(REAL_FIXTURE.read_text(encoding="utf-8"))
+    sic_peers = fixture["sic_peers"]
+    inputs = real_filer_inputs()
+    result = dossier.run_dossier(inputs)
+    sourced_concepts = len(
+        [v for v in result["dossier"]["values"]
+         if v["status"] == "filed"
+         and v["field"] in dossier.DOSSIER_EDGAR_CONCEPTS])
+    return {
+        "sic": fixture["sic"],
+        "sic_description": fixture["sic_description"],
+        "sic_rows_parsed": sic_peers["rows_parsed"],
+        "sic_pages": sic_peers["pages"],
+        "sic_peers_with_ticker": len(sic_peers["peers"]),
+        "sic_without_ticker": sic_peers["without_ticker"],
+        "comps_peers": [peer["ticker"]
+                        for peer in fixture["peer_multiples"]],
+        "peer_multiples": fixture["peer_multiples"],
+        "peer_exclusions": fixture["peer_exclusions"],
+        "dcf_assumptions": fixture["dcf_assumptions"],
+        "last_close": fixture["prices"]["pairs"][-1][1],
+        "last_close_date": fixture["prices"]["pairs"][-1][0],
+        "price_bars": len(fixture["prices"]["pairs"]),
+        "currency": fixture.get("currency", "USD"),
+        "price_currency": fixture.get("price_currency", "USD"),
+        "sourced_concepts": sourced_concepts,
+        "total_concepts": len(dossier.DOSSIER_EDGAR_CONCEPTS),
     }
 
 
@@ -405,6 +559,9 @@ def main(argv=None):
         evaluate_fixture("real-aapl",
                          real_filer_inputs(), run_date,
                          extra=real_filer_detail()),
+        evaluate_fixture("real-asml",
+                         real_asml_inputs(), run_date,
+                         extra=real_asml_detail()),
     ]
     bnt = {
         "note": baseline["note"],
@@ -465,6 +622,39 @@ def main(argv=None):
             print(f"  last close {row['last_close']} on "
                   f"{row['last_close_date']} "
                   f"({row['price_bars']} Yahoo bars)")
+            print(f"  currency {row['currency']} filings, "
+                  f"{row['price_currency']} close; sourced concepts "
+                  f"{row['sourced_concepts']}/"
+                  f"{row['total_concepts']}")
+        if row["fixture"] == "real-asml":
+            print(f"  SIC {row['sic']} ({row['sic_description']}): "
+                  f"{row['sic_rows_parsed']} rows in "
+                  f"{row['sic_pages']} pages, "
+                  f"{row['sic_peers_with_ticker']} ticker-mapped peers, "
+                  f"{row['sic_without_ticker']} without a ticker")
+            for peer in row["peer_multiples"]:
+                print(f"  peer {peer['ticker']}: price "
+                      f"{peer['price']} on {peer['price_date']}, "
+                      f"EPS {peer['eps']}, P/E {peer['pe_ratio']}x "
+                      f"(net income {peer['net_income']} filed "
+                      f"{peer['net_income_filed']})")
+            for item in row["peer_exclusions"]:
+                print(f"  peer {item['ticker']}: EXCLUDED — "
+                      f"{item['reason']}")
+            print(f"  DCF assumptions: {row['dcf_assumptions']}")
+            print(f"  last close {row['last_close']} "
+                  f"{row['price_currency']} on "
+                  f"{row['last_close_date']} "
+                  f"({row['price_bars']} Yahoo bars)")
+            print(f"  currency {row['currency']} filings, "
+                  f"{row['price_currency']} close; sourced concepts "
+                  f"{row['sourced_concepts']}/"
+                  f"{row['total_concepts']}")
+            for field, detail in sorted(row["filed_values"].items()):
+                print(f"  {field}: {detail['value']} "
+                      f"{detail['currency']} "
+                      f"({detail['taxonomy']}:{detail['tag']}, "
+                      f"{detail['period']}, filed {detail['filed']})")
     print(f"\n[BNT runbook baseline] numeric claims="
           f"{bnt['numeric_claim_count']} (no event log), unparseable="
           f"{bnt['unparseable_token_count']}, comparable sections="

@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1
+# Personas team model card — Round 11, PR 11.1 + PR 11.2
 
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
@@ -11,6 +11,10 @@ verbatim: the team now carries a headline feed (so sentiment is
 no longer always NO HEADLINES) and an earnings stance (via the
 prior-year fallback, since no consensus-estimates source
 qualifies — see `docs/earnings-estimates-sources.md`).
+
+Round 11.2 runs the same team, unchanged rubric, on the second
+real filer (ASML Holding N.V., 20-F, EUR, SIC 3559) — see
+"Second filer: ASML" below.
 
 ## Inputs (fixed before the run)
 
@@ -185,6 +189,124 @@ persona stance and does not enter the agreement rate.
 Sentiment: LOW-CONFIDENCE, 2 headlines, score None (0 counted
 words) — never part of the agreement rate.
 
+## Second filer: ASML (Round 11.2)
+
+- **Filer:** ASML Holding N.V. (ASML), CIK 937966, SIC 3559
+  Special Industry Machinery, NEC. **as_of 2026-11-27** (last
+  close $1,325.82 USD, Nasdaq).
+- **ASML fixture:** `examples/real-asml-2026-11-27.json` (the
+  11.2 recording: EDGAR companyfacts subset, submissions, Yahoo
+  closes, SIC peers, peer multiples — fetched once by
+  `scripts/fetch_real_asml_dossier.py`).
+- **Market-context fixture:** the same 10.3 recording as the
+  AAPL run (`examples/personas-team-inputs-2026-11-27.json`) —
+  the market-wide series SPY / EURUSD=X / BTC-USD are shared
+  because both filers share as_of 2026-11-27.
+- **Headline fixture (11.2):**
+  `examples/headlines-asml-2026-11-27.json` (recorded by
+  `scripts/fetch_headlines_asml.py` from the committed 11.2
+  EDGAR submissions recording): the filer's 6-K filings dated
+  within 30 days before as_of — **none**. The most recent 6-K
+  is 2026-10-14, 44 days before as_of, outside the 30-day
+  window; the most recent filing of any form is the 2026-10-15
+  S-8 POS. The empty set is the finding, recorded, not a
+  missing fetch.
+- **Run id:** `personas-team-asml-2026-11-27` (fixed; no
+  wall-clock anywhere, so the same fixtures re-run
+  byte-identically — asserted by a test).
+
+### How the ASML inputs are built
+
+`toolkit/personas_team.build_personas_team_inputs` with the
+ASML parameters (`prior_as_of="2025-12-31"`,
+`quarter_end=None`): nothing is typed, fetched, or guessed. A
+metric that cannot be derived is omitted, so the persona's
+check reports it UNKNOWN.
+
+- **Closes:** the 250 ASML Yahoo closes from the 11.2 fixture.
+- **Fundamentals metrics** (from the EDGAR facts, point-in-time
+  as_of): revenue growth +15.58% (FY2025 EUR 32,667,300,000 vs
+  FY2024 EUR 28,262,900,000, read at the FY2025 year-end before
+  the FY2025 20-F was filed), net margin 29.42%, free-cash-flow
+  margin 33.93% (FCF EUR 11,084,900,000 / revenue), debt/equity
+  1.58 (total liabilities EUR 30,954,400,000 / equity EUR
+  19,612,200,000). Interest coverage and return on invested
+  capital are NOT derivable: interest expense and income-tax
+  expense are not in the 11.2 recording (it subsets to the
+  dossier's concept map), so those two stay UNKNOWN.
+- **ETF metrics:** SPY 1y return +6.57% (same window as the
+  AAPL run). **FX inputs:** EUR/USD, 1y change −5.43% (same
+  window). **Crypto metrics:** BTC price $59,866.37, all-time
+  high $96,929.33, 200-day mean $71,810.93, 30-day realised
+  volatility 2.41% (same window).
+- **Earnings event: none.** ASML files no 10-Q and its 6-K
+  filings carry no XBRL in the companyfacts record, so no
+  quarterly earnings event is derivable — not even the
+  prior-year fallback, which needs the same quarterly
+  year-to-date figures. The earnings persona stays UNKNOWN on
+  this filer, honestly. The dossier's Earnings section is
+  likewise absent (no earnings events supplied).
+- **Headlines: none in-window** (see above). Sentiment stays
+  NO HEADLINES: label NO HEADLINES, score None, 0 counted
+  words, 0 headlines, no sources.
+
+### Per-persona scores and stances (ASML)
+
+Same fixed rubric as 10.3 plus the 11.1 fallback — no rule was
+chosen after seeing the outputs.
+
+| Persona | Score | Sourced values | Stance | Stance reason |
+|---|---|---|---|---|
+| us_large_cap_fundamentals | sourced | debt_to_equity, free_cash_flow_margin_pct, net_margin_pct, revenue_growth_pct | **constructive** | 4 healthy vs 0 flagged of the sourced checks |
+| etf_index | sourced | index_return_1y_pct | **constructive** | SPY 1y return +6.57% — rising |
+| fx_macro | sourced | pair_change_1y_pct | **cautious** | EUR/USD 1y change −5.43% — the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to ASML |
+| crypto | sourced | price_usd, all_time_high_usd, mean_200d_usd, realised_vol_30d_daily_pct, drawdown_from_ath_pct, price_vs_mean_200d_pct | **cautious** | BTC price vs 200-day mean −16.63% — below the mean is a risk-off read |
+| earnings | UNKNOWN | — | **UNKNOWN** | no earnings event |
+
+**4/5 personas sourced** (vs 5/5 on AAPL — the gap is the
+earnings persona, which has no quarterly XBRL to derive from
+on this filer).
+
+### Agreement, measured (ASML)
+
+Pairwise agreement among the 4 non-UNKNOWN stances (6 pairs):
+
+| Pair | Stances | Match |
+|---|---|---|
+| crypto vs etf_index | cautious vs constructive | no |
+| crypto vs fx_macro | cautious vs cautious | **yes** |
+| crypto vs us_large_cap_fundamentals | cautious vs constructive | no |
+| etf_index vs fx_macro | constructive vs cautious | no |
+| etf_index vs us_large_cap_fundamentals | constructive vs constructive | **yes** |
+| fx_macro vs us_large_cap_fundamentals | cautious vs constructive | no |
+
+**Agreement rate: 2/6 = 0.3333. Chance baseline (3 stances):
+0.3333.** The rate sits exactly at chance — a measurement,
+not a failure and not a pass threshold. The same split as
+AAPL: the company-level reads (fundamentals, ETF/index) are
+constructive while the regime reads (FX/dollar, crypto risk)
+are cautious; the earnings read is absent on this filer. The
+technical section (momentum 20d −20.88%, price vs 20d mean
+−7.37%, RSI(14) 44.60, daily volatility 3.15%, 250 bars) is
+reported alongside but is not a persona stance and does not
+enter the agreement rate. Sentiment: NO HEADLINES, 0
+headlines — never part of the agreement rate.
+
+### Verdict: WIN (Round 11.2 rule)
+
+The team runs on the second filer and is measured:
+`scripts/evaluate_personas_team.py` exits 0 with the ASML run
+at 4/5 sourced and an agreement rate computed (2/6). The
+headline and earnings halves are findings, not thresholds, on
+this filer: 0 in-window headlines (most recent 6-K 44 days
+before as_of) and an UNKNOWN earnings persona (no quarterly
+XBRL). The win is that the team runs and is measured on a
+second, structurally different filer — not that it scores
+higher than on AAPL (it does not: 4/5 vs 5/5, agreement at
+chance vs above chance). The win is for ASML as of 2026-11-27
+only — two real filers are a second proof, not a general
+claim.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
@@ -206,11 +328,24 @@ sentiment signal.
 
 ## Known gaps
 
-- **One real filer only.** The win is AAPL as of 2026-11-27.
-  No second filer has been run; a filer with restatements,
-  non-USD units, or an uncovered concept tag could break the
-  input builder (it would report UNKNOWN, not fill in). 11.2
-  runs ASML.
+- **Two real filers only.** The win is AAPL and ASML as of
+  2026-11-27. No third filer has been run; a filer with
+  restatements, non-USD units, or an uncovered concept tag
+  could break the input builder (it would report UNKNOWN, not
+  fill in). The ASML run already shows the pattern: the
+  earnings persona goes UNKNOWN on a filer with no quarterly
+  XBRL, and the headline feed goes empty on a filer whose
+  latest 6-K predates the 30-day window.
+- **The FX stance rule is calibrated for a USD reporter.**
+  On ASML (a EUR reporter with large USD revenues) the fixed
+  sign rule reads a falling EUR/USD as cautious, while the
+  translation read for a EUR reporter runs the other way (a
+  stronger dollar lifts EUR-translated overseas earnings).
+  The rule is applied unchanged on both filers — the stance
+  is the same sign rule either way — and the reason text says
+  so, but the stance itself is not re-derived for the filer's
+  reporting currency. A currency-aware FX rule is future work,
+  not this PR.
 - **No consensus-estimates source exists in the programme.**
   Eight sources were checked (Yahoo earningsTrend, Zacks,
   Nasdaq.com, MarketBeat, TipRanks, FMP, Alpha Vantage, SEC

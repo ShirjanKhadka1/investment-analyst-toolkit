@@ -1,4 +1,4 @@
-# Dossier model card — Round 9, PR 9.3; real filer Round 10, PR 10.2
+# Dossier model card — Round 9, PR 9.3; real filer Round 10, PR 10.2; second real filer Round 11, PR 11.2
 
 Company dossier pipeline: one ticker in, one dossier out (EDGAR
 fundamentals, prices, peers, valuation, risks, monitoring
@@ -16,15 +16,18 @@ pipeline — the memo is code-generated from the evidence table.
 | Demo CSVs (`examples/research-demo-fundamentals.csv`, `examples/research-demo-peers.csv`) | Synthetic NEPSE-style company, NPR millions, FY 2081 | No prices, no DCF inputs, one sourceless value (NPL), one sourceless peer row — the partial-data path |
 | BNT runbook baseline (`examples/dossier/bnt-runbook-baseline.json`) | Bottlers Nepal worked example, counted by `toolkit.groundedness.extract_numbers` | The manual runbook's section coverage and unsourced-number count to beat |
 | Real AAPL recording (`examples/real-aapl-2026-11-27.json`) | Apple Inc., CIK 320193, as of 2026-11-27: companyfacts subset (exactly the tags the dossier reads), full submissions, 251 Yahoo closes to 2026-11-27, SIC peer discovery and per-peer P/E multiples | The first real filer (Round 10, PR 10.2): the eval re-runs from this recording, never the network |
+| Real ASML recording (`examples/real-asml-2026-11-27.json`) | ASML Holding N.V., CIK 937966, as of 2026-11-27: companyfacts subset (exactly the tags the dossier reads), full submissions, 250 Yahoo NASDAQ closes to 2026-11-27, SIC peer discovery and per-peer P/E multiples | The second real filer (Round 11, PR 11.2): a 20-F filer reporting in EUR, SIC 3559 — the eval re-runs from this recording, never the network |
+| SIC 3559 page recordings (`tests/fixtures/sic-3559-browse-edgar-page1.html`, `...-page2.html`) | The browse-edgar CGI table for SIC 3559, both pages (100 + 18 rows), recorded 2026-11-30 | The peer parser's fixture for the second filer: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 | SIC 3571 page recordings (`tests/fixtures/sic-3571-browse-edgar-page1.html`, `...-page2.html`) | The browse-edgar CGI table for SIC 3571, both pages (100 + 14 rows), recorded 2026-11-28 | The peer parser's fixture: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 
-## Per-fixture results (eval 2026-11-28, `scripts/evaluate_dossier.py`)
+## Per-fixture results (eval 2026-11-30, `scripts/evaluate_dossier.py`)
 
 | Fixture | Status | Reality Checker | Checker | Unsourced | Unparseable | Numbers | Sourced dossier vs rules | Sections | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | synthetic-edgar | complete | Pass | PASS | 0 | 0 | 58/58 | 23 vs 4 | 10/10 | **win** |
 | demo-csvs | complete | Pass | PASS | 0 | 0 | 22/22 | 9 vs 1 | 10/10 | **win** |
 | real-aapl | complete | Pass | PASS | 0 | 0 | 61/61 | 23 vs 4 | 10/10 | **win** |
+| real-asml | complete | Pass | PASS | 0 | 0 | 62/62 | 23 vs 4 | 10/10 | **win** |
 
 ## Real filer: Apple Inc. (AAPL), as of 2026-11-27
 
@@ -120,6 +123,100 @@ filing). OMCL's 780.51x is real (price 35.57 on EPS 0.0456)
 and is kept — the median is robust to it, and dropping a valid
 peer for having a high multiple would be cherry-picking.
 
+## Real filer: ASML Holding N.V. (ASML), as of 2026-11-27
+
+**Filer.** ASML Holding N.V. (ASML, Nasdaq), CIK 937966, SIC 3559
+Special Industry Machinery, NEC. Last close 1,325.82 USD on
+2026-11-27 (Yahoo, 250 bars from 2025-12-01). Next event watched:
+FY 2026 20-F filing, due 2027-04-30 (the 4-month 20-F deadline
+after the year ending 2026-12-31 — a derived due date, not a
+filed fact; ASML filed its FY2025 20-F early, on 2026-02-25).
+
+**Per-concept filed values.** All eleven concepts are filed,
+all from the FY 2025 20-F (period end 2025-12-31, filed
+2026-02-25, accession 0001628280-26-011378). No concept is
+UNKNOWN on this filer — sourced concepts 11/11, the same as
+AAPL's 11/11, so the thin-dossier outcome did not happen. Every
+money value is in EUR (the 20-F's reporting currency); the
+only non-EUR figure is the last close, in USD.
+
+| Concept | Value | Tag used |
+| --- | --- | --- |
+| revenue | 32,667,300,000 EUR | RevenueFromContractWithCustomerExcludingAssessedTax |
+| net_income | 9,609,400,000 EUR | NetIncomeLoss |
+| gross_profit | 17,258,000,000 EUR | GrossProfit |
+| operating_income | 11,301,400,000 EUR | OperatingIncomeLoss |
+| total_assets | 50,566,600,000 EUR | Assets |
+| total_liabilities | 30,954,400,000 EUR | Liabilities |
+| equity | 19,612,200,000 EUR | StockholdersEquity |
+| cash | 12,916,000,000 EUR | CashAndCashEquivalentsAtCarryingValue |
+| operating_cash_flow | 12,658,500,000 EUR | NetCashProvidedByUsedInOperatingActivities |
+| capex | 1,573,600,000 EUR | PaymentsToAcquirePropertyPlantAndEquipment |
+| shares_outstanding | 385,417,665 | CommonStockSharesOutstanding |
+
+Derived: net margin 29.42%; free cash flow 11,084,900,000 EUR
+(operating cash flow minus capex); EPS 24.93 EUR; net debt
+18,038,400,000 EUR; liabilities 61.22% of assets. Forensic: no
+cash-vs-profit flag (operating cash flow covers net income).
+
+**The IFRS finding.** ASML files Form 20-F on IFRS, and the
+11.2 scope expected the concept map to need `ifrs-full`
+candidate tags. It does not: ASML's companyfacts record carries
+only the `dei` and `us-gaap` taxonomies — there is NO
+`ifrs-full` taxonomy in it. The SEC maps the IFRS 20-F's figures
+onto `us-gaap` tags (units EUR), so the existing us-gaap concept
+map reads all eleven concepts with no tag added. No new concept
+was added in this PR and no value was converted or re-based: EUR
+values stay EUR. The `annual_value_as_of` 10-K preference falls
+back to the most recent entry of any form when no 10-K exists,
+so the 20-F is read without a special case — the same fallback
+that already existed for AAPL's tag variants.
+
+**Currency in the memo.** The dossier now records the XBRL unit
+of every filed value (`edgar.annual_value_as_of` returns it) and
+states the currency on every money figure in the memo
+("32,667,300,000 EUR"). The price close carries its own
+currency (USD for the Nasdaq close). Because the DCF per-share
+value is in EUR and the last close in USD, the memo says the
+two are not directly comparable and drops the "close below the
+DCF value" trigger — it never compares them as if they were one
+currency. With both currencies equal (AAPL: USD/USD) or either
+unknown (the synthetic fixtures) the old comparison stands.
+
+**SIC peer lookup.** `edgar.get_sic_peers` pages the
+browse-edgar CGI for SIC 3559 (118 rows in 2 pages) and maps CIK
+to ticker via the SEC bulk `company_tickers_exchange.json`. 103
+of the 118 rows have no current ticker and are not peers. 14
+rows map to a ticker; excluding ASML itself, 14 peers: ACMR,
+ASYS, ACLS, AZTA, CRCT, CVV, ERII, NANO, GLGI, LRCX, SOTK, TRT,
+VECO, VELO. One CIK carries two tickers (Forge Nano: NANO +
+NANOW); the lookup picks the shortest ticker (the common stock),
+so the peer is NANO, and the full ticker list is recorded per
+peer.
+
+**Peer multiples (comps input).** Each discovered peer's P/E is
+its Yahoo last close on 2026-11-27 divided by its EPS (latest
+annual net income / shares outstanding filed by 2026-11-27).
+The multiples are dimensionless, so the EUR/USD split does not
+touch them; the comps implied price is in EUR because ASML's
+EPS is in EUR.
+
+| Peer | Price | EPS | P/E | Net income (filed) |
+| --- | --- | --- | --- | --- |
+| ACLS | 103.00 | 3.9144 | 26.31x | 120,238,000 (2026-02-26) |
+| CRCT | 8.98 | 0.3630 | 24.74x | 76,705,000 (2026-03-04) |
+| ERII | 6.95 | 0.4348 | 15.98x | 22,962,000 (2026-02-25) |
+| LRCX | 192.69 | 5.8064 | 33.19x | 7,265,396,000 (2026-08-07) |
+| SOTK | 4.39 | 0.0705 | 62.28x | 1,107,462 (2026-10-14) |
+| VECO | 38.20 | 0.5860 | 65.18x | 35,390,000 (2026-02-25) |
+
+Median P/E 29.75x (median of 6 peer values). Excluded, with
+reasons, never given a made-up multiple: ACMR (no
+CommonStockSharesOutstanding filed by as_of), ASYS (EPS
+−2.1126, no meaningful P/E), AZTA (EPS −3.9990), CVV (EPS
+−0.2285), NANO (EPS −1,005,599.04, no meaningful P/E), GLGI (EPS −0.3020), TRT (EPS −0.0033),
+VELO (EPS −2.9000).
+
 ## Valuation inputs, stated in full
 
 **Real AAPL (as of 2026-11-27).** DCF: free cash flows
@@ -135,6 +232,21 @@ implied price 256.89 (EPS 9.10 x peer-median multiple 28.23x,
 median of 4 peer pe_ratio values). Last close 358.54 — above
 both the DCF per-share value and the comps implied price; the
 dossier reports that, it does not recommend anything.
+
+**Real ASML (as of 2026-11-27).** DCF: free cash flows
+11,084,900,000 EUR flat for 5 years (the filed FY 2025 free cash
+flow, no growth assumed in the forecast period — an assumption,
+not a filing); discount rate 9.00%; terminal growth 2.50%;
+terminal-year free cash flow 11,362,022,500 EUR (filed FCF x 1.025).
+Enterprise value 156,724,626,590.33 EUR; per-share value 359.83 EUR
+(equity value 138,686,226,590.33 EUR less net debt 18,038,400,000 EUR,
+divided by 385,417,665 shares). Downside case (terminal
+growth 0.00%): enterprise value 123,165,555,555.56 EUR. Comps: P/E
+implied price 741.67 EUR (EPS 24.93 EUR x peer-median multiple
+29.75x, median of 6 peer pe_ratio values). Last close 1,325.82 USD —
+in a different currency from the DCF and comps values, so the
+dossier reports the figures side by side and states they are not
+directly comparable; it does not recommend anything.
 
 **Synthetic EDGAR (DEMO, NYSE, as of 2026-03-31).** DCF:
 free cash flows 110,000,000; 115,000,000; 120,000,000; 125,000,000;
@@ -157,8 +269,9 @@ last close. NPL is UNKNOWN (no source in the fixture).
 
 - **Rules-mode team** (`run_global_rules_team` over the same
   inputs): dossier sourced counts 23 vs 4 (EDGAR), 9 vs 1
-  (demo CSVs) and 23 vs 4 (real AAPL) — strictly more sourced
-  content on all three runs, with 0 unsourced numbers either way.
+  (demo CSVs), 23 vs 4 (real AAPL) and 23 vs 4 (real ASML) —
+  strictly more sourced content on all four runs, with 0
+  unsourced numbers either way.
 - **BNT runbook baseline**: the worked example carries 202 numeric
   claims with no event log to trace against (170 further tokens
   unparseable under the checker grammar — the note predates the
@@ -172,27 +285,34 @@ last close. NPL is UNKNOWN (no source in the fixture).
 
 ## Verdict per fixture
 
-All three runs: **win** under the pre-registered rule (0 unsourced
+All four runs: **win** under the pre-registered rule (0 unsourced
 numbers, Reality Checker Pass, all protocol tests passing,
 strictly more sourced content than the rules-mode baseline). The
-real-filer win is for AAPL as of 2026-11-27 only (Round 10
-protocol §10.2): a single real filer is a first proof, not a
-general claim. No fixture is "no edge".
+real-filer wins are for AAPL and ASML as of 2026-11-27 only
+(Round 10 protocol §10.2, Round 11 protocol §11.2): two real
+filers are a second proof, not a general claim. No fixture is
+"no edge".
 
 ## Known gaps
 
-- **One real filer only.** The win is on two synthetic fixtures
-  plus one real filer (AAPL as of 2026-11-27). No other real
-  filer's dossier has been built or validated; a filer with
-  restatements, non-USD units, a missing concept the map does
-  not cover, or a SIC whose peers are mostly unlisted has not
-  been tried.
+- **Two real filers only.** The win is on two synthetic fixtures
+  plus two real filers (AAPL and ASML as of 2026-11-27). No other
+  real filer's dossier has been built or validated; a filer with
+  restatements, a SIC whose peers are mostly unlisted, a filer
+  whose facts carry an `ifrs-full` taxonomy (ASML's does not —
+  the SEC maps its 20-F onto `us-gaap` tags), or a filer
+  reporting in a currency the Yahoo price model does not match
+  has not been tried. The currency split is handled only by
+  labelling: the dossier performs no currency conversion, so a
+  EUR DCF per-share value and a USD close can never be compared
+  inside it.
 - **Peer sources.** The peer set is discovered from EDGAR's SIC
   search, but the comps multiple still needs a per-peer price
   and filing: 4 of the 8 discovered peers produced a P/E and 4
-  were excluded with reasons. A SIC whose ticker-mapped peers
-  are all loss-making or unpriced yields no comps at all, and
-  the dossier then says so.
+  were excluded with reasons on AAPL; 6 of the 14 produced a P/E
+  and 8 were excluded with reasons on ASML. A SIC whose
+  ticker-mapped peers are all loss-making or unpriced yields no
+  comps at all, and the dossier then says so.
 - **Value-matching, not truth.** The groundedness checker verifies
   a number appears in the run's tool outputs, not that the tool
   output was right, the label is right, or the reasoning is sound

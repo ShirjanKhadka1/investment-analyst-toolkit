@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-11-27",
+  "cik": 937966,
+  "company_name": "ASML HOLDING NV",
+  "derived_from": "examples/real-asml-2026-11-27.json (11.2 EDGAR submissions recording, fetched by scripts/fetch_real_asml_dossier.py; the submissions index for dates <= as_of is append-only, so this recording holds the identical in-window set a live re-fetch would)",
+  "forms": [
+    "8-K",
+    "6-K"
+  ],
+  "freshness_days": 30,
+  "headlines": [],
+  "source": "EDGAR submissions (data.sec.gov)",
+  "ticker": "ASML"
+}

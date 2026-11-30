@@ -1,23 +1,34 @@
-"""Evaluate the personas team run on the real AAPL fixture.
+"""Evaluate the personas team run on the real AAPL fixture and the
+real ASML fixture.
 
-Round 11, PR 11.1 (was Round 10, PR 10.3). Runs the five global
-personas against the committed AAPL recording (10.2) plus the
-market-context recording (10.3) plus the headline recording
-(11.1), scores each persona section, reduces each section to a
-stance by the fixed rules in ``docs/round-10-protocol.md``
-section 10.3 and the Round 11.1 prior-year fallback, and
-measures cross-persona agreement. Prints everything in full —
-no summary-only reporting — and writes
-``docs/personas-team-eval-results.json``.
+Round 11, PR 11.1 (was Round 10, PR 10.3) for AAPL; PR 11.2
+adds ASML. Runs the five global personas against the committed
+AAPL recording (10.2) plus the market-context recording (10.3)
+plus the headline recording (11.1), and against the committed
+ASML recording (11.2) plus the same market-context recording
+plus the ASML headline recording (11.2), scores each persona
+section, reduces each section to a stance by the fixed rules in
+``docs/round-10-protocol.md`` section 10.3 and the Round 11.1
+prior-year fallback, and measures cross-persona agreement.
+Prints everything in full — no summary-only reporting — and
+writes ``docs/personas-team-eval-results.json``.
 
-Exit 0 on WIN. The 11.1 win rule (pre-registered): the team run
-carries >= 1 sourced in-window headline with a labelled
-LOW-CONFIDENCE sentiment, AND the earnings persona produces a
-consensus stance or a PRIOR-YEAR stance, AND the agreement rate
-is computed, AND the estimates-source research doc
-(``docs/earnings-estimates-sources.md``) is published. A half
-that fails is "no edge" for that half, published with its exact
-reason — never claimed on its strength.
+Exit 0 on WIN. The 11.1 win rule (pre-registered): the AAPL
+team run carries >= 1 sourced in-window headline with a
+labelled LOW-CONFIDENCE sentiment, AND the earnings persona
+produces a consensus stance or a PRIOR-YEAR stance, AND the
+agreement rate is computed, AND the estimates-source research
+doc (``docs/earnings-estimates-sources.md``) is published. A
+half that fails is "no edge" for that half, published with its
+exact reason — never claimed on its strength. The 11.2 win
+rule for ASML: the team RUNS on the second filer and is
+MEASURED — the agreement rate is computed (>= 2 non-UNKNOWN
+stances). The ASML headline and earnings halves are reported
+as findings, not thresholded: ASML's most recent 6-K is 44
+days before as_of (no in-window headline) and it files no
+quarterly XBRL (no earnings event), so those two halves are
+expected to read NO HEADLINES / UNKNOWN on this filer — that
+is the finding, published with its exact reason.
 
 Usage:
   python3 scripts/evaluate_personas_team.py [--date YYYY-MM-DD]
@@ -37,11 +48,64 @@ from toolkit import personas_team
 
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
+ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
 MARKET_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
 HEADLINES_FIXTURE = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
+HEADLINES_ASML_FIXTURE = ROOT / "examples" / "headlines-asml-2026-11-27.json"
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
+
+
+def _print_run(result):
+    """Print one team run in full (scores, stances, agreement)."""
+    scores = result["scores"]
+    stances = result["stances"]
+    agreement = result["agreement"]
+    sentiment = result["sentiment"]
+    print(f"  {result['filer']} (SIC {result['sic']} "
+          f"{result['sic_description']}), as_of {result['as_of']}, "
+          f"last close ${result['last_close']:.2f}")
+    for key in personas_team.PERSONA_KEYS:
+        score = scores[key]
+        stance = stances[key]
+        basis = stance.get("basis")
+        basis_text = f" basis={basis}" if basis else ""
+        print(f"  [{key}] score={score['score']} "
+              f"stance={stance['stance']}{basis_text}")
+        print(f"    score: {score['reason']}")
+        if score["sourced_values"]:
+            print(f"    sourced: {', '.join(score['sourced_values'])}")
+        print(f"    stance: {stance['reason']}")
+    if agreement["rate"] is None:
+        print(f"  [agreement] rate=UNKNOWN — {agreement['reason']}")
+    else:
+        print(f"  [agreement] rate={agreement['rate']:.4f} "
+              f"({agreement['matching_pairs']}/"
+              f"{agreement['n_pairs']} pairs, "
+              f"chance baseline "
+              f"{agreement['chance_baseline']:.4f})")
+        for pair in agreement["pairs"]:
+            mark = "MATCH" if pair["match"] else "     "
+            print(f"    {mark} {pair['a']} ({pair['stance_a']}) vs "
+                  f"{pair['b']} ({pair['stance_b']})")
+    tech = result["technical"]
+    print(f"  [technical] momentum_20d={tech['momentum_20d_pct']:.2f}% "
+          f"price_vs_mean_20d={tech['price_vs_mean_20d_pct']:.2f}% "
+          f"rsi_14={tech['rsi_14']:.2f} "
+          f"vol_daily={tech['volatility_daily_pct']:.2f}% "
+          f"n_bars={tech['n_bars']} (not a persona stance)")
+    print(f"  [sentiment] label={sentiment['label']} "
+          f"score={sentiment['score']} "
+          f"positive={sentiment['positive']} "
+          f"negative={sentiment['negative']} "
+          f"total_counted={sentiment['total_counted']} "
+          f"headlines={sentiment['headline_count']} "
+          f"sources={', '.join(sentiment['sources']) or 'none'}")
+    for item in sentiment["items"]:
+        print(f"    {item['date']} [{item['stance']}] "
+              f"pos={item['pos_hits']} neg={item['neg_hits']} "
+              f"{item['text']} ({item['source']})")
 
 
 def main(argv=None):
@@ -103,10 +167,65 @@ def main(argv=None):
         "headline": "win" if headline_win else "no edge",
         "earnings": "win" if earnings_win else "no edge",
     }
+
+    # --- Round 11.2: the same team on the second filer (ASML) ---
+    asml = json.loads(ASML_FIXTURE.read_text(encoding="utf-8"))
+    headlines_asml = json.loads(
+        HEADLINES_ASML_FIXTURE.read_text(encoding="utf-8"))
+    asml_result = personas_team.run_personas_team(
+        asml, market, headlines_asml, lexicon,
+        run_id=personas_team.RUN_ID_ASML, symbol="ASML",
+        prior_as_of=personas_team.PRIOR_AS_OF_ASML,
+        quarter_end=None)
+    asml_scores = asml_result["scores"]
+    asml_stances = asml_result["stances"]
+    asml_agreement = asml_result["agreement"]
+    asml_sentiment = asml_result["sentiment"]
+    asml_n_sourced = sum(1 for s in asml_scores.values()
+                         if s["score"] == "sourced")
+    # 11.2 win rule: the team runs on the second filer and is
+    # measured (agreement computed). The headline and earnings
+    # halves are findings, not thresholds: ASML's most recent
+    # 6-K (2026-10-14) is 44 days before as_of, outside the
+    # 30-day window, and it files no quarterly XBRL, so no
+    # earnings event is derivable — both halves are expected to
+    # read NO HEADLINES / UNKNOWN on this filer.
+    asml_win = asml_agreement["rate"] is not None
+    asml_headline_reason = (
+        f"{asml_sentiment['headline_count']} in-window headline(s), "
+        f"sentiment {asml_sentiment['label']} — most recent 6-K "
+        "2026-10-14 is 44 days before as_of, outside the 30-day "
+        "window")
+    asml_earnings_reason = (
+        "earnings persona stays UNKNOWN on ASML: the filer files "
+        "no 10-Q and no XBRL in its 6-K filings, so no quarterly "
+        "earnings event is derivable from the companyfacts record")
+    asml_summary = {
+        "verdict": "win" if asml_win else "no edge",
+        "headline_reason": asml_headline_reason,
+        "earnings_reason": asml_earnings_reason,
+        "n_sourced": asml_n_sourced,
+        "run_id": asml_result["run_id"],
+        "symbol": asml_result["symbol"],
+        "market": asml_result["market"],
+        "as_of": asml_result["as_of"],
+        "filer": asml_result["filer"],
+        "sic": asml_result["sic"],
+        "sic_description": asml_result["sic_description"],
+        "last_close": asml_result["last_close"],
+        "scores": asml_scores,
+        "stances": asml_stances,
+        "agreement": asml_agreement,
+        "technical": asml_result["technical"],
+        "sentiment": asml_sentiment,
+        "provenance": asml_result["provenance"],
+    }
+    overall_win = win and asml_win
     summary = {
         "date": run_date,
-        "verdict": "win" if win else "no edge",
+        "verdict": "win" if overall_win else "no edge",
         "verdicts": verdicts,
+        "asml_verdict": "win" if asml_win else "no edge",
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -124,64 +243,30 @@ def main(argv=None):
         "technical": result["technical"],
         "sentiment": result["sentiment"],
         "provenance": result["provenance"],
+        "asml": asml_summary,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
     print(f"Round 10.3 personas team eval — {run_date}")
-    print(f"  {result['filer']} (SIC {result['sic']} "
-          f"{result['sic_description']}), as_of {result['as_of']}, "
-          f"last close ${result['last_close']:.2f}")
-    for key in personas_team.PERSONA_KEYS:
-        score = scores[key]
-        stance = stances[key]
-        basis = stance.get("basis")
-        basis_text = f" basis={basis}" if basis else ""
-        print(f"  [{key}] score={score['score']} "
-              f"stance={stance['stance']}{basis_text}")
-        print(f"    score: {score['reason']}")
-        if score["sourced_values"]:
-            print(f"    sourced: {', '.join(score['sourced_values'])}")
-        print(f"    stance: {stance['reason']}")
-    if agreement["rate"] is None:
-        print(f"  [agreement] rate=UNKNOWN — {agreement['reason']}")
-    else:
-        print(f"  [agreement] rate={agreement['rate']:.4f} "
-              f"({agreement['matching_pairs']}/"
-              f"{agreement['n_pairs']} pairs, "
-              f"chance baseline "
-              f"{agreement['chance_baseline']:.4f})")
-        for pair in agreement["pairs"]:
-            mark = "MATCH" if pair["match"] else "     "
-            print(f"    {mark} {pair['a']} ({pair['stance_a']}) vs "
-                  f"{pair['b']} ({pair['stance_b']})")
-    tech = result["technical"]
-    print(f"  [technical] momentum_20d={tech['momentum_20d_pct']:.2f}% "
-          f"price_vs_mean_20d={tech['price_vs_mean_20d_pct']:.2f}% "
-          f"rsi_14={tech['rsi_14']:.2f} "
-          f"vol_daily={tech['volatility_daily_pct']:.2f}% "
-          f"n_bars={tech['n_bars']} (not a persona stance)")
-    print(f"  [sentiment] label={sentiment['label']} "
-          f"score={sentiment['score']} "
-          f"positive={sentiment['positive']} "
-          f"negative={sentiment['negative']} "
-          f"total_counted={sentiment['total_counted']} "
-          f"headlines={sentiment['headline_count']} "
-          f"sources={', '.join(sentiment['sources']) or 'none'}")
-    for item in sentiment["items"]:
-        print(f"    {item['date']} [{item['stance']}] "
-              f"pos={item['pos_hits']} neg={item['neg_hits']} "
-              f"{item['text']} ({item['source']})")
+    _print_run(result)
     print(f"  [headline half] {verdicts['headline']}: {headline_reason}")
     print(f"  [earnings half] {verdicts['earnings']}: {earnings_reason}")
     print(f"  [estimates doc] "
           f"{'published' if doc_published else 'MISSING'}: "
           f"{ESTIMATES_DOC.name}")
-    print(f"\nVERDICT: {'WIN' if win else 'NO EDGE'} "
-          f"({n_sourced}/5 personas sourced)")
+    print(f"\nRound 11.2 personas team eval — ASML — {run_date}")
+    _print_run(asml_result)
+    print(f"  [headline finding] {asml_headline_reason}")
+    print(f"  [earnings finding] {asml_earnings_reason}")
+    print(f"  [ASML] {'WIN' if asml_win else 'NO EDGE'} "
+          f"({asml_n_sourced}/5 personas sourced)")
+    print(f"\nVERDICT: {'WIN' if overall_win else 'NO EDGE'} "
+          f"({n_sourced}/5 personas sourced on AAPL, "
+          f"{asml_n_sourced}/5 on ASML)")
     print(f"wrote {output}")
-    return 0 if win else 1
+    return 0 if overall_win else 1
 
 
 if __name__ == "__main__":

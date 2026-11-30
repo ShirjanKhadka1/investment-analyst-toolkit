@@ -80,6 +80,204 @@
     "reason": "4 of 10 persona pairs agree"
   },
   "as_of": "2026-11-27",
+  "asml": {
+    "agreement": {
+      "chance_baseline": 0.3333333333333333,
+      "matching_pairs": 2,
+      "n_pairs": 6,
+      "n_personas": 4,
+      "pairs": [
+        {
+          "a": "crypto",
+          "b": "etf_index",
+          "match": false,
+          "stance_a": "cautious",
+          "stance_b": "constructive"
+        },
+        {
+          "a": "crypto",
+          "b": "fx_macro",
+          "match": true,
+          "stance_a": "cautious",
+          "stance_b": "cautious"
+        },
+        {
+          "a": "crypto",
+          "b": "us_large_cap_fundamentals",
+          "match": false,
+          "stance_a": "cautious",
+          "stance_b": "constructive"
+        },
+        {
+          "a": "etf_index",
+          "b": "fx_macro",
+          "match": false,
+          "stance_a": "constructive",
+          "stance_b": "cautious"
+        },
+        {
+          "a": "etf_index",
+          "b": "us_large_cap_fundamentals",
+          "match": true,
+          "stance_a": "constructive",
+          "stance_b": "constructive"
+        },
+        {
+          "a": "fx_macro",
+          "b": "us_large_cap_fundamentals",
+          "match": false,
+          "stance_a": "cautious",
+          "stance_b": "constructive"
+        }
+      ],
+      "rate": 0.3333333333333333,
+      "reason": "2 of 6 persona pairs agree"
+    },
+    "as_of": "2026-11-27",
+    "earnings_reason": "earnings persona stays UNKNOWN on ASML: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record",
+    "filer": "ASML HOLDING NV",
+    "headline_reason": "0 in-window headline(s), sentiment NO HEADLINES \u2014 most recent 6-K 2026-10-14 is 44 days before as_of, outside the 30-day window",
+    "last_close": 1325.8199462890625,
+    "market": "us",
+    "n_sourced": 4,
+    "provenance": {
+      "as_of": "2026-11-27",
+      "btc_window": {
+        "base_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "n_bars": 365
+      },
+      "eurusd_window": {
+        "base_date": "2025-11-27",
+        "last_date": "2026-11-27",
+        "n_bars": 260
+      },
+      "headline_count": 0,
+      "headline_sources": [],
+      "spy_window": {
+        "base_date": "2025-11-28",
+        "last_date": "2026-11-27",
+        "n_bars": 251
+      }
+    },
+    "run_id": "personas-team-asml-2026-11-27",
+    "scores": {
+      "crypto": {
+        "persona": "crypto",
+        "reason": "6 concrete value(s) traced to an input",
+        "score": "sourced",
+        "sourced_values": [
+          "all_time_high_usd",
+          "drawdown_from_ath_pct",
+          "mean_200d_usd",
+          "price_usd",
+          "price_vs_mean_200d_pct",
+          "realised_vol_30d_daily_pct"
+        ]
+      },
+      "earnings": {
+        "persona": "earnings",
+        "reason": "no concrete value traced to an input",
+        "score": "UNKNOWN",
+        "sourced_values": []
+      },
+      "etf_index": {
+        "persona": "etf_index",
+        "reason": "1 concrete value(s) traced to an input",
+        "score": "sourced",
+        "sourced_values": [
+          "index_return_1y_pct"
+        ]
+      },
+      "fx_macro": {
+        "persona": "fx_macro",
+        "reason": "1 concrete value(s) traced to an input",
+        "score": "sourced",
+        "sourced_values": [
+          "pair_change_1y_pct"
+        ]
+      },
+      "us_large_cap_fundamentals": {
+        "persona": "us_large_cap_fundamentals",
+        "reason": "4 concrete value(s) traced to an input",
+        "score": "sourced",
+        "sourced_values": [
+          "debt_to_equity",
+          "free_cash_flow_margin_pct",
+          "net_margin_pct",
+          "revenue_growth_pct"
+        ]
+      }
+    },
+    "sentiment": {
+      "headline_count": 0,
+      "items": [],
+      "label": "NO HEADLINES",
+      "negative": 0,
+      "note": "lexicon keyword count only - not evidence about fundamentals and not a signal; LOW-CONFIDENCE in every output that carries it",
+      "positive": 0,
+      "score": null,
+      "sources": [],
+      "total_counted": 0
+    },
+    "sic": "3559",
+    "sic_description": "Special Industry Machinery, NEC",
+    "stances": {
+      "crypto": {
+        "detail": {
+          "price_vs_mean_200d_pct": -16.63334180579539
+        },
+        "persona": "crypto",
+        "reason": "BTC price vs 200-day mean -16.63334180579539% \u2014 above the mean is a risk-on read, below it risk-off, at it neutral",
+        "stance": "cautious"
+      },
+      "earnings": {
+        "persona": "earnings",
+        "reason": "no earnings event",
+        "stance": "UNKNOWN"
+      },
+      "etf_index": {
+        "detail": {
+          "index_return_1y_pct": 6.574575529742699
+        },
+        "persona": "etf_index",
+        "reason": "SPY 1y return 6.574575529742699% \u2014 rising is constructive, falling cautious, flat neutral",
+        "stance": "constructive"
+      },
+      "fx_macro": {
+        "detail": {
+          "pair_change_1y_pct": -5.430112056618086
+        },
+        "persona": "fx_macro",
+        "reason": "EUR/USD 1y change -5.430112056618086% \u2014 the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to ASML (see the model card)",
+        "stance": "cautious"
+      },
+      "us_large_cap_fundamentals": {
+        "detail": {
+          "healthy": [
+            "debt_to_equity",
+            "free_cash_flow_margin_pct",
+            "net_margin_pct",
+            "revenue_growth_pct"
+          ],
+          "weak": []
+        },
+        "persona": "us_large_cap_fundamentals",
+        "reason": "4 healthy vs 0 flagged of the sourced checks",
+        "stance": "constructive"
+      }
+    },
+    "symbol": "ASML",
+    "technical": {
+      "momentum_20d_pct": -20.879633292232857,
+      "n_bars": 250,
+      "price_vs_mean_20d_pct": -7.369560746813675,
+      "rsi_14": 44.60313247381191,
+      "volatility_daily_pct": 3.150967432842576
+    },
+    "verdict": "win"
+  },
+  "asml_verdict": "win",
   "date": "2026-11-30",
   "earnings_reason": "stance constructive (PRIOR-YEAR)",
   "estimates_doc_published": true,

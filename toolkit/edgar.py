@@ -253,20 +253,25 @@ def latest_annual_value(facts, taxonomy, tag):
     ``facts`` is the dict from fetch_company_facts. Prefers 10-K
     entries; falls back to the most recent entry of any form only if
     no 10-K exists for the concept. Returns {"value", "end", "form",
-    "filed", "accn", "fy"} — all from the filing itself, nothing
-    derived. Raises ValueError if the concept is absent.
+    "filed", "accn", "fy", "unit"} — all from the filing itself,
+    nothing derived. "unit" is the XBRL unit key the value was
+    read in ("EUR", "USD", "shares", ...): a foreign filer
+    reporting in EUR carries EUR here, so callers can state the
+    currency instead of assuming USD. Raises ValueError if the
+    concept is absent.
     """
     try:
         units = facts["facts"][taxonomy][tag]["units"]
     except (KeyError, TypeError) as exc:
         raise ValueError(
             f"concept {taxonomy}:{tag} not in company facts") from exc
-    entries = [e for vals in units.values() for e in vals]
+    entries = [(unit, e) for unit, vals in units.items() for e in vals]
     if not entries:
         raise ValueError(f"concept {taxonomy}:{tag} has no values")
-    annual = [e for e in entries if e.get("form") == "10-K"]
+    annual = [(u, e) for u, e in entries if e.get("form") == "10-K"]
     pool = annual or entries
-    best = max(pool, key=lambda e: (e.get("end", ""), e.get("filed", "")))
+    unit, best = max(pool, key=lambda ue: (ue[1].get("end", ""),
+                                           ue[1].get("filed", "")))
     return {
         "value": best["val"],
         "end": best.get("end"),
@@ -274,6 +279,7 @@ def latest_annual_value(facts, taxonomy, tag):
         "filed": best.get("filed"),
         "accn": best.get("accn"),
         "fy": best.get("fy"),
+        "unit": unit,
     }
 
 
@@ -291,7 +297,7 @@ def annual_value_as_of(facts, taxonomy, tag, as_of, prefer_10k=True):
     recent entry of any form filed by ``as_of`` wins — for
     point-in-time counts such as shares outstanding, where a
     10-Q is as current as a 10-K. Returns the same
-    {"value", "end", "form", "filed", "accn", "fy"} shape as
+    {"value", "end", "form", "filed", "accn", "fy", "unit"} shape as
     ``latest_annual_value``. Raises ValueError if the concept is
     absent or nothing was filed by ``as_of``.
     """
@@ -300,20 +306,21 @@ def annual_value_as_of(facts, taxonomy, tag, as_of, prefer_10k=True):
     except (KeyError, TypeError) as exc:
         raise ValueError(
             f"concept {taxonomy}:{tag} not in company facts") from exc
-    entries = [e for vals in units.values() for e in vals]
+    entries = [(unit, e) for unit, vals in units.items() for e in vals]
     if not entries:
         raise ValueError(f"concept {taxonomy}:{tag} has no values")
-    visible = [e for e in entries
+    visible = [(u, e) for u, e in entries
                if (e.get("filed") or "") <= str(as_of)]
     if not visible:
         raise ValueError(
             f"concept {taxonomy}:{tag} has no value filed by {as_of}")
     if prefer_10k:
-        annual = [e for e in visible if e.get("form") == "10-K"]
+        annual = [(u, e) for u, e in visible if e.get("form") == "10-K"]
         pool = annual or visible
     else:
         pool = visible
-    best = max(pool, key=lambda e: (e.get("end", ""), e.get("filed", "")))
+    unit, best = max(pool, key=lambda ue: (ue[1].get("end", ""),
+                                           ue[1].get("filed", "")))
     return {
         "value": best["val"],
         "end": best.get("end"),
@@ -321,6 +328,7 @@ def annual_value_as_of(facts, taxonomy, tag, as_of, prefer_10k=True):
         "filed": best.get("filed"),
         "accn": best.get("accn"),
         "fy": best.get("fy"),
+        "unit": unit,
     }
 
 

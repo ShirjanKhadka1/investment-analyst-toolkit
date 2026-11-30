@@ -55,6 +55,20 @@ PERSONA_KEYS = (
 CHANCE_BASELINE = 1.0 / 3.0
 
 RUN_ID = "personas-team-aapl-2026-11-27"
+RUN_ID_ASML = "personas-team-asml-2026-11-27"
+
+# AAPL's fixed derivation dates (Round 10, PR 10.3): the FY2026
+# year-end read before the FY2026 10-K was filed, and the Q3
+# quarter ends for the year-to-date subtraction. A filer with no
+# quarterly XBRL (ASML: no 10-Q, no XBRL in its 6-K filings)
+# passes quarter_end=None and gets no earnings events at all.
+PRIOR_AS_OF_AAPL = "2026-09-26"
+QUARTER_END_AAPL = "2026-06-27"
+PRIOR_QUARTER_END_AAPL = "2025-06-28"
+# ASML's prior-year revenue date: the FY2025 year-end, read
+# before the FY2025 20-F was filed (filed 2026-02-25), so the
+# latest annual filed by then is FY2024.
+PRIOR_AS_OF_ASML = "2025-12-31"
 
 
 # --- Input building -------------------------------------------------------
@@ -134,7 +148,7 @@ def _realised_vol_30d_daily_pct(closes):
     return math.sqrt(var) * 100.0
 
 
-def _fundamentals_metrics(facts, as_of):
+def _fundamentals_metrics(facts, as_of, prior_as_of=PRIOR_AS_OF_AAPL):
     """The six us_fundamentals_check metrics, from EDGAR facts.
 
     Only metrics derivable from the committed recording are
@@ -142,9 +156,10 @@ def _fundamentals_metrics(facts, as_of):
     need interest expense and income-tax expense, which the 10.2
     recording does not carry (it subsets to the dossier's concept
     map) — those two are omitted, so the check reports them
-    UNKNOWN. Revenue growth compares the FY2026 filing with the
-    FY2025 filing (read at the FY2026 year-end, before the FY2026
-    10-K was filed).
+    UNKNOWN. Revenue growth compares the latest annual filing
+    with the prior-year filing (read at ``prior_as_of`` — the
+    year-end before the latest annual filing was filed, so the
+    prior year is what is read, not the latest year twice).
     """
     concepts = dossier_mod.DOSSIER_EDGAR_CONCEPTS
     revenue = _annual_value(facts, concepts["revenue"], as_of)
@@ -166,7 +181,7 @@ def _fundamentals_metrics(facts, as_of):
             fcf / revenue["value"] * 100.0 if revenue["value"] else None)
     if liabilities is not None and equity is not None and equity["value"]:
         metrics["debt_to_equity"] = liabilities["value"] / equity["value"]
-    prior_revenue = _annual_value(facts, concepts["revenue"], "2026-09-26")
+    prior_revenue = _annual_value(facts, concepts["revenue"], prior_as_of)
     if (revenue is not None and prior_revenue is not None
             and prior_revenue["value"]):
         metrics["revenue_growth_pct"] = (
@@ -208,7 +223,10 @@ def _quarter_values(facts, annual_as_of, ytd_quarter_end, as_of):
             "eps": round(q_income / shares["value"], 2)}
 
 
-def _earnings_events(facts, as_of):
+def _earnings_events(facts, as_of,
+                      quarter_end=QUARTER_END_AAPL,
+                      prior_as_of=PRIOR_AS_OF_AAPL,
+                      prior_quarter_end=PRIOR_QUARTER_END_AAPL):
     """The most recent earnings event, from the filer's filings.
 
     Q4 FY2026 is reported only inside the FY2026 10-K (annual
@@ -231,8 +249,16 @@ def _earnings_events(facts, as_of):
     from the companyfacts/submissions record this programme
     parses (the earnings press release is an 8-K exhibit, not
     parsed here).
+
+    A filer with no quarterly XBRL at all (ASML: no 10-Q, and
+    its 6-K filings carry no XBRL in the companyfacts record)
+    passes ``quarter_end=None`` and gets no events — the
+    earnings persona stays UNKNOWN on that filer, honestly,
+    instead of a quarter invented from annual totals.
     """
-    current = _quarter_values(facts, as_of, "2026-06-27", as_of)
+    if quarter_end is None:
+        return []
+    current = _quarter_values(facts, as_of, quarter_end, as_of)
     if current is None:
         return []
     revenue = _annual_value(
@@ -248,7 +274,7 @@ def _earnings_events(facts, as_of):
                       "9-month year-to-date (Q3 10-Q); EPS = Q4 net "
                       "income / shares outstanding (dossier convention)",
     }
-    prior = _quarter_values(facts, "2026-09-26", "2025-06-28", as_of)
+    prior = _quarter_values(facts, prior_as_of, prior_quarter_end, as_of)
     if prior is not None:
         event["prior_year_eps"] = prior["eps"]
         event["prior_year_revenue"] = prior["revenue"]
@@ -260,35 +286,44 @@ def _earnings_events(facts, as_of):
     return [event]
 
 
-def build_personas_team_inputs(aapl_fixture, market_fixture,
-                               headlines_fixture=None):
+def build_personas_team_inputs(filer_fixture, market_fixture,
+                               headlines_fixture=None,
+                               prior_as_of=PRIOR_AS_OF_AAPL,
+                               quarter_end=QUARTER_END_AAPL,
+                               prior_quarter_end=PRIOR_QUARTER_END_AAPL):
     """Inputs for run_global_rules_team, from the fixtures.
 
-    ``aapl_fixture`` is the 10.2 recording
-    (examples/real-aapl-2026-11-27.json); ``market_fixture`` is
-    the 10.3 recording
-    (examples/personas-team-inputs-2026-11-27.json); the optional
-    ``headlines_fixture`` is the 11.1 recording
-    (examples/headlines-aapl-2026-11-27.json). All share as_of
-    2026-11-27. Without a headlines fixture the team carries no
-    headlines, exactly as in 10.3.
+    ``filer_fixture`` is the real-filer recording
+    (``examples/real-aapl-2026-11-27.json`` for AAPL,
+    ``examples/real-asml-2026-11-27.json`` for ASML);
+    ``market_fixture`` is the 10.3 recording
+    (``examples/personas-team-inputs-2026-11-27.json`` — the
+    market-wide series SPY / EURUSD=X / BTC-USD, shared by both
+    filers since they share as_of 2026-11-27); the optional
+    ``headlines_fixture`` is the 11.1 recording for AAPL or the
+    11.2 recording for ASML. All share as_of 2026-11-27.
+    Without a headlines fixture the team carries no headlines,
+    exactly as in 10.3. ``prior_as_of`` is the year-end the
+    prior-year revenue is read at (AAPL: the FY2026 year-end;
+    ASML: the FY2025 year-end); ``quarter_end=None`` means the
+    filer has no quarterly XBRL and gets no earnings events.
     """
-    as_of = aapl_fixture["as_of"]
+    as_of = filer_fixture["as_of"]
     if market_fixture["as_of"] != as_of:
         raise ValueError(
             "market fixture as_of "
-            f"{market_fixture['as_of']} != AAPL as_of {as_of}")
+            f"{market_fixture['as_of']} != filer as_of {as_of}")
     headline_rows = []
     if headlines_fixture is not None:
         if headlines_fixture["as_of"] != as_of:
             raise ValueError(
                 "headlines fixture as_of "
-                f"{headlines_fixture['as_of']} != AAPL as_of {as_of}")
+                f"{headlines_fixture['as_of']} != filer as_of {as_of}")
         headline_rows = headlines_mod.in_window(
             headlines_fixture.get("headlines") or [], as_of)
-    facts = aapl_fixture["edgar_facts"]
+    facts = filer_fixture["edgar_facts"]
     closes = [float(close) for _date, close
-              in aapl_fixture["prices"]["pairs"]]
+              in filer_fixture["prices"]["pairs"]]
 
     spy = market_fixture["series"]["SPY"]["pairs"]
     spy_return, spy_base, _spy_last = _window_return(spy)
@@ -309,12 +344,16 @@ def build_personas_team_inputs(aapl_fixture, market_fixture,
 
     return {
         "closes": closes,
-        "fundamentals_metrics": _fundamentals_metrics(facts, as_of),
+        "fundamentals_metrics": _fundamentals_metrics(
+            facts, as_of, prior_as_of=prior_as_of),
         "etf_metrics": {"index_return_1y_pct": spy_return},
         "fx_inputs": {"base_currency": "EUR", "quote_currency": "USD",
                       "pair_change_1y_pct": fx_change},
         "crypto_metrics": crypto,
-        "earnings_events": _earnings_events(facts, as_of),
+        "earnings_events": _earnings_events(
+            facts, as_of, quarter_end=quarter_end,
+            prior_as_of=prior_as_of,
+            prior_quarter_end=prior_quarter_end),
         "headlines": headline_rows,
         "_provenance": {
             "as_of": as_of,
@@ -416,8 +455,18 @@ def _stance_from_sign(value):
     return "neutral"
 
 
-def stance_for_persona(persona_key, section):
-    """Reduce one persona section to a stance, by the fixed rule."""
+def stance_for_persona(persona_key, section, symbol="AAPL"):
+    """Reduce one persona section to a stance, by the fixed rule.
+
+    The rules are the 10.3 rules, applied unchanged to every
+    filer. ``symbol`` only changes the explanatory reason text:
+    the FX rule was calibrated for a USD-reporting filer (a
+    rising EUR/USD is a weakening dollar, constructive for
+    AAPL's overseas earnings), and for any other filer the
+    reason says so instead of naming the wrong company — the
+    stance itself is the same sign rule either way (see the
+    model card for the calibration limit this creates on ASML).
+    """
     if persona_key == "us_large_cap_fundamentals":
         sourced = _sourced_metric_rows(section)
         if not sourced:
@@ -448,14 +497,24 @@ def stance_for_persona(persona_key, section):
                 "detail": {"index_return_1y_pct": value}}
     if persona_key == "fx_macro":
         value = _metric_value(section, "pair_change_1y_pct", key="rows")
+        if symbol == "AAPL":
+            reason = ("EUR/USD 1y change "
+                      f"{value if value is not None else 'UNKNOWN'}% — "
+                      "a rising EUR/USD is a weakening dollar, "
+                      "constructive for AAPL's overseas earnings; "
+                      "a falling EUR/USD is a strengthening dollar, "
+                      "cautious")
+        else:
+            reason = ("EUR/USD 1y change "
+                      f"{value if value is not None else 'UNKNOWN'}% — "
+                      "the fixed rule reads a rising EUR/USD as "
+                      "constructive and a falling one as cautious; "
+                      "the rule was calibrated for a USD-reporting "
+                      f"filer (AAPL) and is applied unchanged to "
+                      f"{symbol} (see the model card)")
         return {"persona": persona_key,
                 "stance": _stance_from_sign(value),
-                "reason": ("EUR/USD 1y change "
-                           f"{value if value is not None else 'UNKNOWN'}% — "
-                           "a rising EUR/USD is a weakening dollar, "
-                           "constructive for AAPL's overseas earnings; "
-                           "a falling EUR/USD is a strengthening dollar, "
-                           "cautious"),
+                "reason": reason,
                 "detail": {"pair_change_1y_pct": value}}
     if persona_key == "crypto":
         computed = section.get("computed") or {}
@@ -577,10 +636,13 @@ _SECTION_KEY = {
 }
 
 
-def run_personas_team(aapl_fixture, market_fixture,
+def run_personas_team(filer_fixture, market_fixture,
                       headlines_fixture=None, lexicon=None,
-                      run_id=RUN_ID):
-    """Run the five personas on the AAPL fixture and score them.
+                      run_id=RUN_ID, symbol="AAPL",
+                      prior_as_of=PRIOR_AS_OF_AAPL,
+                      quarter_end=QUARTER_END_AAPL,
+                      prior_quarter_end=PRIOR_QUARTER_END_AAPL):
+    """Run the five personas on a real-filer fixture and score them.
 
     Returns a deterministic result dict (fixed run id, fixed
     as_of clock — no wall-clock time anywhere, so the same
@@ -588,23 +650,30 @@ def run_personas_team(aapl_fixture, market_fixture,
     section crashes; a section a persona cannot evaluate is
     UNKNOWN with a reason, never a filled-in value.
 
-    ``headlines_fixture`` is the 11.1 headline recording; the
-    sentiment is the lexicon score over its in-window headlines,
-    labelled LOW-CONFIDENCE (``toolkit.headlines``), never a
-    validated signal and never part of the agreement rate.
-    ``lexicon`` defaults to the committed lexicon fixture.
+    ``headlines_fixture`` is the 11.1 headline recording (AAPL)
+    or the 11.2 recording (ASML); the sentiment is the lexicon
+    score over its in-window headlines, labelled LOW-CONFIDENCE
+    (``toolkit.headlines``), never a validated signal and never
+    part of the agreement rate. ``lexicon`` defaults to the
+    committed lexicon fixture. ``symbol`` is the filer's ticker
+    (``"AAPL"`` by default; ``"ASML"`` with
+    ``run_id=RUN_ID_ASML``, ``prior_as_of=PRIOR_AS_OF_ASML``
+    and ``quarter_end=None`` for the second filer — ASML files
+    no quarterly XBRL, so it gets no earnings events).
     """
     inputs = build_personas_team_inputs(
-        aapl_fixture, market_fixture, headlines_fixture)
+        filer_fixture, market_fixture, headlines_fixture,
+        prior_as_of=prior_as_of, quarter_end=quarter_end,
+        prior_quarter_end=prior_quarter_end)
     provenance = inputs.pop("_provenance")
     sections = rules_mode.run_global_rules_team(
-        "AAPL", "us", inputs)
+        symbol, "us", inputs)
     scores = {}
     stances = {}
     for key in PERSONA_KEYS:
         section = sections[_SECTION_KEY[key]]
         scores[key] = score_persona_section(key, section)
-        stances[key] = stance_for_persona(key, section)
+        stances[key] = stance_for_persona(key, section, symbol=symbol)
     stance_values = {k: v["stance"] for k, v in stances.items()}
     agreement = agreement_rate(stance_values)
     technical = sections.get("technical") or {}
@@ -614,13 +683,13 @@ def run_personas_team(aapl_fixture, market_fixture,
         inputs["headlines"], lexicon)
     return {
         "run_id": run_id,
-        "symbol": "AAPL",
+        "symbol": symbol,
         "market": "us",
-        "as_of": aapl_fixture["as_of"],
-        "filer": aapl_fixture["company_name"],
-        "sic": aapl_fixture["sic"],
-        "sic_description": aapl_fixture["sic_description"],
-        "last_close": aapl_fixture["prices"]["pairs"][-1][1],
+        "as_of": filer_fixture["as_of"],
+        "filer": filer_fixture["company_name"],
+        "sic": filer_fixture["sic"],
+        "sic_description": filer_fixture["sic_description"],
+        "last_close": filer_fixture["prices"]["pairs"][-1][1],
         "scores": scores,
         "stances": stances,
         "agreement": agreement,
