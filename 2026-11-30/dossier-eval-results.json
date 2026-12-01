@@ -1,0 +1,614 @@
+{
+  "bnt_unsourced_advantage": "dossier 0 unsourced numbers on every fixture vs 202 numeric claims in the BNT note with no event log to trace against",
+  "date": "2026-12-01",
+  "fixtures": [
+    {
+      "as_of": "2026-03-31",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "dossier_sourced_count": 23,
+      "fixes": [],
+      "fixture": "synthetic-edgar",
+      "numbers_checked": 58,
+      "numbers_grounded": 58,
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "status": "complete",
+      "ticker": "DEMO",
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 20.86,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 1.94,
+            "multiple": 10.75,
+            "multiple_source": "median of 2 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 1795776221.54,
+        "dcf_per_share": 29.52,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-03-31",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "dossier_sourced_count": 9,
+      "fixes": [],
+      "fixture": "demo-csvs",
+      "numbers_checked": 22,
+      "numbers_grounded": 22,
+      "reality_checker": "Pass",
+      "rules_sourced_count": 1,
+      "sections_covered_count": 10,
+      "status": "complete",
+      "ticker": "DEMO",
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 336.0,
+            "method": "P/B",
+            "metric": "book_value_per_share",
+            "metric_value": 240.0,
+            "multiple": 1.4,
+            "multiple_source": "median of 1 peer price_to_book value"
+          }
+        ],
+        "dcf_enterprise_value": null,
+        "dcf_per_share": null,
+        "not_built": [
+          "DCF not built: no free-cash-flow inputs supplied"
+        ]
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-11-30",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "DELL",
+        "OMCL",
+        "OSS",
+        "SMCI"
+      ],
+      "currency": "USD",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dossier_sourced_count": 23,
+      "fixes": [],
+      "fixture": "real-aapl",
+      "last_close": 354.0,
+      "last_close_date": "2026-11-30",
+      "numbers_checked": 61,
+      "numbers_grounded": 61,
+      "peer_exclusions": [
+        {
+          "cik": "0002133022",
+          "name": "Oura Inc.",
+          "reason": "no Yahoo price: All data sources failed or stale for OURA (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for OURA: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/OURA?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "OURA"
+        },
+        {
+          "cik": "0000944075",
+          "name": "SOCKET MOBILE, INC.",
+          "reason": "non-positive EPS -1.8025 (no meaningful P/E)",
+          "ticker": "SCKT"
+        },
+        {
+          "cik": "0002097163",
+          "name": "Xanadu Quantum Technologies Ltd",
+          "reason": "non-positive EPS -0.0691 (no meaningful P/E)",
+          "ticker": "XNDU"
+        },
+        {
+          "cik": "0001720446",
+          "name": "Zepp Health Corp",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "ZEPP"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0001571996",
+          "eps": 9.1043,
+          "exchange": "NYSE",
+          "name": "Dell Technologies Inc.",
+          "net_income": 5936000000,
+          "net_income_end": "2026-01-30",
+          "net_income_filed": "2026-03-16",
+          "net_income_form": "10-K",
+          "pe_ratio": 36.07,
+          "price": 328.4,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-16",
+          "shares_form": "10-K",
+          "shares_outstanding": 652000000,
+          "ticker": "DELL"
+        },
+        {
+          "cik": "0000926326",
+          "eps": 0.0456,
+          "exchange": "Nasdaq",
+          "name": "OMNICELL, INC.",
+          "net_income": 2052000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 786.0,
+          "price": 35.82,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 45027000,
+          "ticker": "OMCL"
+        },
+        {
+          "cik": "0001394056",
+          "eps": 0.207,
+          "exchange": "Nasdaq",
+          "name": "ONE STOP SYSTEMS, INC.",
+          "net_income": 5087694,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 23.82,
+          "price": 4.93,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 24583775,
+          "ticker": "OSS"
+        },
+        {
+          "cik": "0001375365",
+          "eps": 3.3955,
+          "exchange": "Nasdaq",
+          "name": "Super Micro Computer, Inc.",
+          "net_income": 2230453000,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-08-31",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.0,
+          "price": 23.78,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-31",
+          "shares_form": "10-K",
+          "shares_outstanding": 656882000,
+          "ticker": "SMCI"
+        }
+      ],
+      "price_bars": 251,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "sic": "3571",
+      "sic_description": "Electronic Computers",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 8,
+      "sic_rows_parsed": 114,
+      "sic_without_ticker": 105,
+      "sourced_concepts": 11,
+      "status": "complete",
+      "ticker": "AAPL",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 272.54,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 9.1,
+            "multiple": 29.95,
+            "multiple_source": "median of 4 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 1923637181695.24,
+        "dcf_per_share": 114.74,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-11-30",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "ACLS",
+        "CRCT",
+        "ERII",
+        "LRCX",
+        "SOTK",
+        "VECO"
+      ],
+      "currency": "EUR",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dossier_sourced_count": 23,
+      "filed_values": {
+        "capex": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "value": 1573600000.0
+        },
+        "cash": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "taxonomy": "us-gaap",
+          "value": 12916000000.0
+        },
+        "equity": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "StockholdersEquity",
+          "taxonomy": "us-gaap",
+          "value": 19612200000.0
+        },
+        "gross_profit": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "GrossProfit",
+          "taxonomy": "us-gaap",
+          "value": 17258000000.0
+        },
+        "net_income": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "NetIncomeLoss",
+          "taxonomy": "us-gaap",
+          "value": 9609400000.0
+        },
+        "operating_cash_flow": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "taxonomy": "us-gaap",
+          "value": 12658500000.0
+        },
+        "operating_income": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "OperatingIncomeLoss",
+          "taxonomy": "us-gaap",
+          "value": 11301400000.0
+        },
+        "revenue": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "taxonomy": "us-gaap",
+          "value": 32667300000.0
+        },
+        "shares_outstanding": {
+          "currency": null,
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "CommonStockSharesOutstanding",
+          "taxonomy": "us-gaap",
+          "value": 385417665.0
+        },
+        "total_assets": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "Assets",
+          "taxonomy": "us-gaap",
+          "value": 50566600000.0
+        },
+        "total_liabilities": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "Liabilities",
+          "taxonomy": "us-gaap",
+          "value": 30954400000.0
+        }
+      },
+      "fixes": [],
+      "fixture": "real-asml",
+      "last_close": 1316.1300048828125,
+      "last_close_date": "2026-11-30",
+      "numbers_checked": 62,
+      "numbers_grounded": 62,
+      "peer_exclusions": [
+        {
+          "cik": "0001680062",
+          "name": "ACM Research, Inc.",
+          "reason": "no CommonStockSharesOutstanding filed by as_of",
+          "ticker": "ACMR"
+        },
+        {
+          "cik": "0000720500",
+          "name": "AMTECH SYSTEMS INC",
+          "reason": "non-positive EPS -2.1126 (no meaningful P/E)",
+          "ticker": "ASYS"
+        },
+        {
+          "cik": "0000933974",
+          "name": "Azenta, Inc.",
+          "reason": "non-positive EPS -3.9990 (no meaningful P/E)",
+          "ticker": "AZTA"
+        },
+        {
+          "cik": "0000766792",
+          "name": "CVD EQUIPMENT CORP",
+          "reason": "non-positive EPS -0.2285 (no meaningful P/E)",
+          "ticker": "CVV"
+        },
+        {
+          "cik": "0002101833",
+          "name": "Forge Nano Holdings, Inc.",
+          "reason": "non-positive EPS -1005599.0400 (no meaningful P/E)",
+          "ticker": "NANO"
+        },
+        {
+          "cik": "0001088413",
+          "name": "GREYSTONE LOGISTICS, INC.",
+          "reason": "non-positive EPS -0.3020 (no meaningful P/E)",
+          "ticker": "GLGI"
+        },
+        {
+          "cik": "0000732026",
+          "name": "TRIO-TECH INTERNATIONAL",
+          "reason": "non-positive EPS -0.0033 (no meaningful P/E)",
+          "ticker": "TRT"
+        },
+        {
+          "cik": "0001825079",
+          "name": "Velo3D, Inc.",
+          "reason": "non-positive EPS -2.9000 (no meaningful P/E)",
+          "ticker": "VELO"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0001113232",
+          "eps": 3.9144,
+          "exchange": "Nasdaq",
+          "name": "AXCELIS TECHNOLOGIES INC",
+          "net_income": 120238000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 27.26,
+          "price": 106.69,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 30717000,
+          "ticker": "ACLS"
+        },
+        {
+          "cik": "0001828962",
+          "eps": 0.363,
+          "exchange": "Nasdaq",
+          "name": "Cricut, Inc.",
+          "net_income": 76705000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-04",
+          "net_income_form": "10-K",
+          "pe_ratio": 24.52,
+          "price": 8.9,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-04",
+          "shares_form": "10-K",
+          "shares_outstanding": 211336284,
+          "ticker": "CRCT"
+        },
+        {
+          "cik": "0001421517",
+          "eps": 0.4348,
+          "exchange": "Nasdaq",
+          "name": "Energy Recovery, Inc.",
+          "net_income": 22962000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 16.28,
+          "price": 7.08,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 52806822,
+          "ticker": "ERII"
+        },
+        {
+          "cik": "0000707549",
+          "eps": 5.8064,
+          "exchange": "Nasdaq",
+          "name": "LAM RESEARCH CORP",
+          "net_income": 7265396000,
+          "net_income_end": "2026-06-28",
+          "net_income_filed": "2026-08-07",
+          "net_income_form": "10-K",
+          "pe_ratio": 34.11,
+          "price": 198.08,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-07",
+          "shares_form": "10-K",
+          "shares_outstanding": 1251278000,
+          "ticker": "LRCX"
+        },
+        {
+          "cik": "0000806172",
+          "eps": 0.0705,
+          "exchange": "Nasdaq",
+          "name": "SONO TEK CORP",
+          "net_income": 1107462,
+          "net_income_end": "2026-08-31",
+          "net_income_filed": "2026-10-14",
+          "net_income_form": "10-Q",
+          "pe_ratio": 63.27,
+          "price": 4.46,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-28",
+          "shares_form": "10-K",
+          "shares_outstanding": 15710389,
+          "ticker": "SOTK"
+        },
+        {
+          "cik": "0000103145",
+          "eps": 0.586,
+          "exchange": "Nasdaq",
+          "name": "VEECO INSTRUMENTS INC",
+          "net_income": 35390000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 68.36,
+          "price": 40.06,
+          "price_date": "2026-11-30",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 60388539,
+          "ticker": "VECO"
+        }
+      ],
+      "price_bars": 251,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "sic": "3559",
+      "sic_description": "Special Industry Machinery, NEC",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 14,
+      "sic_rows_parsed": 118,
+      "sic_without_ticker": 103,
+      "sourced_concepts": 11,
+      "status": "complete",
+      "ticker": "ASML",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 765.1,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 24.93,
+            "multiple": 30.69,
+            "multiple_source": "median of 6 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 156724626590.33,
+        "dcf_per_share": 359.83,
+        "not_built": []
+      },
+      "win": true
+    }
+  ],
+  "runbook_baseline_bnt": {
+    "comparable_sections_covered": [
+      "Thesis",
+      "Financials",
+      "Forensic",
+      "Valuation",
+      "Key risks",
+      "Open questions",
+      "Sources"
+    ],
+    "has_event_log": false,
+    "note": "finance-research-agents/docs/worked-example/bottlers-nepal-terai-bnt-research-note.md",
+    "numeric_claim_count": 202,
+    "sections_covered_count": 7,
+    "stated_limits": [
+      "Verified-inputs dataset plus model skeleton; no DCF claimed.",
+      "The ~Rs 81M bridge gap is unresolved.",
+      "EM beverage beta anchor vintage unverified."
+    ],
+    "unparseable_token_count": 170
+  },
+  "verdict": "win"
+}
