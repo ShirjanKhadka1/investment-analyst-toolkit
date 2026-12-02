@@ -452,7 +452,15 @@ REPOS = [
            "rule baselines per "
            "docs/direction-models-eval-protocol.md "
            "(docs/direction-models-model-card.md). Stdlib only; no "
-           "LightGBM / LSTM / Transformers / GATs / scikit-learn."),
+           "LightGBM / LSTM / Transformers / GATs / scikit-learn. "
+           "5-day variant in toolkit/direction_models_5d.py "
+           "(docs/direction-models-5d-model-card.md): the same four "
+           "models on the 5-day target issue raw probabilities "
+           "('no edge' vs the coin flip); the Round 12 calibrated "
+           "variant adds expanding Platt calibration "
+           "(docs/direction-models-5d-calibrated-model-card.md) — "
+           "gaussian_nb and score_fixed beat raw out of sample, "
+           "none beats the coin flip."),
           "tests/test_direction_models.py"),
          (("Volatility forecasting (EWMA/GARCH-lite, walk-forward "
            "scored)"),

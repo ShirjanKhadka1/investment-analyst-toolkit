@@ -21,7 +21,16 @@ window 20, the same function and window as 8.2) is "high".
 Models (4, no parameter search, no Platt calibration, no
 ensembles — the 5-day eval issues the models' raw probabilities,
 a deliberate pre-registered difference from 8.2, whose card
-shows Platt calibration hurt logistic_gd and logistic_regime):
+shows Platt calibration hurt logistic_gd and logistic_regime).
+Round 12, PR 12.3 adds the calibrated variant WITHOUT changing
+that default: ``walk_forward_direction_5d(..., calibrate=True)``
+issues expanding-Platt-calibrated probabilities (the 8.2
+pattern: Platt fitted only on past walk-forward folds, once
+>= 30 past folds exist) and records the raw probabilities
+alongside, so the calibrated-vs-raw comparison is scored on the
+same folds out of sample. The default (``calibrate=False``)
+still issues raw probabilities, so the 11.3 evaluation and its
+results are untouched.
 
 - logistic_gd: logistic regression fitted by plain batch gradient
   descent on standardised features (lr 0.10, 200 epochs, L2
@@ -72,8 +81,13 @@ from .direction_models import (
     reliability_bins,
 )
 from .direction_rules import direction_for
+from .forecast_harness import paired_bootstrap_ci
 from .indicators import rsi as _rsi
-from .predictive import brier_score
+from .predictive import (
+    brier_score,
+    calibrated_probability,
+    platt_calibrate,
+)
 
 # Pre-registered protocol constants
 # (docs/direction-models-5d-eval-protocol.md).
@@ -90,6 +104,17 @@ SCORE_WEIGHTS_5D = (0.3, 0.5, 0.4, 0.2, -0.2)
 REGIME_WINDOW_5D = 20
 BOOTSTRAP_RESAMPLES_5D = 2000
 BOOTSTRAP_SEED_5D = 20261130
+# Round 12, PR 12.3 (docs/round-12-protocol.md §12.3): expanding
+# Platt calibration, the 8.2 pattern reused, not re-invented.
+# The calibration window (minimum past folds) is fixed BEFORE
+# the eval runs and recorded in the model card; nothing is tuned
+# after seeing results.
+CALIBRATION_MIN_FOLDS_5D = 30
+# The calibrated-vs-raw comparison reuses the harness's
+# paired-bootstrap CI (toolkit/forecast_harness.py), with the
+# same resample count / seed as the 11.3 comparison.
+CALIBRATED_BOOTSTRAP_RESAMPLES_5D = 2000
+CALIBRATED_BOOTSTRAP_SEED_5D = 20261130
 RULE_UP_PROB = 0.75
 RULE_DOWN_PROB = 0.25
 PROB_CLIP = 1e-6
@@ -101,6 +126,9 @@ BASELINES_5D = ("coin_flip", "base_rate", "direction_rule")
 __all__ = [
     "BASELINES_5D",
     "BOOTSTRAP_SEED_5D",
+    "CALIBRATED_BOOTSTRAP_RESAMPLES_5D",
+    "CALIBRATED_BOOTSTRAP_SEED_5D",
+    "CALIBRATION_MIN_FOLDS_5D",
     "FEATURE_NAMES_5D",
     "HORIZON_5D",
     "MODELS_5D",
@@ -108,6 +136,7 @@ __all__ = [
     "TRAIN_SIZE_5D",
     "WARMUP_5D",
     "brier_score",
+    "compare_calibrated_direction_models_5d",
     "compare_direction_models_5d",
     "direction_features_5d",
     "feature_rows_5d",
@@ -215,20 +244,30 @@ def score_fixed_proba(row, means, stds):
 # Walk-forward evaluation
 # ---------------------------------------------------------------------------
 
-def walk_forward_direction_5d(closes, symbol, train_size=TRAIN_SIZE_5D):
+def walk_forward_direction_5d(closes, symbol, train_size=TRAIN_SIZE_5D,
+                             calibrate=False):
     """Walk-forward 5-day direction probabilities for one symbol.
 
     Origins run from ``train_size`` to the sixth-last close. At
     each origin the models are refit on feature rows with index
     ``< origin`` only, and forecast P(up over the next 5 trading
-    days). The issued probability is the model's raw probability
-    — no Platt calibration, no ensembles (a pre-registered
-    difference from the 1-day evaluation). Baselines are computed
-    per origin from visible data only.
+    days). By default (``calibrate=False``) the issued probability
+    is the model's raw probability — no Platt calibration, no
+    ensembles (a pre-registered difference from the 1-day
+    evaluation). With ``calibrate=True`` (Round 12, PR 12.3) the
+    issued probability is the expanding-Platt-calibrated
+    probability once >= CALIBRATION_MIN_FOLDS_5D past
+    out-of-sample folds exist for that model (the Platt fit uses
+    past folds only, never the evaluated fold — the 8.2 pattern
+    from ``toolkit/direction_models.py``); before that, the raw
+    probability is issued and flagged ``calibrated: False``.
+    Baselines are computed per origin from visible data only.
 
     Returns {"symbol", "n_closes", "train_size", "n_test", "folds"}
     where each fold carries origin, outcome, regime, issued
-    probabilities per model, and the three baseline probabilities.
+    probabilities per model, the raw probabilities per model, the
+    per-model calibrated flags, and the three baseline
+    probabilities.
     """
     closes = validate_series("closes", closes,
                              min_length=train_size + HORIZON_5D + 1)
@@ -252,6 +291,10 @@ def walk_forward_direction_5d(closes, symbol, train_size=TRAIN_SIZE_5D):
     regimes = [regime_label(closes[:idx + 1], window=REGIME_WINDOW_5D)
                for idx in indices]
     folds = []
+    # Past-fold history per model, for expanding Platt fits: the
+    # raw out-of-sample probability and the realised outcome of
+    # every earlier fold. Only used when calibrate=True.
+    past = {m: {"raw": [], "outcome": []} for m in MODELS_5D}
     for origin in range(train_size, len(closes) - HORIZON_5D):
         if origin not in index_pos:
             continue
@@ -281,6 +324,23 @@ def walk_forward_direction_5d(closes, symbol, train_size=TRAIN_SIZE_5D):
                 regime_params,
                 row + [1.0 if origin_regime == "high" else 0.0]),
         }
+        raw = dict(probs)
+        # Expanding Platt calibration on past folds only. The fit
+        # sees the raw probabilities and outcomes of earlier folds
+        # and nothing else — the evaluated fold's outcome is not
+        # known yet, and its raw probability is never in the fit.
+        issued, calibrated_flags = {}, {}
+        for model in MODELS_5D:
+            if (calibrate
+                    and len(past[model]["raw"]) >= CALIBRATION_MIN_FOLDS_5D):
+                fit = platt_calibrate(past[model]["raw"],
+                                      past[model]["outcome"])
+                issued[model] = calibrated_probability(
+                    raw[model], fit["a"], fit["b"])
+                calibrated_flags[model] = True
+            else:
+                issued[model] = raw[model]
+                calibrated_flags[model] = False
         # Baselines from visible data only.
         base_rate = _mean(y_train)
         # The direction-rule baseline exists only for symbols with
@@ -305,11 +365,20 @@ def walk_forward_direction_5d(closes, symbol, train_size=TRAIN_SIZE_5D):
         folds.append({
             "origin": origin, "outcome": y[k],
             "regime": origin_regime,
-            "probs": probs,
+            "probs": issued,
+            "raw_probs": raw,
+            "calibrated": calibrated_flags,
             "baselines": {"coin_flip": 0.5, "base_rate": base_rate,
                           "direction_rule": rule_prob},
             "direction_rule_fallback": rule_fallback,
         })
+        # Record this fold for future origins only (never the
+        # current one): its raw probability and its outcome join
+        # the Platt history after the fold is issued.
+        if calibrate:
+            for model in MODELS_5D:
+                past[model]["raw"].append(raw[model])
+                past[model]["outcome"].append(y[k])
     return {"symbol": symbol, "n_closes": len(closes),
             "train_size": train_size, "n_test": len(folds), "folds": folds}
 
@@ -451,3 +520,175 @@ def compare_direction_models_5d(walk_forward_results,
     return {"baselines": list(BASELINES_5D), "n_folds": n_folds,
             "n_symbols": len(results), "models": out_models,
             "regime_conditioning": regime}
+
+
+# ---------------------------------------------------------------------------
+# Calibrated-vs-raw comparison (Round 12, PR 12.3)
+# ---------------------------------------------------------------------------
+
+def _calibrated_vs_raw_stats(cal_probs, raw_probs, outs,
+                             resamples, seed):
+    """Brier/log-score comparison of one probability series vs raw.
+
+    ``cal_probs`` are the issued (calibrated) probabilities,
+    ``raw_probs`` the same folds' raw probabilities, ``outs`` the
+    outcomes. Returns the pooled means, the mean Brier difference
+    (calibrated − raw) with its 95% paired-bootstrap CI from the
+    forecast harness (``paired_bootstrap_ci`` — reused, not
+    reimplemented), and whether calibrated beats raw under the
+    protocol win condition (mean difference below zero AND the CI
+    entirely below zero).
+    """
+    mean_brier_cal = _mean_brier(cal_probs, outs)
+    mean_brier_raw = _mean_brier(raw_probs, outs)
+    diffs = [(p - o) ** 2 - (q - o) ** 2
+             for p, q, o in zip(cal_probs, raw_probs, outs)]
+    mean_diff = _mean(diffs)
+    lo, hi = paired_bootstrap_ci(diffs, resamples=resamples, seed=seed)
+    return {
+        "mean_brier_calibrated": mean_brier_cal,
+        "mean_brier_raw": mean_brier_raw,
+        "mean_log_score_calibrated": log_score(cal_probs, outs),
+        "mean_log_score_raw": log_score(raw_probs, outs),
+        "mean_brier_diff": mean_diff,
+        "ci_95": (lo, hi),
+        "beats_raw": bool(mean_diff < 0 and hi < 0),
+    }
+
+
+def compare_calibrated_direction_models_5d(walk_forward_results,
+                                           resamples=CALIBRATED_BOOTSTRAP_RESAMPLES_5D,
+                                           seed=CALIBRATED_BOOTSTRAP_SEED_5D):
+    """Compare expanding-Platt-calibrated vs raw 5-day probabilities.
+
+    ``walk_forward_results`` is one result dict, or a list of them
+    (one per symbol) — the list case pools per-fold Brier
+    differences across symbols, which is the protocol's primary
+    verdict. Each fold must carry ``probs`` (issued — calibrated
+    once >= CALIBRATION_MIN_FOLDS_5D past folds exist, raw before
+    that), ``raw_probs`` and the per-model ``calibrated`` flags,
+    i.e. the output of ``walk_forward_direction_5d`` with
+    ``calibrate=True``.
+
+    Per model, two bars are reported separately — beating raw
+    calibration is NOT beating the coin flip (protocol §12.3):
+
+    (a) beats_raw: pooled calibrated Brier below pooled raw Brier
+        with the 95% paired-bootstrap CI (harness
+        ``paired_bootstrap_ci``) entirely below zero. This is the
+        protocol win condition.
+    (b) beats_coin_flip: pooled calibrated Brier below 0.2500
+        with the 95% paired-bootstrap CI on (calibrated − coin
+        flip) entirely below zero AND a lower calibrated Brier
+        than the coin flip on EVERY symbol (the per-symbol check —
+        the bootstrap CI is optimistic because consecutive 5-day
+        windows overlap, sharing 4 of 5 days).
+
+    ``bar_cleared`` is "coin_flip" when (b) holds, "raw" when only
+    (a) holds, "neither" otherwise. The calibrated-only slice
+    (folds where calibration was actually active) is reported as
+    a diagnostic under ``calibrated_only`` — the verdicts above
+    are scored on ALL folds, the same as the 1-day evaluation,
+    so the first 30 folds per symbol (issued raw, before the
+    Platt history exists) count for both series.
+
+    Returns {"n_folds", "n_symbols", "n_calibrated_folds",
+    "models": {...}}.
+    """
+    results = ([walk_forward_results] if isinstance(walk_forward_results, dict)
+               else list(walk_forward_results))
+    if not results:
+        raise ValueError("no walk-forward results to compare")
+    pooled = {m: {"cal": [], "raw": [], "outcomes": [], "coin": [],
+                  "cal_only_cal": [], "cal_only_raw": [],
+                  "cal_only_outcomes": []}
+              for m in MODELS_5D}
+    per_symbol = {m: {} for m in MODELS_5D}
+    n_folds = 0
+    n_calibrated_folds = 0
+    for result in results:
+        symbol = result["symbol"]
+        for m in MODELS_5D:
+            per_symbol[m][symbol] = {"cal": [], "raw": [],
+                                     "outcomes": []}
+        for fold in result["folds"]:
+            if "raw_probs" not in fold or "calibrated" not in fold:
+                raise ValueError(
+                    "fold lacks raw_probs / calibrated flags — run "
+                    "walk_forward_direction_5d with calibrate=True")
+            n_folds += 1
+            outcome = fold["outcome"]
+            for m in MODELS_5D:
+                cal_p = fold["probs"][m]
+                raw_p = fold["raw_probs"][m]
+                pooled[m]["cal"].append(cal_p)
+                pooled[m]["raw"].append(raw_p)
+                pooled[m]["outcomes"].append(outcome)
+                pooled[m]["coin"].append(fold["baselines"]["coin_flip"])
+                per_symbol[m][symbol]["cal"].append(cal_p)
+                per_symbol[m][symbol]["raw"].append(raw_p)
+                per_symbol[m][symbol]["outcomes"].append(outcome)
+                if fold["calibrated"][m]:
+                    pooled[m]["cal_only_cal"].append(cal_p)
+                    pooled[m]["cal_only_raw"].append(raw_p)
+                    pooled[m]["cal_only_outcomes"].append(outcome)
+        # Folds where calibration was active, counted once per
+        # symbol (the flag is identical across models: the past
+        # history grows by one fold per origin for every model).
+        n_calibrated_folds += sum(
+            1 for fold in result["folds"]
+            if fold["calibrated"][MODELS_5D[0]])
+    if n_folds == 0:
+        raise ValueError("no folds to compare")
+    out_models = {}
+    for model in MODELS_5D:
+        cal = pooled[model]["cal"]
+        raw = pooled[model]["raw"]
+        outs = pooled[model]["outcomes"]
+        coin = pooled[model]["coin"]
+        entry = _calibrated_vs_raw_stats(cal, raw, outs,
+                                         resamples, seed)
+        # (b) vs the coin flip: pooled diff + CI + per-symbol check.
+        coin_diffs = [(p - o) ** 2 - (c - o) ** 2
+                      for p, c, o in zip(cal, coin, outs)]
+        coin_mean_diff = _mean(coin_diffs)
+        coin_lo, coin_hi = paired_bootstrap_ci(
+            coin_diffs, resamples=resamples, seed=seed)
+        per_symbol_beats_coin = {}
+        per_symbol_cal = {}
+        per_symbol_raw = {}
+        for symbol, sym in per_symbol[model].items():
+            sym_cal = _mean_brier(sym["cal"], sym["outcomes"])
+            sym_raw = _mean_brier(sym["raw"], sym["outcomes"])
+            per_symbol_cal[symbol] = sym_cal
+            per_symbol_raw[symbol] = sym_raw
+            per_symbol_beats_coin[symbol] = bool(sym_cal < 0.25)
+        beats_coin = bool(entry["mean_brier_calibrated"] < 0.25
+                          and coin_mean_diff < 0 and coin_hi < 0
+                          and all(per_symbol_beats_coin.values()))
+        entry["vs_coin_flip"] = {
+            "coin_flip_brier": _mean_brier(coin, outs),
+            "mean_brier_diff": coin_mean_diff,
+            "ci_95": (coin_lo, coin_hi),
+            "per_symbol_brier_calibrated": per_symbol_cal,
+            "per_symbol_beats_coin_flip": per_symbol_beats_coin,
+            "beats_coin_flip": beats_coin,
+        }
+        entry["per_symbol_brier_calibrated"] = per_symbol_cal
+        entry["per_symbol_brier_raw"] = per_symbol_raw
+        entry["bar_cleared"] = ("coin_flip" if beats_coin
+                                else "raw" if entry["beats_raw"]
+                                else "neither")
+        # Diagnostic slice: folds where calibration was active.
+        cal_only = pooled[model]["cal_only_cal"]
+        if cal_only:
+            entry["calibrated_only"] = _calibrated_vs_raw_stats(
+                cal_only, pooled[model]["cal_only_raw"],
+                pooled[model]["cal_only_outcomes"], resamples, seed)
+            entry["calibrated_only"]["n_folds"] = len(cal_only)
+        else:
+            entry["calibrated_only"] = None
+        out_models[model] = entry
+    return {"n_folds": n_folds, "n_symbols": len(results),
+            "n_calibrated_folds": n_calibrated_folds,
+            "models": out_models}
