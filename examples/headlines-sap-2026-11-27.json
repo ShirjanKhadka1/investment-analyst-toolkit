@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-11-27",
+  "cik": 1000184,
+  "company_name": "SAP SE",
+  "derived_from": "examples/real-sap-2026-11-27.json (12.2 EDGAR submissions recording, fetched by scripts/fetch_real_sap_dossier.py; the submissions index for dates <= as_of is append-only, so this recording holds the identical in-window set a live re-fetch would)",
+  "forms": [
+    "8-K",
+    "6-K"
+  ],
+  "freshness_days": 30,
+  "headlines": [],
+  "source": "EDGAR submissions (data.sec.gov)",
+  "ticker": "SAP"
+}

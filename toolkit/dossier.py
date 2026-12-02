@@ -91,23 +91,50 @@ __all__ = [
 # lists per economic concept (see edgar.freshest_annual_value_as_of:
 # XBRL tags are not uniform across filers, so each concept tries
 # several tags and takes the freshest value filed by as_of).
+# Round 12, PR 12.2: SAP SE files a 20-F in IFRS with
+# companyfacts taxonomies dei, ffd and ifrs-full ONLY — zero
+# us-gaap. Every concept below therefore carries an ifrs-full
+# candidate, verified live in SAP's companyfacts (2026-12-02)
+# before it was added; the freshest lookup skips the absent
+# us-gaap tags and falls through to ifrs-full, never failing
+# the dossier on a missing taxonomy.
 DOSSIER_EDGAR_CONCEPTS = {
     "revenue": [
         ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"),
         ("us-gaap", "Revenues"),
         ("us-gaap", "SalesRevenueNet"),
+        ("ifrs-full", "Revenue"),
     ],
-    "net_income": [("us-gaap", "NetIncomeLoss")],
-    "gross_profit": [("us-gaap", "GrossProfit")],
-    "operating_income": [("us-gaap", "OperatingIncomeLoss")],
-    "total_assets": [("us-gaap", "Assets")],
-    "total_liabilities": [("us-gaap", "Liabilities")],
+    "net_income": [
+        ("us-gaap", "NetIncomeLoss"),
+        ("ifrs-full", "ProfitLoss"),
+    ],
+    "gross_profit": [
+        ("us-gaap", "GrossProfit"),
+        ("ifrs-full", "GrossProfit"),
+    ],
+    "operating_income": [
+        ("us-gaap", "OperatingIncomeLoss"),
+        ("ifrs-full", "ProfitLossFromOperatingActivities"),
+    ],
+    "total_assets": [
+        ("us-gaap", "Assets"),
+        ("ifrs-full", "Assets"),
+    ],
+    "total_liabilities": [
+        ("us-gaap", "Liabilities"),
+        ("ifrs-full", "Liabilities"),
+    ],
     "equity": [
         ("us-gaap", "StockholdersEquity"),
         ("us-gaap",
          "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+        ("ifrs-full", "Equity"),
     ],
-    "cash": [("us-gaap", "CashAndCashEquivalentsAtCarryingValue")],
+    "cash": [
+        ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
+        ("ifrs-full", "CashAndCashEquivalents"),
+    ],
     "operating_cash_flow": [
         ("us-gaap", "NetCashProvidedByOperatingActivities"),
         # Apple files operating cash flow under the "UsedIn" label
@@ -116,9 +143,36 @@ DOSSIER_EDGAR_CONCEPTS = {
         # NetCashProvidedByOperatingActivities tag at all — found
         # on the first real filer (Round 10, PR 10.2). Same
         # measure, different label; the freshest tag wins.
-        ("us-gaap", "NetCashProvidedByUsedInOperatingActivities")],
-    "capex": [("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment")],
-    "shares_outstanding": [("us-gaap", "CommonStockSharesOutstanding")],
+        ("us-gaap", "NetCashProvidedByUsedInOperatingActivities"),
+        ("ifrs-full", "CashFlowsFromUsedInOperatingActivities"),
+    ],
+    "capex": [
+        ("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment"),
+        # SAP reports no PPE-only cash-flow tag: its capex line
+        # is the purchase of property, plant and equipment AND
+        # intangible assets (FY2025 739,000,000 EUR) — a broader
+        # cash outflow than PPE alone, so the derived free cash
+        # flow subtracts PPE + intangible purchases on this
+        # filer. The tag name states the scope; the model card
+        # records it. The balance-sheet additions tag
+        # (AdditionsOtherThanThroughBusinessCombinations
+        # PropertyPlantAndEquipment) is NOT used: it stops at
+        # FY2023 and is a movement, not a cash outflow.
+        ("ifrs-full",
+         ("PurchaseOfPropertyPlantAndEquipmentIntangibleAssets"
+          "OtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets")),
+    ],
+    "shares_outstanding": [
+        ("us-gaap", "CommonStockSharesOutstanding"),
+        # SAP's cover-page outstanding count (dei, FY2025
+        # 1,228,504,232 shares) is the true outstanding figure:
+        # the ifrs-full NumberOfSharesIssued (1,229,000,000) is
+        # issued shares, before treasury shares. dei is listed
+        # first so it wins the freshest tie (same end and filed
+        # date); NumberOfSharesIssued is the fallback.
+        ("dei", "EntityCommonStockSharesOutstanding"),
+        ("ifrs-full", "NumberOfSharesIssued"),
+    ],
 }
 
 # Dossier section -> research template it maps to (protocol test 7).

@@ -10,8 +10,11 @@ plus the ASML headline recording (11.2), scores each persona
 section, reduces each section to a stance by the fixed rules in
 ``docs/round-10-protocol.md`` section 10.3 and the Round 11.1
 prior-year fallback, and measures cross-persona agreement.
-Prints everything in full — no summary-only reporting — and
-writes ``docs/personas-team-eval-results.json``.
+Round 12, PR 12.2 adds SAP the same way: the committed SAP
+recording (12.2) plus the same market-context recording plus
+the SAP headline recording (12.2). Prints everything in full
+— no summary-only reporting — and writes
+``docs/personas-team-eval-results.json``.
 
 Exit 0 on WIN. The 11.1 win rule (pre-registered): the AAPL
 team run carries >= 1 sourced in-window headline with a
@@ -28,7 +31,12 @@ as findings, not thresholded: ASML's most recent 6-K is 44
 days before as_of (no in-window headline) and it files no
 quarterly XBRL (no earnings event), so those two halves are
 expected to read NO HEADLINES / UNKNOWN on this filer — that
-is the finding, published with its exact reason.
+is the finding, published with its exact reason. The 12.2 win
+rule for SAP is the same: the team RUNS on the third filer and
+is MEASURED. SAP's most recent 6-K is 32 days before as_of
+(no in-window headline) and it files no quarterly XBRL (no
+earnings event), so those two halves are likewise findings,
+not thresholds.
 
 Usage:
   python3 scripts/evaluate_personas_team.py [--date YYYY-MM-DD]
@@ -49,9 +57,11 @@ from toolkit import personas_team
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
 ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
+SAP_FIXTURE = ROOT / "examples" / "real-sap-2026-11-27.json"
 MARKET_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
 HEADLINES_FIXTURE = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
 HEADLINES_ASML_FIXTURE = ROOT / "examples" / "headlines-asml-2026-11-27.json"
+HEADLINES_SAP_FIXTURE = ROOT / "examples" / "headlines-sap-2026-11-27.json"
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
@@ -132,6 +142,12 @@ def main(argv=None):
     parser.add_argument("--headlines-asml-fixture", default=None,
                         help="ASML headlines recording path "
                         f"(default: {HEADLINES_ASML_FIXTURE})")
+    parser.add_argument("--sap-fixture", default=None,
+                        help="SAP dossier recording path "
+                        f"(default: {SAP_FIXTURE})")
+    parser.add_argument("--headlines-sap-fixture", default=None,
+                        help="SAP headlines recording path "
+                        f"(default: {HEADLINES_SAP_FIXTURE})")
     args = parser.parse_args(argv)
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
@@ -144,6 +160,10 @@ def main(argv=None):
     headlines_asml_path = (Path(args.headlines_asml_fixture)
                            if args.headlines_asml_fixture
                            else HEADLINES_ASML_FIXTURE)
+    sap_path = Path(args.sap_fixture) if args.sap_fixture else SAP_FIXTURE
+    headlines_sap_path = (Path(args.headlines_sap_fixture)
+                          if args.headlines_sap_fixture
+                          else HEADLINES_SAP_FIXTURE)
 
     aapl = json.loads(aapl_path.read_text(encoding="utf-8"))
     market = json.loads(market_path.read_text(encoding="utf-8"))
@@ -248,11 +268,79 @@ def main(argv=None):
         "provenance": asml_result["provenance"],
     }
     overall_win = win and asml_win
+    # --- Round 12.2: the same team on the third filer (SAP) ---
+    sap = json.loads(sap_path.read_text(encoding="utf-8"))
+    headlines_sap = json.loads(
+        headlines_sap_path.read_text(encoding="utf-8"))
+    # SAP is not part of the refresh loop: the runner re-fetches
+    # AAPL + ASML + the market context, but SAP stays on its
+    # committed recording. Its run therefore uses the market
+    # context whose as_of matches SAP's own as_of — the
+    # committed market fixture when the caller's market fixture
+    # is a refresh recording for a different date (the
+    # build_personas_team_inputs as_of guard would otherwise
+    # reject the mix). On a same-date refresh the caller's
+    # market fixture is used unchanged.
+    if market["as_of"] == sap["as_of"]:
+        sap_market = market
+    else:
+        sap_market = json.loads(MARKET_FIXTURE.read_text(
+            encoding="utf-8"))
+    sap_result = personas_team.run_personas_team(
+        sap, sap_market, headlines_sap, lexicon,
+        run_id=personas_team.RUN_ID_SAP, symbol="SAP",
+        prior_as_of=personas_team.PRIOR_AS_OF_SAP,
+        quarter_end=None)
+    sap_scores = sap_result["scores"]
+    sap_stances = sap_result["stances"]
+    sap_agreement = sap_result["agreement"]
+    sap_sentiment = sap_result["sentiment"]
+    sap_n_sourced = sum(1 for s in sap_scores.values()
+                        if s["score"] == "sourced")
+    # 12.2 win rule: the team runs on the third filer and is
+    # measured (agreement computed). The headline and earnings
+    # halves are findings, not thresholds: SAP's most recent
+    # 6-K (2026-10-26) is 32 days before as_of, outside the
+    # 30-day window, and it files no quarterly XBRL, so no
+    # earnings event is derivable — both halves are expected to
+    # read NO HEADLINES / UNKNOWN on this filer.
+    sap_win = sap_agreement["rate"] is not None
+    sap_headline_reason = (
+        f"{sap_sentiment['headline_count']} in-window headline(s), "
+        f"sentiment {sap_sentiment['label']} — most recent 6-K "
+        "2026-10-26 is 32 days before as_of, outside the 30-day "
+        "window")
+    sap_earnings_reason = (
+        "earnings persona stays UNKNOWN on SAP: the filer files "
+        "no 10-Q and no XBRL in its 6-K filings, so no quarterly "
+        "earnings event is derivable from the companyfacts record")
+    sap_summary = {
+        "verdict": "win" if sap_win else "no edge",
+        "headline_reason": sap_headline_reason,
+        "earnings_reason": sap_earnings_reason,
+        "n_sourced": sap_n_sourced,
+        "run_id": sap_result["run_id"],
+        "symbol": sap_result["symbol"],
+        "market": sap_result["market"],
+        "as_of": sap_result["as_of"],
+        "filer": sap_result["filer"],
+        "sic": sap_result["sic"],
+        "sic_description": sap_result["sic_description"],
+        "last_close": sap_result["last_close"],
+        "scores": sap_scores,
+        "stances": sap_stances,
+        "agreement": sap_agreement,
+        "technical": sap_result["technical"],
+        "sentiment": sap_sentiment,
+        "provenance": sap_result["provenance"],
+    }
+    overall_win = overall_win and sap_win
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
         "verdicts": verdicts,
         "asml_verdict": "win" if asml_win else "no edge",
+        "sap_verdict": "win" if sap_win else "no edge",
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -271,6 +359,7 @@ def main(argv=None):
         "sentiment": result["sentiment"],
         "provenance": result["provenance"],
         "asml": asml_summary,
+        "sap": sap_summary,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
@@ -289,9 +378,16 @@ def main(argv=None):
     print(f"  [earnings finding] {asml_earnings_reason}")
     print(f"  [ASML] {'WIN' if asml_win else 'NO EDGE'} "
           f"({asml_n_sourced}/5 personas sourced)")
+    print(f"\nRound 12.2 personas team eval — SAP — {run_date}")
+    _print_run(sap_result)
+    print(f"  [headline finding] {sap_headline_reason}")
+    print(f"  [earnings finding] {sap_earnings_reason}")
+    print(f"  [SAP] {'WIN' if sap_win else 'NO EDGE'} "
+          f"({sap_n_sourced}/5 personas sourced)")
     print(f"\nVERDICT: {'WIN' if overall_win else 'NO EDGE'} "
           f"({n_sourced}/5 personas sourced on AAPL, "
-          f"{asml_n_sourced}/5 on ASML)")
+          f"{asml_n_sourced}/5 on ASML, "
+          f"{sap_n_sourced}/5 on SAP)")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

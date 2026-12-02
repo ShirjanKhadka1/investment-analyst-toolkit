@@ -54,6 +54,16 @@ EXPECTED = {
         "dossier_sourced_count": 23, "rules_sourced_count": 4,
         "sections_covered_count": 10, "win": True,
     },
+    "real-sap": {
+        "status": "complete", "reality_checker": "Pass",
+        "unsourced_numbers": 0, "unparseable_numbers": 0,
+        # 149, not 62 as on ASML: the memo's Peers line lists
+        # every peer's P/E, and SAP has 93 comps peers against
+        # ASML's 6 (62 + 93 - 6 = 149).
+        "numbers_checked": 149, "numbers_grounded": 149,
+        "dossier_sourced_count": 23, "rules_sourced_count": 4,
+        "sections_covered_count": 10, "win": True,
+    },
 }
 
 
@@ -62,10 +72,15 @@ def test_eval_fixtures_exist():
     assert (FIXTURE_DIR / "bnt-runbook-baseline.json").exists()
     assert (REPO_ROOT / "examples" / "real-aapl-2026-11-27.json").exists()
     assert (REPO_ROOT / "examples" / "real-asml-2026-11-27.json").exists()
+    assert (REPO_ROOT / "examples" / "real-sap-2026-11-27.json").exists()
     assert (REPO_ROOT / "tests" / "fixtures"
             / "sic-3559-browse-edgar-page1.html").exists()
     assert (REPO_ROOT / "tests" / "fixtures"
             / "sic-3559-browse-edgar-page2.html").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-7372-browse-edgar-page1.html").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-7372-browse-edgar-page18.html").exists()
 
 
 def test_real_filer_row_carries_peer_and_sic_detail(tmp_path):
@@ -127,6 +142,45 @@ def test_real_asml_row_carries_peer_sic_and_currency_detail(tmp_path):
     assert row["filed_values"]["shares_outstanding"]["currency"] is None
 
 
+def test_real_sap_row_carries_peer_sic_and_ifrs_detail(tmp_path):
+    output = tmp_path / "results.json"
+    assert eval_suite.main(["--date", "2026-11-28",
+                            "--output", str(output)]) == 0
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    row = {r["fixture"]: r for r in summary["fixtures"]}["real-sap"]
+    assert row["sic"] == "7372"
+    assert row["sic_description"] == "Services-Prepackaged Software"
+    assert row["sic_rows_parsed"] == 1792
+    assert row["sic_pages"] == 18
+    assert row["sic_peers_with_ticker"] == 285
+    assert row["sic_without_ticker"] == 1506
+    assert row["valuation"]["dcf_enterprise_value"] == 119004337613.4
+    assert row["valuation"]["dcf_per_share"] == 82.98
+    assert row["valuation"]["comps"][0]["implied_price"] == 175.16
+    assert row["valuation"]["comps"][0]["multiple"] == 29.39
+    assert len(row["comps_peers"]) == 93
+    assert len(row["peer_exclusions"]) == 192
+    assert row["currency"] == "EUR"
+    assert row["price_currency"] == "USD"
+    assert row["sourced_concepts"] == 11
+    assert row["total_concepts"] == 11
+    assert row["filed_values"]["revenue"] == {
+        "value": 36800000000.0, "currency": "EUR",
+        "tag": "Revenue",
+        "taxonomy": "ifrs-full", "period": "FY 2025",
+        "filed": "2026-02-26"}
+    assert row["filed_values"]["shares_outstanding"] == {
+        "value": 1228504232.0, "currency": None,
+        "tag": "EntityCommonStockSharesOutstanding",
+        "taxonomy": "dei", "period": "FY 2025",
+        "filed": "2026-02-26"}
+    # Every filed concept except shares resolves through
+    # ifrs-full — zero us-gaap on this filer.
+    assert {detail["taxonomy"]
+            for field, detail in row["filed_values"].items()
+            if field != "shares_outstanding"} == {"ifrs-full"}
+
+
 def test_eval_returns_win_with_pinned_numbers(tmp_path):
     output = tmp_path / "results.json"
     code = eval_suite.main(["--date", "2026-11-28",
@@ -137,7 +191,7 @@ def test_eval_returns_win_with_pinned_numbers(tmp_path):
     assert summary["date"] == "2026-11-28"
     rows = {row["fixture"]: row for row in summary["fixtures"]}
     assert set(rows) == {"synthetic-edgar", "demo-csvs", "real-aapl",
-                         "real-asml"}
+                         "real-asml", "real-sap"}
     for name, expected in EXPECTED.items():
         row = rows[name]
         for key, value in expected.items():

@@ -80,6 +80,33 @@ def test_eval_exits_zero_and_writes_summary(tmp_path):
     assert asml_agreement["n_pairs"] == 6
     assert asml["sentiment"]["label"] == "NO HEADLINES"
     assert asml["sentiment"]["headline_count"] == 0
+    # Round 12.2: the same team, measured on the third filer.
+    assert summary["sap_verdict"] == "win"
+    sap = summary["sap"]
+    assert sap["run_id"] == "personas-team-sap-2026-11-27"
+    assert sap["symbol"] == "SAP"
+    assert sap["as_of"] == "2026-11-27"
+    assert sap["filer"] == "SAP SE"
+    assert sap["sic"] == "7372"
+    assert sap["last_close"] == pytest.approx(213.65)
+    assert sap["n_sourced"] == 4
+    sap_scores = sap["scores"]
+    assert [sap_scores[k]["score"]
+            for k in personas_team.PERSONA_KEYS] == [
+        "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
+    sap_stances = sap["stances"]
+    assert sap_stances["us_large_cap_fundamentals"]["stance"] == \
+        "constructive"
+    assert sap_stances["etf_index"]["stance"] == "constructive"
+    assert sap_stances["fx_macro"]["stance"] == "cautious"
+    assert sap_stances["crypto"]["stance"] == "cautious"
+    assert sap_stances["earnings"]["stance"] == "UNKNOWN"
+    sap_agreement = sap["agreement"]
+    assert sap_agreement["rate"] == pytest.approx(1.0 / 3.0)
+    assert sap_agreement["matching_pairs"] == 2
+    assert sap_agreement["n_pairs"] == 6
+    assert sap["sentiment"]["label"] == "NO HEADLINES"
+    assert sap["sentiment"]["headline_count"] == 0
 
 
 def test_eval_summary_reproducible(tmp_path):
