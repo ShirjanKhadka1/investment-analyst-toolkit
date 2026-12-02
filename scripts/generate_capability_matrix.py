@@ -563,9 +563,10 @@ REPOS = [
           "toolkit/track_record.py (settlement vs naive and "
           "buy-and-hold baselines). Settlement code is tested "
           "(tests/test_track_record.py); live state checked "
-          "2026-11-27: calls-v2.jsonl on the data/track-record branch "
-          "holds 23 rows (15 open, 8 without a settled status) and the "
-          "scoreboard reads 0 settled — no hit rate is published."),
+          "2026-12-02: calls-v2.jsonl on the data/track-record branch "
+          "holds 23 rows (15 calls: 8 settled, 7 open) and the "
+          "scoreboard reads 8 settled — the pooled hit rate is "
+          "withheld below 100 settled, Wilson [40.9%, 92.9%]."),
           "tests/test_decision_log.py"),
          (("Agent run event log (events.jsonl, schema-validated, "
            "versioned, hash-chained)"),
@@ -666,10 +667,11 @@ REPOS = [
 # SYNTHETIC fixtures only; the forecast ledger was verified by unit
 # tests (the 34 migrated development-period forecasts are real rows,
 # but no scored evaluation ran through the ledger); the track-record
-# rows have real calls logged but no scored evaluation yet (checked
-# 2026-11-27: 23 rows in calls-v2.jsonl on data/track-record, 0
-# settled, scoreboard n=0); all other rows are proven by unit tests
-# alone. Keys must match a capability string in REPOS exactly;
+# rows have real calls logged and settled (checked 2026-12-02: 23
+# rows in calls-v2.jsonl on data/track-record, 8 settled, scoreboard
+# n=8, pooled hit rate withheld below 100 with Wilson [40.9%,
+# 92.9%]); all other rows are proven by unit tests alone. Keys must
+# match a capability string in REPOS exactly;
 # _validate_real_data() raises on an orphan key so a rename cannot
 # silently flip a row to "no". A plain string entry would break
 # _real_data_cell (it unpacks each entry as a (date, card) tuple),

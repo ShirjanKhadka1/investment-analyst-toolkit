@@ -46,7 +46,11 @@ import math
 from datetime import date, timedelta
 from pathlib import Path
 
-from toolkit.track_record import load_excluded_call_ids
+from toolkit.track_record import (
+    HEADLINE_MIN_N,
+    load_excluded_call_ids,
+    wilson_interval,
+)
 
 __all__ = [
     "GENESIS_PREV_HASH",
@@ -333,15 +337,26 @@ def _check_baselines(naive_expected, naive_hit, bnh_hit):
 
 def settle_call(path, call_id, realised_close, entry_close,
                 index_return, index_source, as_of,
-                naive_expected=None, naive_hit=None, bnh_hit=None):
+                naive_expected=None, naive_hit=None, bnh_hit=None,
+                settlement_roll=None):
     """Settle one open call after its horizon. Returns the settled call.
 
     ``realised_close`` / ``entry_close`` are the realised close at
     the horizon and the first close after the call date; ``index_return``
-    is the NEPSE index return over the same window as a fraction, and
+    is the benchmark index return over the same window as a fraction —
+    the benchmark is per-symbol (``^GSPC`` for US tickers, ``^NSEI``
+    for NIFTYBEES.NS, ``^FTSE`` for ISF.L, no index for VT/FX/crypto,
+    where the return is 0.0 with a labelled "no-index" source) — and
     ``index_source`` names where that index series came from (a
     labelled source, or a clearly-labelled synthetic demo series —
     never an invented history). ``as_of`` is the settlement date.
+    ``settlement_roll``, when given, labels a holiday roll-forward:
+    ``{"computed_settlement_date": "2026-11-26",
+    "realised_settlement_date": "2026-11-27"}`` — the computed
+    settlement date turned out to be a non-trading day per the
+    calendar, so the call settled against the next trading day's
+    bar. The two dates must differ; the roll is stored on the
+    settlement row, never silently applied.
     The optional baseline outcomes (``naive_expected``,
     ``naive_hit``, ``bnh_hit``) ride on the same settlement row
     when the caller already knows them; otherwise ``update_call``
@@ -421,6 +436,14 @@ def settle_call(path, call_id, realised_close, entry_close,
            "realised_return": realised, "index_return": float(index_return),
            "index_source": index_source, "alpha": alpha,
            "hit": bool(hit), "brier": brier}
+    if settlement_roll is not None:
+        _check_settlement_roll(settlement_roll)
+        row["settlement_roll"] = {
+            "computed_settlement_date":
+                settlement_roll["computed_settlement_date"],
+            "realised_settlement_date":
+                settlement_roll["realised_settlement_date"],
+        }
     if naive_expected is not None or naive_hit is not None \
             or bnh_hit is not None:
         _check_baselines(naive_expected, naive_hit, bnh_hit)
@@ -432,19 +455,56 @@ def settle_call(path, call_id, realised_close, entry_close,
                 if c.get("call_id") == call_id)
 
 
+def _check_settlement_roll(settlement_roll):
+    """Validate a holiday roll-forward label (shared by settle_call).
+
+    Must be a dict with both ISO dates, and the two dates must
+    differ — a roll that changes nothing is not a roll, and a
+    missing half is a silent date change, which is refused.
+    """
+    if not isinstance(settlement_roll, dict):
+        raise ValueError(  # noqa: TRY004
+            "settlement_roll must be a dict with "
+            "computed_settlement_date and "
+            "realised_settlement_date, got "
+            f"{settlement_roll!r}")
+    computed = settlement_roll.get("computed_settlement_date")
+    realised = settlement_roll.get("realised_settlement_date")
+    if not computed or not realised:
+        raise ValueError("settlement_roll needs both "
+                         "computed_settlement_date and "
+                         "realised_settlement_date, got "
+                         f"{settlement_roll!r}")
+    _parse_date(computed, "computed_settlement_date")
+    _parse_date(realised, "realised_settlement_date")
+    if computed == realised:
+        raise ValueError("settlement_roll dates must differ — "
+                         f"computed {computed} == realised {realised} "
+                         "is not a roll")
+
+
 def scoreboard(calls):
-    """Aggregate settled calls. Empty input -> all metrics n=0."""
+    """Aggregate settled calls. Empty input -> all metrics n=0.
+
+    ``wilson_low`` / ``wilson_high`` are the 95% Wilson interval
+    on the hit rate (None at n=0) — the interval the renderer
+    prints while the point-estimate hit rate is withheld below
+    ``HEADLINE_MIN_N`` settled calls.
+    """
     settled = [c for c in calls if c.get("status") == "settled"]
     n = len(settled)
     if n == 0:
         return {"n_settled": 0, "n_open": len(calls), "hit_rate": None,
+                "wilson_low": None, "wilson_high": None,
                 "average_alpha": None, "brier_score": None,
                 "wins": 0, "losses": 0,
                 "note": "no calls settled yet — n=0"}
     hits = sum(1 for c in settled if c.get("hit"))
     briers = [c["brier"] for c in settled if c.get("brier") is not None]
+    low, high = wilson_interval(hits, n)
     return {"n_settled": n, "n_open": len(calls) - n,
             "hit_rate": hits / n,
+            "wilson_low": low, "wilson_high": high,
             "average_alpha": sum(c["alpha"] for c in settled) / n,
             "brier_score": (sum(briers) / len(briers)) if briers else None,
             "wins": hits, "losses": n - hits,
@@ -460,10 +520,61 @@ def _fmt(value, suffix=""):
     return f"{value:.4f}"
 
 
-def render_scoreboard_md(calls, index_source_label="TO VERIFY — no index "
-                         "source named yet"):
-    """Render the public track-record page from the log's calls."""
+def _index_source_label(calls):
+    """Per-symbol benchmark label, derived from the settled calls.
+
+    Groups settled calls' symbols by their ``index_source`` so the
+    page names the real benchmark mix instead of one index for
+    all — e.g. ``SPY, AAPL: yahoo:^GSPC; NIFTYBEES.NS: yahoo:^NSEI;
+    VT: no-index: ...``. Returns None when no call is settled yet.
+    """
+    by_source = {}
+    for call in calls:
+        if call.get("status") != "settled":
+            continue
+        by_source.setdefault(call.get("index_source") or "unnamed",
+                             []).append(call["symbol"])
+    if not by_source:
+        return None
+    parts = []
+    for source in sorted(by_source):
+        symbols = ", ".join(sorted(set(by_source[source])))
+        parts.append(f"{symbols}: {source}")
+    return "; ".join(parts)
+
+
+def render_scoreboard_md(calls, index_source_label=None,
+                         headline_min_n=HEADLINE_MIN_N):
+    """Render the public track-record page from the log's calls.
+
+    The point-estimate hit rate is withheld below ``headline_min_n``
+    settled calls (the headline rule): below that the page shows n
+    and the 95% Wilson interval instead, never a "hit rate X%"
+    headline. The alpha line names the per-symbol benchmark mix —
+    settlements use a different benchmark per ticker, never one
+    index for all. ``index_source_label``, when None, is derived
+    from the settled calls' own index sources; pass an explicit
+    label to override it.
+    """
     board = scoreboard(calls)
+    if index_source_label is None:
+        index_source_label = (_index_source_label(calls)
+                              or "TO VERIFY — no index source named yet")
+    if board["n_settled"] == 0:
+        hit_line = f"- Hit rate: **{_fmt(board['hit_rate'], '%')}**"
+    elif board["n_settled"] < headline_min_n:
+        hit_line = (
+            f"- Hit rate: **withheld until {headline_min_n} settled "
+            f"calls** (currently n={board['n_settled']}). 95% Wilson "
+            f"interval: [{board['wilson_low'] * 100:.1f}%, "
+            f"{board['wilson_high'] * 100:.1f}%].")
+    else:
+        hit_line = (
+            f"- Hit rate: **{_fmt(board['hit_rate'], '%')}** "
+            f"(95% Wilson interval "
+            f"[{board['wilson_low'] * 100:.1f}%, "
+            f"{board['wilson_high'] * 100:.1f}%], "
+            f"n={board['n_settled']})")
     lines = [
         "# Track record — decision memory scoreboard",
         "",
@@ -473,12 +584,14 @@ def render_scoreboard_md(calls, index_source_label="TO VERIFY — no index "
         "",
         (f"- Calls settled: **{board['n_settled']}** "
          f"(open: {board['n_open']})"),
-        f"- Hit rate: **{_fmt(board['hit_rate'], '%')}**",
-        f"- Average alpha vs NEPSE index: **{_fmt(board['average_alpha'])}**",
+        hit_line,
+        ("- Average alpha vs per-symbol benchmarks (see index sources "
+         f"below): **{_fmt(board['average_alpha'])}**"),
         f"- Brier score: **{_fmt(board['brier_score'])}**",
         f"- Wins / losses: **{board['wins']} / {board['losses']}**",
         "",
-        (f"Index source for settlements: {index_source_label}. "
+        (f"Index sources for settlements (per symbol): "
+         f"{index_source_label}. "
          "A settlement against an unnamed index series is refused by "
          "`toolkit/decision_log.py` — index history is never invented."),
         "",

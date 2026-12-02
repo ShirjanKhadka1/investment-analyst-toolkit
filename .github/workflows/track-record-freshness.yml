@@ -1,0 +1,34 @@
+# Track-record freshness (Round 12.1): the published scoreboard
+# (docs/track-record.md) and the README badge must match the live
+# decision log on the data/track-record branch. The page went stale
+# in PR #67 because nothing re-rendered it while the log kept
+# growing (badge n=0, log n=8) — this check re-renders from the
+# data-branch tip in CI and diffs.
+#
+# Path-filtered on purpose: the log moves every day (the daily
+# runner settles calls), but docs on main can only change via a PR,
+# so a check on every push would go red on unrelated work the
+# moment a call settles. It runs only on PRs that touch the
+# track-record surface — the page, the badge, the renderer, the
+# calendar, or this check itself — and forces a re-render there.
+name: Track-record freshness
+on:
+  pull_request:
+    paths:
+      - docs/track-record.md
+      - README.md
+      - toolkit/decision_log.py
+      - toolkit/trading_calendar.py
+      - toolkit/track_record.py
+      - scripts/track_record_daily.py
+      - scripts/check_track_record_fresh.py
+      - data/holidays/**
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/check_track_record_fresh.py

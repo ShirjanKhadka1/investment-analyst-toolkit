@@ -92,6 +92,14 @@ calendar trading day with no bar (a missed fetch) never counts: it
 is recorded as a missed day and settlement waits instead of
 silently using the next bar's close.
 
+Exception (Round 12.1): when the settlement date itself is a
+non-trading day per the calendar — a listed holiday, e.g.
+Thanksgiving 2026 — there is no bar to wait for, because the
+market never traded. Settlement rolls forward to the next trading
+day and settles against that bar, labelled on the settlement row
+(`settlement_roll`: computed vs realised date). A missing bar on a
+day the calendar says traded is still a missed day, never a roll.
+
 Worked example (the bar that forced the rule): NIFTYBEES.NS has a
 Yahoo bar dated **2026-11-08, a Sunday** — NSE's Diwali Muhurat
 session (Diwali 2026 fell on Sunday 8 November 2026; NSE circular
