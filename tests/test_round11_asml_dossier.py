@@ -214,16 +214,51 @@ def test_fetch_dossier_inputs_end_to_end_from_wrapper(monkeypatch):
             assert record["currency"] == "EUR", field
 
 
-# --- Protocol test 2: no ifrs-full tag is needed ---
+# --- Protocol test 2: the ifrs-full path (Round 12, PR 12.2) ---
 
-def test_concept_map_has_no_ifrs_full_tags():
-    """The map is us-gaap only. The live ASML record has no
-    ifrs-full taxonomy, so adding ifrs-full candidate tags would
-    be dead weight — the 20-F is read through the us-gaap tags
-    the SEC maps it onto."""
-    for candidates in dossier.DOSSIER_EDGAR_CONCEPTS.values():
-        for taxonomy, _tag in candidates:
-            assert taxonomy == "us-gaap", (taxonomy, _tag)
+def test_concept_map_carries_ifrs_full_candidates_for_sap():
+    """Round 12, PR 12.2 supersedes the 11.2 finding that the map
+    needs no ifrs-full tag: SAP's companyfacts carry ifrs-full
+    ONLY (zero us-gaap), so every concept now carries an
+    ifrs-full candidate, each verified live in SAP's
+    companyfacts before it was added. The 11.2 finding that
+    stands is narrower: ASML still resolves every concept
+    through a us-gaap tag (pinned by
+    test_real_asml_filed_values_are_the_fy2025_20f below)."""
+    ifrs = {tag for candidates in dossier.DOSSIER_EDGAR_CONCEPTS.values()
+            for taxonomy, tag in candidates
+            if taxonomy == "ifrs-full"}
+    assert ifrs == {
+        "Revenue", "ProfitLoss", "GrossProfit",
+        "ProfitLossFromOperatingActivities", "Assets", "Liabilities",
+        "Equity", "CashAndCashEquivalents",
+        "CashFlowsFromUsedInOperatingActivities",
+        ("PurchaseOfPropertyPlantAndEquipmentIntangibleAssets"
+         "OtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"),
+        "NumberOfSharesIssued"}
+    # Shares outstanding resolves through dei first (the
+    # cover-page outstanding count), ifrs-full as fallback.
+    assert ("dei", "EntityCommonStockSharesOutstanding") in \
+        dossier.DOSSIER_EDGAR_CONCEPTS["shares_outstanding"]
+
+
+def test_freshest_value_falls_through_to_ifrs_full(monkeypatch):
+    """On SAP's ifrs-only facts the us-gaap candidates are
+    absent and the lookup falls through to ifrs-full instead
+    of failing the dossier on a missing taxonomy."""
+    # The ASML fixture is us-gaap only; strip it to an
+    # ifrs-only shape to prove the fall-through directly.
+    facts = {"facts": {"ifrs-full": {
+        "Revenue": {"units": {"EUR": [
+            {"end": "2025-12-31", "val": 36800000000,
+             "accn": "x", "fy": 2025, "fp": "FY", "form": "20-F",
+             "filed": "2026-02-26"}]}}}}}
+    value, taxonomy, tag = edgar.freshest_annual_value_as_of(
+        facts, dossier.DOSSIER_EDGAR_CONCEPTS["revenue"], AS_OF)
+    assert taxonomy == "ifrs-full"
+    assert tag == "Revenue"
+    assert value["value"] == 36800000000
+    assert value["unit"] == "EUR"
 
 
 def test_edgar_value_returns_the_xbrl_unit():
