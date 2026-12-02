@@ -196,6 +196,15 @@ silently using the next bar's close. Implemented in
 `toolkit/trading_calendar.py` (`is_trading_day`, with
 `observed_dates` = the fetched bar dates).
 
+Exception (Round 12.1): when the settlement date itself is a
+non-trading day per the calendar — a listed holiday — there is no
+bar to wait for, because the market never traded. Settlement rolls
+forward to the next trading day and settles against that bar,
+labelled on the settlement row (`settlement_roll`: computed vs
+realised date; `scripts/track_record_daily.py::resolve_settlement_bar`).
+A missing bar on a day the calendar says traded is still a missed
+day, never a roll.
+
 Worked example: NIFTYBEES.NS has a Yahoo bar dated 2026-11-08, a
 Sunday — NSE's Diwali Muhurat session (Diwali 2026 fell on Sunday
 8 November 2026; NSE circular NSE/CMTR/76941, 19 Oct 2026). For a

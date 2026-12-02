@@ -9,6 +9,15 @@ One run (one ``--as-of`` date) does, per watchlist ticker:
 2. Settle open calls whose 5-trading-day horizon has passed, against
    the close of the settlement date (see ``toolkit.trading_calendar``
    — the special-session rule: a bar on a non-standard day counts).
+   Roll-forward (Round 12.1): when the settlement-date bar is
+   missing BECAUSE that date is a non-trading day per the calendar
+   (a listed holiday — e.g. Thanksgiving 2026, which stalled three
+   US calls from 26 Nov to 1 Dec before ``data/holidays/us.json``
+   existed), the settlement rolls forward to the next trading day
+   and settles against that bar, labelled on the settlement row
+   (``settlement_roll``: computed vs realised date). A missing bar
+   on a day the calendar says traded is still a missed day and the
+   call waits — a fetch failure is never confused with a holiday.
    Provisional and excluded calls are never settled.
 3. Log one new call when one is due (one call per ticker per 5
    trading days, non-overlapping), from a point-in-time slice only:
@@ -89,7 +98,11 @@ from toolkit.decision_log import (
 from toolkit.direction_rules import RULES, direction_for, rule_code_hash
 from toolkit.market_profiles import WATCHLIST_PROFILES, get_profile
 from toolkit.pit_store import PointInTimeStore
-from toolkit.trading_calendar import is_trading_day, settlement_date
+from toolkit.trading_calendar import (
+    is_trading_day,
+    next_trading_day,
+    settlement_date,
+)
 
 HORIZON_TRADING_DAYS = 5
 
@@ -253,6 +266,58 @@ def _close_on(bars, day):
     return None
 
 
+def resolve_settlement_bar(profile_key, bars, settle_day, observed_dates,
+                           as_of):
+    """Find the bar a call settles against. Returns ``(status,
+    bar_date, close, roll, reason)``:
+
+    - ``("ok", bar_date, close, roll, None)`` — settle against the
+      bar dated ``bar_date``. ``roll`` is None when the
+      settlement-date bar itself is used, else
+      ``{"computed_settlement_date": ..., "realised_settlement_date":
+      ...}`` labelling the holiday roll-forward.
+    - ``("wait", None, None, None, reason)`` — no settleable bar:
+      the caller records ``reason`` as a missed day and the call
+      stays open.
+    - ``("not-due", None, None, None, None)`` — the roll target has
+      not traded yet (it is after ``as_of``): the call simply is
+      not settleable on this run. Not an error, not a missed day.
+
+    Rules (Round 12.1): a bar on the settlement date settles, no
+    roll. No bar, and the settlement date is a NON-trading day per
+    the calendar (a listed holiday, or a weekend — checked with the
+    calendar alone, ignoring observed bars, so a stale observed
+    set cannot hide a holiday) rolls forward to the next trading
+    day: there is no bar to wait for, the market never traded. No
+    bar on a day the calendar says traded — or whose holiday status
+    is UNKNOWN — is a missing bar, never a roll: the call waits.
+    """
+    settle_day = _parse_day(settle_day)
+    as_of = _parse_day(as_of)
+    close = _close_on(bars, settle_day)
+    if close is not None:
+        return "ok", settle_day, close, None, None
+    if is_trading_day(profile_key, settle_day, frozenset()):
+        # Trading day per the calendar (unknown holiday status is
+        # treated as open): the bar is missing, not non-existent.
+        # A fetch failure, or a bar not yet published — wait.
+        return ("wait", None, None, None,
+                f"no bar on settlement date {settle_day}")
+    rolled = next_trading_day(profile_key, settle_day, observed_dates)
+    if rolled is None or rolled > as_of:
+        # No trading day in range, or the roll target has not
+        # traded yet: not settleable on this run.
+        return "not-due", None, None, None, None
+    rolled_close = _close_on(bars, rolled)
+    if rolled_close is None:
+        return ("wait", None, None, None,
+                (f"no bar on rolled settlement date {rolled} "
+                 f"(computed settlement date {settle_day})"))
+    roll = {"computed_settlement_date": settle_day.isoformat(),
+            "realised_settlement_date": rolled.isoformat()}
+    return "ok", rolled, rolled_close, roll, None
+
+
 def _prev_5d_return(closes):
     """Return over the 5 trading days before the last close.
 
@@ -392,20 +457,25 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
 
     Returns the number settled. A call whose settlement-date bar is
     missing stays open and is recorded as a missed day — never
-    settled against the next bar's close. A call whose horizon has
-    not ended yet is a normal no-op, not an error (incident 2 (a)):
-    ``settle_call`` refuses before call date + 5 calendar days,
-    while the settlement date counts 5 trading days from the entry
-    bar, and for crypto/FX those disagree when the entry bar
-    predates the call date — the run must complete SUCCESS and
-    settle the call on a later run instead of failing. A call whose
-    call_id is in ``docs/track-record-exclusions.json`` is skipped
-    outright — never settled, never a missed day — because
-    ``settle_call`` refuses excluded calls and attempting one
-    would fail the whole run (incident 2 integration fix: the
-    19 Nov calls become due on 24 Nov, and all three are
-    excluded). ``excluded_call_ids`` defaults to the file's
-    contents; pass an explicit set to override it (tests).
+    settled against the next bar's close — UNLESS the settlement
+    date is a non-trading day per the calendar (Round 12.1
+    roll-forward): then the settlement rolls to the next trading
+    day and settles against that bar, labelled on the settlement
+    row (``settlement_roll``: computed vs realised date). A call
+    whose horizon has not ended yet is a normal no-op, not an
+    error (incident 2 (a)): ``settle_call`` refuses before call
+    date + 5 calendar days, while the settlement date counts 5
+    trading days from the entry bar, and for crypto/FX those
+    disagree when the entry bar predates the call date — the run
+    must complete SUCCESS and settle the call on a later run
+    instead of failing. A call whose call_id is in
+    ``docs/track-record-exclusions.json`` is skipped outright —
+    never settled, never a missed day — because ``settle_call``
+    refuses excluded calls and attempting one would fail the whole
+    run (incident 2 integration fix: the 19 Nov calls become due
+    on 24 Nov, and all three are excluded).
+    ``excluded_call_ids`` defaults to the file's contents; pass an
+    explicit set to override it (tests).
     """
     if excluded_call_ids is None:
         excluded_call_ids = track_record_mod.load_excluded_call_ids()
@@ -427,10 +497,13 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
                                      HORIZON_TRADING_DAYS, observed_dates)
         if as_of < settle_day:
             continue
-        realised_close = _close_on(bars, settle_day)
-        if realised_close is None:
-            _record_missed_once(missed_path, as_of, symbol,
-                           f"no bar on settlement date {settle_day}")
+        status, bar_date, realised_close, roll, reason = \
+            resolve_settlement_bar(profile_key, bars, settle_day,
+                                   observed_dates, as_of)
+        if status == "not-due":
+            continue  # roll target has not traded yet; next run
+        if status == "wait":
+            _record_missed_once(missed_path, as_of, symbol, reason)
             continue
         index_symbol = INDEX_SYMBOLS[symbol]
         if index_symbol is None:
@@ -446,12 +519,12 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
                                f"{exc}")
                 continue
             index_entry = _close_on(index_bars, call_date)
-            index_settle = _close_on(index_bars, settle_day)
+            index_settle = _close_on(index_bars, bar_date)
             if index_entry is None or index_settle is None:
                 _record_missed_once(
                     missed_path, as_of, symbol,
                     f"no index bar for {index_symbol} on {call_date} "
-                    f"or {settle_day}")
+                    f"or {bar_date}")
                 continue
             index_return = index_settle / index_entry - 1.0
             index_source = f"yahoo:{index_symbol}"
@@ -472,7 +545,7 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
                 calls_path, call["call_id"], realised_close, entry_close,
                 index_return, index_source, as_of.isoformat(),
                 naive_expected=naive_expected, naive_hit=naive_hit,
-                bnh_hit=bnh_hit)
+                bnh_hit=bnh_hit, settlement_roll=roll)
         except ValueError as exc:
             # Incident 2 (a): the horizon has not ended yet — the
             # trading-day settlement date arrived before the
