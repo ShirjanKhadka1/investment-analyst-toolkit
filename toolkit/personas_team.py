@@ -56,6 +56,7 @@ CHANCE_BASELINE = 1.0 / 3.0
 
 RUN_ID = "personas-team-aapl-2026-11-27"
 RUN_ID_ASML = "personas-team-asml-2026-11-27"
+RUN_ID_SAP = "personas-team-sap-2026-11-27"
 
 # AAPL's fixed derivation dates (Round 10, PR 10.3): the FY2026
 # year-end read before the FY2026 10-K was filed, and the Q3
@@ -69,6 +70,12 @@ PRIOR_QUARTER_END_AAPL = "2025-06-28"
 # before the FY2025 20-F was filed (filed 2026-02-25), so the
 # latest annual filed by then is FY2024.
 PRIOR_AS_OF_ASML = "2025-12-31"
+# SAP's prior-year revenue date: the same FY2025 year-end, read
+# before SAP's FY2025 20-F was filed (filed 2026-02-26), so the
+# latest annual filed by then is FY2024. SAP files no 10-Q and
+# no XBRL in its 6-K filings, like ASML, so it also passes
+# quarter_end=None and gets no earnings events.
+PRIOR_AS_OF_SAP = "2025-12-31"
 
 
 # --- Input building -------------------------------------------------------
