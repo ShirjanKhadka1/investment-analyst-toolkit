@@ -11,3 +11,7 @@
 {"date": "2026-12-01", "reason": "only 251 closes available, need 253 \u2014 no forecast from a shorter window", "symbol": "VT"}
 {"date": "2026-12-01", "reason": "only 247 closes available, need 253 \u2014 no forecast from a shorter window", "symbol": "NIFTYBEES.NS"}
 {"date": "2026-12-01", "reason": "bar 2026-12-01 is incomplete at fetch time \u2014 the session has not closed", "symbol": "ISF.L"}
+{"date": "2026-12-02", "reason": "bar 2026-12-02 is incomplete at fetch time \u2014 the session has not closed", "symbol": "SPY"}
+{"date": "2026-12-02", "reason": "bar 2026-12-02 is incomplete at fetch time \u2014 the session has not closed", "symbol": "AAPL"}
+{"date": "2026-12-02", "reason": "bar 2026-12-02 is incomplete at fetch time \u2014 the session has not closed", "symbol": "VT"}
+{"date": "2026-12-02", "reason": "only 247 closes available, need 253 \u2014 no forecast from a shorter window", "symbol": "NIFTYBEES.NS"}
