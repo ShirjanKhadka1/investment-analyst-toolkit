@@ -44,6 +44,18 @@ is MEASURED. SAP's most recent 6-K is 32 days before as_of
 earnings event), so those two halves are likewise findings,
 not thresholds.
 
+Round 14, PR 14.3 adds the Toyota guidance verdict (protocol
+§14.3): the earnings persona now carries Toyota's company
+guidance from its earnings 6-K exhibit
+(``examples/earnings-guidance-toyota-2026-12-01.json``, parsed
+by ``toolkit.guidance`` with source spans — the parser extended
+with ¥ / JPY). The 14.3 verdict is reported in the output JSON
+under ``round_14_3`` and printed at the end: guidance wins
+when grounded (with spans) for Toyota. The verdict does not
+change the exit code (the 11.1/11.2/12.2 win rule above still
+decides it): a published 14.3 failure is a finding, not a red
+eval.
+
 Round 14, PR 14.2 adds the exhibit-title sentiment verdict
 (protocol §14.2): the earnings press-release titles extracted
 by ``toolkit.exhibit_titles`` from the frozen 13.3 fixture are
@@ -98,6 +110,8 @@ HEADLINES_TOYOTA_FIXTURE = ROOT / "examples" / "headlines-toyota-2026-12-01.json
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 GUIDANCE_FIXTURE = ROOT / "examples" / "earnings-guidance-2026-11-27.json"
 TITLES_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-11-27.json"
+TOYOTA_GUIDANCE_FIXTURE = (ROOT / "examples"
+                           / "earnings-guidance-toyota-2026-12-01.json")
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
@@ -541,7 +555,9 @@ def main(argv=None):
         toyota, toyota_market, headlines_toyota, lexicon,
         run_id=personas_team.RUN_ID_TM, symbol="TM",
         prior_as_of=personas_team.PRIOR_AS_OF_TM,
-        quarter_end=None)
+        quarter_end=None,
+        guidance_record=guidance_mod.load_guidance_fixture(
+            TOYOTA_GUIDANCE_FIXTURE).get("TM"))
     toyota_scores = toyota_result["scores"]
     toyota_stances = toyota_result["stances"]
     toyota_agreement = toyota_result["agreement"]
@@ -568,7 +584,9 @@ def main(argv=None):
         "earnings persona stays UNKNOWN on Toyota: the filer "
         "files no 10-Q and no XBRL in its 6-K filings, so no "
         "quarterly earnings event is derivable from the "
-        "companyfacts record")
+        "companyfacts record — but the 14.3 guidance-only event "
+        "carries the 6-K press release's guidance verdict "
+        "(see round_14_3)")
     toyota_summary = {
         "verdict": "win" if toyota_win else "no edge",
         "headline_reason": toyota_headline_reason,
@@ -682,6 +700,23 @@ def main(argv=None):
         "reason": title_sentiment_reason,
         "per_filer": title_sentiment_per_filer,
     }
+    # --- Round 14.3: Toyota guidance (protocol §14.3) ---
+    # Win when grounded (with spans) for Toyota. Reported, not
+    # folded into the exit code, exactly as for 13.3.
+    toyota_guidance = _guidance_summary("TM", toyota_result)
+    toyota_guidance_win = (toyota_guidance["status"] == "grounded")
+    toyota_guidance_reason = (
+        f"guidance grounded (with spans) for Toyota: "
+        f"{toyota_guidance['n_figures']} figure(s)"
+        if toyota_guidance_win else
+        f"Toyota guidance UNKNOWN — {toyota_guidance['reason']}")
+    round_14_3 = {
+        "guidance": {
+            "verdict": "win" if toyota_guidance_win else "no edge",
+            "reason": toyota_guidance_reason,
+            "toyota": toyota_guidance,
+        },
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -691,6 +726,7 @@ def main(argv=None):
         "toyota_verdict": "win" if toyota_win else "no edge",
         "round_13_3": round_13_3,
         "round_14_2": round_14_2,
+        "round_14_3": round_14_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -770,6 +806,14 @@ def main(argv=None):
               f"counted={s['total_counted']} "
               f"matched={s['matched_words']} "
               f"title={s['title']!r}")
+    print(f"\nRound 14.3 guidance (Toyota): "
+          f"{round_14_3['guidance']['verdict'].upper()} — "
+          f"{round_14_3['guidance']['reason']}")
+    toyota_g = round_14_3["guidance"]["toyota"]
+    if toyota_g["status"] == "grounded":
+        print(f"  TM: GROUNDED, {toyota_g['n_figures']} figure(s)")
+    else:
+        print(f"  TM: UNKNOWN — {toyota_g['reason']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

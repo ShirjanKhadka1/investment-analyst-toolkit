@@ -316,3 +316,42 @@ def test_toyota_guidance_only_event_unknown():
     assert [result["scores"][k]["score"]
             for k in personas_team.PERSONA_KEYS] == [
         "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
+
+
+def test_eval_round_14_3_verdict_and_13_3_unchanged(tmp_path):
+    """The eval script reports the 14.3 verdict in a new
+    round_14_3 section, leaves the 13.3 verdicts unchanged,
+    and still exits 0 on the 11.1/11.2/12.2 win rule."""
+    from scripts import evaluate_personas_team
+
+    output = tmp_path / "personas-team-eval-results.json"
+    code = evaluate_personas_team.main(
+        ["--date", "2026-12-03", "--output", str(output)])
+    assert code == 0
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    assert summary["verdict"] == "win"
+    assert summary["toyota_verdict"] == "win"
+    round_14_3 = summary["round_14_3"]
+    assert round_14_3["guidance"]["verdict"] == "no edge"
+    assert "UNKNOWN" in round_14_3["guidance"]["reason"]
+    toyota = round_14_3["guidance"]["toyota"]
+    assert toyota["status"] == "UNKNOWN"
+    assert "no forward guidance figure" in toyota["reason"]
+    # The Toyota row now carries the guidance-only event.
+    assert "14.3 guidance-only event" in \
+        summary["toyota"]["earnings_reason"]
+    # Round 13.3 is unchanged: grounded for ASML + SAP,
+    # UNKNOWN for AAPL; sentiment still no edge.
+    round_13_3 = summary["round_13_3"]
+    assert round_13_3["guidance"]["verdict"] == "win"
+    assert round_13_3["guidance"]["per_filer"]["ASML"]["status"] \
+        == "grounded"
+    assert round_13_3["guidance"]["per_filer"]["ASML"][
+        "n_figures"] == 6
+    assert round_13_3["guidance"]["per_filer"]["SAP"]["status"] \
+        == "grounded"
+    assert round_13_3["guidance"]["per_filer"]["SAP"][
+        "n_figures"] == 6
+    assert round_13_3["guidance"]["per_filer"]["AAPL"]["status"] \
+        == "UNKNOWN"
+    assert round_13_3["sentiment"]["verdict"] == "no edge"
