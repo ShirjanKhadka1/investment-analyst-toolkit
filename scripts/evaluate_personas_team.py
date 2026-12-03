@@ -14,7 +14,13 @@ Round 12, PR 12.2 adds SAP the same way: the committed SAP
 recording (12.2) plus the same market-context recording plus
 the SAP headline recording (12.2). Prints everything in full
 — no summary-only reporting — and writes
-``docs/personas-team-eval-results.json``.
+``docs/personas-team-eval-results.json``. Round 13, PR 13.2
+adds Toyota the same way: the committed Toyota recording
+(13.2) plus the market-context recording plus the Toyota
+headline recording (13.2). Toyota is the first foreign filer
+with in-window headlines: three 6-Ks (2026-11-04, 2026-11-05,
+2026-11-27), all carrying the generic 6-K headline text, so
+the sentiment stays a labelled zero.
 
 Exit 0 on WIN. The 11.1 win rule (pre-registered): the AAPL
 team run carries >= 1 sourced in-window headline with a
@@ -58,10 +64,13 @@ ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
 ASML_FIXTURE = ROOT / "examples" / "real-asml-2026-11-27.json"
 SAP_FIXTURE = ROOT / "examples" / "real-sap-2026-11-27.json"
+TOYOTA_FIXTURE = ROOT / "examples" / "real-toyota-2026-12-01.json"
 MARKET_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-11-27.json"
+MARKET_TOYOTA_FIXTURE = ROOT / "examples" / "personas-team-inputs-2026-12-01.json"
 HEADLINES_FIXTURE = ROOT / "examples" / "headlines-aapl-2026-11-27.json"
 HEADLINES_ASML_FIXTURE = ROOT / "examples" / "headlines-asml-2026-11-27.json"
 HEADLINES_SAP_FIXTURE = ROOT / "examples" / "headlines-sap-2026-11-27.json"
+HEADLINES_TOYOTA_FIXTURE = ROOT / "examples" / "headlines-toyota-2026-12-01.json"
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
@@ -148,6 +157,12 @@ def main(argv=None):
     parser.add_argument("--headlines-sap-fixture", default=None,
                         help="SAP headlines recording path "
                         f"(default: {HEADLINES_SAP_FIXTURE})")
+    parser.add_argument("--toyota-fixture", default=None,
+                        help="Toyota dossier recording path "
+                        f"(default: {TOYOTA_FIXTURE})")
+    parser.add_argument("--headlines-toyota-fixture", default=None,
+                        help="Toyota headlines recording path "
+                        f"(default: {HEADLINES_TOYOTA_FIXTURE})")
     args = parser.parse_args(argv)
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
@@ -164,6 +179,11 @@ def main(argv=None):
     headlines_sap_path = (Path(args.headlines_sap_fixture)
                           if args.headlines_sap_fixture
                           else HEADLINES_SAP_FIXTURE)
+    toyota_path = (Path(args.toyota_fixture) if args.toyota_fixture
+                   else TOYOTA_FIXTURE)
+    headlines_toyota_path = (Path(args.headlines_toyota_fixture)
+                            if args.headlines_toyota_fixture
+                            else HEADLINES_TOYOTA_FIXTURE)
 
     aapl = json.loads(aapl_path.read_text(encoding="utf-8"))
     market = json.loads(market_path.read_text(encoding="utf-8"))
@@ -335,12 +355,86 @@ def main(argv=None):
         "provenance": sap_result["provenance"],
     }
     overall_win = overall_win and sap_win
+    # --- Round 13.2: the same team on the fourth filer (Toyota) ---
+    toyota = json.loads(toyota_path.read_text(encoding="utf-8"))
+    headlines_toyota = json.loads(
+        headlines_toyota_path.read_text(encoding="utf-8"))
+    # Toyota is not part of the refresh loop: the runner
+    # re-fetches AAPL + ASML + the market context, but Toyota
+    # stays on its committed recording. Its run therefore uses
+    # the market context whose as_of matches Toyota's own
+    # as_of — the committed 2026-12-01 market fixture when the
+    # caller's market fixture is a refresh recording for a
+    # different date (the build_personas_team_inputs as_of guard
+    # would otherwise reject the mix). Toyota's as_of
+    # (2026-12-01) never matches the committed 2026-11-27
+    # market fixture, so the committed 2026-12-01 market
+    # fixture is what its run uses.
+    if market["as_of"] == toyota["as_of"]:
+        toyota_market = market
+    else:
+        toyota_market = json.loads(MARKET_TOYOTA_FIXTURE.read_text(
+            encoding="utf-8"))
+    toyota_result = personas_team.run_personas_team(
+        toyota, toyota_market, headlines_toyota, lexicon,
+        run_id=personas_team.RUN_ID_TM, symbol="TM",
+        prior_as_of=personas_team.PRIOR_AS_OF_TM,
+        quarter_end=None)
+    toyota_scores = toyota_result["scores"]
+    toyota_stances = toyota_result["stances"]
+    toyota_agreement = toyota_result["agreement"]
+    toyota_sentiment = toyota_result["sentiment"]
+    toyota_n_sourced = sum(1 for s in toyota_scores.values()
+                           if s["score"] == "sourced")
+    # 13.2 win rule: the team runs on the fourth filer and is
+    # measured (agreement computed). The earnings half is a
+    # finding, not a threshold: Toyota files no 10-Q and no
+    # XBRL in its 6-K filings, so no earnings event is
+    # derivable — it is expected to read UNKNOWN on this filer.
+    # The headline half is a finding too, but a new one:
+    # Toyota is the first foreign filer with in-window
+    # headlines (three 6-Ks), all carrying the generic 6-K
+    # text, so the sentiment stays a labelled zero.
+    toyota_win = toyota_agreement["rate"] is not None
+    toyota_headline_reason = (
+        f"{toyota_sentiment['headline_count']} in-window "
+        f"headline(s), sentiment {toyota_sentiment['label']} — "
+        "three 6-Ks (2026-11-04, 2026-11-05, 2026-11-27), all "
+        "with the generic 6-K headline text, so the lexicon "
+        "matches no words")
+    toyota_earnings_reason = (
+        "earnings persona stays UNKNOWN on Toyota: the filer "
+        "files no 10-Q and no XBRL in its 6-K filings, so no "
+        "quarterly earnings event is derivable from the "
+        "companyfacts record")
+    toyota_summary = {
+        "verdict": "win" if toyota_win else "no edge",
+        "headline_reason": toyota_headline_reason,
+        "earnings_reason": toyota_earnings_reason,
+        "n_sourced": toyota_n_sourced,
+        "run_id": toyota_result["run_id"],
+        "symbol": toyota_result["symbol"],
+        "market": toyota_result["market"],
+        "as_of": toyota_result["as_of"],
+        "filer": toyota_result["filer"],
+        "sic": toyota_result["sic"],
+        "sic_description": toyota_result["sic_description"],
+        "last_close": toyota_result["last_close"],
+        "scores": toyota_scores,
+        "stances": toyota_stances,
+        "agreement": toyota_agreement,
+        "technical": toyota_result["technical"],
+        "sentiment": toyota_sentiment,
+        "provenance": toyota_result["provenance"],
+    }
+    overall_win = overall_win and toyota_win
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
         "verdicts": verdicts,
         "asml_verdict": "win" if asml_win else "no edge",
         "sap_verdict": "win" if sap_win else "no edge",
+        "toyota_verdict": "win" if toyota_win else "no edge",
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -360,6 +454,7 @@ def main(argv=None):
         "provenance": result["provenance"],
         "asml": asml_summary,
         "sap": sap_summary,
+        "toyota": toyota_summary,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n",
@@ -384,10 +479,17 @@ def main(argv=None):
     print(f"  [earnings finding] {sap_earnings_reason}")
     print(f"  [SAP] {'WIN' if sap_win else 'NO EDGE'} "
           f"({sap_n_sourced}/5 personas sourced)")
+    print(f"\nRound 13.2 personas team eval — Toyota — {run_date}")
+    _print_run(toyota_result)
+    print(f"  [headline finding] {toyota_headline_reason}")
+    print(f"  [earnings finding] {toyota_earnings_reason}")
+    print(f"  [Toyota] {'WIN' if toyota_win else 'NO EDGE'} "
+          f"({toyota_n_sourced}/5 personas sourced)")
     print(f"\nVERDICT: {'WIN' if overall_win else 'NO EDGE'} "
           f"({n_sourced}/5 personas sourced on AAPL, "
           f"{asml_n_sourced}/5 on ASML, "
-          f"{sap_n_sourced}/5 on SAP)")
+          f"{sap_n_sourced}/5 on SAP, "
+          f"{toyota_n_sourced}/5 on Toyota)")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
