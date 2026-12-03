@@ -1,5 +1,5 @@
 {
-  "_note": "Headline sentiment lexicon, Round 11 PR 11.1. Word lists copied VERBATIM from toolkit/rules_mode.py (the programme pre-existing lexicon: _POSITIVE_EN/_NEGATIVE_EN/_POSITIVE_NE/_NEGATIVE_NE) and committed as a fixture BEFORE any 11.1 sentiment is computed from it, so the scorer reads the lists from this file, never from code tuned after seeing the headlines. Matching convention (toolkit/headlines.py): a word counts at most once per headline (substring presence, case-insensitive for English, as in rules_mode.sentiment_score).",
+  "_note": "Headline sentiment lexicon, Round 11 PR 11.1. Word lists copied VERBATIM from toolkit/rules_mode.py (the programme pre-existing lexicon: _POSITIVE_EN/_NEGATIVE_EN/_POSITIVE_NE/_NEGATIVE_NE) and committed as a fixture BEFORE any 11.1 sentiment is computed from it, so the scorer reads the lists from this file, never from code tuned after seeing the headlines. Matching convention (toolkit/headlines.py): a word counts at most once per headline (substring presence, case-insensitive for English, as in rules_mode.sentiment_score). Round 13 PR 13.3 expansion: finance terms drawn ONLY from the pre-registered fixed source — SEC 8-K item titles (toolkit/headlines.py ITEM_TITLES) and the filers' own filing language (the 13.3 earnings exhibits) — listed word-by-word with sources in docs/headline-sentiment-lexicon-13-3.md. The expanded list was frozen BEFORE the 13.3 sentiment re-run; no word was added or removed after seeing the eval outcome.",
   "negative_en": [
     "loss",
     "fall",
@@ -12,7 +12,19 @@
     "crash",
     "slump",
     "weak",
-    "lawsuit"
+    "lawsuit",
+    "bankruptcy",
+    "receivership",
+    "termination",
+    "impairment",
+    "delisting",
+    "failure",
+    "violation",
+    "suspension",
+    "non-reliance",
+    "triggering",
+    "costs",
+    "exit"
   ],
   "negative_ne": [
     "घाटा",
@@ -37,7 +49,12 @@
     "bonus",
     "expansion",
     "recovery",
-    "strong"
+    "strong",
+    "acquisition",
+    "completion",
+    "momentum",
+    "outstanding",
+    "best"
   ],
   "positive_ne": [
     "वृद्धि",

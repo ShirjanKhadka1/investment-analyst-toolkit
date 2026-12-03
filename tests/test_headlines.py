@@ -94,12 +94,19 @@ def test_headline_text_unknown_item_has_no_title():
 # --- Lexicon -----------------------------------------------------------------
 
 def test_load_lexicon_matches_rules_mode_lists():
-    """The fixture is the programme's pre-existing lexicon, verbatim."""
+    """The fixture is the programme's pre-existing lexicon, plus
+    the Round 13.3 expansion (protocol §13.3b): the 11.1 lists
+    verbatim from rules_mode, followed by exactly the words
+    documented in docs/headline-sentiment-lexicon-13-3.md."""
+    from tests.test_headlines_lexicon_13_3 import ADDED_NEGATIVE_EN, ADDED_POSITIVE_EN
     from toolkit import rules_mode
+
     lexicon = headlines.load_lexicon(LEXICON_FIXTURE)
     assert lexicon["positive"] == (list(rules_mode._POSITIVE_EN)
+                                   + ADDED_POSITIVE_EN
                                    + list(rules_mode._POSITIVE_NE))
     assert lexicon["negative"] == (list(rules_mode._NEGATIVE_EN)
+                                   + ADDED_NEGATIVE_EN
                                    + list(rules_mode._NEGATIVE_NE))
 
 
