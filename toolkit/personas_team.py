@@ -28,6 +28,7 @@ from pathlib import Path
 
 from toolkit import dossier as dossier_mod
 from toolkit import edgar as edgar_mod
+from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import rules_mode
 
@@ -246,10 +247,64 @@ def _quarter_values(facts, annual_as_of, ytd_quarter_end, as_of):
             "eps": round(q_income / shares["value"], 2)}
 
 
+def _attach_guidance(event, parsed, reason=None):
+    """Attach a parsed guidance record to an earnings event.
+
+    ``parsed`` is ``toolkit.guidance.guidance_for_record`` output
+    (or None when no guidance record was supplied for this
+    filer). Grounded guidance is carried as the parsed dict —
+    company guidance, labelled as such, with its figures and
+    source spans — never called consensus. UNKNOWN guidance
+    stays the string "UNKNOWN" with the reason on
+    ``guidance_reason``. The scoring rule is unchanged: only
+    computed comparisons source the earnings section, so
+    guidance alone never flips the section to sourced.
+    """
+    if parsed is None:
+        return
+    if parsed.get("status") == "grounded":
+        event["guidance"] = parsed
+    else:
+        event["guidance"] = "UNKNOWN"
+        event["guidance_reason"] = (
+            reason or parsed.get("reason", "guidance UNKNOWN"))
+
+
+def _guidance_only_event(guidance_record, parsed):
+    """An earnings event that carries guidance and nothing else.
+
+    For a filer with no quarterly XBRL (ASML, SAP) there is no
+    derivable quarter, but the 6-K press release IS an earnings
+    event — it reports the quarter and gives guidance. The
+    event records the filing date and the guidance, with
+    reported/expected values absent (UNKNOWN surprises), never
+    invented. The earnings persona stays UNKNOWN on stance and
+    score for such a filer; only the guidance field is filled.
+    """
+    filing = (guidance_record or {}).get("filing") or {}
+    filed = filing.get("filed") or (
+        (parsed or {}).get("source") or {}).get("filed")
+    event = {
+        "date": filed,
+        "reported_revenue": None,
+        "reported_eps": None,
+        "expected_eps": None,
+        "expected_revenue": None,
+        "guidance": "UNKNOWN",
+        "derivation": ("No quarterly XBRL: the earnings event is "
+                       "the 6-K press-release filing itself "
+                       "(exhibit 99.1); reported values are not "
+                       "derivable from the companyfacts record"),
+    }
+    _attach_guidance(event, parsed)
+    return event
+
+
 def _earnings_events(facts, as_of,
                       quarter_end=QUARTER_END_AAPL,
                       prior_as_of=PRIOR_AS_OF_AAPL,
-                      prior_quarter_end=PRIOR_QUARTER_END_AAPL):
+                      prior_quarter_end=PRIOR_QUARTER_END_AAPL,
+                      guidance_record=None):
     """The most recent earnings event, from the filer's filings.
 
     Q4 FY2026 is reported only inside the FY2026 10-K (annual
@@ -268,19 +323,31 @@ def _earnings_events(facts, as_of,
     FY2025 YTD), so the earnings persona can compare reported
     against prior-year. The comparison is labelled PRIOR-YEAR in
     every output and is never called a consensus surprise.
-    Guidance stays UNKNOWN: no guidance figure is derivable
-    from the companyfacts/submissions record this programme
-    parses (the earnings press release is an 8-K exhibit, not
-    parsed here).
+    Round 13.3 guidance: when ``guidance_record`` is supplied
+    (one row of ``examples/earnings-guidance-2026-11-27.json``),
+    the parsed guidance is attached to the event as
+    ``guidance`` — grounded figures with exhibit spans, or
+    "UNKNOWN" with ``guidance_reason`` when the exhibit carries
+    no guidance figure (AAPL: exhibit 99.1 gives no forward
+    guidance figures at all).
 
     A filer with no quarterly XBRL at all (ASML: no 10-Q, and
     its 6-K filings carry no XBRL in the companyfacts record)
-    passes ``quarter_end=None`` and gets no events — the
+    passes ``quarter_end=None`` and gets no derived quarter —
+    but when a guidance record exists it gets a guidance-only
+    event (the 6-K press release itself), so the guidance is
+    wired into the earnings persona instead of dropped. Without
+    a guidance record either, the filer gets no events and the
     earnings persona stays UNKNOWN on that filer, honestly,
     instead of a quarter invented from annual totals.
     """
+    parsed = None
+    if guidance_record is not None:
+        parsed = guidance_mod.guidance_for_record(guidance_record)
     if quarter_end is None:
-        return []
+        if parsed is None:
+            return []
+        return [_guidance_only_event(guidance_record, parsed)]
     current = _quarter_values(facts, as_of, quarter_end, as_of)
     if current is None:
         return []
@@ -297,6 +364,7 @@ def _earnings_events(facts, as_of,
                       "9-month year-to-date (Q3 10-Q); EPS = Q4 net "
                       "income / shares outstanding (dossier convention)",
     }
+    _attach_guidance(event, parsed)
     prior = _quarter_values(facts, prior_as_of, prior_quarter_end, as_of)
     if prior is not None:
         event["prior_year_eps"] = prior["eps"]
@@ -313,7 +381,8 @@ def build_personas_team_inputs(filer_fixture, market_fixture,
                                headlines_fixture=None,
                                prior_as_of=PRIOR_AS_OF_AAPL,
                                quarter_end=QUARTER_END_AAPL,
-                               prior_quarter_end=PRIOR_QUARTER_END_AAPL):
+                               prior_quarter_end=PRIOR_QUARTER_END_AAPL,
+                               guidance_record=None):
     """Inputs for run_global_rules_team, from the fixtures.
 
     ``filer_fixture`` is the real-filer recording
@@ -329,7 +398,11 @@ def build_personas_team_inputs(filer_fixture, market_fixture,
     exactly as in 10.3. ``prior_as_of`` is the year-end the
     prior-year revenue is read at (AAPL: the FY2026 year-end;
     ASML: the FY2025 year-end); ``quarter_end=None`` means the
-    filer has no quarterly XBRL and gets no earnings events.
+    filer has no quarterly XBRL and gets no derived earnings
+    event. ``guidance_record`` is one row of the 13.3 guidance
+    fixture (``examples/earnings-guidance-2026-11-27.json``)
+    for this filer; without it the earnings event carries
+    guidance "UNKNOWN", exactly as before 13.3.
     """
     as_of = filer_fixture["as_of"]
     if market_fixture["as_of"] != as_of:
@@ -376,7 +449,8 @@ def build_personas_team_inputs(filer_fixture, market_fixture,
         "earnings_events": _earnings_events(
             facts, as_of, quarter_end=quarter_end,
             prior_as_of=prior_as_of,
-            prior_quarter_end=prior_quarter_end),
+            prior_quarter_end=prior_quarter_end,
+            guidance_record=guidance_record),
         "headlines": headline_rows,
         "_provenance": {
             "as_of": as_of,
@@ -664,7 +738,8 @@ def run_personas_team(filer_fixture, market_fixture,
                       run_id=RUN_ID, symbol="AAPL",
                       prior_as_of=PRIOR_AS_OF_AAPL,
                       quarter_end=QUARTER_END_AAPL,
-                      prior_quarter_end=PRIOR_QUARTER_END_AAPL):
+                      prior_quarter_end=PRIOR_QUARTER_END_AAPL,
+                      guidance_record=None):
     """Run the five personas on a real-filer fixture and score them.
 
     Returns a deterministic result dict (fixed run id, fixed
@@ -682,12 +757,17 @@ def run_personas_team(filer_fixture, market_fixture,
     (``"AAPL"`` by default; ``"ASML"`` with
     ``run_id=RUN_ID_ASML``, ``prior_as_of=PRIOR_AS_OF_ASML``
     and ``quarter_end=None`` for the second filer — ASML files
-    no quarterly XBRL, so it gets no earnings events).
+    no quarterly XBRL, so it gets no derived earnings event).
+    ``guidance_record`` is one row of the 13.3 guidance fixture
+    for this filer; it wires company guidance (grounded figures
+    with exhibit spans, or UNKNOWN with a reason) into the
+    earnings event — see ``_earnings_events``.
     """
     inputs = build_personas_team_inputs(
         filer_fixture, market_fixture, headlines_fixture,
         prior_as_of=prior_as_of, quarter_end=quarter_end,
-        prior_quarter_end=prior_quarter_end)
+        prior_quarter_end=prior_quarter_end,
+        guidance_record=guidance_record)
     provenance = inputs.pop("_provenance")
     sections = rules_mode.run_global_rules_team(
         symbol, "us", inputs)
