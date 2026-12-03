@@ -57,6 +57,7 @@ CHANCE_BASELINE = 1.0 / 3.0
 RUN_ID = "personas-team-aapl-2026-11-27"
 RUN_ID_ASML = "personas-team-asml-2026-11-27"
 RUN_ID_SAP = "personas-team-sap-2026-11-27"
+RUN_ID_TM = "personas-team-toyota-2026-12-01"
 
 # AAPL's fixed derivation dates (Round 10, PR 10.3): the FY2026
 # year-end read before the FY2026 10-K was filed, and the Q3
@@ -76,6 +77,13 @@ PRIOR_AS_OF_ASML = "2025-12-31"
 # no XBRL in its 6-K filings, like ASML, so it also passes
 # quarter_end=None and gets no earnings events.
 PRIOR_AS_OF_SAP = "2025-12-31"
+# Toyota's prior-year revenue date: the FY2025 fiscal year-end
+# (2025-03-31), read before Toyota's FY2025 20-F was filed
+# (filed 2025-06-18), so the latest annual filed by then is
+# FY2024. Toyota files no 10-Q and no XBRL in its 6-K filings,
+# like ASML and SAP, so it also passes quarter_end=None and gets
+# no earnings events.
+PRIOR_AS_OF_TM = "2025-03-31"
 
 
 # --- Input building -------------------------------------------------------
@@ -183,9 +191,17 @@ def _fundamentals_metrics(facts, as_of, prior_as_of=PRIOR_AS_OF_AAPL):
             if revenue["value"] else None)
     if (revenue is not None and ocf is not None
             and capex is not None):
-        fcf = ocf["value"] - capex["value"]
-        metrics["free_cash_flow_margin_pct"] = (
-            fcf / revenue["value"] * 100.0 if revenue["value"] else None)
+        # Round 13, PR 13.2 (Toyota): the free-cash-flow margin
+        # needs both legs from the same fiscal year — Toyota's
+        # capex resolves to a stale FY2020 us-gaap value (no
+        # ifrs-full capex tag exists), so a margin built from
+        # FY2025 operating cash flow minus FY2020 capex would be
+        # a mixed-year fabrication. Same-period only; the
+        # dossier's derived-values guard states the same rule.
+        if ocf.get("end") == capex.get("end"):
+            fcf = ocf["value"] - capex["value"]
+            metrics["free_cash_flow_margin_pct"] = (
+                fcf / revenue["value"] * 100.0 if revenue["value"] else None)
     if liabilities is not None and equity is not None and equity["value"]:
         metrics["debt_to_equity"] = liabilities["value"] / equity["value"]
     prior_revenue = _annual_value(facts, concepts["revenue"], prior_as_of)

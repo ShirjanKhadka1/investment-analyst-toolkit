@@ -550,11 +550,31 @@ def _derived_values(values, currency=None):
     ocf = filed("operating_cash_flow")
     capex = filed("capex")
     if ocf is not None and capex is not None:
-        derived.append(_value(
-            "free_cash_flow", _round2(ocf - capex), "",
-            "DERIVED: operating_cash_flow - capex",
-            by_field["operating_cash_flow"]["period"], "DERIVED",
-            currency=currency))
+        # Round 13, PR 13.2 (Toyota): free cash flow is only
+        # meaningful for one fiscal year. Toyota's capex
+        # candidate resolves to a STALE FY2020 us-gaap value
+        # (its last US-GAAP filing) because no ifrs-full
+        # cash-outflow capex tag exists — subtracting it from
+        # FY2025 operating cash flow would fabricate a mixed-year
+        # FCF. The derivation therefore requires both legs to
+        # carry the same period; otherwise the value is UNKNOWN
+        # with both periods named. AAPL/ASML/SAP read both legs
+        # from the same fiscal year, so this changes nothing for
+        # them.
+        ocf_period = by_field["operating_cash_flow"]["period"]
+        capex_period = by_field["capex"]["period"]
+        if ocf_period != capex_period:
+            derived.append(_unknown(
+                "free_cash_flow",
+                f"operating_cash_flow ({ocf_period}) and capex "
+                f"({capex_period}) are different fiscal years — "
+                "no same-year free cash flow"))
+        else:
+            derived.append(_value(
+                "free_cash_flow", _round2(ocf - capex), "",
+                "DERIVED: operating_cash_flow - capex",
+                by_field["operating_cash_flow"]["period"], "DERIVED",
+                currency=currency))
     else:
         derived.append(_unknown(
             "free_cash_flow",
