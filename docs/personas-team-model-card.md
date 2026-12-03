@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3
 
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
@@ -29,6 +29,17 @@ real filer (Toyota Motor Corporation, 20-F, IFRS, JPY, SIC
 foreign filer with in-window headlines (three 6-Ks) and the
 first filer on which the free-cash-flow margin is not sourced
 (the same-period guard refuses its stale FY2020 capex).
+Round 13.3 fills one of the two persistent UNKNOWNs and
+publishes the failure of the other — see "Round 13.3:
+guidance + sentiment" below. Guidance: the earnings press
+releases are now parsed (`toolkit/guidance.py`), so the
+earnings persona carries company guidance with exhibit spans
+on ASML and SAP, and stays UNKNOWN with a reason on AAPL
+(its exhibit gives no forward guidance figures). Sentiment:
+the lexicon is expanded from the pre-registered fixed source
+(SEC 8-K item titles + the filers' own filing language) and
+still scores None on all three filers — the published
+failure, with the exact reason.
 
 ## Inputs (fixed before the run)
 
@@ -50,11 +61,25 @@ first filer on which the free-cash-flow margin is not sourced
   submissions recording): the filer's 8-K filings dated within
   30 days before as_of — 2 headlines, 2026-11-02 (Items 2.02,
   9.01) and 2026-11-09 (Items 8.01, 9.01).
-- **Lexicon fixture (11.1):**
+- **Lexicon fixture (11.1, expanded 13.3):**
   `examples/headline-sentiment-lexicon.json` — the word lists
   copied verbatim from `toolkit/rules_mode.py` (the programme's
   pre-existing lexicon) and committed as a fixture before any
-  11.1 sentiment was computed from it.
+  11.1 sentiment was computed from it. Round 13.3 adds 5
+  positive + 12 negative finance terms drawn ONLY from the
+  pre-registered fixed source (SEC 8-K item titles + the
+  filers' own filing language), documented word-by-word in
+  `docs/headline-sentiment-lexicon-13-3.md` and frozen before
+  the 13.3 sentiment re-run; no 11.1 word was removed or
+  changed.
+- **Guidance fixture (13.3):**
+  `examples/earnings-guidance-2026-11-27.json` (recorded by
+  `scripts/fetch_earnings_guidance.py`): the normalised plain
+  text of each filer's most recent earnings press-release
+  exhibit filed by as_of — AAPL 8-K exhibit 99.1 (2026-11-02),
+  ASML 6-K exhibit 99.1 (2026-10-14), SAP 6-K exhibit 99.1
+  (2026-10-26) — plus the guidance figures parsed from it
+  with source spans.
 - **Run id:** `personas-team-aapl-2026-11-27` (fixed; no
   wall-clock anywhere, so the same fixtures re-run
   byte-identically — asserted by a test).
@@ -114,10 +139,13 @@ persona's check reports it UNKNOWN.
   14,773,260,000 shares). Reported vs prior-year: EPS
   +13.44%, revenue +11.72% — a beat on both. The stance is
   labelled PRIOR-YEAR in every output and is never called a
-  consensus surprise. Guidance stays UNKNOWN: no guidance
-  figure is derivable from the companyfacts/submissions record
-  this programme parses (the earnings press release is an 8-K
-  exhibit, not parsed here).
+  consensus surprise. Guidance stays UNKNOWN on AAPL (13.3):
+  the earnings press release is now parsed — 8-K exhibit 99.1,
+  filed 2026-11-02 — and it carries no forward guidance figure
+  at all: its forward-looking statements cover only the
+  quarterly dividend and future business plans, with no
+  revenue/EPS range and no margin point. The UNKNOWN is the
+  exhibit's, published with that reason, not a parse failure.
 - **Headlines (11.1):** the filer's own EDGAR filings — 8-K
   for US filers, 6-K for foreign filers — from the submissions
   index (`toolkit/headlines.py`, `FRESHNESS_DAYS = 30`). The
@@ -128,13 +156,21 @@ persona's check reports it UNKNOWN.
   Financial Statements and Exhibits) and the 2026-11-09 8-K
   (Item 8.01 Other Events; Item 9.01 Financial Statements and
   Exhibits). Source: EDGAR submissions (data.sec.gov).
-- **Sentiment (11.1):** a lexicon score over the in-window
+- **Sentiment (11.1, lexicon expanded 13.3):** a lexicon score over the in-window
   headlines — (positive − negative) / total counted words —
   read from the committed lexicon fixture, labelled
   LOW-CONFIDENCE in every output that carries it. The two
   filed headlines carry **no lexicon word at all**: positive
   0, negative 0, total counted 0, so the score is **None** —
   an honest zero, never a forced BULLISH/BEARISH read. The
+  13.3 expansion (5 positive + 12 negative terms from SEC 8-K
+  item titles and the filers' own filing language, frozen
+  before the re-run) changes nothing here: the headline words
+  are *results, operations, financial, condition, statements,
+  exhibits, other, events*, and none of them is
+  sentiment-bearing under the fixed source — `results` is
+  direction-neutral by design (see
+  `docs/headline-sentiment-lexicon-13-3.md`). The
   sentiment is never presented as a validated signal and never
   enters the agreement rate.
 - **RSS feeds checked, none wired (11.1, live checks
@@ -253,13 +289,18 @@ check reports it UNKNOWN.
   window). **Crypto metrics:** BTC price $59,866.37, all-time
   high $96,929.33, 200-day mean $71,810.93, 30-day realised
   volatility 2.41% (same window).
-- **Earnings event: none.** ASML files no 10-Q and its 6-K
+- **Earnings event: guidance-only (13.3).** ASML files no 10-Q and its 6-K
   filings carry no XBRL in the companyfacts record, so no
   quarterly earnings event is derivable — not even the
   prior-year fallback, which needs the same quarterly
   year-to-date figures. The earnings persona stays UNKNOWN on
-  this filer, honestly. The dossier's Earnings section is
-  likewise absent (no earnings events supplied).
+  score and stance on this filer, honestly. But the 6-K press
+  release itself is now an event: the 2026-10-14 6-K exhibit
+  99.1 carries grounded company guidance (6 figures, see
+  "Round 13.3" below), wired into the earnings persona as
+  `guidance` on a guidance-only event dated 2026-10-14, with
+  reported values absent. The dossier's Earnings section is
+  likewise absent (no derived quarter supplied).
 - **Headlines: none in-window** (see above). Sentiment stays
   NO HEADLINES: label NO HEADLINES, score None, 0 counted
   words, 0 headlines, no sources.
@@ -275,7 +316,7 @@ chosen after seeing the outputs.
 | etf_index | sourced | index_return_1y_pct | **constructive** | SPY 1y return +6.57% — rising |
 | fx_macro | sourced | pair_change_1y_pct | **cautious** | EUR/USD 1y change −5.43% — the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to ASML |
 | crypto | sourced | price_usd, all_time_high_usd, mean_200d_usd, realised_vol_30d_daily_pct, drawdown_from_ath_pct, price_vs_mean_200d_pct | **cautious** | BTC price vs 200-day mean −16.63% — below the mean is a risk-off read |
-| earnings | UNKNOWN | — | **UNKNOWN** | no earnings event |
+| earnings | UNKNOWN | — | **UNKNOWN** | most recent event carries no computable surprise and no derivable prior-year values (guidance-only event, 13.3) |
 
 **4/5 personas sourced** (vs 5/5 on AAPL — the gap is the
 earnings persona, which has no quarterly XBRL to derive from
@@ -373,13 +414,19 @@ check reports it UNKNOWN.
   (same window). **Crypto metrics:** BTC price $59,866.37,
   all-time high $96,929.33, 200-day mean $71,810.93, 30-day
   realised volatility 2.41% (same window).
-- **Earnings event: none.** SAP files no 10-Q and its 6-K
+- **Earnings event: guidance-only (13.3).** SAP files no 10-Q and its 6-K
   filings carry no XBRL in the companyfacts record, so no
   quarterly earnings event is derivable — not even the
   prior-year fallback, which needs the same quarterly
   year-to-date figures. The earnings persona stays UNKNOWN on
-  this filer, honestly. The dossier's Earnings section is
-  likewise absent (no earnings events supplied).
+  score and stance on this filer, honestly. But the 6-K press
+  release itself is now an event: the 2026-10-26 6-K exhibit
+  99.1 (Quarterly Statement Q3 2026) carries grounded company
+  guidance (6 figures, see "Round 13.3" below), wired into
+  the earnings persona as `guidance` on a guidance-only event
+  dated 2026-10-26, with reported values absent. The dossier's
+  Earnings section is likewise absent (no derived quarter
+  supplied).
 - **Headlines: none in-window** (see above). Sentiment stays
   NO HEADLINES: label NO HEADLINES, score None, 0 counted
   words, 0 headlines, no sources.
@@ -395,7 +442,7 @@ chosen after seeing the outputs.
 | etf_index | sourced | index_return_1y_pct | **constructive** | SPY 1y return +6.57% — rising |
 | fx_macro | sourced | pair_change_1y_pct | **cautious** | EUR/USD 1y change −5.43% — the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to SAP |
 | crypto | sourced | price_usd, all_time_high_usd, mean_200d_usd, realised_vol_30d_daily_pct, drawdown_from_ath_pct, price_vs_mean_200d_pct | **cautious** | BTC price vs 200-day mean −16.63% — below the mean is a risk-off read |
-| earnings | UNKNOWN | — | **UNKNOWN** | no earnings event |
+| earnings | UNKNOWN | — | **UNKNOWN** | most recent event carries no computable surprise and no derivable prior-year values (guidance-only event, 13.3) |
 
 **4/5 personas sourced** (vs 5/5 on AAPL and 4/5 on ASML —
 the gap is the earnings persona, which has no quarterly XBRL
@@ -597,6 +644,100 @@ context whose as_of matches Toyota's own as_of — the committed
 a refresh recording for a different date. The dossier eval
 needs no such rule: its Toyota row reads only the committed
 Toyota recording.
+## Round 13.3: guidance + sentiment
+
+Protocol §13.3 (pre-registered in `docs/round-13-protocol.md`
+before any implementation). One PR, two halves, both
+published honestly. Full results in
+`docs/personas-team-eval-results.json` under `round_13_3`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule —
+neither 13.3 verdict changes the exit code.
+
+### (a) Company guidance, grounded in the exhibit — WIN
+
+The parser is `toolkit/guidance.py` (stdlib only). It reads
+the normalised plain text of the most recent earnings
+press-release exhibit filed by as_of and extracts forward
+guidance figures — revenue / net-sales / operating-profit
+ranges and gross-margin points, with horizon — only inside a
+guidance context (the word "expect" within a fixed window
+before the figure, or an "outlook range of" phrase). Every
+figure carries its source span (offsets into the stored
+exhibit text); a figure that cannot be traced to a span is
+never emitted. The exhibit fixture is
+`examples/earnings-guidance-2026-11-27.json`, recorded by
+`scripts/fetch_earnings_guidance.py`. The guidance is wired
+into the personas team earnings persona as `guidance` on the
+earnings event (`toolkit/personas_team.py`): grounded figures
+with spans, or "UNKNOWN" with a `guidance_reason`. It is
+company guidance, labelled as such in every output — never
+called consensus, never an expectation, never a prediction.
+The scoring rule is unchanged: only computed comparisons
+source the earnings section, so guidance alone never flips a
+section to sourced and never sets a stance.
+
+| Filer | Exhibit | Result |
+|---|---|---|
+| AAPL | 8-K exhibit 99.1, filed 2026-11-02 (accession 0000320193-26-000024) | **UNKNOWN** — the exhibit carries no forward guidance figure at all: its forward-looking statements cover only the quarterly dividend and future business plans. The UNKNOWN is the exhibit's, not a parse failure. The derived Q4 event still carries its PRIOR-YEAR stance. |
+| ASML | 6-K exhibit 99.1 (press release), filed 2026-10-14 (accession 0001628280-26-065813) | **GROUNDED, 6 figures**, on a guidance-only event dated 2026-10-14: Q4 2026 total net sales €14.2–15.2bn; Q4 2026 gross margin ~57%; FY2026 total net sales €44–45bn; FY2026 gross margin ~56%; Q4 2026 R&D costs ~€1.2bn; Q4 2026 SG&A costs ~€0.4bn. |
+| SAP | 6-K exhibit 99.1 (Quarterly Statement Q3 2026), filed 2026-10-26 (accession 0001104659-26-118617) | **GROUNDED, 6 figures**, on a guidance-only event dated 2026-10-26: FY2026 cloud revenue €25.8–26.2bn (towards the upper end); FY2026 cloud revenue growth 23–25%; FY2026 cloud and software revenue €36.3–36.8bn (towards the upper end); FY2026 cloud and software revenue growth 12–13%; FY2026 operating profit (non-IFRS) €11.8–12.2bn; FY2026 operating profit growth 13–17%. All at constant currencies, as stated in the exhibit. |
+
+Win condition (grounded for at least one filer): **met** —
+grounded for 2 of 3 filers. Cross-check: the AAPL exhibit's
+own reported Q4 revenue ($114.5bn) matches the derived Q4
+revenue in the earnings event ($114,477,000,000) — the
+exhibit text and the XBRL derivation agree.
+
+### (b) Sentiment that actually reads — NO EDGE (published failure)
+
+The lexicon is expanded from the pre-registered fixed source
+only: SEC 8-K item titles and the filers' own filing
+language — 5 positive + 12 negative terms, every word and
+its source in `docs/headline-sentiment-lexicon-13-3.md`, the
+list frozen before the re-run, no word added or removed
+after seeing the outcome. The expanded words are the ones a
+filing-item headline can carry: `bankruptcy`,
+`receivership`, `termination`, `impairment`, `delisting`,
+`failure`, `violation`, `suspension`, `non-reliance`,
+`triggering`, `costs`, `exit`, `acquisition`,
+`completion` — plus `momentum`, `outstanding`, `best` from
+the exhibits themselves. The words deliberately not added
+are documented too (`results` is direction-neutral;
+`accelerate` has opposite signs in the two halves of the
+fixed source).
+
+Result on the three headline sets: **score None on all
+three filers — 0 of 3 non-None, win condition (≥2) not met.**
+
+| Filer | In-window headlines | Matched words | Score |
+|---|---|---|---|
+| AAPL | 2 | none | None (0 counted) |
+| ASML | 0 | — | None (NO HEADLINES) |
+| SAP | 0 | — | None (NO HEADLINES) |
+
+The failure is structural, not a tuning gap, and no word
+was left out to make it so: the two AAPL headlines carry
+only the words *results, operations, financial, condition,
+statements, exhibits, other, events* — none
+sentiment-bearing under the fixed source — and ASML/SAP have
+no in-window headlines at all (most recent 6-K 44 and 32
+days before as_of, outside the 30-day window), so no lexicon
+could score them. The expanded words will only ever match a
+future headline whose item title carries one — an Item 1.03
+bankruptcy or an Item 2.01 acquisition filing. The sentiment
+stays a labelled reading, never a prediction, and never
+enters the agreement rate.
+
+### What did not change
+
+Scores, stances and agreement rates are identical to the
+pre-13.3 runs on all three filers (AAPL 5/5 sourced,
+agreement 2/6; ASML 4/5, 2/6; SAP 4/5, 2/6): guidance does
+not source a section or set a stance, and sentiment never
+enters the agreement rate. The only changes in the eval
+output are the `round_13_3` verdicts, the guidance carried
+on the earnings events, and the matched-words lists on the
+sentiment items.
 
 ## Verdict: WIN (Round 11.1 rule)
 
@@ -629,7 +770,10 @@ sentiment signal.
   empty on a filer whose latest 6-K predates the 30-day window
   — Toyota is the first foreign filer where it does not go
   empty. The Toyota run also shows the free-cash-flow margin
-  going UNKNOWN on a filer whose capex tag is stale.
+  going UNKNOWN on a filer whose capex tag is stale. Since
+  13.3 the no-XBRL filers at least carry grounded company
+  guidance on a guidance-only event — the score/stance gap
+  itself is unchanged.
 - **The FX stance rule is calibrated for a USD reporter.**
   On ASML and SAP (EUR reporters with large USD revenues) the
   fixed sign rule reads a falling EUR/USD as cautious, while the
@@ -648,15 +792,24 @@ sentiment signal.
   filing guidance — see `docs/earnings-estimates-sources.md`);
   none qualifies. The earnings stance is therefore a
   prior-year comparison, not a consensus surprise, on every
-  filer until a source qualifies.
+  filer until a source qualifies. Round 13.3 parses filing
+  guidance, but that is company guidance, not consensus — it
+  is labelled as such and never presented as an expectation.
 - **The sentiment lexicon matched zero words.** Filing-item
   text ("Item 2.02 Results of Operations…") carries no
   lexicon word, so the score is None on this fixture. The
   lexicon was committed before any sentiment was computed and
   was not tuned to the headlines; widening it to match filing
   language would be tuning after seeing the result and is not
-  done here. A richer headline text (press-release titles from
-  8-K exhibits) is 11.2/11.3 work, not this PR.
+  done here. Round 13.3 did widen it — from the pre-registered
+  fixed source only (SEC 8-K item titles + the filers' own
+  filing language), frozen before the re-run — and the score
+  is still None on all three filers: the AAPL headline words
+  are not sentiment-bearing under that source, and ASML/SAP
+  have no in-window headlines. The failure is published in
+  the Round 13.3 section above, with the exact reason. A
+  richer headline text (press-release titles from 8-K
+  exhibits) is future work, not this PR.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a

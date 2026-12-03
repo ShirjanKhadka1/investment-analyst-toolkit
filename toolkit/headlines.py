@@ -233,10 +233,14 @@ def lexicon_sentiment(headlines, lexicon):
     for head in headlines or []:
         text = str(head.get("text", ""))
         lowered = text.lower()
-        pos = sum(1 for w in positive_words
-                  if w in lowered or w in text)
-        neg = sum(1 for w in negative_words
-                  if w in lowered or w in text)
+        # Round 13.3: keep the matched words, not just the counts,
+        # so the eval can list exactly what the lexicon read.
+        pos_words = [w for w in positive_words
+                     if w in lowered or w in text]
+        neg_words = [w for w in negative_words
+                     if w in lowered or w in text]
+        pos = len(pos_words)
+        neg = len(neg_words)
         total_pos += pos
         total_neg += neg
         if pos > neg:
@@ -247,7 +251,8 @@ def lexicon_sentiment(headlines, lexicon):
             stance = "unclassified"
         items.append({"text": text, "date": head.get("date", "UNKNOWN"),
                       "source": head.get("source", "UNKNOWN"),
-                      "stance": stance, "pos_hits": pos, "neg_hits": neg})
+                      "stance": stance, "pos_hits": pos, "neg_hits": neg,
+                      "pos_words": pos_words, "neg_words": neg_words})
     total_counted = total_pos + total_neg
     score = ((total_pos - total_neg) / total_counted
              if total_counted else None)

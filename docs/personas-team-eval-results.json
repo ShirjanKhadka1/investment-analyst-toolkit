@@ -134,7 +134,7 @@
       "reason": "2 of 6 persona pairs agree"
     },
     "as_of": "2026-11-27",
-    "earnings_reason": "earnings persona stays UNKNOWN on ASML: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record",
+    "earnings_reason": "earnings persona stays UNKNOWN on ASML: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record \u2014 but the 13.3 guidance-only event carries the 6-K press release's grounded guidance (see round_13_3)",
     "filer": "ASML HOLDING NV",
     "headline_reason": "0 in-window headline(s), sentiment NO HEADLINES \u2014 most recent 6-K 2026-10-14 is 44 days before as_of, outside the 30-day window",
     "last_close": 1325.8199462890625,
@@ -232,8 +232,11 @@
         "stance": "cautious"
       },
       "earnings": {
+        "detail": {
+          "event_date": "2026-10-14"
+        },
         "persona": "earnings",
-        "reason": "no earnings event",
+        "reason": "most recent event carries no computable surprise (no consensus expectation in any public source this programme uses) and no derivable prior-year same-quarter values",
         "stance": "UNKNOWN"
       },
       "etf_index": {
@@ -307,6 +310,226 @@
       "n_bars": 251
     }
   },
+  "round_13_3": {
+    "guidance": {
+      "per_filer": {
+        "AAPL": {
+          "reason": "the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
+          "status": "UNKNOWN"
+        },
+        "ASML": {
+          "figures": [
+            {
+              "high": 45.0,
+              "horizon": "FY2026",
+              "low": 44.0,
+              "metric": "total net sales",
+              "qualifier": null,
+              "span_end": 234,
+              "span_start": 168,
+              "span_text": "total net sales expected to be between \u20ac44 billion and \u20ac45 billion",
+              "unit": "EUR billion",
+              "value": null
+            },
+            {
+              "high": null,
+              "horizon": "FY2026",
+              "low": null,
+              "metric": "gross margin",
+              "qualifier": "around",
+              "span_end": 266,
+              "span_start": 243,
+              "span_text": "gross margin around 56%",
+              "unit": "percent",
+              "value": 56.0
+            },
+            {
+              "high": 15.2,
+              "horizon": "Q4 2026",
+              "low": 14.2,
+              "metric": "total net sales",
+              "qualifier": null,
+              "span_end": 557,
+              "span_start": 502,
+              "span_text": "total net sales between \u20ac14.2 billion and \u20ac15.2 billion",
+              "unit": "EUR billion",
+              "value": null
+            },
+            {
+              "high": null,
+              "horizon": "Q4 2026",
+              "low": null,
+              "metric": "gross margin",
+              "qualifier": "around",
+              "span_end": 588,
+              "span_start": 565,
+              "span_text": "gross margin around 57%",
+              "unit": "percent",
+              "value": 57.0
+            },
+            {
+              "high": null,
+              "horizon": "Q4 2026",
+              "low": null,
+              "metric": "R&D costs",
+              "qualifier": "around",
+              "span_end": 2632,
+              "span_start": 2600,
+              "span_text": "R&D costs of around \u20ac1.2 billion",
+              "unit": "EUR billion",
+              "value": 1.2
+            },
+            {
+              "high": null,
+              "horizon": "Q4 2026",
+              "low": null,
+              "metric": "SG&A costs",
+              "qualifier": "around",
+              "span_end": 2670,
+              "span_start": 2637,
+              "span_text": "SG&A costs of around \u20ac0.4 billion",
+              "unit": "EUR billion",
+              "value": 0.4
+            }
+          ],
+          "n_figures": 6,
+          "source": {
+            "accession_number": "0001628280-26-065813",
+            "document": "pressreleasefinancialresul.htm",
+            "exhibit": "99.1",
+            "filed": "2026-10-14",
+            "form": "6-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/pressreleasefinancialresul.htm"
+          },
+          "status": "grounded"
+        },
+        "SAP": {
+          "figures": [
+            {
+              "high": 26.2,
+              "horizon": "FY2026",
+              "low": 25.8,
+              "metric": "cloud revenue",
+              "qualifier": "towards the upper end",
+              "span_end": 6378,
+              "span_start": 6298,
+              "span_text": "cloud revenue towards the upper end of the outlook range of \u20ac25.8 - 26.2 billion",
+              "unit": "EUR billion",
+              "value": null
+            },
+            {
+              "high": 25.0,
+              "horizon": "FY2026",
+              "low": 23.0,
+              "metric": "cloud revenue growth",
+              "qualifier": null,
+              "span_end": 6439,
+              "span_start": 6298,
+              "span_text": "cloud revenue towards the upper end of the outlook range of \u20ac25.8 - 26.2 billion at constant currencies (2025: \u20ac21.02 billion), up 23% to 25%",
+              "unit": "percent",
+              "value": null
+            },
+            {
+              "high": 36.8,
+              "horizon": "FY2026",
+              "low": 36.3,
+              "metric": "cloud and software revenue",
+              "qualifier": "towards the upper end",
+              "span_end": 6571,
+              "span_start": 6478,
+              "span_text": "cloud and software revenue towards the upper end of the outlook range of \u20ac36.3 - 36.8 billion",
+              "unit": "EUR billion",
+              "value": null
+            },
+            {
+              "high": 13.0,
+              "horizon": "FY2026",
+              "low": 12.0,
+              "metric": "cloud and software revenue growth",
+              "qualifier": null,
+              "span_end": 6632,
+              "span_start": 6478,
+              "span_text": "cloud and software revenue towards the upper end of the outlook range of \u20ac36.3 - 36.8 billion at constant currencies (2025: \u20ac32.54 billion), up 12% to 13%",
+              "unit": "percent",
+              "value": null
+            },
+            {
+              "high": 12.2,
+              "horizon": "FY2026",
+              "low": 11.8,
+              "metric": "operating profit (non-IFRS)",
+              "qualifier": null,
+              "span_end": 6732,
+              "span_start": 6684,
+              "span_text": "\u20ac11.8 - 12.2 billion operating profit (non-IFRS)",
+              "unit": "EUR billion",
+              "value": null
+            },
+            {
+              "high": 17.0,
+              "horizon": "FY2026",
+              "low": 13.0,
+              "metric": "operating profit growth",
+              "qualifier": null,
+              "span_end": 6793,
+              "span_start": 6705,
+              "span_text": "operating profit (non-IFRS) at constant currencies (2025: \u20ac10.42 billion), up 13% to 17%",
+              "unit": "percent",
+              "value": null
+            }
+          ],
+          "n_figures": 6,
+          "source": {
+            "accession_number": "0001104659-26-118617",
+            "document": "tm2628113d1_ex99-1.htm",
+            "exhibit": "99.1",
+            "filed": "2026-10-26",
+            "form": "6-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926118617/tm2628113d1_ex99-1.htm"
+          },
+          "status": "grounded"
+        }
+      },
+      "reason": "guidance grounded (with spans) for 2 filer(s)",
+      "verdict": "win"
+    },
+    "sentiment": {
+      "per_filer": {
+        "AAPL": {
+          "headline_count": 2,
+          "label": "LOW-CONFIDENCE",
+          "matched_words": {
+            "negative": [],
+            "positive": []
+          },
+          "score": null,
+          "total_counted": 0
+        },
+        "ASML": {
+          "headline_count": 0,
+          "label": "NO HEADLINES",
+          "matched_words": {
+            "negative": [],
+            "positive": []
+          },
+          "score": null,
+          "total_counted": 0
+        },
+        "SAP": {
+          "headline_count": 0,
+          "label": "NO HEADLINES",
+          "matched_words": {
+            "negative": [],
+            "positive": []
+          },
+          "score": null,
+          "total_counted": 0
+        }
+      },
+      "reason": "sentiment score non-None for 0 filer(s) (need 2): AAPL has 2 in-window headlines but 0 lexicon matches under the fixed-source expansion, and ASML/SAP have no in-window headlines at all",
+      "verdict": "no edge"
+    }
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
@@ -362,7 +585,7 @@
       "reason": "2 of 6 persona pairs agree"
     },
     "as_of": "2026-11-27",
-    "earnings_reason": "earnings persona stays UNKNOWN on SAP: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record",
+    "earnings_reason": "earnings persona stays UNKNOWN on SAP: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record \u2014 but the 13.3 guidance-only event carries the 6-K press release's grounded guidance (see round_13_3)",
     "filer": "SAP SE",
     "headline_reason": "0 in-window headline(s), sentiment NO HEADLINES \u2014 most recent 6-K 2026-10-26 is 32 days before as_of, outside the 30-day window",
     "last_close": 213.64999389648438,
@@ -460,8 +683,11 @@
         "stance": "cautious"
       },
       "earnings": {
+        "detail": {
+          "event_date": "2026-10-26"
+        },
         "persona": "earnings",
-        "reason": "no earnings event",
+        "reason": "most recent event carries no computable surprise (no consensus expectation in any public source this programme uses) and no derivable prior-year same-quarter values",
         "stance": "UNKNOWN"
       },
       "etf_index": {
@@ -563,7 +789,9 @@
       {
         "date": "2026-11-02",
         "neg_hits": 0,
+        "neg_words": [],
         "pos_hits": 0,
+        "pos_words": [],
         "source": "EDGAR submissions (data.sec.gov)",
         "stance": "unclassified",
         "text": "Form 8-K - Item 2.02 Results of Operations and Financial Condition; Item 9.01 Financial Statements and Exhibits"
@@ -571,7 +799,9 @@
       {
         "date": "2026-11-09",
         "neg_hits": 0,
+        "neg_words": [],
         "pos_hits": 0,
+        "pos_words": [],
         "source": "EDGAR submissions (data.sec.gov)",
         "stance": "unclassified",
         "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits"

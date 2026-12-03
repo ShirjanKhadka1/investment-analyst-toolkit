@@ -586,19 +586,32 @@ def earnings_check(events):
     ``events`` is a list of dicts with ``date`` and optionally
     ``reported_eps``, ``expected_eps``, ``reported_revenue``,
     ``expected_revenue``, ``guidance`` ("raised"/"maintained"/
-    "lowered"). Surprise is computed only when both reported and
-    expected are supplied; otherwise it is UNKNOWN, never assumed.
+    "lowered", or a grounded guidance dict from Round 13.3).
+    Surprise is computed only when both reported and expected
+    are supplied; otherwise it is UNKNOWN, never assumed.
     Round 11.1 adds the prior-year fallback: when an event also
     carries ``prior_year_eps`` / ``prior_year_revenue`` (the same
     quarter a year earlier, derived from the filings), the
     ``eps_vs_prior_year_pct`` / ``revenue_vs_prior_year_pct``
     comparison is computed the same way. A prior-year comparison
     is never a consensus surprise and is never labelled one.
+    Round 13.3 adds the guidance audit trail: when an event
+    carries ``guidance_reason`` (why guidance is UNKNOWN) or a
+    ``derivation`` (how the event was derived), both are passed
+    through to the row — they describe the guidance field and
+    the event, not the reported values. Reported values
+    themselves stay out of the section (the 10.3 rule): they
+    are recorded in the input builder, not laundered into the
+    section, so they never source it.
     """
     out = []
     for event in events:
         row = {"date": event.get("date", "UNKNOWN"),
                "guidance": event.get("guidance", "UNKNOWN")}
+        if event.get("guidance_reason") is not None:
+            row["guidance_reason"] = event["guidance_reason"]
+        if event.get("derivation") is not None:
+            row["derivation"] = event["derivation"]
         for reported_key, expected_key, name in (
                 ("reported_eps", "expected_eps", "eps_surprise_pct"),
                 ("reported_revenue", "expected_revenue",

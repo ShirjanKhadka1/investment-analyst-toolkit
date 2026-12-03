@@ -44,6 +44,19 @@ is MEASURED. SAP's most recent 6-K is 32 days before as_of
 earnings event), so those two halves are likewise findings,
 not thresholds.
 
+Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
+earnings persona now carries company guidance from the earnings
+press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
+parsed by ``toolkit.guidance`` with source spans), and sentiment
+runs on the expanded lexicon (``docs/headline-sentiment-lexicon-13-3.md``).
+The 13.3 verdicts are reported in the output JSON under
+``round_13_3`` and printed at the end: guidance wins when
+grounded (with spans) for at least one filer; sentiment wins
+when the score is non-None on the in-window headlines for at
+least 2 of the 3 filers. Neither verdict changes the exit code
+(the 11.1/11.2/12.2 win rule above still decides it): a
+published 13.3 failure is a finding, not a red eval.
+
 Usage:
   python3 scripts/evaluate_personas_team.py [--date YYYY-MM-DD]
                                             [--output PATH]
@@ -57,6 +70,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import personas_team
 
@@ -72,8 +86,66 @@ HEADLINES_ASML_FIXTURE = ROOT / "examples" / "headlines-asml-2026-11-27.json"
 HEADLINES_SAP_FIXTURE = ROOT / "examples" / "headlines-sap-2026-11-27.json"
 HEADLINES_TOYOTA_FIXTURE = ROOT / "examples" / "headlines-toyota-2026-12-01.json"
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
+GUIDANCE_FIXTURE = ROOT / "examples" / "earnings-guidance-2026-11-27.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
+
+
+def _event_guidance(result):
+    """The guidance carried on the team's latest earnings event,
+    or None when the team has no earnings event at all."""
+    events = ((result.get("sections") or {}).get("earnings") or {}
+              ).get("events") or []
+    if not events:
+        return None, None
+    event = events[-1]
+    return event.get("guidance"), event.get("guidance_reason")
+
+
+def _guidance_summary(symbol, result):
+    """13.3 (a) verdict input for one filer, read off the run
+    result (the event carries the guidance), never off the
+    fixture alone — the wiring has to have worked."""
+    guidance, reason = _event_guidance(result)
+    if guidance is None:
+        return {"status": "UNKNOWN",
+                "reason": "no earnings event on this filer"}
+    if isinstance(guidance, dict) and guidance.get("status") == "grounded":
+        figures = guidance.get("figures") or []
+        return {
+            "status": "grounded",
+            "n_figures": len(figures),
+            "figures": [{
+                "metric": f["metric"], "horizon": f["horizon"],
+                "low": f.get("low"), "high": f.get("high"),
+                "value": f.get("value"), "unit": f.get("unit"),
+                "qualifier": f.get("qualifier"),
+                "span_start": f["span_start"],
+                "span_end": f["span_end"],
+                "span_text": f["span_text"],
+            } for f in figures],
+            "source": guidance.get("source"),
+        }
+    return {"status": "UNKNOWN",
+            "reason": reason or "guidance UNKNOWN on this filer"}
+
+
+def _sentiment_summary(result):
+    """13.3 (b) verdict input for one filer: the score plus the
+    matched words, so a non-None score is auditable."""
+    sentiment = result["sentiment"]
+    pos_words = sorted({w for item in sentiment["items"]
+                        for w in item.get("pos_words") or []})
+    neg_words = sorted({w for item in sentiment["items"]
+                        for w in item.get("neg_words") or []})
+    return {
+        "score": sentiment["score"],
+        "label": sentiment["label"],
+        "headline_count": sentiment["headline_count"],
+        "total_counted": sentiment["total_counted"],
+        "matched_words": {"positive": pos_words,
+                          "negative": neg_words},
+    }
 
 
 def _print_run(result):
@@ -125,6 +197,34 @@ def _print_run(result):
         print(f"    {item['date']} [{item['stance']}] "
               f"pos={item['pos_hits']} neg={item['neg_hits']} "
               f"{item['text']} ({item['source']})")
+        words = (item.get("pos_words") or []) + (item.get("neg_words") or [])
+        if words:
+            print(f"      matched words: {', '.join(words)}")
+    # Round 13.3 (a): the guidance on the latest earnings event.
+    guidance, guidance_reason = _event_guidance(result)
+    if guidance is None:
+        print("  [guidance] none — no earnings event on this filer")
+    elif isinstance(guidance, dict) and guidance.get("status") == "grounded":
+        figures = guidance.get("figures") or []
+        print(f"  [guidance] GROUNDED ({len(figures)} figure(s), "
+              f"company guidance, never consensus):")
+        for figure in figures:
+            low = figure.get("low")
+            high = figure.get("high")
+            value = figure.get("value")
+            if low is not None:
+                shown = f"{low}–{high}"
+            else:
+                shown = f"~{value}"
+            print(f"    {figure['metric']} {figure['horizon']}: "
+                  f"{shown} {figure.get('unit') or ''}"
+                  + (f" ({figure['qualifier']})"
+                     if figure.get("qualifier") else "")
+                  + f" — span [{figure['span_start']}:"
+                  f"{figure['span_end']}] "
+                  f"{figure['span_text']!r}")
+    else:
+        print(f"  [guidance] UNKNOWN — {guidance_reason}")
 
 
 def main(argv=None):
@@ -190,8 +290,11 @@ def main(argv=None):
     headlines_fixture = json.loads(
         headlines_path.read_text(encoding="utf-8"))
     lexicon = headlines_mod.load_lexicon(LEXICON_FIXTURE)
+    guidance_records = guidance_mod.load_guidance_fixture(
+        GUIDANCE_FIXTURE)
     result = personas_team.run_personas_team(
-        aapl, market, headlines_fixture, lexicon)
+        aapl, market, headlines_fixture, lexicon,
+        guidance_record=guidance_records.get("AAPL"))
 
     scores = result["scores"]
     stances = result["stances"]
@@ -243,7 +346,8 @@ def main(argv=None):
         asml, market, headlines_asml, lexicon,
         run_id=personas_team.RUN_ID_ASML, symbol="ASML",
         prior_as_of=personas_team.PRIOR_AS_OF_ASML,
-        quarter_end=None)
+        quarter_end=None,
+        guidance_record=guidance_records.get("ASML"))
     asml_scores = asml_result["scores"]
     asml_stances = asml_result["stances"]
     asml_agreement = asml_result["agreement"]
@@ -266,7 +370,9 @@ def main(argv=None):
     asml_earnings_reason = (
         "earnings persona stays UNKNOWN on ASML: the filer files "
         "no 10-Q and no XBRL in its 6-K filings, so no quarterly "
-        "earnings event is derivable from the companyfacts record")
+        "earnings event is derivable from the companyfacts record "
+        "— but the 13.3 guidance-only event carries the 6-K "
+        "press release's grounded guidance (see round_13_3)")
     asml_summary = {
         "verdict": "win" if asml_win else "no edge",
         "headline_reason": asml_headline_reason,
@@ -310,7 +416,8 @@ def main(argv=None):
         sap, sap_market, headlines_sap, lexicon,
         run_id=personas_team.RUN_ID_SAP, symbol="SAP",
         prior_as_of=personas_team.PRIOR_AS_OF_SAP,
-        quarter_end=None)
+        quarter_end=None,
+        guidance_record=guidance_records.get("SAP"))
     sap_scores = sap_result["scores"]
     sap_stances = sap_result["stances"]
     sap_agreement = sap_result["agreement"]
@@ -333,7 +440,9 @@ def main(argv=None):
     sap_earnings_reason = (
         "earnings persona stays UNKNOWN on SAP: the filer files "
         "no 10-Q and no XBRL in its 6-K filings, so no quarterly "
-        "earnings event is derivable from the companyfacts record")
+        "earnings event is derivable from the companyfacts record "
+        "— but the 13.3 guidance-only event carries the 6-K "
+        "press release's grounded guidance (see round_13_3)")
     sap_summary = {
         "verdict": "win" if sap_win else "no edge",
         "headline_reason": sap_headline_reason,
@@ -428,6 +537,55 @@ def main(argv=None):
         "provenance": toyota_result["provenance"],
     }
     overall_win = overall_win and toyota_win
+    # --- Round 13.3: the two UNKNOWNs (protocol §13.3) ---
+    # (a) guidance: win when grounded (with spans) for at least
+    # one filer. (b) sentiment: win when the score is non-None
+    # on the in-window headlines for at least 2 of the 3 filers.
+    # These verdicts are REPORTED, not folded into the exit
+    # code: the 11.1/11.2/12.2 win rule above still decides it,
+    # so a published 13.3 failure cannot flip a green eval red
+    # (or hide behind it).
+    guidance_per_filer = {
+        "AAPL": _guidance_summary("AAPL", result),
+        "ASML": _guidance_summary("ASML", asml_result),
+        "SAP": _guidance_summary("SAP", sap_result),
+    }
+    n_grounded = sum(
+        1 for g in guidance_per_filer.values()
+        if g["status"] == "grounded")
+    guidance_win = n_grounded >= 1
+    guidance_reason = (
+        f"guidance grounded (with spans) for {n_grounded} filer(s)"
+        if guidance_win else
+        "no filer carries grounded guidance")
+    sentiment_per_filer = {
+        "AAPL": _sentiment_summary(result),
+        "ASML": _sentiment_summary(asml_result),
+        "SAP": _sentiment_summary(sap_result),
+    }
+    n_scored = sum(
+        1 for s in sentiment_per_filer.values()
+        if s["score"] is not None)
+    sentiment_win = n_scored >= 2
+    sentiment_reason = (
+        f"sentiment score non-None for {n_scored} filer(s)"
+        if sentiment_win else
+        f"sentiment score non-None for {n_scored} filer(s) "
+        f"(need 2): AAPL has 2 in-window headlines but 0 lexicon "
+        f"matches under the fixed-source expansion, and ASML/SAP "
+        f"have no in-window headlines at all")
+    round_13_3 = {
+        "guidance": {
+            "verdict": "win" if guidance_win else "no edge",
+            "reason": guidance_reason,
+            "per_filer": guidance_per_filer,
+        },
+        "sentiment": {
+            "verdict": "win" if sentiment_win else "no edge",
+            "reason": sentiment_reason,
+            "per_filer": sentiment_per_filer,
+        },
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -435,6 +593,7 @@ def main(argv=None):
         "asml_verdict": "win" if asml_win else "no edge",
         "sap_verdict": "win" if sap_win else "no edge",
         "toyota_verdict": "win" if toyota_win else "no edge",
+        "round_13_3": round_13_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -490,6 +649,22 @@ def main(argv=None):
           f"{asml_n_sourced}/5 on ASML, "
           f"{sap_n_sourced}/5 on SAP, "
           f"{toyota_n_sourced}/5 on Toyota)")
+    print(f"\nRound 13.3 (a) guidance: "
+          f"{round_13_3['guidance']['verdict'].upper()} — "
+          f"{round_13_3['guidance']['reason']}")
+    for symbol, g in guidance_per_filer.items():
+        if g["status"] == "grounded":
+            print(f"  {symbol}: GROUNDED, {g['n_figures']} figure(s)")
+        else:
+            print(f"  {symbol}: UNKNOWN — {g['reason']}")
+    print(f"Round 13.3 (b) sentiment: "
+          f"{round_13_3['sentiment']['verdict'].upper()} — "
+          f"{round_13_3['sentiment']['reason']}")
+    for symbol, s in sentiment_per_filer.items():
+        print(f"  {symbol}: score={s['score']} "
+              f"headlines={s['headline_count']} "
+              f"counted={s['total_counted']} "
+              f"matched={s['matched_words']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
