@@ -36,6 +36,14 @@ Nothing was tuned after seeing results.
 python3 scripts/evaluate_direction_models_5d_v2.py
 ```
 
+Determinism check: the evaluation was run twice on 2026-12-03
+and the results JSON reproduced byte-identically on the
+second run (the walk-forward uses no randomness anywhere
+in the fits; the bootstrap comparison is seeded, seed
+20261130). The slow test
+`test_v2_eval_script_on_committed_fixture` pins the
+structural facts of the run.
+
 ## Feature sets
 
 - **F5 (old, unchanged):** mom5, mom20, dist200, rsi14,
