@@ -428,3 +428,267 @@ def test_v2_eval_script_on_committed_fixture(tmp_path):
     # The 11.3-window subset exists and is smaller than the full run.
     assert 0 < summary["window_11_3_subset"]["n_folds"] < 2232
     assert summary["verdict"] in ("EDGE", "NO EDGE")
+
+
+# ---------------------------------------------------------------------------
+# Round 14.1: symbols from the fixture, --min-symbol-beats rule
+# ---------------------------------------------------------------------------
+
+def _load_eval_script():
+    """Import scripts/evaluate_direction_models_5d_v2.py as a module."""
+    import importlib.util
+    path = ROOT / "scripts" / "evaluate_direction_models_5d_v2.py"
+    spec = importlib.util.spec_from_file_location(
+        "evaluate_direction_models_5d_v2", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_fetch_script():
+    """Import scripts/fetch_direction_5d_data.py as a module."""
+    import importlib.util
+    path = ROOT / "scripts" / "fetch_direction_5d_data.py"
+    spec = importlib.util.spec_from_file_location(
+        "fetch_direction_5d_data", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _vs_entry(mean_brier, mean_diff, ci_hi, per_symbol_beats):
+    return {
+        "mean_brier_calibrated": mean_brier,
+        "vs_coin_flip": {
+            "mean_brier_diff": mean_diff,
+            "ci_95": [-0.02, ci_hi],
+            "per_symbol_beats_coin_flip": per_symbol_beats,
+        },
+    }
+
+
+def test_model_clears_coin_flip_bar_every_symbol_rule():
+    eval_mod = _load_eval_script()
+    # Pooled edge + every symbol beats: clears under the 13.1 rule.
+    entry = _vs_entry(0.2336, -0.0164, -0.0105,
+                      {"SPY": True, "AAPL": True, "VT": True})
+    assert eval_mod._model_clears_coin_flip_bar(entry, None) is True
+    # One symbol misses: blocked under the 13.1 rule.
+    entry = _vs_entry(0.2336, -0.0164, -0.0105,
+                      {"SPY": True, "AAPL": False, "VT": True})
+    assert eval_mod._model_clears_coin_flip_bar(entry, None) is False
+    # CI straddling zero blocks it even when every symbol beats.
+    entry = _vs_entry(0.2445, -0.0055, 0.000009,
+                      {"SPY": True, "AAPL": True, "VT": True})
+    assert eval_mod._model_clears_coin_flip_bar(entry, None) is False
+
+
+def test_model_clears_coin_flip_bar_five_of_six_rule():
+    eval_mod = _load_eval_script()
+    five_of_six = {"MSFT": True, "NVDA": True, "AMZN": True,
+                   "QQQ": True, "IWM": True, "GLD": False}
+    entry = _vs_entry(0.2336, -0.0164, -0.0105, five_of_six)
+    # 5 of 6 clears the 14.1 rule...
+    assert eval_mod._model_clears_coin_flip_bar(entry, 5) is True
+    # ...but not the 13.1 every-symbol rule.
+    assert eval_mod._model_clears_coin_flip_bar(entry, None) is False
+    four_of_six = dict(five_of_six, IWM=False)
+    entry = _vs_entry(0.2336, -0.0164, -0.0105, four_of_six)
+    assert eval_mod._model_clears_coin_flip_bar(entry, 5) is False
+    # Pooled Brier at/above the coin flip blocks it regardless.
+    entry = _vs_entry(0.2500, -0.001, -0.0005, five_of_six)
+    assert eval_mod._model_clears_coin_flip_bar(entry, 5) is False
+
+
+def test_subset_stats_reads_symbols_and_applies_min_beats():
+    eval_mod = _load_eval_script()
+    symbols = ("MSFT", "NVDA", "AMZN", "QQQ", "IWM", "GLD")
+    folds = []
+    for symbol in symbols:
+        for i in range(20):
+            outcome = 1 if i % 2 else 0
+            # knn15 issues a good probability everywhere except
+            # GLD, where it issues the wrong side (Brier 0.81).
+            good = 0.9 if outcome == 1 else 0.1
+            bad = 0.1 if outcome == 1 else 0.9
+            p = bad if symbol == "GLD" else good
+            folds.append((symbol, {
+                "probs": {m: p for m in dm5.MODELS_5D_V2},
+                "raw_probs": {m: 0.5 for m in dm5.MODELS_5D_V2},
+                "outcome": outcome,
+                "baselines": {"coin_flip": 0.5},
+            }))
+    stats = eval_mod._subset_stats(
+        folds, dm5.MODELS_5D_V2, 200, 20261130, symbols,
+        min_symbol_beats=5)
+    entry = stats["models"]["knn15"]
+    assert set(entry["per_symbol_brier"]) == set(symbols)
+    assert entry["per_symbol_brier"]["GLD"] == pytest.approx(0.81)
+    assert entry["vs_coin_flip"]["per_symbol_beats_coin_flip"] == {
+        "MSFT": True, "NVDA": True, "AMZN": True,
+        "QQQ": True, "IWM": True, "GLD": False}
+    # 5 of 6 beat the coin flip and the pooled CI excludes zero,
+    # so the 14.1 rule clears it where the every-symbol rule
+    # would not.
+    assert entry["vs_coin_flip"]["beats_coin_flip"] is True
+    stats_all = eval_mod._subset_stats(
+        folds, dm5.MODELS_5D_V2, 200, 20261130, symbols)
+    assert stats_all["models"]["knn15"]["vs_coin_flip"][
+        "beats_coin_flip"] is False
+
+
+def test_v2_eval_script_rejects_fixture_missing_a_listed_symbol(
+        tmp_path):
+    eval_mod = _load_eval_script()
+    # GLD is listed FIRST so the script hits the missing series
+    # before running any walk-forward (a missing symbol listed
+    # after a present one would only fail after that symbol's
+    # full evaluation).
+    fixture = {"run_date": "2026-12-03", "as_of": "2026-12-03",
+               "symbols": ["GLD", "MSFT", "NVDA", "AMZN", "QQQ", "IWM"],
+               "range": "4y", "series": {}}
+    for symbol in ("MSFT", "NVDA", "AMZN", "QQQ", "IWM"):
+        pairs = [[f"2022-12-{5 + i:02d}", 100.0 + i]
+                 for i in range(1000)]
+        fixture["series"][symbol] = {"symbol": symbol, "pairs": pairs}
+    path = tmp_path / "missing-symbol.json"
+    path.write_text(json.dumps(fixture), encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT),
+         "--fixture", str(path),
+         "--output", str(tmp_path / "out.json")],
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
+    assert proc.returncode == 2
+    assert "has no series for GLD" in proc.stderr
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_v2_eval_script_rejects_min_symbol_beats_zero(tmp_path):
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT),
+         "--fixture", str(FIXTURE),
+         "--min-symbol-beats", "0",
+         "--output", str(tmp_path / "out.json")],
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
+    assert proc.returncode == 2
+    assert "--min-symbol-beats must be >= 1" in proc.stderr
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_fetch_direction_5d_symbols_option(tmp_path, monkeypatch):
+    """--symbols controls the fetched symbols; the default
+    reproduces the 13.1 list. No network: the Yahoo fetch is
+    stubbed and the bar-completeness truncation is bypassed.
+    """
+    fetch_mod = _load_fetch_script()
+    seen = []
+
+    def fake_fetch(symbol, range_="1y", interval="1d"):
+        seen.append((symbol, range_))
+        return [(f"2022-12-{5 + i:02d}", 100.0 + i)
+                for i in range(100)]
+
+    monkeypatch.setattr("toolkit.data.fetch_yahoo_prices", fake_fetch)
+    monkeypatch.setattr(fetch_mod, "_truncate_to_complete_bars",
+                        lambda pairs, symbol: pairs)
+    out = tmp_path / "fresh.json"
+    assert fetch_mod.main([
+        "--range", "4y", "--run-date", "2026-12-03",
+        "--symbols", "MSFT,NVDA,AMZN,QQQ,IWM,GLD",
+        "--output", str(out)]) == 0
+    fixture = json.loads(out.read_text(encoding="utf-8"))
+    assert fixture["symbols"] == ["MSFT", "NVDA", "AMZN",
+                                  "QQQ", "IWM", "GLD"]
+    assert fixture["as_of"] == "2026-12-03"
+    assert fixture["range"] == "4y"
+    assert seen == [(s, "4y") for s in fixture["symbols"]]
+    for symbol in fixture["symbols"]:
+        record = fixture["series"][symbol]
+        assert record["source"] == "Yahoo Finance chart API"
+        assert len(record["pairs"]) == 100
+    # Defaults: no --symbols reproduces the 13.1 symbol list.
+    out2 = tmp_path / "default.json"
+    assert fetch_mod.main([
+        "--range", "4y", "--run-date", "2026-12-03",
+        "--output", str(out2)]) == 0
+    assert json.loads(out2.read_text(encoding="utf-8"))[
+        "symbols"] == ["SPY", "AAPL", "VT"]
+
+
+def test_fetch_direction_5d_symbols_rejects_duplicates_and_empty(
+        tmp_path):
+    fetch_mod = _load_fetch_script()
+    with pytest.raises(SystemExit, match="twice"):
+        fetch_mod.main(["--symbols", "MSFT,MSFT",
+                        "--output", str(tmp_path / "x.json")])
+    with pytest.raises(SystemExit, match="at least one symbol"):
+        fetch_mod.main(["--symbols", " , ",
+                        "--output", str(tmp_path / "x.json")])
+
+
+# ---------------------------------------------------------------------------
+# Full fresh fixture (slow — runs nightly)
+# ---------------------------------------------------------------------------
+
+FRESH_FIXTURE = ROOT / "examples" / "direction-5d-fresh-2026-12-03.json"
+FRESH_SYMBOLS = ("MSFT", "NVDA", "AMZN", "QQQ", "IWM", "GLD")
+
+
+@pytest.mark.slow
+def test_fresh_eval_script_on_committed_fixture(tmp_path):
+    """The full v2 5-day eval on the committed fresh 6-symbol
+    fixture, end to end, under the 14.1 win condition (both
+    edge holders beat the coin flip pooled with the CI
+    excluding zero AND on at least 5 of the 6 symbols).
+
+    Pins the structural facts: 6 symbols, 1002 closes each,
+    745 folds per symbol (origins 252..996), 4470 pooled,
+    4290 calibrated folds (the first 30 per symbol are issued
+    raw), all seven entries with a bar_cleared verdict, and
+    the win_condition block with the per-model symbol counts.
+    The verdict itself is whatever the data says — it is
+    asserted in the model card, not pinned here.
+    """
+    assert FRESH_FIXTURE.exists()
+    out = tmp_path / "direction-5d-fresh-eval-results.json"
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT),
+         "--fixture", str(FRESH_FIXTURE), "--date", "2026-12-03",
+         "--min-symbol-beats", "5",
+         "--protocol", "docs/round-14-protocol.md",
+         "--protocol-section", "14.1",
+         "--output", str(out)],
+        capture_output=True, text=True, cwd=str(ROOT), check=False)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    assert "VERDICT:" in proc.stdout
+    summary = json.loads(out.read_text(encoding="utf-8"))
+    assert summary["protocol"] == "docs/round-14-protocol.md"
+    assert summary["protocol_section"] == "14.1"
+    assert summary["symbols"] == list(FRESH_SYMBOLS)
+    assert summary["pooled"]["n_folds"] == 4470
+    assert summary["pooled"]["n_symbols"] == 6
+    assert summary["pooled"]["n_calibrated_folds"] == 4290
+    assert summary["calibration"]["min_past_folds"] == 30
+    assert summary["fixture_as_of"] == "2026-12-03"
+    for row in summary["per_symbol"]:
+        assert row["n_closes"] == 1002
+        assert row["n_test"] == 745
+        assert row["n_calibrated_folds"] == 715
+        assert row["first_date"] == "2022-12-05"
+        assert row["last_date"] == "2026-12-02"
+    for model in dm5.MODELS_5D_V2:
+        entry = summary["pooled"]["models"][model]
+        assert entry["bar_cleared"] in ("raw", "coin_flip", "neither")
+        assert set(entry["per_symbol_brier_calibrated"]) == set(
+            FRESH_SYMBOLS)
+        assert set(entry["per_symbol_brier_raw"]) == set(FRESH_SYMBOLS)
+        assert entry["calibrated_only"]["n_folds"] == 4290
+    assert 0 < summary["window_11_3_subset"]["n_folds"] < 4470
+    assert summary["verdict"] in ("EDGE CONFIRMED", "NOT CONFIRMED")
+    win = summary["win_condition"]
+    assert win["min_symbol_beats"] == 5
+    assert win["edge_holders"] == ["knn15", "adaboost_stumps"]
+    for model in dm5.NEW_MODELS_5D_V2:
+        assert win["models"][model]["n_symbols"] == 6
+        assert win["models"][model]["n_symbols_beat_coin_flip"] in range(
+            7)
