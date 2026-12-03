@@ -64,6 +64,15 @@ EXPECTED = {
         "dossier_sourced_count": 23, "rules_sourced_count": 4,
         "sections_covered_count": 10, "win": True,
     },
+    "real-toyota": {
+        "status": "complete", "reality_checker": "Pass",
+        "unsourced_numbers": 0, "unparseable_numbers": 0,
+        # 41: Toyota has 8 comps peers (not 93) and no DCF, so
+        # fewer numbers reach the memo — every one grounded.
+        "numbers_checked": 41, "numbers_grounded": 41,
+        "dossier_sourced_count": 20, "rules_sourced_count": 3,
+        "sections_covered_count": 10, "win": True,
+    },
 }
 
 
@@ -73,6 +82,7 @@ def test_eval_fixtures_exist():
     assert (REPO_ROOT / "examples" / "real-aapl-2026-11-27.json").exists()
     assert (REPO_ROOT / "examples" / "real-asml-2026-11-27.json").exists()
     assert (REPO_ROOT / "examples" / "real-sap-2026-11-27.json").exists()
+    assert (REPO_ROOT / "examples" / "real-toyota-2026-12-01.json").exists()
     assert (REPO_ROOT / "tests" / "fixtures"
             / "sic-3559-browse-edgar-page1.html").exists()
     assert (REPO_ROOT / "tests" / "fixtures"
@@ -81,6 +91,10 @@ def test_eval_fixtures_exist():
             / "sic-7372-browse-edgar-page1.html").exists()
     assert (REPO_ROOT / "tests" / "fixtures"
             / "sic-7372-browse-edgar-page18.html").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-3711-browse-edgar-page1.html").exists()
+    assert (REPO_ROOT / "tests" / "fixtures"
+            / "sic-3711-browse-edgar-page2.html").exists()
 
 
 def test_real_filer_row_carries_peer_and_sic_detail(tmp_path):
@@ -181,6 +195,55 @@ def test_real_sap_row_carries_peer_sic_and_ifrs_detail(tmp_path):
             if field != "shares_outstanding"} == {"ifrs-full"}
 
 
+def test_real_toyota_row_carries_peer_sic_and_jpy_detail(tmp_path):
+    output = tmp_path / "results.json"
+    assert eval_suite.main(["--date", "2026-11-28",
+                            "--output", str(output)]) == 0
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    row = {r["fixture"]: r for r in summary["fixtures"]}["real-toyota"]
+    assert row["sic"] == "3711"
+    assert row["sic_description"] == "Motor Vehicles & Passenger Car Bodies"
+    assert row["sic_rows_parsed"] == 155
+    assert row["sic_pages"] == 2
+    assert row["sic_peers_with_ticker"] == 35
+    assert row["sic_without_ticker"] == 119
+    # No DCF on Toyota: the same-period guard refuses FY2025
+    # operating cash flow minus FY2020 capex.
+    assert row["valuation"]["dcf_enterprise_value"] is None
+    assert row["valuation"]["dcf_per_share"] is None
+    assert row["valuation"]["not_built"] == [
+        "DCF not built: no free-cash-flow inputs supplied"]
+    assert "stale FY2020 us-gaap tag" in row["dcf_not_built_reason"]
+    assert row["valuation"]["comps"][0]["implied_price"] == 10664.27
+    assert row["valuation"]["comps"][0]["multiple"] == 29.02
+    assert len(row["comps_peers"]) == 8
+    assert len(row["peer_exclusions"]) == 27
+    assert row["currency"] == "JPY"
+    assert row["price_currency"] == "USD"
+    assert row["sourced_concepts"] == 10
+    assert row["total_concepts"] == 11
+    assert row["filed_values"]["revenue"] == {
+        "value": 48036704000000.0, "currency": "JPY",
+        "tag": "Revenue",
+        "taxonomy": "ifrs-full", "period": "FY 2025",
+        "filed": "2025-06-18"}
+    # Shares are the FY2026 dei count — one year newer than the
+    # FY2025 financials.
+    assert row["filed_values"]["shares_outstanding"] == {
+        "value": 13033931974.0, "currency": None,
+        "tag": "EntityCommonStockSharesOutstanding",
+        "taxonomy": "dei", "period": "FY 2026",
+        "filed": "2026-06-10"}
+    # Capex is the stale FY2020 us-gaap value, and gross profit
+    # is absent entirely.
+    assert row["filed_values"]["capex"] == {
+        "value": 1407832000000.0, "currency": "JPY",
+        "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "taxonomy": "us-gaap", "period": "FY 2020",
+        "filed": "2020-06-24"}
+    assert "gross_profit" not in row["filed_values"]
+
+
 def test_eval_returns_win_with_pinned_numbers(tmp_path):
     output = tmp_path / "results.json"
     code = eval_suite.main(["--date", "2026-11-28",
@@ -191,7 +254,7 @@ def test_eval_returns_win_with_pinned_numbers(tmp_path):
     assert summary["date"] == "2026-11-28"
     rows = {row["fixture"]: row for row in summary["fixtures"]}
     assert set(rows) == {"synthetic-edgar", "demo-csvs", "real-aapl",
-                         "real-asml", "real-sap"}
+                         "real-asml", "real-sap", "real-toyota"}
     for name, expected in EXPECTED.items():
         row = rows[name]
         for key, value in expected.items():

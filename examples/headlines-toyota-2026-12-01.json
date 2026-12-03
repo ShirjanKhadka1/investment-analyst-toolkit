@@ -1,0 +1,45 @@
+{
+  "as_of": "2026-12-01",
+  "cik": 1094517,
+  "company_name": "TOYOTA MOTOR CORP/",
+  "derived_from": "examples/real-toyota-2026-12-01.json (13.2 EDGAR submissions recording, fetched by scripts/fetch_real_toyota_dossier.py; the submissions index for dates <= as_of is append-only, so this recording holds the identical in-window set a live re-fetch would)",
+  "forms": [
+    "8-K",
+    "6-K"
+  ],
+  "freshness_days": 30,
+  "headlines": [
+    {
+      "accession_number": "0001193125-26-446018",
+      "date": "2026-11-04",
+      "document": "d193967d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526446018/d193967d6k.htm"
+    },
+    {
+      "accession_number": "0001193125-26-448368",
+      "date": "2026-11-05",
+      "document": "d87505d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526448368/d87505d6k.htm"
+    },
+    {
+      "accession_number": "0001193125-26-479077",
+      "date": "2026-11-27",
+      "document": "d85142d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526479077/d85142d6k.htm"
+    }
+  ],
+  "source": "EDGAR submissions (data.sec.gov)",
+  "ticker": "TM"
+}

@@ -529,6 +529,174 @@ def real_sap_detail(fixture_path=None):
     }
 
 
+REAL_TOYOTA_FIXTURE = ROOT / "examples" / "real-toyota-2026-12-01.json"
+
+
+def real_toyota_inputs(fixture_path=None):
+    """Inputs for the real Toyota dossier, from the committed recording.
+
+    ``fixture_path`` overrides the committed recording. The
+    default is the committed ``examples/real-toyota-2026-12-01.json``.
+
+    Round 13, PR 13.2 — the fourth real filer, on the JPY / IFRS
+    path. Every number comes from
+    ``examples/real-toyota-2026-12-01.json`` (the live fetch,
+    committed by ``scripts/fetch_real_toyota_dossier.py``) —
+    nothing is typed here except the two risk wordings and the
+    next-event label, which are caller-supplied prose with no
+    bare numbers (the same pattern as the AAPL, ASML and SAP
+    runs). The filed figures are in JPY (the 20-F's reporting
+    currency) while the Yahoo NYSE closes are in USD: the
+    dossier states the currency on every figure and never
+    compares the JPY DCF per-share value against the USD last
+    close as if they were one currency.
+    Toyota's companyfacts carry ifrs-full tags in JPY for eight
+    of the eleven concepts; gross_profit has no tag at all
+    (Toyota presents no gross-profit subtotal) and stays
+    UNKNOWN in the dossier. The capex candidate resolves to a
+    STALE FY2020 us-gaap value (Toyota's last US-GAAP filing)
+    because no ifrs-full cash-outflow capex tag exists — so
+    NO DCF is built here: the free-cash-flow derivation in
+    ``toolkit.dossier`` refuses mixed-year legs, and this
+    function only supplies a DCF when operating cash flow and
+    capex share the same fiscal period end. The valuation
+    section therefore records "DCF not built" with the reason,
+    and the comps leg (median peer P/E) is the only valuation
+    built on this filer. Shares resolve through the dei
+    cover-page count — the FY2026 count (13,033,931,974, filed
+    2026-06-10), one year newer than the FY2025 financials,
+    because the FY2026 20-F's ifrs-full facts are absent from
+    companyfacts; the model card states that mixed-year read
+    plainly.
+    """
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_TOYOTA_FIXTURE)
+        .read_text(encoding="utf-8"))
+    facts = fixture["edgar_facts"]
+    as_of = fixture["as_of"]
+    ocf, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
+        facts, dossier.DOSSIER_EDGAR_CONCEPTS["operating_cash_flow"],
+        as_of)
+    capex, _taxonomy, _tag = edgar_mod.freshest_annual_value_as_of(
+        facts, dossier.DOSSIER_EDGAR_CONCEPTS["capex"], as_of)
+    # Same-period only: a DCF from FY2025 operating cash flow
+    # minus FY2020 capex would be a mixed-year fabrication.
+    dcf = None
+    dcf_not_built_reason = None
+    if ocf.get("end") == capex.get("end"):
+        filed_fcf = ocf["value"] - capex["value"]
+        assumptions = fixture["dcf_assumptions"]
+        years = assumptions["forecast_years"]
+        terminal_growth = assumptions["terminal_growth"]
+        dcf = {
+            "free_cash_flows": [filed_fcf] * years,
+            "discount_rate": assumptions["discount_rate"],
+            "terminal_growth": terminal_growth,
+            "terminal_year_fcf": round(
+                filed_fcf * (1 + terminal_growth), 2),
+        }
+    else:
+        dcf_not_built_reason = (
+            "no same-year free cash flow: operating cash flow "
+            f"({ocf.get('end')}, filed {ocf.get('filed')}) and capex "
+            f"({capex.get('end')}, filed {capex.get('filed')}) are "
+            "different fiscal years — the capex value is the stale "
+            "FY2020 us-gaap tag, Toyota's last US-GAAP filing")
+    inputs = {
+        "ticker": fixture["ticker"], "as_of": as_of,
+        "company_name": fixture["company_name"],
+        "exchange": fixture["exchange"],
+        "industry": fixture["sic_description"],
+        "sic": fixture["sic"],
+        "sic_description": fixture["sic_description"],
+        "sic_peers": fixture["sic_peers"],
+        "currency": fixture["currency"],
+        "price_currency": fixture["price_currency"],
+        "edgar_facts": facts,
+        "prices": fixture["prices"],
+        "peers": [
+            {"symbol": peer["ticker"], "metric": "pe_ratio",
+             "value": peer["pe_ratio"],
+             "source": "SEC EDGAR SIC 3711 peer P/E "
+                       "(Yahoo close / EDGAR EPS)"}
+            for peer in fixture["peer_multiples"]],
+        "risks": [
+            {"risk": "Revenue concentration in automotive sales",
+             "trigger": "Next 20-F revenue below the filed FY 2025 "
+                        "revenue"},
+            {"risk": "Debt refinancing as liabilities grow",
+             "trigger": "Total liabilities above the filed FY 2025 "
+                        "level in the next filing"},
+        ],
+        # Toyota's fiscal year ends 2027-03-31; the 20-F
+        # deadline for a foreign private issuer is 4 months
+        # after the fiscal year-end, so 2027-07-31 — a derived
+        # due date, not a filed fact (Toyota filed its FY2026
+        # 20-F early, on 2026-06-10).
+        "next_event": {"event": "FY 2027 20-F filing",
+                       "due_date": "2027-07-31"},
+        "ts": f"{as_of}T00:00:00Z",
+        "_dcf_not_built_reason": dcf_not_built_reason,
+    }
+    if dcf is not None:
+        inputs["dcf"] = dcf
+    return inputs
+
+
+def real_toyota_detail(fixture_path=None):
+    """The real-Toyota run's provenance detail for the eval summary.
+
+    Same shape as :func:`real_sap_detail`, plus the currency
+    split (JPY filings, USD close), the per-concept filed
+    values with the taxonomy tag used, and the DCF not-built
+    reason — so the summary JSON carries the full fourth-filer
+    evidence, not just the win/loss row.
+    """
+    fixture = json.loads(
+        (Path(fixture_path) if fixture_path else REAL_TOYOTA_FIXTURE)
+        .read_text(encoding="utf-8"))
+    sic_peers = fixture["sic_peers"]
+    inputs = real_toyota_inputs(fixture_path)
+    result = dossier.run_dossier(inputs)
+    filed_values = {}
+    for record in result["dossier"]["values"]:
+        if record["status"] == "filed":
+            filed_values[record["field"]] = {
+                "value": record["value"],
+                "currency": record.get("currency"),
+                "tag": record.get("tag"),
+                "taxonomy": record.get("taxonomy"),
+                "period": record["period"],
+                "filed": record.get("filed"),
+            }
+    sourced_concepts = len(
+        [v for v in result["dossier"]["values"]
+         if v["status"] == "filed"
+         and v["field"] in dossier.DOSSIER_EDGAR_CONCEPTS])
+    return {
+        "sic": fixture["sic"],
+        "sic_description": fixture["sic_description"],
+        "sic_rows_parsed": sic_peers["rows_parsed"],
+        "sic_pages": sic_peers["pages"],
+        "sic_peers_with_ticker": len(sic_peers["peers"]),
+        "sic_without_ticker": sic_peers["without_ticker"],
+        "comps_peers": [peer["ticker"]
+                        for peer in fixture["peer_multiples"]],
+        "peer_multiples": fixture["peer_multiples"],
+        "peer_exclusions": fixture["peer_exclusions"],
+        "dcf_assumptions": fixture["dcf_assumptions"],
+        "dcf_not_built_reason": inputs.get("_dcf_not_built_reason"),
+        "last_close": fixture["prices"]["pairs"][-1][1],
+        "last_close_date": fixture["prices"]["pairs"][-1][0],
+        "price_bars": len(fixture["prices"]["pairs"]),
+        "currency": fixture["currency"],
+        "price_currency": fixture["price_currency"],
+        "filed_values": filed_values,
+        "sourced_concepts": sourced_concepts,
+        "total_concepts": len(dossier.DOSSIER_EDGAR_CONCEPTS),
+    }
+
+
 def real_filer_detail(fixture_path=None):
     """The real run's provenance detail for the eval summary.
 
@@ -725,6 +893,9 @@ def main(argv=None):
     parser.add_argument("--sap-fixture", default=None,
                         help="SAP dossier recording path "
                         f"(default: {REAL_SAP_FIXTURE})")
+    parser.add_argument("--toyota-fixture", default=None,
+                        help="Toyota dossier recording path "
+                        f"(default: {REAL_TOYOTA_FIXTURE})")
     args = parser.parse_args(argv)
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
@@ -748,6 +919,11 @@ def main(argv=None):
         evaluate_fixture("real-sap",
                          real_sap_inputs(args.sap_fixture), run_date,
                          extra=real_sap_detail(args.sap_fixture)),
+        evaluate_fixture("real-toyota",
+                         real_toyota_inputs(args.toyota_fixture),
+                         run_date,
+                         extra=real_toyota_detail(
+                             args.toyota_fixture)),
     ]
     bnt = {
         "note": baseline["note"],
@@ -866,6 +1042,38 @@ def main(argv=None):
                   f"{row['sourced_concepts']}/"
                   f"{row['total_concepts']} "
                   f"(ifrs-full only, zero us-gaap)")
+            for field, detail in sorted(row["filed_values"].items()):
+                print(f"  {field}: {detail['value']} "
+                      f"{detail['currency']} "
+                      f"({detail['taxonomy']}:{detail['tag']}, "
+                      f"{detail['period']}, filed {detail['filed']})")
+        if row["fixture"] == "real-toyota":
+            print(f"  SIC {row['sic']} ({row['sic_description']}): "
+                  f"{row['sic_rows_parsed']} rows in "
+                  f"{row['sic_pages']} pages, "
+                  f"{row['sic_peers_with_ticker']} ticker-mapped peers, "
+                  f"{row['sic_without_ticker']} without a ticker")
+            for peer in row["peer_multiples"]:
+                print(f"  peer {peer['ticker']}: price "
+                      f"{peer['price']} on {peer['price_date']}, "
+                      f"EPS {peer['eps']}, P/E {peer['pe_ratio']}x "
+                      f"(net income {peer['net_income']} filed "
+                      f"{peer['net_income_filed']})")
+            for item in row["peer_exclusions"]:
+                print(f"  peer {item['ticker']}: EXCLUDED — "
+                      f"{item['reason']}")
+            print(f"  DCF assumptions: {row['dcf_assumptions']}")
+            print(f"  DCF not built: {row['dcf_not_built_reason']}")
+            print(f"  last close {row['last_close']} "
+                  f"{row['price_currency']} on "
+                  f"{row['last_close_date']} "
+                  f"({row['price_bars']} Yahoo bars)")
+            print(f"  currency {row['currency']} filings, "
+                  f"{row['price_currency']} close; sourced concepts "
+                  f"{row['sourced_concepts']}/"
+                  f"{row['total_concepts']} "
+                  f"(ifrs-full JPY; gross_profit has no tag, capex "
+                  f"is the stale FY2020 us-gaap value)")
             for field, detail in sorted(row["filed_values"].items()):
                 print(f"  {field}: {detail['value']} "
                       f"{detail['currency']} "

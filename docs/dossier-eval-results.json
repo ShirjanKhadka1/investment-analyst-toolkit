@@ -1,6 +1,6 @@
 {
   "bnt_unsourced_advantage": "dossier 0 unsourced numbers on every fixture vs 202 numeric claims in the BNT note with no event log to trace against",
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "fixtures": [
     {
       "as_of": "2026-03-31",
@@ -3665,6 +3665,476 @@
         "dcf_enterprise_value": 119004337613.4,
         "dcf_per_share": 82.98,
         "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-12-01",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "FSS",
+        "RACE",
+        "F",
+        "GM",
+        "HMC",
+        "OSK",
+        "PCAR",
+        "TSLA"
+      ],
+      "currency": "JPY",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dcf_not_built_reason": "no same-year free cash flow: operating cash flow (2025-03-31, filed 2025-06-18) and capex (2020-03-31, filed 2020-06-24) are different fiscal years \u2014 the capex value is the stale FY2020 us-gaap tag, Toyota's last US-GAAP filing",
+      "dossier_sourced_count": 20,
+      "filed_values": {
+        "capex": {
+          "currency": "JPY",
+          "filed": "2020-06-24",
+          "period": "FY 2020",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "value": 1407832000000.0
+        },
+        "cash": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "CashAndCashEquivalents",
+          "taxonomy": "ifrs-full",
+          "value": 8982404000000.0
+        },
+        "equity": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Equity",
+          "taxonomy": "ifrs-full",
+          "value": 36878913000000.0
+        },
+        "net_income": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "ProfitLoss",
+          "taxonomy": "ifrs-full",
+          "value": 4789755000000.0
+        },
+        "operating_cash_flow": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "CashFlowsFromUsedInOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 3696934000000.0
+        },
+        "operating_income": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "ProfitLossFromOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 4795586000000.0
+        },
+        "revenue": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Revenue",
+          "taxonomy": "ifrs-full",
+          "value": 48036704000000.0
+        },
+        "shares_outstanding": {
+          "currency": null,
+          "filed": "2026-06-10",
+          "period": "FY 2026",
+          "tag": "EntityCommonStockSharesOutstanding",
+          "taxonomy": "dei",
+          "value": 13033931974.0
+        },
+        "total_assets": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Assets",
+          "taxonomy": "ifrs-full",
+          "value": 93601350000000.0
+        },
+        "total_liabilities": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Liabilities",
+          "taxonomy": "ifrs-full",
+          "value": 56722437000000.0
+        }
+      },
+      "fixes": [],
+      "fixture": "real-toyota",
+      "last_close": 213.64999389648438,
+      "last_close_date": "2026-12-01",
+      "numbers_checked": 41,
+      "numbers_grounded": 41,
+      "peer_exclusions": [
+        {
+          "cik": "0001786471",
+          "name": "Aptera Motors Corp",
+          "reason": "non-positive EPS -1.1997 (no meaningful P/E)",
+          "ticker": "SEV"
+        },
+        {
+          "cik": "0001499961",
+          "name": "BOLLINGER INNOVATIONS, INC.",
+          "reason": "non-positive EPS -7.4203 (no meaningful P/E)",
+          "ticker": "BINI"
+        },
+        {
+          "cik": "0001707919",
+          "name": "Cenntro Inc.",
+          "reason": "non-positive EPS -0.8302 (no meaningful P/E)",
+          "ticker": "CENN"
+        },
+        {
+          "cik": "0001067318",
+          "name": "DAIMLER AG",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0001067318.json",
+          "ticker": "MBGAF"
+        },
+        {
+          "cik": "0001957413",
+          "name": "Digital Currency X Technology Inc.",
+          "reason": "non-positive EPS -1.5375 (no meaningful P/E)",
+          "ticker": "DCX"
+        },
+        {
+          "cik": "0002048740",
+          "name": "EUROEV Holdings Ltd",
+          "reason": "no Yahoo price: All data sources failed or stale for EUEV (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for EUEV: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/EUEV?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "EUEV"
+        },
+        {
+          "cik": "0001805521",
+          "name": "FARADAY FUTURE INTELLIGENT ELECTRIC INC.",
+          "reason": "non-positive EPS -1.2193 (no meaningful P/E)",
+          "ticker": "FFAI"
+        },
+        {
+          "cik": "0001975940",
+          "name": "Fly-E Group, Inc.",
+          "reason": "non-positive EPS -5.6713 (no meaningful P/E)",
+          "ticker": "FLYE"
+        },
+        {
+          "cik": "0001886190",
+          "name": "Gogoro Inc.",
+          "reason": "non-positive EPS -5.4130 (no meaningful P/E)",
+          "ticker": "GGR"
+        },
+        {
+          "cik": "0001791706",
+          "name": "Li Auto Inc.",
+          "reason": "non-positive EPS -1.1191 (no meaningful P/E)",
+          "ticker": "LI"
+        },
+        {
+          "cik": "0001962746",
+          "name": "Lotus Technology Inc.",
+          "reason": "non-positive EPS -0.7246 (no meaningful P/E)",
+          "ticker": "LOT"
+        },
+        {
+          "cik": "0001811210",
+          "name": "Lucid Group, Inc.",
+          "reason": "non-positive EPS -8.2337 (no meaningful P/E)",
+          "ticker": "LCID"
+        },
+        {
+          "cik": "0002134863",
+          "name": "NeoCryo Inc",
+          "reason": "no Yahoo price: All data sources failed or stale for NYO (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for NYO: Unexpected Yahoo response for NYO'}]. No fresh data was returned.",
+          "ticker": "NYO"
+        },
+        {
+          "cik": "0001736541",
+          "name": "NIO Inc.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "NIO"
+        },
+        {
+          "cik": "0001744781",
+          "name": "Niu Technologies",
+          "reason": "non-positive EPS -0.6100 (no meaningful P/E)",
+          "ticker": "NIU"
+        },
+        {
+          "cik": "0001884082",
+          "name": "Polestar Automotive Holding UK PLC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "PSNY"
+        },
+        {
+          "cik": "0002126221",
+          "name": "Recreatives Industries, Inc.",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0002126221.json",
+          "ticker": "RECX"
+        },
+        {
+          "cik": "0001843588",
+          "name": "REE Automotive Ltd.",
+          "reason": "non-positive EPS -4.9682 (no meaningful P/E)",
+          "ticker": "REEAF"
+        },
+        {
+          "cik": "0001874178",
+          "name": "Rivian Automotive, Inc. / DE",
+          "reason": "non-positive EPS -2.9403 (no meaningful P/E)",
+          "ticker": "RIVN"
+        },
+        {
+          "cik": "0001932737",
+          "name": "ROBO.AI INC.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "AIIO"
+        },
+        {
+          "cik": "0001698506",
+          "name": "Simwon America Corp.",
+          "reason": "no Yahoo price: All data sources failed or stale for SWA (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for SWA: Unexpected Yahoo response for SWA'}]. No fresh data was returned.",
+          "ticker": "SWA"
+        },
+        {
+          "cik": "0001759546",
+          "name": "Stark Novus Financial Inc.",
+          "reason": "non-positive EPS -0.0385 (no meaningful P/E)",
+          "ticker": "SNFI"
+        },
+        {
+          "cik": "0001605484",
+          "name": "Stellantis N.V.",
+          "reason": "non-positive EPS -7.7074 (no meaningful P/E)",
+          "ticker": "STLA"
+        },
+        {
+          "cik": "0001912582",
+          "name": "Thunder Power Holdings, Inc.",
+          "reason": "non-positive EPS -0.0418 (no meaningful P/E)",
+          "ticker": "AIEV"
+        },
+        {
+          "cik": "0001913510",
+          "name": "VinFast Auto Ltd.",
+          "reason": "non-positive EPS -0.6483 (no meaningful P/E)",
+          "ticker": "VFS"
+        },
+        {
+          "cik": "0001425287",
+          "name": "Workhorse Group Inc.",
+          "reason": "non-positive EPS -6.1327 (no meaningful P/E)",
+          "ticker": "WKHS"
+        },
+        {
+          "cik": "0001810997",
+          "name": "XPENG INC.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "XPEV"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0000277509",
+          "eps": 4.05,
+          "exchange": "NYSE",
+          "name": "FEDERAL SIGNAL CORP /DE/",
+          "net_income": 246600000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 29.35,
+          "price": 118.88,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 60888150,
+          "ticker": "FSS"
+        },
+        {
+          "cik": "0001648416",
+          "eps": 8.6578,
+          "exchange": "NYSE",
+          "name": "Ferrari N.V.",
+          "net_income": 1599516000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "20-F",
+          "pe_ratio": 45.8,
+          "price": 396.51,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2021-02-26",
+          "shares_form": "20-F",
+          "shares_outstanding": 184747890,
+          "ticker": "RACE"
+        },
+        {
+          "cik": "0000037996",
+          "eps": 1.5838,
+          "exchange": "NYSE",
+          "name": "FORD MOTOR CO",
+          "net_income": 5879000000,
+          "net_income_end": "2024-12-31",
+          "net_income_filed": "2025-02-06",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.78,
+          "price": 12.32,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2011-02-28",
+          "shares_form": "10-K",
+          "shares_outstanding": 3711858859,
+          "ticker": "F"
+        },
+        {
+          "cik": "0001467858",
+          "eps": 2.9835,
+          "exchange": "Nasdaq",
+          "name": "General Motors Co",
+          "net_income": 2697000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-01-27",
+          "net_income_form": "10-K",
+          "pe_ratio": 28.7,
+          "price": 85.62,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-27",
+          "shares_form": "10-K",
+          "shares_outstanding": 903967853,
+          "ticker": "GM"
+        },
+        {
+          "cik": "0000715153",
+          "eps": 171.0292,
+          "exchange": "NYSE",
+          "name": "HONDA MOTOR CO LTD",
+          "net_income": 903034000000,
+          "net_income_end": "2025-03-31",
+          "net_income_filed": "2025-06-18",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.2,
+          "price": 34.12,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2025-06-18",
+          "shares_form": "20-F",
+          "shares_outstanding": 5280000000,
+          "ticker": "HMC"
+        },
+        {
+          "cik": "0000775158",
+          "eps": 3.6691,
+          "exchange": "NYSE",
+          "name": "OSHKOSH CORP",
+          "net_income": 229500000,
+          "net_income_end": "2015-09-30",
+          "net_income_filed": "2015-11-13",
+          "net_income_form": "10-K",
+          "pe_ratio": 38.91,
+          "price": 142.76,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-17",
+          "shares_form": "10-K",
+          "shares_outstanding": 62548631,
+          "ticker": "OSK"
+        },
+        {
+          "cik": "0000075362",
+          "eps": 4.5176,
+          "exchange": "Nasdaq",
+          "name": "PACCAR INC",
+          "net_income": 2375800000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 24.5,
+          "price": 110.66,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 525894443,
+          "ticker": "PCAR"
+        },
+        {
+          "cik": "0001318605",
+          "eps": 1.0111,
+          "exchange": "Nasdaq",
+          "name": "Tesla, Inc.",
+          "net_income": 3794000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-01-29",
+          "net_income_form": "10-K",
+          "pe_ratio": 419.81,
+          "price": 424.46,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-29",
+          "shares_form": "10-K",
+          "shares_outstanding": 3752431984,
+          "ticker": "TSLA"
+        }
+      ],
+      "price_bars": 250,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 3,
+      "sections_covered_count": 10,
+      "sic": "3711",
+      "sic_description": "Motor Vehicles & Passenger Car Bodies",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 35,
+      "sic_rows_parsed": 155,
+      "sic_without_ticker": 119,
+      "sourced_concepts": 10,
+      "status": "complete",
+      "ticker": "TM",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 10664.27,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 367.48,
+            "multiple": 29.02,
+            "multiple_source": "median of 8 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": null,
+        "dcf_per_share": null,
+        "not_built": [
+          "DCF not built: no free-cash-flow inputs supplied"
+        ]
       },
       "win": true
     }

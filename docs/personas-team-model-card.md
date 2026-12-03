@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2
 
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
@@ -22,6 +22,13 @@ real filer (SAP SE, 20-F, IFRS, EUR, SIC 7372) — see
 companyfacts carry `ifrs-full` only (zero `us-gaap`); its
 fundamentals metrics are read through the `ifrs-full`
 candidates added in this round.
+
+Round 13.2 runs the same team, unchanged rubric, on the fourth
+real filer (Toyota Motor Corporation, 20-F, IFRS, JPY, SIC
+3711) — see "Fourth filer: Toyota" below. Toyota is the first
+foreign filer with in-window headlines (three 6-Ks) and the
+first filer on which the free-cash-flow margin is not sourced
+(the same-period guard refuses its stale FY2020 capex).
 
 ## Inputs (fixed before the run)
 
@@ -442,6 +449,155 @@ market fixture when the caller's market fixture is a refresh
 recording for a different date. The dossier eval needs no such
 rule: its SAP row reads only the committed SAP recording.
 
+## Fourth filer: Toyota (Round 13.2)
+
+- **Filer:** Toyota Motor Corporation (TM), CIK 1094517, SIC
+  3711 Motor Vehicles & Passenger Car Bodies. **as_of
+  2026-12-01** (last close $213.65 USD, NYSE).
+- **Toyota fixture:** `examples/real-toyota-2026-12-01.json`
+  (the 13.2 recording: EDGAR companyfacts subset, submissions,
+  Yahoo closes, SIC peers, peer multiples — fetched once by
+  `scripts/fetch_real_toyota_dossier.py`).
+- **Market-context fixture:** `examples/personas-team-inputs-2026-12-01.json`
+  (re-fetched as of 2026-12-01 by
+  `scripts/fetch_personas_team_inputs.py --as-of 2026-12-01` —
+  the input builder's guard requires market as_of == filer
+  as_of, and the 10.3 market recording ends 2026-11-27, so a
+  fresh market recording was needed; the series are SPY 250
+  bars, EURUSD=X 258 bars, BTC-USD 364 bars, all ending
+  2026-12-01).
+- **Headline fixture (13.2):**
+  `examples/headlines-toyota-2026-12-01.json` (recorded by
+  `scripts/fetch_headlines_toyota.py` from the committed 13.2
+  EDGAR submissions recording): the filer's 6-K filings dated
+  within 30 days before as_of — **three**: 2026-11-04,
+  2026-11-05 and 2026-11-27. The most recent 6-K is
+  2026-11-27, 4 days before as_of, inside the 30-day window.
+  Toyota is the first foreign filer in this programme with
+  in-window headlines. All three carry no items in the
+  submissions index, so each headline reads the generic
+  "Form 6-K - Report of foreign private issuer" text.
+- **Run id:** `personas-team-toyota-2026-12-01` (fixed; no
+  wall-clock anywhere, so the same fixtures re-run
+  byte-identically — asserted by a test).
+
+### How the Toyota inputs are built
+
+`toolkit/personas_team.build_personas_team_inputs` with the
+Toyota parameters (`prior_as_of="2025-03-31"`,
+`quarter_end=None`): nothing is typed, fetched, or guessed. A
+metric that cannot be derived is omitted, so the persona's
+check reports it UNKNOWN.
+
+- **Closes:** the 250 Toyota Yahoo closes from the 13.2 fixture.
+- **Fundamentals metrics** (from the EDGAR facts, point-in-time
+  as_of — read through the `ifrs-full` candidates): revenue
+  growth +6.52% (FY2025 JPY 48,036,704,000,000 vs FY2024 JPY
+  45,095,325,000,000, read at the FY2025 year-end 2025-03-31,
+  before the FY2025 20-F was filed), net margin 9.97%,
+  debt/equity 1.54 (total liabilities JPY 56,722,437,000,000 /
+  equity JPY 36,878,913,000,000). The free-cash-flow margin is
+  NOT derivable on this filer: the same-period guard refuses
+  FY2025 operating cash flow minus the stale FY2020 capex (see
+  the dossier model card), so the fundamentals persona carries
+  three metrics, not four — the first filer where that happens.
+  Interest coverage and return on invested capital are NOT
+  derivable: interest expense and income-tax expense are not in
+  the 13.2 recording (it subsets to the dossier's concept map),
+  so those two stay UNKNOWN.
+- **ETF metrics:** SPY 1y return +8.07% (the 2026-12-01
+  window, not the 2026-11-27 window of the AAPL/ASML/SAP
+  runs). **FX inputs:** EUR/USD, 1y change −6.41% (same
+  window). **Crypto metrics:** BTC price $59,621.58,
+  all-time high $96,929.33, 200-day mean $71,403.76, 30-day
+  realised volatility 2.33% (same window).
+- **Earnings event: none.** Toyota files no 10-Q and its 6-K
+  filings carry no XBRL in the companyfacts record, so no
+  quarterly earnings event is derivable — not even the
+  prior-year fallback, which needs the same quarterly
+  year-to-date figures. The earnings persona stays UNKNOWN on
+  this filer, honestly. The dossier's Earnings section is
+  likewise absent (no earnings events supplied).
+- **Headlines: three in-window** (see above). Sentiment stays
+  LOW-CONFIDENCE with a None score: label LOW-CONFIDENCE,
+  score None, 0 counted words, 3 headlines, one source. The
+  lexicon matched no words on the generic 6-K headline text —
+  the same labelled honest zero as on AAPL, now on three
+  headlines instead of two.
+
+### Per-persona scores and stances (Toyota)
+
+Same fixed rubric as 10.3 plus the 11.1 fallback — no rule was
+chosen after seeing the outputs.
+
+| Persona | Score | Sourced values | Stance | Stance reason |
+|---|---|---|---|---|
+| us_large_cap_fundamentals | sourced | debt_to_equity, net_margin_pct, revenue_growth_pct | **constructive** | 3 healthy vs 0 flagged of the sourced checks |
+| etf_index | sourced | index_return_1y_pct | **constructive** | SPY 1y return +8.07% — rising |
+| fx_macro | sourced | pair_change_1y_pct | **cautious** | EUR/USD 1y change −6.41% — the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to TM |
+| crypto | sourced | price_usd, all_time_high_usd, mean_200d_usd, realised_vol_30d_daily_pct, drawdown_from_ath_pct, price_vs_mean_200d_pct | **cautious** | BTC price vs 200-day mean −16.50% — below the mean is a risk-off read |
+| earnings | UNKNOWN | — | **UNKNOWN** | no earnings event |
+
+**4/5 personas sourced** (vs 5/5 on AAPL and 4/5 on ASML and
+SAP — the gap is the earnings persona, which has no quarterly
+XBRL to derive from on this filer, as on ASML and SAP; the
+fundamentals persona is also thinner here, three metrics
+instead of four, because the free-cash-flow margin is not
+derivable).
+
+### Agreement, measured (Toyota)
+
+Pairwise agreement among the 4 non-UNKNOWN stances (6 pairs):
+
+| Pair | Stances | Match |
+|---|---|---|
+| crypto vs etf_index | cautious vs constructive | no |
+| crypto vs fx_macro | cautious vs cautious | **yes** |
+| crypto vs us_large_cap_fundamentals | cautious vs constructive | no |
+| etf_index vs fx_macro | constructive vs cautious | no |
+| etf_index vs us_large_cap_fundamentals | constructive vs constructive | **yes** |
+| fx_macro vs us_large_cap_fundamentals | cautious vs constructive | no |
+
+**Agreement rate: 2/6 = 0.3333. Chance baseline (3 stances):
+0.3333.** The rate sits exactly at chance — a measurement,
+not a failure and not a pass threshold. The same split as
+AAPL, ASML and SAP: the company-level reads (fundamentals,
+ETF/index) are constructive while the regime reads (FX/dollar,
+crypto risk) are cautious; the earnings read is absent on this
+filer. The technical section (momentum 20d +9.10%, price vs
+20d mean +1.02%, RSI(14) 87.66, daily volatility 1.74%, 250
+bars) is reported alongside but is not a persona stance and
+does not enter the agreement rate. Sentiment: LOW-CONFIDENCE
+with a None score on 3 headlines — never part of the
+agreement rate.
+
+### Verdict: WIN (Round 13.2 rule)
+
+The team runs on the fourth filer and is measured:
+`scripts/evaluate_personas_team.py` exits 0 with the Toyota
+run at 4/5 sourced and an agreement rate computed (2/6). The
+headline and earnings halves are findings, not thresholds, on
+this filer: 3 in-window headlines (the first foreign filer
+with any — all generic 6-K text, so the sentiment stays a
+labelled zero) and an UNKNOWN earnings persona (no quarterly
+XBRL). The win is that the team runs and is measured on a
+fourth, structurally different filer — the first on the JPY
+path, the first with in-window foreign headlines, and the
+first where the free-cash-flow margin is not derivable — not
+that it scores higher than on AAPL, ASML or SAP (it does not:
+4/5 vs 5/5, 4/5 and 4/5, agreement at chance on all four).
+The win is for Toyota as of 2026-12-01 only — four real
+filers are a fourth proof, not a general claim.
+
+**Refresh-loop note.** Toyota is not part of the weekly
+dossier-refresh loop (which re-fetches AAPL + ASML only). The
+personas eval therefore runs the Toyota row against the market
+context whose as_of matches Toyota's own as_of — the committed
+2026-12-01 market fixture when the caller's market fixture is
+a refresh recording for a different date. The dossier eval
+needs no such rule: its Toyota row reads only the committed
+Toyota recording.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
@@ -463,24 +619,29 @@ sentiment signal.
 
 ## Known gaps
 
-- **Three real filers only.** The win is AAPL, ASML and SAP as of
-  2026-11-27. No fourth filer has been run; a filer with
-  restatements, non-USD units, or an uncovered concept tag
-  could break the input builder (it would report UNKNOWN, not
-  fill in). The ASML and SAP runs already show the pattern: the
-  earnings persona goes UNKNOWN on a filer with no quarterly
-  XBRL, and the headline feed goes empty on a filer whose
-  latest 6-K predates the 30-day window.
+- **Four real filers.** The win is AAPL, ASML and SAP as of
+  2026-11-27 plus Toyota as of 2026-12-01. No fifth filer has
+  been run; a filer with restatements, non-USD units, or an
+  uncovered concept tag could break the input builder (it would
+  report UNKNOWN, not fill in). The ASML, SAP and Toyota runs
+  already show the pattern: the earnings persona goes UNKNOWN
+  on a filer with no quarterly XBRL, and the headline feed goes
+  empty on a filer whose latest 6-K predates the 30-day window
+  — Toyota is the first foreign filer where it does not go
+  empty. The Toyota run also shows the free-cash-flow margin
+  going UNKNOWN on a filer whose capex tag is stale.
 - **The FX stance rule is calibrated for a USD reporter.**
   On ASML and SAP (EUR reporters with large USD revenues) the
   fixed sign rule reads a falling EUR/USD as cautious, while the
   translation read for a EUR reporter runs the other way (a
   stronger dollar lifts EUR-translated overseas earnings).
-  The rule is applied unchanged on all three filers — the stance
+  The rule is applied unchanged on all four filers — the stance
   is the same sign rule either way — and the reason text says
   so, but the stance itself is not re-derived for the filer's
   reporting currency. A currency-aware FX rule is future work,
-  not this PR.
+  not this PR. (On Toyota, a JPY reporter, the same caveat
+  applies: the EUR/USD read is a dollar-regime read, not a
+  yen read.)
 - **No consensus-estimates source exists in the programme.**
   Eight sources were checked (Yahoo earningsTrend, Zacks,
   Nasdaq.com, MarketBeat, TipRanks, FMP, Alpha Vantage, SEC
