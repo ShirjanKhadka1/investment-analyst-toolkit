@@ -460,7 +460,15 @@ REPOS = [
            "variant adds expanding Platt calibration "
            "(docs/direction-models-5d-calibrated-model-card.md) — "
            "gaussian_nb and score_fixed beat raw out of sample, "
-           "none beats the coin flip."),
+           "none beats the coin flip. The Round 13 v2 adds the F8 "
+           "feature set (mom60, dist50, vol_ratio) plus knn15, "
+           "adaboost_stumps and ensemble_mean on a 4-year fixture "
+           "(docs/direction-models-5d-v2-model-card.md) — knn15 "
+           "(Brier 0.2336) and adaboost_stumps (0.2314) beat the "
+           "coin flip out of sample with the CI excluding zero and "
+           "on every symbol: the first direction edge in the "
+           "programme; ensemble_mean misses the coin-flip bar by "
+           "0.000009 on the CI upper bound."),
           "tests/test_direction_models.py"),
          (("Volatility forecasting (EWMA/GARCH-lite, walk-forward "
            "scored)"),

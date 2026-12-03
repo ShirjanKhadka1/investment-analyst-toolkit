@@ -17,6 +17,14 @@ a label). A fetch failure aborts the run instead of inventing prices.
 
 Usage:
   python3 scripts/fetch_direction_5d_data.py [--output PATH]
+      [--range RANGE] [--run-date YYYY-MM-DD]
+
+Round 13, PR 13.1 reuses this fetcher for the 4-year fixture:
+``--range 4y --run-date 2026-12-03`` writes
+``examples/direction-5d-4y-2026-12-03.json``. The defaults
+(range 2y, run date 2026-11-30) reproduce the 11.3 fixture
+exactly; the fixture records ``as_of`` (the fetch date)
+before any evaluation runs on it.
 """
 import argparse
 import importlib.util
@@ -85,12 +93,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    parser.add_argument("--range", default=RANGE,
+                        help="Yahoo range (default: 2y)")
+    parser.add_argument("--run-date", default=RUN_DATE,
+                        help="run date YYYY-MM-DD (default: 2026-11-30)")
     args = parser.parse_args(argv)
-    output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    run_date = args.run_date
+    range_ = args.range
+    if args.output:
+        output = Path(args.output)
+    elif range_ == "2y" and run_date == RUN_DATE:
+        output = DEFAULT_OUTPUT
+    else:
+        output = (ROOT / "examples"
+                  / f"direction-5d-{range_}-{run_date}.json")
 
     series = {}
     for symbol in SYMBOLS:
-        pairs = data.fetch_yahoo_prices(symbol, range_=RANGE,
+        pairs = data.fetch_yahoo_prices(symbol, range_=range_,
                                         interval="1d")
         if not pairs:
             raise RuntimeError(f"no Yahoo closes for {symbol}")
@@ -103,24 +123,25 @@ def main(argv=None):
         series[symbol] = {
             "symbol": symbol,
             "source": "Yahoo Finance chart API",
-            "range": RANGE,
+            "range": range_,
             "pairs": [[str(d), float(c)] for d, c in pairs],
         }
 
     fixture = {
-        "run_date": RUN_DATE,
+        "run_date": run_date,
+        "as_of": run_date,
         "fetched_at": datetime.now(timezone.utc).isoformat(
             timespec="seconds"),
         "protocol": "docs/direction-models-5d-eval-protocol.md",
         "symbols": list(SYMBOLS),
-        "range": RANGE,
+        "range": range_,
         "series": series,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"direction 5-day data — run date {RUN_DATE}")
+    print(f"direction 5-day data — run date {run_date}")
     for symbol, record in series.items():
         pairs = record["pairs"]
         print(f"  {symbol}: Yahoo {len(pairs)} bars, "
