@@ -649,7 +649,6 @@ def main(argv=None):
           f"{asml_n_sourced}/5 on ASML, "
           f"{sap_n_sourced}/5 on SAP, "
           f"{toyota_n_sourced}/5 on Toyota)")
-          f"{sap_n_sourced}/5 on SAP)")
     print(f"\nRound 13.3 (a) guidance: "
           f"{round_13_3['guidance']['verdict'].upper()} — "
           f"{round_13_3['guidance']['reason']}")
