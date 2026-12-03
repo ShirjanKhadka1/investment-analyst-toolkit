@@ -44,14 +44,17 @@ python3 scripts/evaluate_direction_models_5d_v2.py \
     --output docs/direction-models-5d-fresh-eval-results.json
 ```
 
-Determinism check: the evaluation is re-run by the slow
-test `test_fresh_eval_script_on_committed_fixture` as part
-of the full suite; the re-run output is diffed against
-`docs/direction-models-5d-fresh-eval-results.json` (modulo
-the recorded fixture-path string) before merge — the
-walk-forward uses no randomness anywhere in the fits and
-the bootstrap comparison is seeded, seed 20261130. The
-slow test pins the structural facts of the run.
+Determinism check: the evaluation was run twice on 2026-12-03
+and the results JSON reproduced exactly on the second run
+(the slow test `test_fresh_eval_script_on_committed_fixture`
+re-runs the eval on the committed fixture as part of the full
+suite; its output diffs identical against
+`docs/direction-models-5d-fresh-eval-results.json` apart from
+the recorded fixture-path string, which differs because the
+test invokes the script with an absolute path). The
+walk-forward uses no randomness anywhere in the fits; the
+bootstrap comparison is seeded, seed 20261130. The slow test
+pins the structural facts of the run.
 
 ## Feature sets
 
