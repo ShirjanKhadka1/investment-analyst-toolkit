@@ -539,7 +539,6 @@ def test_subset_stats_reads_symbols_and_applies_min_beats():
 
 def test_v2_eval_script_rejects_fixture_missing_a_listed_symbol(
         tmp_path):
-    eval_mod = _load_eval_script()
     # GLD is listed FIRST so the script hits the missing series
     # before running any walk-forward (a missing symbol listed
     # after a present one would only fail after that symbol's
