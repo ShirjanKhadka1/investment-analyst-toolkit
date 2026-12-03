@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2
 
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
@@ -40,6 +40,13 @@ the lexicon is expanded from the pre-registered fixed source
 (SEC 8-K item titles + the filers' own filing language) and
 still scores None on all three filers — the published
 failure, with the exact reason.
+Round 14.2 reads the sentiment the 13.3 failure missed: the
+press-release titles inside the same exhibits, extracted by
+the mechanical rule in `docs/round-14-protocol.md` §14.2
+(`toolkit/exhibit_titles.py`) and scored with the 13.3
+lexicon UNCHANGED — see "Round 14.2: sentiment from exhibit
+press-release titles" below. The score is non-None on 2 of
+3 filers.
 
 ## Inputs (fixed before the run)
 
@@ -739,6 +746,89 @@ output are the `round_13_3` verdicts, the guidance carried
 on the earnings events, and the matched-words lists on the
 sentiment items.
 
+## Round 14.2: sentiment from exhibit press-release titles
+
+Protocol §14.2 (pre-registered in `docs/round-14-protocol.md`
+before any implementation). The 13.3 sentiment failure was
+structural — filing-item headline text is sentiment-free by
+construction — but the earnings press-release exhibits
+already recorded in 13.3 carry real headlines, the release
+titles, which the sentiment step had never read. This round
+reads them, by a mechanical rule fixed before any title was
+seen: strip the EDGAR header (drop everything up to and
+including the last "99.1" within the first 250 characters),
+take the text up to the first " - " (the dateline separator)
+within the next 600 characters, or the first 600 characters
+when no " - " occurs. The extractor is
+`toolkit/exhibit_titles.py` (stdlib only); the titles plus
+their span offsets into `exhibit_text` are recorded in
+`examples/exhibit-titles-2026-11-27.json`, generated from the
+FROZEN 13.3 fixture by `scripts/extract_exhibit_titles.py`
+(the exhibit texts were not re-fetched and not
+re-normalised). Every title satisfies
+`exhibit_text[span_start:span_end] == title`. The titles are
+scored with the 13.3 lexicon UNCHANGED (no word added,
+removed or changed) via `toolkit/headlines.py`, in
+`scripts/evaluate_personas_team.py`, which reports the 14.2
+verdict in `docs/personas-team-eval-results.json` under
+`round_14_2`. The exit-code rule is unchanged: neither the
+13.3 nor the 14.2 verdict changes it.
+
+| Filer | Exhibit title (exact, with span) | Matched words | Score |
+|---|---|---|---|
+| AAPL | "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA" [68:246], filed 2026-11-02 | record | 1.0 |
+| ASML | "ASML reports €11.7 billion total net sales and €5.0 billion net income in Q3 2026 Full-year 2026 total net sales expected to be between €44 billion and €45 billion, with a gross margin around 56% VELDHOVEN, the Netherlands, October 14, 2026" [71:311], filed 2026-10-14 | none | None (0 counted) |
+| SAP | "Quarterly Statement Q3 2026 Current cloud backlog of €24.1 billion, up 28% and up 26% at constant currencies Cloud revenue up 26% and up 25% at constant currencies Cloud ERP Suite revenue up 29% and up 28% at constant currencies Total revenue up 13% and up 12% at constant currencies IFRS operating profit up 18%, non-IFRS operating profit up 18%, both at nominal and constant currencies SAP updates its 2026 cloud revenue and cloud and software revenue outlook Christian Klein, CEO: Q3 was an outstanding quarter, with current cloud backlog up 26% at constant currencies. Our Autonomous Enterprise" [59:657], filed 2026-10-26 | profit, rise, outstanding | 1.0 |
+
+Win condition (score non-None on the exhibit titles for at
+least 2 of the 3 filers): **met — 2 of 3** (AAPL and SAP;
+ASML stays None).
+
+Read the win honestly, because it is thin. AAPL's 1.0 rests
+on a single word, "record" (matched as a substring of
+"records"); SAP's 1.0 rests on three words, and one of them
+is a substring artefact of the fixed convention — "rise"
+matches inside "Enterprise" ("Our Autonomous Enterprise"),
+the same substring-presence convention as
+`toolkit.rules_mode.sentiment_score`, reported here so the
+reader can see exactly what the lexicon read. SAP's "title"
+is also not a clean headline: the exhibit carries no early
+dateline dash, so the rule takes the first 600 characters
+after the header and the text runs through the results
+summary, the outlook sentence and into the CEO quote — its
+three matched words come from that swept-in summary, not
+from a headline proper. ASML's title reports €11.7 billion
+of net sales and still scores None: the lexicon has no word
+for a bare reported figure, so a good quarter stated as
+numbers alone reads as nothing. Every score is 1.0 only
+because no negative word matched — a one-to-three-word read,
+labelled LOW-CONFIDENCE in every output that carries it,
+never a prediction, and never entering the agreement rate.
+
+### What did not change
+
+Scores, stances and agreement rates are identical to the
+pre-14.2 runs on all four filers (AAPL 5/5 sourced,
+agreement 2/6; ASML 4/5, 2/6; SAP 4/5, 2/6; Toyota 4/5,
+2/6), and the 13.3 verdicts are unchanged (guidance grounded
+for ASML + SAP, UNKNOWN for AAPL; filing-item sentiment
+still None on all three filers). The only change in the eval
+output is the `round_14_2` section. The lexicon fixture is
+byte-unchanged from 13.3, and the 13.3 guidance fixture is
+untouched.
+
+### What still keeps this from being the most advanced, and why
+
+The sentiment now reads, but on one title per filer, with a
+lexicon that cannot see numbers, no negation handling, and a
+substring convention that can match inside an unrelated
+word — SAP's "rise" inside "Enterprise" is the proof. A
+single release title per filer is also the thinnest possible
+feed: one title, one quarter, no comparison across quarters
+and no second source. The next step is a wider headline
+feed (more filings per filer, more filers) scored the same
+honest way, not a wider lexicon tuned to these three titles.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
@@ -809,7 +899,12 @@ sentiment signal.
   have no in-window headlines. The failure is published in
   the Round 13.3 section above, with the exact reason. A
   richer headline text (press-release titles from 8-K
-  exhibits) is future work, not this PR.
+  exhibits) is what Round 14.2 reads: the titles score
+  non-None on 2 of 3 filers with the lexicon unchanged, but
+  the read is thin — one title per filer, a lexicon blind to
+  bare numbers, and a substring match ("rise" inside
+  "Enterprise") in the SAP title — see the Round 14.2
+  section above.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a

@@ -44,6 +44,15 @@ is MEASURED. SAP's most recent 6-K is 32 days before as_of
 earnings event), so those two halves are likewise findings,
 not thresholds.
 
+Round 14, PR 14.2 adds the exhibit-title sentiment verdict
+(protocol §14.2): the earnings press-release titles extracted
+by ``toolkit.exhibit_titles`` from the frozen 13.3 fixture are
+scored with the 13.3 lexicon UNCHANGED, and the verdict is
+reported in the output JSON under ``round_14_2`` and printed
+at the end: the score is non-None on the exhibit titles for at
+least 2 of the 3 filers. The exit-code rule is unchanged:
+neither the 13.3 nor the 14.2 verdict changes it.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -70,6 +79,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from toolkit import exhibit_titles as titles_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import personas_team
@@ -87,6 +97,7 @@ HEADLINES_SAP_FIXTURE = ROOT / "examples" / "headlines-sap-2026-11-27.json"
 HEADLINES_TOYOTA_FIXTURE = ROOT / "examples" / "headlines-toyota-2026-12-01.json"
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 GUIDANCE_FIXTURE = ROOT / "examples" / "earnings-guidance-2026-11-27.json"
+TITLES_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-11-27.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
@@ -146,6 +157,48 @@ def _sentiment_summary(result):
         "matched_words": {"positive": pos_words,
                           "negative": neg_words},
     }
+
+
+def _title_sentiment_summary(record, lexicon):
+    """14.2 verdict input for one filer: the extracted exhibit
+    title scored with the 13.3 lexicon UNCHANGED. The score is
+    a labelled reading, never a prediction. An UNKNOWN title
+    (the rule could not extract one) scores None with its
+    reason carried, never hand-filled."""
+    filing = record.get("filing") or {}
+    base = {
+        "title": record.get("title"),
+        "span_start": record.get("span_start"),
+        "span_end": record.get("span_end"),
+        "status": record.get("status"),
+        "reason": record.get("reason"),
+        "filed": filing.get("filed"),
+        "form": filing.get("form"),
+    }
+    if record.get("status") != "extracted" or not record.get("title"):
+        base.update({
+            "score": None,
+            "label": "NO TITLE",
+            "total_counted": 0,
+            "matched_words": {"positive": [], "negative": []},
+        })
+        return base
+    result = headlines_mod.lexicon_sentiment(
+        [{"text": record["title"],
+          "date": filing.get("filed", "UNKNOWN"),
+          "source": "EDGAR exhibit 99.1 press release"}],
+        lexicon)
+    item = result["items"][0]
+    base.update({
+        "score": result["score"],
+        "label": result["label"],
+        "total_counted": result["total_counted"],
+        "matched_words": {
+            "positive": sorted(item.get("pos_words") or []),
+            "negative": sorted(item.get("neg_words") or []),
+        },
+    })
+    return base
 
 
 def _print_run(result):
@@ -586,6 +639,49 @@ def main(argv=None):
             "per_filer": sentiment_per_filer,
         },
     }
+    # --- Round 14.2: sentiment from exhibit press-release titles
+    # (protocol §14.2) ---
+    # The titles extracted by toolkit.exhibit_titles from the
+    # frozen 13.3 fixture, scored with the 13.3 lexicon
+    # UNCHANGED. Win when the score is non-None on the exhibit
+    # titles for at least 2 of the 3 filers. This verdict is
+    # REPORTED, not folded into the exit code: the
+    # 11.1/11.2/12.2 win rule above still decides it.
+    title_records = titles_mod.load_exhibit_titles_fixture(
+        TITLES_FIXTURE)
+    title_sentiment_per_filer = {
+        symbol: _title_sentiment_summary(title_records[symbol], lexicon)
+        for symbol in ("AAPL", "ASML", "SAP")
+    }
+    n_title_scored = sum(
+        1 for s in title_sentiment_per_filer.values()
+        if s["score"] is not None)
+    title_sentiment_win = n_title_scored >= 2
+    if title_sentiment_win:
+        title_sentiment_reason = (
+            f"exhibit-title sentiment score non-None for "
+            f"{n_title_scored} filer(s)")
+    else:
+        failures = []
+        for symbol, s in title_sentiment_per_filer.items():
+            if s["score"] is None:
+                if s["status"] != "extracted":
+                    failures.append(
+                        f"{symbol}: no title extracted "
+                        f"({s['reason']})")
+                else:
+                    failures.append(
+                        f"{symbol}: title extracted but no lexicon "
+                        f"word in it")
+        title_sentiment_reason = (
+            f"exhibit-title sentiment score non-None for "
+            f"{n_title_scored} filer(s) (need 2): "
+            + "; ".join(failures))
+    round_14_2 = {
+        "verdict": "win" if title_sentiment_win else "no edge",
+        "reason": title_sentiment_reason,
+        "per_filer": title_sentiment_per_filer,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -594,6 +690,7 @@ def main(argv=None):
         "sap_verdict": "win" if sap_win else "no edge",
         "toyota_verdict": "win" if toyota_win else "no edge",
         "round_13_3": round_13_3,
+        "round_14_2": round_14_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -665,6 +762,14 @@ def main(argv=None):
               f"headlines={s['headline_count']} "
               f"counted={s['total_counted']} "
               f"matched={s['matched_words']}")
+    print(f"Round 14.2 exhibit-title sentiment: "
+          f"{round_14_2['verdict'].upper()} — "
+          f"{round_14_2['reason']}")
+    for symbol, s in title_sentiment_per_filer.items():
+        print(f"  {symbol}: score={s['score']} "
+              f"counted={s['total_counted']} "
+              f"matched={s['matched_words']} "
+              f"title={s['title']!r}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
