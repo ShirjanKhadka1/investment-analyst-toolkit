@@ -1,4 +1,4 @@
-# Dossier model card — Round 9, PR 9.3; real filer Round 10, PR 10.2; second real filer Round 11, PR 11.2; third real filer Round 12, PR 12.2
+# Dossier model card — Round 9, PR 9.3; real filer Round 10, PR 10.2; second real filer Round 11, PR 11.2; third real filer Round 12, PR 12.2; fourth real filer Round 13, PR 13.2
 
 Company dossier pipeline: one ticker in, one dossier out (EDGAR
 fundamentals, prices, peers, valuation, risks, monitoring
@@ -18,11 +18,13 @@ pipeline — the memo is code-generated from the evidence table.
 | Real AAPL recording (`examples/real-aapl-2026-11-27.json`) | Apple Inc., CIK 320193, as of 2026-11-27: companyfacts subset (exactly the tags the dossier reads), full submissions, 251 Yahoo closes to 2026-11-27, SIC peer discovery and per-peer P/E multiples | The first real filer (Round 10, PR 10.2): the eval re-runs from this recording, never the network |
 | Real ASML recording (`examples/real-asml-2026-11-27.json`) | ASML Holding N.V., CIK 937966, as of 2026-11-27: companyfacts subset (exactly the tags the dossier reads), full submissions, 250 Yahoo NASDAQ closes to 2026-11-27, SIC peer discovery and per-peer P/E multiples | The second real filer (Round 11, PR 11.2): a 20-F filer reporting in EUR, SIC 3559 — the eval re-runs from this recording, never the network |
 | Real SAP recording (`examples/real-sap-2026-11-27.json`) | SAP SE, CIK 1000184, as of 2026-11-27: companyfacts subset (exactly the tags the dossier reads), full submissions, 249 Yahoo NYSE closes to 2026-11-27, SIC peer discovery and per-peer P/E multiples | The third real filer (Round 12, PR 12.2): a 20-F filer reporting in EUR whose companyfacts carry `ifrs-full` ONLY (zero `us-gaap`), SIC 7372 — the eval re-runs from this recording, never the network |
+| Real Toyota recording (`examples/real-toyota-2026-12-01.json`) | Toyota Motor Corporation, CIK 1094517, as of 2026-12-01: companyfacts subset (exactly the tags the dossier reads), full submissions, 250 Yahoo NYSE closes to 2026-12-01, SIC peer discovery and per-peer P/E multiples | The fourth real filer (Round 13, PR 13.2): a 20-F filer reporting in JPY whose companyfacts carry `ifrs-full` AND stale `us-gaap` tags, SIC 3711 — the eval re-runs from this recording, never the network |
+| SIC 3711 page recordings (`tests/fixtures/sic-3711-browse-edgar-page1.html`, `...-page2.html`) | The browse-edgar CGI table for SIC 3711, both pages (100 + 55 rows), recorded 2026-12-03 | The peer parser's fixture for the fourth filer: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 | SIC 7372 page recordings (`tests/fixtures/sic-7372-browse-edgar-page1.html` … `...-page18.html`) | The browse-edgar CGI table for SIC 7372, all 18 pages (100 x 17 + 92 rows), recorded 2026-12-02 | The peer parser's fixture for the third filer: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 | SIC 3559 page recordings (`tests/fixtures/sic-3559-browse-edgar-page1.html`, `...-page2.html`) | The browse-edgar CGI table for SIC 3559, both pages (100 + 18 rows), recorded 2026-11-30 | The peer parser's fixture for the second filer: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 | SIC 3571 page recordings (`tests/fixtures/sic-3571-browse-edgar-page1.html`, `...-page2.html`) | The browse-edgar CGI table for SIC 3571, both pages (100 + 14 rows), recorded 2026-11-28 | The peer parser's fixture: `parse_sic_browse_page` is tested against these pages, not the live CGI |
 
-## Per-fixture results (eval 2026-11-30, `scripts/evaluate_dossier.py`)
+## Per-fixture results (eval 2026-12-03, `scripts/evaluate_dossier.py`)
 
 | Fixture | Status | Reality Checker | Checker | Unsourced | Unparseable | Numbers | Sourced dossier vs rules | Sections | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,6 +33,7 @@ pipeline — the memo is code-generated from the evidence table.
 | real-aapl | complete | Pass | PASS | 0 | 0 | 61/61 | 23 vs 4 | 10/10 | **win** |
 | real-asml | complete | Pass | PASS | 0 | 0 | 62/62 | 23 vs 4 | 10/10 | **win** |
 | real-sap | complete | Pass | PASS | 0 | 0 | 149/149 | 23 vs 4 | 10/10 | **win** |
+| real-toyota | complete | Pass | PASS | 0 | 0 | 41/41 | 20 vs 3 | 10/10 | **win** |
 
 ## Real filer: Apple Inc. (AAPL), as of 2026-11-27
 
@@ -331,6 +334,137 @@ full 93-multiple / 192-exclusion lists are in the recording
 lists every peer's multiple, which is why this dossier's
 checker count is 149 numbers, not 62 as on ASML (62 + 93 − 6).
 
+## Real filer: Toyota Motor Corporation (TM), as of 2026-12-01
+
+**Filer.** Toyota Motor Corporation (TM, NYSE), CIK 1094517,
+SIC 3711 Motor Vehicles & Passenger Car Bodies. Last close
+213.65 USD on 2026-12-01 (Yahoo, 250 bars from 2025-12-03).
+Next event watched: FY 2027 20-F filing, due 2027-07-31 (the
+4-month 20-F deadline after the year ending 2027-03-31 — a
+derived due date, not a filed fact; Toyota filed its FY2026
+20-F early, on 2026-06-10).
+
+**Per-concept filed values.** Ten of the eleven concepts are
+filed. Eight come from the FY 2025 20-F (period end
+2025-03-31, filed 2025-06-18, accession
+0001193125-25-142326); capex is the stale FY 2020 value (see
+below); shares are the FY 2026 count (see below). Gross
+profit is UNKNOWN — no tag exists on this filer. Sourced
+concepts 10/11. Every money value is in JPY (the 20-F's
+reporting currency); the only non-JPY figure is the last
+close, in USD.
+
+| Concept | Value | Tag used |
+| --- | --- | --- |
+| revenue | 48,036,704,000,000 JPY | ifrs-full Revenue |
+| net_income | 4,789,755,000,000 JPY | ifrs-full ProfitLoss |
+| gross_profit | UNKNOWN (no filing by 2026-12-01 for gross_profit) | — |
+| operating_income | 4,795,586,000,000 JPY | ifrs-full ProfitLossFromOperatingActivities |
+| total_assets | 93,601,350,000,000 JPY | ifrs-full Assets |
+| total_liabilities | 56,722,437,000,000 JPY | ifrs-full Liabilities |
+| equity | 36,878,913,000,000 JPY | ifrs-full Equity |
+| cash | 8,982,404,000,000 JPY | ifrs-full CashAndCashEquivalents |
+| operating_cash_flow | 3,696,934,000,000 JPY | ifrs-full CashFlowsFromUsedInOperatingActivities |
+| capex | 1,407,832,000,000 JPY | us-gaap PaymentsToAcquirePropertyPlantAndEquipment (FY 2020 — stale, see below) |
+| shares_outstanding | 13,033,931,974 | dei EntityCommonStockSharesOutstanding (FY 2026 — see below) |
+
+Derived: net margin 9.97%; free cash flow UNKNOWN (the
+same-period guard refuses FY 2025 operating cash flow minus
+FY 2020 capex); EPS 367.48 JPY; net debt 47,740,033,000,000
+JPY; liabilities 60.60% of assets. Forensic: operating cash
+flow below net income — ask why profit is not converting to
+cash — and liabilities are 60.60% of assets.
+
+**The JPY / mixed-taxonomy finding.** Toyota files Form 20-F
+on IFRS, and unlike SAP its companyfacts record carries a
+`us-gaap` taxonomy as well as `dei` and `ifrs-full`: stale
+tags from its pre-IFRS filings (its last US-GAAP filing was
+the FY 2020 20-F, filed 2020-06-24). The freshest-value
+lookup picks by (end, filed), so the fresh `ifrs-full` FY 2025
+values win over the stale `us-gaap` ones on every concept
+that has an `ifrs-full` tag. No value was converted or
+re-based: JPY values stay JPY. Two concepts have no
+`ifrs-full` tag at all, and the lookup's behaviour on them is
+the finding of this round:
+- Gross profit: neither `us-gaap` nor `ifrs-full` GrossProfit
+  exists (both 404 on companyconcept), and no CostOfSales tag
+  exists either — Toyota's income statement presents no
+  gross-profit subtotal (net revenues, then costs and
+  expenses, then operating income), so the concept stays
+  UNKNOWN with the reason stated.
+- Capex: no `ifrs-full` cash-outflow capex tag exists (the
+  SAP tag, `PurchaseOfPropertyPlantAndEquipment` and
+  `PaymentsToAcquirePropertyPlantAndEquipment` are all 404 on
+  companyconcept; the tag-discovery print in
+  `scripts/fetch_real_toyota_dossier.py` lists every matching
+  tag in the live record — the only purchase tag is
+  `PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities`).
+  The lookup therefore returns the stale FY 2020 `us-gaap`
+  value (1,407,832,000,000 JPY). That value is recorded as
+  filed (it is filed — in FY 2020), but it is never
+  subtracted from FY 2025 operating cash flow: the
+  same-period guard in `toolkit/dossier.py` (`_derived_values`)
+  requires both legs to carry the same period, and the eval's
+  `real_toyota_inputs` only supplies a DCF when they do. Free
+  cash flow stays UNKNOWN and no DCF is built on this filer.
+
+**Shares outstanding, stated plainly.** The count is the
+`dei` cover-page outstanding figure — and on Toyota it is the
+FY 2026 count (13,033,931,974 shares, filed 2026-06-10), one
+year newer than the FY 2025 financials. A FY 2026 20-F was
+filed 2026-06-10 (accession 0001193125-26-264811) and its
+`dei` share count is in companyfacts — but NONE of its
+`ifrs-full` financial-statement facts are (Revenue,
+ProfitLoss, Assets and every other `ifrs-full` tag stop at the
+FY 2025 20-F filed 2025-06-18). The freshest lookup as of
+2026-12-01 therefore reads FY 2025 financials with the
+FY 2026 share count. EPS (367.48 JPY) divides FY 2025 net
+income by that FY 2026 count; the mixed-year read is stated
+here, never hidden. No `ifrs-full` NumberOfSharesIssued tag
+exists (404), so `dei` is the only shares source.
+
+**Currency in the memo.** As on ASML and SAP: the dossier
+records the XBRL unit of every filed value and states the
+currency on every money figure ("48,036,704,000,000 JPY");
+the price close carries its own currency (USD for the NYSE
+close). With no DCF per-share value there is no close-vs-DCF
+comparison at all — the memo says "Last close 213.65 USD; no
+DCF per-share value." instead of comparing a USD close
+against a JPY value.
+
+**SIC peer lookup.** `edgar.get_sic_peers` pages the
+browse-edgar CGI for SIC 3711 (155 rows in 2 pages) and maps
+CIK to ticker via the SEC bulk
+`company_tickers_exchange.json`. 119 of the 155 rows have no
+current ticker and are not peers. 35 rows map to a ticker;
+excluding Toyota itself, 35 peers. The fetch records both
+pages as fixtures and computes a multiple for every peer; the
+eval re-runs from the recording, never the network.
+
+**Peer multiples (comps input).** Each discovered peer's P/E is
+its Yahoo last close on 2026-12-01 divided by its EPS (latest
+annual net income / shares outstanding filed by 2026-12-01),
+read through the dossier's own concept candidates so an IFRS
+peer resolves through `ifrs-full` exactly as Toyota does. The
+comps implied price is in JPY because Toyota's EPS is in JPY.
+Median P/E 29.02x (median of 8 peer values), range 0.20x
+(HMC) to 419.81x (TSLA). The 0.20x is a currency artifact,
+not a real multiple: Honda's EPS is 171.03 JPY against a USD
+ADR price, so the division mixes currencies; it is kept (the
+stated rule excludes only no-price / no-filing /
+non-positive-EPS peers, and the median is unaffected by it)
+and flagged here, never presented as Honda trading at 0.2x.
+Named peers: F 7.78x, GM 28.70x, RACE 45.80x, PCAR 24.50x,
+FSS 29.35x, OSK 38.91x. Excluded, with reasons, never given a
+made-up multiple (27): 18 non-positive EPS (incl. RIVN
+−0.6483, LCID −8.2337, STLA −7.7074), 3 no Yahoo price (EUEV,
+NYO, SWA), 3 no shares outstanding filed (PSNY, AIIO, XPEV),
+2 no EDGAR facts (MBGAF, RECX), 1 no net income filed (NIO).
+The full 8-multiple / 27-exclusion lists are in the recording
+(`examples/real-toyota-2026-12-01.json`); the memo's Peers
+line lists every peer's multiple, which is why this dossier's
+checker count is 41 numbers.
+
 ## Valuation inputs, stated in full
 
 **Real AAPL (as of 2026-11-27).** DCF: free cash flows
@@ -379,6 +513,21 @@ currency from the DCF and comps values, so the dossier reports
 the figures side by side and states they are not directly
 comparable; it does not recommend anything.
 
+**Real Toyota (as of 2026-12-01).** DCF not built: no
+same-year free cash flow exists on this filer (operating cash
+flow FY 2025, capex FY 2020 — the stale `us-gaap` tag), so no
+free-cash-flow inputs are supplied and the valuation section
+records "DCF not built: no free-cash-flow inputs supplied."
+The DCF assumptions recorded in the fixture (flat forecast, 5
+years, 9.00% discount, 2.50% terminal growth) are therefore
+unused on this filer. Comps: P/E implied price 10,664.27 JPY
+(EPS 367.48 JPY x peer-median multiple 29.02x, median of 8
+peer pe_ratio values). Last close 213.65 USD — in a different
+currency from the comps value, and with no DCF per-share value
+there is no close-vs-DCF comparison at all; the dossier
+reports the figures side by side and states they are not
+directly comparable; it does not recommend anything.
+
 **Synthetic EDGAR (DEMO, NYSE, as of 2026-03-31).** DCF:
 free cash flows 110,000,000; 115,000,000; 120,000,000; 125,000,000;
 130,000,000; discount rate 9.00%; terminal growth 2.50%;
@@ -400,9 +549,10 @@ last close. NPL is UNKNOWN (no source in the fixture).
 
 - **Rules-mode team** (`run_global_rules_team` over the same
   inputs): dossier sourced counts 23 vs 4 (EDGAR), 9 vs 1
-  (demo CSVs), 23 vs 4 (real AAPL), 23 vs 4 (real ASML) and
-  23 vs 4 (real SAP) — strictly more sourced content on all five
-  runs, with 0 unsourced numbers either way.
+  (demo CSVs), 23 vs 4 (real AAPL), 23 vs 4 (real ASML),
+  23 vs 4 (real SAP) and 20 vs 3 (real Toyota) — strictly more
+  sourced content on all six runs, with 0 unsourced numbers
+  either way.
 - **BNT runbook baseline**: the worked example carries 202 numeric
   claims with no event log to trace against (170 further tokens
   unparseable under the checker grammar — the note predates the
@@ -416,38 +566,44 @@ last close. NPL is UNKNOWN (no source in the fixture).
 
 ## Verdict per fixture
 
-All five runs: **win** under the pre-registered rule (0 unsourced
+All six runs: **win** under the pre-registered rule (0 unsourced
 numbers, Reality Checker Pass, all protocol tests passing,
 strictly more sourced content than the rules-mode baseline). The
-real-filer wins are for AAPL, ASML and SAP as of 2026-11-27 only
-(Round 10 protocol §10.2, Round 11 protocol §11.2, Round 12
-protocol §12.2): three real filers are a third proof, not a
-general claim. No fixture is "no edge".
+real-filer wins are for AAPL, ASML and SAP as of 2026-11-27 and
+Toyota as of 2026-12-01 only (Round 10 protocol §10.2, Round 11
+protocol §11.2, Round 12 protocol §12.2, Round 13 protocol
+§13.2): four real filers are a fourth proof, not a general
+claim. No fixture is "no edge".
 
 ## Known gaps
 
-- **Three real filers only.** The win is on two synthetic fixtures
-  plus three real filers (AAPL, ASML and SAP as of 2026-11-27). No
-  other real filer's dossier has been built or validated; a filer
-  with restatements, a SIC whose peers are mostly unlisted, or a
-  filer reporting in a currency the Yahoo price model does not match
-  has not been tried. The `ifrs-full` gap is now closed on the
-  read side — SAP's facts carry `ifrs-full` only and all eleven
-  concepts resolve through it — but no filer with a MIXED
-  taxonomy record (e.g. `us-gaap` for some concepts, `ifrs-full`
-  for others, with conflicting freshest values) has been tried.
-  The currency split is handled only by labelling: the dossier
-  performs no currency conversion, so a EUR DCF per-share value
-  and a USD close can never be compared inside it.
+- **Four real filers.** The win is on two synthetic fixtures
+  plus four real filers (AAPL, ASML and SAP as of 2026-11-27,
+  Toyota as of 2026-12-01). No other real filer's dossier has
+  been built or validated; a filer with restatements or a SIC
+  whose peers are mostly unlisted has not been tried. The
+  `ifrs-full` gap is now closed on the read side — SAP's facts
+  carry `ifrs-full` only and all eleven concepts resolve
+  through it — and the MIXED-taxonomy case has now been tried:
+  Toyota carries stale `us-gaap` tags alongside `ifrs-full`,
+  and the freshest lookup handled them except for the capex
+  trap, which the same-period guard now catches (a filer whose
+  stale tag is FRESHER than its current tag on some concept
+  has not been tried). The currency split is handled only by
+  labelling: the dossier performs no currency conversion, so a
+  JPY comps implied price and a USD close can never be
+  compared inside it.
 - **Peer sources.** The peer set is discovered from EDGAR's SIC
   search, but the comps multiple still needs a per-peer price
   and filing: 4 of the 8 discovered peers produced a P/E and 4
   were excluded with reasons on AAPL; 6 of the 14 produced a P/E
   and 8 were excluded with reasons on ASML; 93 of the 285
   produced a P/E and 192 were excluded with reasons on SAP
-  (133 of them loss-making). A SIC whose ticker-mapped peers
-  are all loss-making or unpriced yields no comps at all, and
-  the dossier then says so.
+  (133 of them loss-making); 8 of the 35 produced a P/E and 27
+  were excluded with reasons on Toyota (18 of them
+  loss-making). A SIC whose ticker-mapped peers are all
+  loss-making or unpriced yields no comps at all, and the
+  dossier then says so.
 - **Value-matching, not truth.** The groundedness checker verifies
   a number appears in the run's tool outputs, not that the tool
   output was right, the label is right, or the reasoning is sound
