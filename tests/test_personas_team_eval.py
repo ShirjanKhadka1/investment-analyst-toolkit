@@ -107,6 +107,37 @@ def test_eval_exits_zero_and_writes_summary(tmp_path):
     assert sap_agreement["n_pairs"] == 6
     assert sap["sentiment"]["label"] == "NO HEADLINES"
     assert sap["sentiment"]["headline_count"] == 0
+    # Round 13.2: the same team, measured on the fourth filer.
+    assert summary["toyota_verdict"] == "win"
+    toyota = summary["toyota"]
+    assert toyota["run_id"] == "personas-team-toyota-2026-12-01"
+    assert toyota["symbol"] == "TM"
+    assert toyota["as_of"] == "2026-12-01"
+    assert toyota["filer"] == "TOYOTA MOTOR CORP/"
+    assert toyota["sic"] == "3711"
+    assert toyota["last_close"] == pytest.approx(213.65)
+    assert toyota["n_sourced"] == 4
+    toyota_scores = toyota["scores"]
+    assert [toyota_scores[k]["score"]
+            for k in personas_team.PERSONA_KEYS] == [
+        "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
+    toyota_stances = toyota["stances"]
+    assert toyota_stances["us_large_cap_fundamentals"]["stance"] == \
+        "constructive"
+    assert toyota_stances["etf_index"]["stance"] == "constructive"
+    assert toyota_stances["fx_macro"]["stance"] == "cautious"
+    assert toyota_stances["crypto"]["stance"] == "cautious"
+    assert toyota_stances["earnings"]["stance"] == "UNKNOWN"
+    toyota_agreement = toyota["agreement"]
+    assert toyota_agreement["rate"] == pytest.approx(1.0 / 3.0)
+    assert toyota_agreement["matching_pairs"] == 2
+    assert toyota_agreement["n_pairs"] == 6
+    # Three in-window 6-Ks — the first foreign filer with any —
+    # generic text, zero lexicon matches.
+    assert toyota["sentiment"]["label"] == "LOW-CONFIDENCE"
+    assert toyota["sentiment"]["headline_count"] == 3
+    assert toyota["sentiment"]["score"] is None
+    assert toyota["sentiment"]["total_counted"] == 0
 
 
 def test_eval_summary_reproducible(tmp_path):
