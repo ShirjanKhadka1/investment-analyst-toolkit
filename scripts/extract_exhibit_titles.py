@@ -51,8 +51,12 @@ def main(argv=None):
         "filers": records,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
+    # newline="\n": text mode translates "\n" to CRLF on Windows,
+    # so the fixture would regenerate byte-different there (the
+    # repo's LF rule — see toolkit/live_replay.py). The fixture
+    # must be LF on every OS.
     output.write_text(json.dumps(payload, indent=2, sort_keys=True)
-                      + "\n", encoding="utf-8")
+                      + "\n", encoding="utf-8", newline="\n")
     for record in records:
         if record["status"] == "extracted":
             print(f"{record['ticker']}: [{record['span_start']}:"
