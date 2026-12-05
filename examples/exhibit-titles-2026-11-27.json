@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-11-27",
+  "filers": [
+    {
+      "filing": {
+        "accession_number": "0000320193-26-000024",
+        "document": "a8-kex991q4202609262026.htm",
+        "exhibit": "99.1",
+        "filed": "2026-11-02",
+        "filing_document": "aapl-20261102.htm",
+        "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+        "form": "8-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm"
+      },
+      "reason": null,
+      "span_end": 246,
+      "span_start": 68,
+      "status": "extracted",
+      "ticker": "AAPL",
+      "title": "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA"
+    },
+    {
+      "filing": {
+        "accession_number": "0001628280-26-065813",
+        "document": "pressreleasefinancialresul.htm",
+        "exhibit": "99.1",
+        "filed": "2026-10-14",
+        "filing_document": "form6-kquarterlyfilings.htm",
+        "filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/form6-kquarterlyfilings.htm",
+        "form": "6-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/pressreleasefinancialresul.htm"
+      },
+      "reason": null,
+      "span_end": 311,
+      "span_start": 71,
+      "status": "extracted",
+      "ticker": "ASML",
+      "title": "ASML reports \u20ac11.7 billion total net sales and \u20ac5.0 billion net income in Q3 2026 Full-year 2026 total net sales expected to be between \u20ac44 billion and \u20ac45 billion, with a gross margin around 56% VELDHOVEN, the Netherlands, October 14, 2026"
+    },
+    {
+      "filing": {
+        "accession_number": "0001104659-26-118617",
+        "document": "tm2628113d1_ex99-1.htm",
+        "exhibit": "99.1",
+        "filed": "2026-10-26",
+        "filing_document": "tm2628113d1_6k.htm",
+        "filing_url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926118617/tm2628113d1_6k.htm",
+        "form": "6-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926118617/tm2628113d1_ex99-1.htm"
+      },
+      "reason": null,
+      "span_end": 657,
+      "span_start": 59,
+      "status": "extracted",
+      "ticker": "SAP",
+      "title": "Quarterly Statement Q3 2026 Current cloud backlog of \u20ac24.1 billion, up 28% and up 26% at constant currencies Cloud revenue up 26% and up 25% at constant currencies Cloud ERP Suite revenue up 29% and up 28% at constant currencies Total revenue up 13% and up 12% at constant currencies IFRS operating profit up 18%, non-IFRS operating profit up 18%, both at nominal and constant currencies SAP updates its 2026 cloud revenue and cloud and software revenue outlook Christian Klein, CEO: Q3 was an outstanding quarter, with current cloud backlog up 26% at constant currencies. Our Autonomous Enterprise"
+    }
+  ],
+  "rule": "protocol \u00a714.2: strip the EDGAR header (drop everything up to and including the last '99.1' within the first 250 characters); the title runs to the first ' - ' within the next 600 characters, or the first 600 characters when no ' - ' occurs; leading/trailing whitespace stripped, span narrowed to the stripped title",
+  "source": "examples/earnings-guidance-2026-11-27.json (frozen 13.3 fixture; exhibit_text unchanged, not re-fetched, not re-normalised)"
+}

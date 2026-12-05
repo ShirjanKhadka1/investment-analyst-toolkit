@@ -530,6 +530,66 @@
       "verdict": "no edge"
     }
   },
+  "round_14_2": {
+    "per_filer": {
+      "AAPL": {
+        "filed": "2026-11-02",
+        "form": "8-K",
+        "label": "LOW-CONFIDENCE",
+        "matched_words": {
+          "negative": [],
+          "positive": [
+            "record"
+          ]
+        },
+        "reason": null,
+        "score": 1.0,
+        "span_end": 246,
+        "span_start": 68,
+        "status": "extracted",
+        "title": "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "total_counted": 1
+      },
+      "ASML": {
+        "filed": "2026-10-14",
+        "form": "6-K",
+        "label": "LOW-CONFIDENCE",
+        "matched_words": {
+          "negative": [],
+          "positive": []
+        },
+        "reason": null,
+        "score": null,
+        "span_end": 311,
+        "span_start": 71,
+        "status": "extracted",
+        "title": "ASML reports \u20ac11.7 billion total net sales and \u20ac5.0 billion net income in Q3 2026 Full-year 2026 total net sales expected to be between \u20ac44 billion and \u20ac45 billion, with a gross margin around 56% VELDHOVEN, the Netherlands, October 14, 2026",
+        "total_counted": 0
+      },
+      "SAP": {
+        "filed": "2026-10-26",
+        "form": "6-K",
+        "label": "LOW-CONFIDENCE",
+        "matched_words": {
+          "negative": [],
+          "positive": [
+            "outstanding",
+            "profit",
+            "rise"
+          ]
+        },
+        "reason": null,
+        "score": 1.0,
+        "span_end": 657,
+        "span_start": 59,
+        "status": "extracted",
+        "title": "Quarterly Statement Q3 2026 Current cloud backlog of \u20ac24.1 billion, up 28% and up 26% at constant currencies Cloud revenue up 26% and up 25% at constant currencies Cloud ERP Suite revenue up 29% and up 28% at constant currencies Total revenue up 13% and up 12% at constant currencies IFRS operating profit up 18%, non-IFRS operating profit up 18%, both at nominal and constant currencies SAP updates its 2026 cloud revenue and cloud and software revenue outlook Christian Klein, CEO: Q3 was an outstanding quarter, with current cloud backlog up 26% at constant currencies. Our Autonomous Enterprise",
+        "total_counted": 3
+      }
+    },
+    "reason": "exhibit-title sentiment score non-None for 2 filer(s)",
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
@@ -1016,7 +1076,9 @@
         {
           "date": "2026-11-04",
           "neg_hits": 0,
+          "neg_words": [],
           "pos_hits": 0,
+          "pos_words": [],
           "source": "EDGAR submissions (data.sec.gov)",
           "stance": "unclassified",
           "text": "Form 6-K - Report of foreign private issuer"
@@ -1024,7 +1086,9 @@
         {
           "date": "2026-11-05",
           "neg_hits": 0,
+          "neg_words": [],
           "pos_hits": 0,
+          "pos_words": [],
           "source": "EDGAR submissions (data.sec.gov)",
           "stance": "unclassified",
           "text": "Form 6-K - Report of foreign private issuer"
@@ -1032,7 +1096,9 @@
         {
           "date": "2026-11-27",
           "neg_hits": 0,
+          "neg_words": [],
           "pos_hits": 0,
+          "pos_words": [],
           "source": "EDGAR submissions (data.sec.gov)",
           "stance": "unclassified",
           "text": "Form 6-K - Report of foreign private issuer"
