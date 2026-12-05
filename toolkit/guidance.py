@@ -28,6 +28,14 @@ Rules (fixed before any exhibit was parsed):
 - The output is company guidance, labelled as such. It is
   never called consensus, never an expectation, and never a
   prediction: it is what the company said it expects.
+
+Round 14, PR 14.3 (Toyota, the fourth filer): the currency
+handling below also knows ¥ / JPY and the "trillion" unit, in
+exactly the same pattern as the existing € / $ handling —
+currency tokens in the range regexes, "¥" -> "JPY" in the
+currency map, unit strings "JPY billion" / "JPY trillion"
+where stated. No other parser change: no new metric keywords,
+no new horizon phrases, no window changes.
 """
 
 from __future__ import annotations
@@ -82,39 +90,51 @@ _EXPECT_WINDOW_AROUND = 300
 
 _NUMBER = r"[\d,]+(?:\.\d+)?"
 
+# Currency tokens the range regexes accept (14.3: ¥ / JPY join
+# the existing € / $), and the money units (14.3: "trillion"
+# joins "billion" / "million" — Toyota states guidance in
+# trillions of yen). Both are the currency extension only: no
+# new metric keywords, no new horizon phrases, no window
+# changes.
+_CUR = r"€|\$|¥|JPY"
+_UNIT = r"billion|million|trillion"
+
 _BETWEEN_RE = re.compile(
-    r"between\s+(?P<cur1>€|\$)?\s*(?P<low>" + _NUMBER + r")\s*"
-    r"(?P<unit1>billion|million)\s+and\s+"
-    r"(?P<cur2>€|\$)?\s*(?P<high>" + _NUMBER + r")\s*"
-    r"(?P<unit2>billion|million)", re.IGNORECASE)
+    r"between\s+(?P<cur1>" + _CUR + r")?\s*(?P<low>" + _NUMBER + r")\s*"
+    r"(?P<unit1>" + _UNIT + r")\s+and\s+"
+    r"(?P<cur2>" + _CUR + r")?\s*(?P<high>" + _NUMBER + r")\s*"
+    r"(?P<unit2>" + _UNIT + r")", re.IGNORECASE)
 _RANGE_OF_RE = re.compile(
-    r"(?:outlook\s+)?range of\s+(?P<cur>€|\$)?\s*"
+    r"(?:outlook\s+)?range of\s+(?P<cur>" + _CUR + r")?\s*"
     r"(?P<low>" + _NUMBER + r")\s*-\s*"
-    r"(?P<cur2>€|\$)?\s*(?P<high>" + _NUMBER + r")\s*"
-    r"(?P<unit>billion|million)", re.IGNORECASE)
+    r"(?P<cur2>" + _CUR + r")?\s*(?P<high>" + _NUMBER + r")\s*"
+    r"(?P<unit>" + _UNIT + r")", re.IGNORECASE)
 _MARGIN_RE = re.compile(
     r"(?P<metric>gross margin)[^.;]{0,80}?around\s+"
     r"(?P<value>" + _NUMBER + r")\s*%", re.IGNORECASE)
 _AROUND_MONEY_RE = re.compile(
     r"(?P<metric>R&D costs|SG&A costs)[^.;]{0,80}?around\s+"
-    r"(?P<cur>€|\$)?\s*(?P<value>" + _NUMBER + r")\s*"
-    r"(?P<unit>billion|million)", re.IGNORECASE)
+    r"(?P<cur>" + _CUR + r")?\s*(?P<value>" + _NUMBER + r")\s*"
+    r"(?P<unit>" + _UNIT + r")", re.IGNORECASE)
 _RANGE_THEN_METRIC_RE = re.compile(
-    r"(?P<cur>€|\$)\s*(?P<low>" + _NUMBER + r")\s*-\s*"
-    r"(?P<cur2>€|\$)?\s*(?P<high>" + _NUMBER + r")\s*"
-    r"(?P<unit>billion|million)\s+"
+    r"(?P<cur>" + _CUR + r")\s*(?P<low>" + _NUMBER + r")\s*-\s*"
+    r"(?P<cur2>" + _CUR + r")?\s*(?P<high>" + _NUMBER + r")\s*"
+    r"(?P<unit>" + _UNIT + r")\s+"
     r"(?P<metric>operating profit(?:\s*\(non-IFRS\))?)",
     re.IGNORECASE)
 _GROWTH_RE = re.compile(
     r"up\s+(?P<low>" + _NUMBER + r")%\s*to\s+"
     r"(?P<high>" + _NUMBER + r")%", re.IGNORECASE)
 
-_CURRENCY = {"€": "EUR", "$": "USD"}
+_CURRENCY = {"€": "EUR", "$": "USD", "¥": "JPY", "JPY": "JPY"}
 
 
 def _currency(raw):
-    """'€' -> 'EUR', '$' -> 'USD', anything else -> None."""
-    return _CURRENCY.get(raw or "")
+    """'€' -> 'EUR', '$' -> 'USD', '¥' / 'JPY' -> 'JPY',
+    anything else -> None. The lookup is case-insensitive so
+    a lowercase 'jpy' token still maps (the regexes run with
+    IGNORECASE)."""
+    return _CURRENCY.get((raw or "").upper())
 
 
 # The same shape as the secrets gate's email pattern

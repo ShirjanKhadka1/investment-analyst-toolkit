@@ -284,6 +284,10 @@ def _guidance_only_event(guidance_record, parsed):
     filing = (guidance_record or {}).get("filing") or {}
     filed = filing.get("filed") or (
         (parsed or {}).get("source") or {}).get("filed")
+    # The exhibit number comes from the record, not a
+    # hardcoded "99.1": ASML/SAP file exhibit 99.1, Toyota
+    # files its earnings release as exhibit 99.2 (14.3).
+    exhibit = filing.get("exhibit") or "99.1"
     event = {
         "date": filed,
         "reported_revenue": None,
@@ -293,8 +297,8 @@ def _guidance_only_event(guidance_record, parsed):
         "guidance": "UNKNOWN",
         "derivation": ("No quarterly XBRL: the earnings event is "
                        "the 6-K press-release filing itself "
-                       "(exhibit 99.1); reported values are not "
-                       "derivable from the companyfacts record"),
+                       f"(exhibit {exhibit}); reported values are "
+                       "not derivable from the companyfacts record"),
     }
     _attach_guidance(event, parsed)
     return event

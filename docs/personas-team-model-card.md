@@ -1,5 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2
-
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2 + PR 14.3
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
 personas are the deterministic rules functions in
@@ -48,6 +47,13 @@ lexicon UNCHANGED — see "Round 14.2: sentiment from exhibit
 press-release titles" below. The score is non-None on 2 of
 3 filers.
 
+Round 14.3 takes guidance to the fourth filer, Toyota — see
+"Round 14.3: guidance for Toyota" below. The parser is
+extended with ¥ / JPY (same pattern as € / $), the Toyota
+earnings exhibit is recorded, and the verdict is a published
+failure: the exhibit states its FY2027 forecast as a table
+in millions of yen, so the fixed parser returns no figure.
+
 ## Inputs (fixed before the run)
 
 - **Filer:** Apple Inc. (AAPL), CIK 320193, SIC 3571 Electronic
@@ -87,6 +93,15 @@ press-release titles" below. The score is non-None on 2 of
   ASML 6-K exhibit 99.1 (2026-10-14), SAP 6-K exhibit 99.1
   (2026-10-26) — plus the guidance figures parsed from it
   with source spans.
+- **Guidance fixture, Toyota (14.3):**
+  `examples/earnings-guidance-toyota-2026-12-01.json`
+  (recorded by `scripts/fetch_earnings_guidance.py --ticker
+  TM`): the normalised plain text of Toyota's earnings 6-K
+  exhibit 99.2, filed 2026-11-05 (accession
+  0001193125-26-448368, document d87505dex992.htm, FY2027
+  Semi-Annual Financial Summary, 47,138 chars) — plus the
+  parsed guidance, which is UNKNOWN with the exact reason
+  (see "Round 14.3" below). The 13.3 fixture stays frozen.
 - **Run id:** `personas-team-aapl-2026-11-27` (fixed; no
   wall-clock anywhere, so the same fixtures re-run
   byte-identically — asserted by a test).
@@ -565,13 +580,17 @@ check reports it UNKNOWN.
   window). **Crypto metrics:** BTC price $59,621.58,
   all-time high $96,929.33, 200-day mean $71,403.76, 30-day
   realised volatility 2.33% (same window).
-- **Earnings event: none.** Toyota files no 10-Q and its 6-K
-  filings carry no XBRL in the companyfacts record, so no
-  quarterly earnings event is derivable — not even the
-  prior-year fallback, which needs the same quarterly
-  year-to-date figures. The earnings persona stays UNKNOWN on
-  this filer, honestly. The dossier's Earnings section is
-  likewise absent (no earnings events supplied).
+- **Earnings event: guidance-only (14.3).** Toyota files no
+  10-Q and its 6-K filings carry no XBRL in the companyfacts
+  record, so no quarterly earnings event is derivable — not
+  even the prior-year fallback, which needs the same quarterly
+  year-to-date figures. But the 6-K press release IS an
+  earnings event: the guidance-only event dated 2026-11-05
+  carries the 14.3 guidance verdict — UNKNOWN, with the exact
+  reason (see "Round 14.3" below) — and reports no values.
+  The earnings persona stays UNKNOWN on this filer, honestly.
+  The dossier's Earnings section is likewise absent (no
+  earnings events supplied).
 - **Headlines: three in-window** (see above). Sentiment stays
   LOW-CONFIDENCE with a None score: label LOW-CONFIDENCE,
   score None, 0 counted words, 3 headlines, one source. The
@@ -590,7 +609,7 @@ chosen after seeing the outputs.
 | etf_index | sourced | index_return_1y_pct | **constructive** | SPY 1y return +8.07% — rising |
 | fx_macro | sourced | pair_change_1y_pct | **cautious** | EUR/USD 1y change −6.41% — the fixed rule reads a rising EUR/USD as constructive and a falling one as cautious; the rule was calibrated for a USD-reporting filer (AAPL) and is applied unchanged to TM |
 | crypto | sourced | price_usd, all_time_high_usd, mean_200d_usd, realised_vol_30d_daily_pct, drawdown_from_ath_pct, price_vs_mean_200d_pct | **cautious** | BTC price vs 200-day mean −16.50% — below the mean is a risk-off read |
-| earnings | UNKNOWN | — | **UNKNOWN** | no earnings event |
+| earnings | UNKNOWN | — | **UNKNOWN** | most recent event carries no computable surprise (no consensus expectation in any public source this programme uses) and no derivable prior-year same-quarter values (guidance-only event, 14.3) |
 
 **4/5 personas sourced** (vs 5/5 on AAPL and 4/5 on ASML and
 SAP — the gap is the earnings persona, which has no quarterly
@@ -805,6 +824,80 @@ because no negative word matched — a one-to-three-word read,
 labelled LOW-CONFIDENCE in every output that carries it,
 never a prediction, and never entering the agreement rate.
 
+## Round 14.3: guidance for Toyota — NO EDGE (published failure)
+
+Protocol §14.3 (pre-registered in `docs/round-14-protocol.md`
+before any implementation). One PR, one filer, one verdict —
+and the verdict is a failure, published with the exact reason.
+Full results in `docs/personas-team-eval-results.json` under
+`round_14_3`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 14.3 verdict does not change
+the exit code.
+
+### The gate finding (verified before any implementation commit)
+
+The most recent 6-K filed on or before as_of 2026-12-01 is
+2026-11-27 (accession 0001193125-26-479077, document
+d85142d6k.htm) — but its sole exhibit 99.1
+(d85142dex991.htm) is the Japanese-language First Half
+Securities Report, not a press release: its "Material
+Contained" list names only unaudited condensed consolidated
+financial statements, and the exhibit carries no forecast or
+outlook language at all (its only "expect" hits are
+accounting phrases — "expected cash flows", "expected credit
+losses" — in a fair-value note). The protocol's
+gate qualifier governs the selection, so the Toyota entry
+takes the most recent 6-K *with a press-release exhibit*:
+filed **2026-11-05**, accession **0001193125-26-448368**,
+whose "Material Contained" item II is the registrant's
+results of operations for the second quarter of FY2027. The
+6-K carries no links (as for ASML in 13.3), so the exhibit
+number comes from the filing's own item numeral (II → 99.2)
+and the accession index supplies the document
+**d87505dex992.htm** — the FY2027 Semi-Annual Financial
+Summary, 47,138 chars of normalised plain text, no email
+addresses in it. The deviation from the literal "most
+recent 6-K" is recorded here and in the fetcher docstring so
+the merge reviewer can judge it: the literal most-recent
+6-K carries no press-release exhibit at all, and the gate
+itself is defined as "a 6-K with a press-release exhibit".
+
+### The ¥ / JPY extension (specified before the exhibit was parsed)
+
+`toolkit/guidance.py` now knows ¥ / JPY in exactly the same
+pattern as € / $: currency tokens in the range regexes, "¥"
+→ "JPY" in the currency map, unit strings "JPY billion" /
+"JPY trillion" where stated ("trillion" joins the unit
+alternation). No other parser change: no new metric
+keywords, no new horizon phrases, no window changes.
+Synthetic tests prove the extension works for prose-style
+yen guidance — "We expect full-year 2026 total net sales
+between ¥14.2 trillion and ¥15.2 trillion" parses to
+14.2–15.2 JPY trillion, and so do the JPY-token, range-of,
+around-money and range-then-metric shapes. The extension is
+real; the Toyota exhibit is simply not written in that shape.
+
+### Why the exhibit returns no figure
+
+| Cause | Evidence in the recorded exhibit |
+|---|---|
+| The forecast is a table, not prose ranges | "3. Forecast of Consolidated Results for FY2027 (April 1, 2026 through March 31, 2027)": Full-year sales revenues 53,500,000; operating income 3,900,000; income before income taxes 4,960,000; net income attributable to Toyota Motor Corporation 3,570,000 — all in **Million yen**, as bare table numbers with no "between", no "range of", no "around", no ¥ symbol next to a figure |
+| No "expect" anywhere near a figure | The only 2 "expect" hits in 47,138 chars are the cautionary boilerplate ("plans and expectations") in the forward-looking-statements paragraph |
+| The horizon is FY2027 throughout | "FY2027" appears 73 times; "for 2026" appears 0 times — and the parser's fixed horizon vocabulary is 2026-only, which the protocol forbids extending |
+
+The result is **UNKNOWN, 0 figures**, with the reason
+"the earnings press-release exhibit carries no forward
+guidance figure parseable by toolkit.guidance (no
+revenue/EPS range or margin point in an 'expect' context)".
+The win condition (at least one figure with spans) is **not
+met**. No figure was invented, no horizon phrase was added
+after seeing the exhibit, and the neighbouring presentation
+(exhibit 99.3, which states operating income of 3.9 trillion
+yen for FY2027 as a single slide value) was not
+cherry-picked in — it is a different exhibit, a single value
+rather than a range, and the fixed parser has no
+single-value money pattern.
+
 ### What did not change
 
 Scores, stances and agreement rates are identical to the
@@ -812,10 +905,18 @@ pre-14.2 runs on all four filers (AAPL 5/5 sourced,
 agreement 2/6; ASML 4/5, 2/6; SAP 4/5, 2/6; Toyota 4/5,
 2/6), and the 13.3 verdicts are unchanged (guidance grounded
 for ASML + SAP, UNKNOWN for AAPL; filing-item sentiment
-still None on all three filers). The only change in the eval
-output is the `round_14_2` section. The lexicon fixture is
+still None on all three filers). The only changes in the eval
+output are the `round_14_2` and `round_14_3` sections, the guidance carried on Toyota's earnings event
+(now a guidance-only event dated 2026-11-05 instead of no
+event — the stance reason reads "most recent event carries
+no computable surprise …" exactly as on ASML/SAP), and a
+regen side-effect the re-run corrected: the Toyota sentiment
+items now carry their matched-words lists (`pos_words` /
+`neg_words`, both empty), which the committed file had been
+missing since 13.3 although the code already emitted them
+(verified against a pristine-HEAD re-run). The lexicon fixture is
 byte-unchanged from 13.3, and the 13.3 guidance fixture is
-untouched.
+untouched. Guidance does not source a section or set a stance.
 
 ### What still keeps this from being the most advanced, and why
 
@@ -828,6 +929,16 @@ feed: one title, one quarter, no comparison across quarters
 and no second source. The next step is a wider headline
 feed (more filings per filer, more filers) scored the same
 honest way, not a wider lexicon tuned to these three titles.
+
+Guidance now reaches 3 of 4 filers and fails on Toyota for a
+structural reason — Toyota states its forecast as a table in
+millions of yen for FY2027, while the parser only reads
+prose ranges with an "expect" verb and a 2026 horizon.
+Closing that gap needs a table reader and a 2027 horizon,
+both of which are parser changes the pre-registered protocol
+forbade after seeing the exhibit — so they belong to a
+future round, pre-registered before any Toyota table is
+parsed, not to this PR.
 
 ## Verdict: WIN (Round 11.1 rule)
 
