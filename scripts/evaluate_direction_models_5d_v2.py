@@ -24,6 +24,22 @@ after seeing results: the feature sets, the model
 hyperparameters and the win condition were fixed before the
 eval ran.
 
+Round 14, PR 14.1 generalises this script: the symbols are
+read from the fixture (the 13.1 fixture lists SPY/AAPL/VT;
+the fresh fixture lists MSFT/NVDA/AMZN/QQQ/IWM/GLD), and
+``--min-symbol-beats N`` switches the per-symbol rule from
+"every symbol" to "at least N symbols" for the win
+condition, with ``--protocol`` / ``--protocol-section``
+recording which pre-registration the run answers. With no
+options the script reproduces the 13.1 run exactly. The
+14.1 run is:
+
+  python3 scripts/evaluate_direction_models_5d_v2.py
+      --fixture examples/direction-5d-fresh-2026-12-03.json
+      --date 2026-12-03 --min-symbol-beats 5
+      --protocol docs/round-14-protocol.md --protocol-section 14.1
+      --output docs/direction-models-5d-fresh-eval-results.json
+
 Stdlib only. No network: the fixture is read from disk. Exits
 non-zero if the evaluation cannot be computed (missing fixture,
 fewer than 950 closes per symbol, no folds) — a missing
@@ -34,6 +50,8 @@ tables in full and writes
 Usage:
   python3 scripts/evaluate_direction_models_5d_v2.py
       [--fixture PATH] [--date YYYY-MM-DD] [--output PATH]
+      [--min-symbol-beats N] [--protocol PATH]
+      [--protocol-section SECTION]
 """
 import argparse
 import json
@@ -50,7 +68,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FIXTURE = ROOT / "examples" / "direction-5d-4y-2026-12-03.json"
 DEFAULT_OUTPUT = (ROOT / "docs"
                   / "direction-models-5d-v2-eval-results.json")
+DEFAULT_PROTOCOL = "docs/round-13-protocol.md"
+DEFAULT_PROTOCOL_SECTION = "13.1"
 SYMBOLS = ("SPY", "AAPL", "VT")
+# The two 13.1 edge holders: the 14.1 win condition is that
+# BOTH clear the coin-flip bar on the fresh symbols.
+EDGE_HOLDERS_5D_V2 = ("knn15", "adaboost_stumps")
 MIN_CLOSES_5D_V2 = 950
 # The 11.3 window, as a comparability slice on the 4y fixture.
 WINDOW_11_3_START = "2024-12-02"
@@ -59,13 +82,40 @@ WINDOW_11_3_END = "2026-11-27"
 SECONDARY_BAR_12_3 = 0.2407
 
 
-def _subset_stats(folds, models, resamples, seed):
+def _model_clears_coin_flip_bar(entry, min_symbol_beats):
+    """True when a pooled comparison entry clears the coin-flip bar.
+
+    ``entry`` is a per-model entry from
+    ``compare_direction_models_5d_v2`` (or the same shape built
+    by ``_subset_stats``): pooled calibrated Brier below 0.2500,
+    the paired-bootstrap CI on (calibrated − coin flip)
+    entirely below zero, and the per-symbol check.
+    ``min_symbol_beats`` is None for the 13.1 rule (every
+    symbol beats the coin flip); otherwise the number of
+    symbols that must beat it (the 14.1 rule: 5 of 6).
+    """
+    vs = entry["vs_coin_flip"]
+    beats = vs["per_symbol_beats_coin_flip"]
+    n_beats = sum(1 for b in beats.values() if b)
+    required = (len(beats) if min_symbol_beats is None
+                else min_symbol_beats)
+    return bool(entry["mean_brier_calibrated"] < 0.25
+                and vs["mean_brier_diff"] < 0
+                and vs["ci_95"][1] < 0
+                and n_beats >= required)
+
+
+def _subset_stats(folds, models, resamples, seed,
+                  symbols, min_symbol_beats=None):
     """Pooled + per-symbol Brier on a fold subset, vs the coin flip.
 
     ``folds`` is a list of (symbol, fold) pairs. Returns the
     pooled Brier (issued and raw) per model, the per-symbol
     issued Brier per model, and — for the new models — the
     paired-bootstrap CI on (issued − coin flip) pooled.
+    ``symbols`` is the fixture's symbol list (the per-symbol
+    table covers exactly those symbols); ``min_symbol_beats``
+    is the per-symbol rule, None for "every symbol" (13.1).
     """
     out = {"n_folds": len(folds), "models": {}}
     for model in models:
@@ -74,7 +124,7 @@ def _subset_stats(folds, models, resamples, seed):
         outs = [f["outcome"] for _s, f in folds]
         coin = [f["baselines"]["coin_flip"] for _s, f in folds]
         per_symbol = {}
-        for symbol in SYMBOLS:
+        for symbol in symbols:
             sym = [(f["probs"][model], f["outcome"])
                    for s, f in folds if s == symbol]
             if sym:
@@ -98,10 +148,15 @@ def _subset_stats(folds, models, resamples, seed):
                 "ci_95": [lo, hi],
                 "per_symbol_beats_coin_flip": {
                     s: bool(b < 0.25) for s, b in per_symbol.items()},
-                "beats_coin_flip": bool(
-                    entry["mean_brier"] < 0.25 and mean_diff < 0
-                    and hi < 0
-                    and all(b < 0.25 for b in per_symbol.values())),
+                "beats_coin_flip": _model_clears_coin_flip_bar(
+                    {"mean_brier_calibrated": entry["mean_brier"],
+                     "vs_coin_flip": {
+                         "mean_brier_diff": mean_diff,
+                         "ci_95": [lo, hi],
+                         "per_symbol_beats_coin_flip": {
+                             s: bool(b < 0.25)
+                             for s, b in per_symbol.items()}}},
+                    min_symbol_beats),
             }
         out["models"][model] = entry
     return out
@@ -115,19 +170,44 @@ def main(argv=None):
                         help="run date YYYY-MM-DD (default: today UTC)")
     parser.add_argument("--output", default=None,
                         help="output JSON path")
+    parser.add_argument("--min-symbol-beats", default=None, type=int,
+                        help="per-symbol rule for the win condition: "
+                             "at least N symbols must beat the coin "
+                             "flip (default: every symbol, the 13.1 "
+                             "rule; 14.1 uses 5)")
+    parser.add_argument("--protocol", default=DEFAULT_PROTOCOL,
+                        help="protocol doc the run answers "
+                             "(default: docs/round-13-protocol.md)")
+    parser.add_argument("--protocol-section",
+                        default=DEFAULT_PROTOCOL_SECTION,
+                        help="protocol section (default: 13.1)")
     args = parser.parse_args(argv)
     fixture_path = Path(args.fixture) if args.fixture else DEFAULT_FIXTURE
     run_date = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output = Path(args.output) if args.output else DEFAULT_OUTPUT
+    min_symbol_beats = args.min_symbol_beats
+    if min_symbol_beats is not None and min_symbol_beats < 1:
+        print("--min-symbol-beats must be >= 1", file=sys.stderr)
+        return 2
 
     if not fixture_path.exists():
         print(f"FAIL: fixture missing: {fixture_path}", file=sys.stderr)
         return 2
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    # Symbols come from the fixture (14.1); fall back to the
+    # hardcoded 13.1 list only for a fixture that lists none.
+    symbols = tuple(fixture.get("symbols") or SYMBOLS)
+    if not symbols:
+        print("FAIL: fixture lists no symbols", file=sys.stderr)
+        return 2
+    if len(set(symbols)) != len(symbols):
+        print(f"FAIL: fixture lists a symbol twice: {symbols}",
+              file=sys.stderr)
+        return 2
     results = []
     per_symbol = []
     window_folds = []  # (symbol, fold) pairs in the 11.3 window
-    for symbol in SYMBOLS:
+    for symbol in symbols:
         record = fixture["series"].get(symbol)
         if record is None:
             print(f"FAIL: fixture has no series for {symbol}",
@@ -137,7 +217,8 @@ def main(argv=None):
         closes = [float(close) for _date, close in pairs]
         if len(closes) < MIN_CLOSES_5D_V2:
             print(f"FAIL: {symbol}: {len(closes)} closes, need "
-                  f">= {MIN_CLOSES_5D_V2} (protocol §13.1: report "
+                  f">= {MIN_CLOSES_5D_V2} (protocol "
+                  f"§{args.protocol_section}: report "
                   "the shortfall and stop — no padding, no "
                   "substitution)", file=sys.stderr)
             return 2
@@ -199,7 +280,8 @@ def main(argv=None):
     comparison = dm5.compare_direction_models_5d_v2(results)
     window = _subset_stats(window_folds, dm5.MODELS_5D_V2,
                            dm5.BOOTSTRAP_RESAMPLES_5D,
-                           dm5.BOOTSTRAP_SEED_5D)
+                           dm5.BOOTSTRAP_SEED_5D,
+                           symbols, min_symbol_beats)
     # Reliability bins for the issued (calibrated) probabilities,
     # pooled across symbols (diagnostic, never a verdict rule).
     # Computed for every entry; the model card shows the bins for
@@ -220,17 +302,55 @@ def main(argv=None):
     }
     new_verdicts = {m: comparison["models"][m]["bar_cleared"]
                     for m in dm5.NEW_MODELS_5D_V2}
-    verdict = ("EDGE" if any(v == "coin_flip"
-                             for v in new_verdicts.values())
-               else "NO EDGE")
+    # The win condition. Default (13.1): any NEW model clears
+    # the coin-flip bar under the every-symbol rule, as computed
+    # by compare_direction_models_5d_v2. With --min-symbol-beats
+    # (14.1): BOTH edge holders must clear the bar under the
+    # at-least-N-symbols rule — pooled CI excluding zero AND at
+    # least N symbols beating the coin flip. ensemble_mean is
+    # reported under the same bar separately and never folded
+    # into the verdict.
+    win_condition = None
+    if min_symbol_beats is None:
+        verdict = ("EDGE" if any(v == "coin_flip"
+                                 for v in new_verdicts.values())
+                   else "NO EDGE")
+    else:
+        fresh_bars = {}
+        for m in dm5.NEW_MODELS_5D_V2:
+            entry = comparison["models"][m]
+            beats = entry["vs_coin_flip"]["per_symbol_beats_coin_flip"]
+            fresh_bars[m] = {
+                "clears_bar": _model_clears_coin_flip_bar(
+                    entry, min_symbol_beats),
+                "n_symbols_beat_coin_flip": sum(
+                    1 for b in beats.values() if b),
+                "n_symbols": len(beats),
+            }
+        win_condition = {
+            "rule": ("both edge holders (knn15, adaboost_stumps) "
+                     "beat the coin flip pooled with the 95% "
+                     "paired-bootstrap CI excluding zero AND on "
+                     f"at least {min_symbol_beats} of "
+                     f"{len(symbols)} symbols; ensemble_mean "
+                     "reported under the same bar separately, "
+                     "never folded into the verdict"),
+            "min_symbol_beats": min_symbol_beats,
+            "edge_holders": list(EDGE_HOLDERS_5D_V2),
+            "models": fresh_bars,
+        }
+        verdict = ("EDGE CONFIRMED"
+                   if all(fresh_bars[m]["clears_bar"]
+                          for m in EDGE_HOLDERS_5D_V2)
+                   else "NOT CONFIRMED")
     out = {
-        "protocol": "docs/round-13-protocol.md",
-        "protocol_section": "13.1",
+        "protocol": args.protocol,
+        "protocol_section": args.protocol_section,
         "run_date": run_date,
         "fixture": str(fixture_path),
         "fixture_run_date": fixture.get("run_date"),
         "fixture_as_of": fixture.get("as_of"),
-        "symbols": list(SYMBOLS),
+        "symbols": list(symbols),
         "range": fixture.get("range"),
         "train_size": dm5.TRAIN_SIZE_5D,
         "horizon_days": dm5.HORIZON_5D,
@@ -333,11 +453,14 @@ def main(argv=None):
         "verdict": verdict,
         "new_model_bars": new_verdicts,
     }
+    if win_condition is not None:
+        out["win_condition"] = win_condition
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
 
-    print(f"Round 13.1 direction-models v2 (5-day) eval — {run_date}")
+    print(f"Round {args.protocol_section} direction-models v2 "
+          f"(5-day) eval — {run_date}")
     print(f"fixture: {fixture_path} "
           f"(run date {fixture.get('run_date')}, "
           f"as_of {fixture.get('as_of')})")
@@ -384,6 +507,15 @@ def main(argv=None):
           f"(new models: "
           + ", ".join(f"{m}={new_verdicts[m]}"
                       for m in dm5.NEW_MODELS_5D_V2) + ")")
+    if win_condition is not None:
+        print(f"[win condition §{args.protocol_section}] "
+              f"at least {min_symbol_beats} of {len(symbols)} "
+              "symbols must beat the coin flip, both edge holders:")
+        for m in dm5.NEW_MODELS_5D_V2:
+            bar = win_condition["models"][m]
+            print(f"  {m}: {bar['n_symbols_beat_coin_flip']}/"
+                  f"{bar['n_symbols']} symbols beat the coin flip "
+                  f"-> clears bar: {bar['clears_bar']}")
     print(f"wrote {output}")
     return 0
 

@@ -468,7 +468,19 @@ REPOS = [
            "coin flip out of sample with the CI excluding zero and "
            "on every symbol: the first direction edge in the "
            "programme; ensemble_mean misses the coin-flip bar by "
-           "0.000009 on the CI upper bound."),
+           "0.000009 on the CI upper bound. The Round 14 "
+           "fresh-symbol forward proof "
+           "(docs/direction-models-5d-fresh-model-card.md) runs "
+           "the same seven entries on six never-evaluated symbols "
+           "(MSFT, NVDA, AMZN, QQQ, IWM, GLD, 4-year fixture, "
+           "4470 folds): knn15 (Brier 0.2382) and adaboost_stumps "
+           "(0.2323) beat the coin flip with the CI excluding zero "
+           "on all six symbols — EDGE CONFIRMED under the "
+           "pre-registered §14.1 win condition (at least 5 of 6); "
+           "ensemble_mean (0.2455) clears the same bar separately "
+           "this time. The direction-rule baseline falls back to "
+           "the base rate on the fresh symbols (no pre-registered "
+           "rule exists for them)."),
           "tests/test_direction_models.py"),
          (("Volatility forecasting (EWMA/GARCH-lite, walk-forward "
            "scored)"),

@@ -18,6 +18,7 @@ a label). A fetch failure aborts the run instead of inventing prices.
 Usage:
   python3 scripts/fetch_direction_5d_data.py [--output PATH]
       [--range RANGE] [--run-date YYYY-MM-DD]
+      [--symbols SYM1,SYM2,...]
 
 Round 13, PR 13.1 reuses this fetcher for the 4-year fixture:
 ``--range 4y --run-date 2026-12-03`` writes
@@ -25,6 +26,13 @@ Round 13, PR 13.1 reuses this fetcher for the 4-year fixture:
 (range 2y, run date 2026-11-30) reproduce the 11.3 fixture
 exactly; the fixture records ``as_of`` (the fetch date)
 before any evaluation runs on it.
+
+Round 14, PR 14.1 adds ``--symbols``: the fresh-symbol
+fixture is fetched with ``--range 4y --run-date 2026-12-03
+--symbols MSFT,NVDA,AMZN,QQQ,IWM,GLD`` into
+``examples/direction-5d-fresh-2026-12-03.json``. The default
+symbol list (SPY, AAPL, VT) reproduces the 13.1 fixture
+exactly when run with the 13.1 range and run date.
 """
 import argparse
 import importlib.util
@@ -97,9 +105,19 @@ def main(argv=None):
                         help="Yahoo range (default: 2y)")
     parser.add_argument("--run-date", default=RUN_DATE,
                         help="run date YYYY-MM-DD (default: 2026-11-30)")
+    parser.add_argument("--symbols", default=",".join(SYMBOLS),
+                        help="comma-separated symbols "
+                             "(default: SPY,AAPL,VT)")
     args = parser.parse_args(argv)
     run_date = args.run_date
     range_ = args.range
+    symbols = tuple(s.strip().upper() for s in args.symbols.split(",")
+                    if s.strip())
+    if not symbols:
+        raise SystemExit("--symbols must list at least one symbol")
+    if len(set(symbols)) != len(symbols):
+        raise SystemExit("--symbols lists a symbol twice: "
+                         f"{args.symbols}")
     if args.output:
         output = Path(args.output)
     elif range_ == "2y" and run_date == RUN_DATE:
@@ -109,7 +127,7 @@ def main(argv=None):
                   / f"direction-5d-{range_}-{run_date}.json")
 
     series = {}
-    for symbol in SYMBOLS:
+    for symbol in symbols:
         pairs = data.fetch_yahoo_prices(symbol, range_=range_,
                                         interval="1d")
         if not pairs:
@@ -133,7 +151,7 @@ def main(argv=None):
         "fetched_at": datetime.now(timezone.utc).isoformat(
             timespec="seconds"),
         "protocol": "docs/direction-models-5d-eval-protocol.md",
-        "symbols": list(SYMBOLS),
+        "symbols": list(symbols),
         "range": range_,
         "series": series,
     }
