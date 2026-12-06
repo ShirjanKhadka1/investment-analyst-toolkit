@@ -6001,6 +6001,1614 @@
     },
     "verdict": "win"
   },
+  "round_17_3": {
+    "fetch_correction_15_2_sap": {
+      "bug": "the 15.2 script as committed cannot select any SAP filing: its _fetch_quarter pre-check calls the SAP filing_text earnings test with no filing text, which always fails, so every SAP candidate is skipped before discovery",
+      "first_run_without_fix": "8/10 new cells extracted, both SAP cells UNKNOWN for the false reason above; 10/10 after the fix",
+      "fix": "the 17.3 fetch script reuses the helpers unchanged but applies the recording-only pre-check only to the primary_document kind (ASML); the SAP filing-text test runs in _discover_exhibit, where its input exists; the 15.2 script itself is left untouched",
+      "proof": "proved live 2026-12-07: the 15.2 script returns UNKNOWN ('no 6-K with a press-release exhibit found') for SAP Q3 2026, although the frozen 20-title fixture carries an extracted SAP Q3 2026 title and the 2025-10-27 6-K furnishes a Quarterly Statement with exhibit 99.1 tm2529346d1_ex99-1.htm"
+    },
+    "fixture": "exhibit-titles-2026-12-07.json",
+    "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+    "n_combined_non_none_new": 10,
+    "n_combined_non_none_old": 6,
+    "n_figure_non_none": 9,
+    "n_lexicon_non_none": 8,
+    "n_negation_affected": 0,
+    "n_negation_non_none": 8,
+    "n_new_cells": 10,
+    "n_new_extracted": 10,
+    "n_titles": 30,
+    "per_filer": {
+      "AAPL": {
+        "n_combined_non_none_new": 0,
+        "n_combined_non_none_old": 0,
+        "n_figure_non_none": 0,
+        "n_lexicon_non_none": 0,
+        "n_negation_non_none": 0,
+        "n_new_extracted": 2,
+        "n_new_quarters": 2,
+        "n_titles_new": 6,
+        "n_titles_old": 4
+      },
+      "ASML": {
+        "n_combined_non_none_new": 4,
+        "n_combined_non_none_old": 2,
+        "n_figure_non_none": 3,
+        "n_lexicon_non_none": 2,
+        "n_negation_non_none": 2,
+        "n_new_extracted": 2,
+        "n_new_quarters": 2,
+        "n_titles_new": 6,
+        "n_titles_old": 4
+      },
+      "MSFT": {
+        "n_combined_non_none_new": 0,
+        "n_combined_non_none_old": 0,
+        "n_figure_non_none": 0,
+        "n_lexicon_non_none": 0,
+        "n_negation_non_none": 0,
+        "n_new_extracted": 2,
+        "n_new_quarters": 2,
+        "n_titles_new": 6,
+        "n_titles_old": 4
+      },
+      "SAP": {
+        "n_combined_non_none_new": 6,
+        "n_combined_non_none_old": 4,
+        "n_figure_non_none": 6,
+        "n_lexicon_non_none": 6,
+        "n_negation_non_none": 6,
+        "n_new_extracted": 2,
+        "n_new_quarters": 2,
+        "n_titles_new": 6,
+        "n_titles_old": 4
+      },
+      "TM": {
+        "n_combined_non_none_new": 0,
+        "n_combined_non_none_old": 0,
+        "n_figure_non_none": 0,
+        "n_lexicon_non_none": 0,
+        "n_negation_non_none": 0,
+        "n_new_extracted": 2,
+        "n_new_quarters": 2,
+        "n_titles_new": 6,
+        "n_titles_old": 4
+      }
+    },
+    "per_title": [
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-11-02",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 246,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-07-30",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 242,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports third quarter results June quarter records for total company revenue and EPS iPhone, Mac and Services revenue set new June quarter records CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-04-30",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q1 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 242,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports second quarter results March quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-01-29",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q4 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 229,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports first quarter results All-time records for total company revenue and EPS iPhone and Services revenue reach new all-time highs CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-10-30",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 245,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-07-31",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 239,
+        "span_start": 68,
+        "status": "extracted",
+        "ticker": "AAPL",
+        "title": "Apple reports third quarter results June quarter records for total company revenue, iPhone revenue and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "sequential",
+        "figure_evidence": {
+          "current": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 26,
+            "span_start": 13,
+            "span_text": "\u20ac11.7 billion",
+            "unit": "billion",
+            "value": 11.7
+          },
+          "current_millions": 11700.0,
+          "magnitude": "large",
+          "metric": "sales",
+          "previous": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac9.3 billion",
+            "unit": "billion",
+            "value": 9.3
+          },
+          "previous_millions": 9300.0,
+          "relative_change_pct": 25.806451612903224
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 26,
+            "span_start": 13,
+            "span_text": "\u20ac11.7 billion",
+            "unit": "billion",
+            "value": 11.7
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 59,
+            "span_start": 47,
+            "span_text": "\u20ac5.0 billion",
+            "unit": "billion",
+            "value": 5.0
+          }
+        ],
+        "filed": "2026-10-14",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q2 2026",
+        "quarter": "Q3 2026",
+        "range_figures": [
+          {
+            "currency": "EUR",
+            "span_end": 147,
+            "span_start": 136,
+            "span_text": "\u20ac44 billion",
+            "unit": "billion",
+            "value": 44.0
+          },
+          {
+            "currency": "EUR",
+            "span_end": 163,
+            "span_start": 152,
+            "span_text": "\u20ac45 billion",
+            "unit": "billion",
+            "value": 45.0
+          }
+        ],
+        "reason": null,
+        "relative_change_pct": 25.806451612903224,
+        "score_figure": 1.0,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 311,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac11.7 billion total net sales and \u20ac5.0 billion net income in Q3 2026 Full-year 2026 total net sales expected to be between \u20ac44 billion and \u20ac45 billion, with a gross margin around 56% VELDHOVEN, the Netherlands, October 14, 2026",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "sequential",
+        "figure_evidence": {
+          "current": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac9.3 billion",
+            "unit": "billion",
+            "value": 9.3
+          },
+          "current_millions": 9300.0,
+          "magnitude": "medium",
+          "metric": "sales",
+          "previous": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac8.8 billion",
+            "unit": "billion",
+            "value": 8.8
+          },
+          "previous_millions": 8800.0,
+          "relative_change_pct": 5.681818181818182
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac9.3 billion",
+            "unit": "billion",
+            "value": 9.3
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 58,
+            "span_start": 46,
+            "span_text": "\u20ac2.9 billion",
+            "unit": "billion",
+            "value": 2.9
+          }
+        ],
+        "filed": "2026-07-15",
+        "form": "6-K",
+        "magnitude": "medium",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q1 2026",
+        "quarter": "Q2 2026",
+        "range_figures": [
+          {
+            "currency": "EUR",
+            "span_end": 160,
+            "span_start": 149,
+            "span_text": "\u20ac43 billion",
+            "unit": "billion",
+            "value": 43.0
+          },
+          {
+            "currency": "EUR",
+            "span_end": 176,
+            "span_start": 165,
+            "span_text": "\u20ac45 billion",
+            "unit": "billion",
+            "value": 45.0
+          }
+        ],
+        "reason": null,
+        "relative_change_pct": 5.681818181818182,
+        "score_figure": 1.0,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 330,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac9.3 billion total net sales and \u20ac2.9 billion net income in Q2 2026 ASM L increases outlook, expects 2026 total net sales to be between \u20ac43 billion and \u20ac45 billion, with a gross margin between 54% and 56% VELDHOVEN, the Netherlands, July 15, 2026",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac8.8 billion",
+            "unit": "billion",
+            "value": 8.8
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 58,
+            "span_start": 46,
+            "span_text": "\u20ac2.8 billion",
+            "unit": "billion",
+            "value": 2.8
+          }
+        ],
+        "filed": "2026-04-15",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": null,
+        "quarter": "Q1 2026",
+        "range_figures": [
+          {
+            "currency": "EUR",
+            "span_end": 144,
+            "span_start": 133,
+            "span_text": "\u20ac36 billion",
+            "unit": "billion",
+            "value": 36.0
+          },
+          {
+            "currency": "EUR",
+            "span_end": 160,
+            "span_start": 149,
+            "span_text": "\u20ac40 billion",
+            "unit": "billion",
+            "value": 40.0
+          }
+        ],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 315,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac8.8 billion total net sales and \u20ac2.8 billion net income in Q1 2026 ASML now expects 2026 total net sales to be between \u20ac36 billion and \u20ac40 billion, with a gross margin between 51% and 53% VELDHOVEN, the Netherlands, April 15, 2026",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 26,
+            "span_start": 13,
+            "span_text": "\u20ac32.7 billion",
+            "unit": "billion",
+            "value": 32.7
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 59,
+            "span_start": 47,
+            "span_text": "\u20ac9.6 billion",
+            "unit": "billion",
+            "value": 9.6
+          }
+        ],
+        "filed": "2026-01-28",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "full-year",
+        "previous_quarter": null,
+        "quarter": "Q4 2025",
+        "range_figures": [
+          {
+            "currency": "EUR",
+            "span_end": 138,
+            "span_start": 127,
+            "span_text": "\u20ac34 billion",
+            "unit": "billion",
+            "value": 34.0
+          },
+          {
+            "currency": "EUR",
+            "span_end": 154,
+            "span_start": 143,
+            "span_text": "\u20ac39 billion",
+            "unit": "billion",
+            "value": 39.0
+          }
+        ],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 311,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac32.7 billion total net sales and \u20ac9.6 billion net income in 2025 ASML expects 2026 total net sales to be between \u20ac34 billion and \u20ac39 billion, with a gross margin between 51% and 53% VELDHOVEN, the Netherlands, January 28, 2026",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "sequential",
+        "figure_evidence": {
+          "current": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac7.5 billion",
+            "unit": "billion",
+            "value": 7.5
+          },
+          "current_millions": 7500.0,
+          "magnitude": "small",
+          "metric": "sales",
+          "previous": {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac7.7 billion",
+            "unit": "billion",
+            "value": 7.7
+          },
+          "previous_millions": 7700.0,
+          "relative_change_pct": 2.5974025974025974
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac7.5 billion",
+            "unit": "billion",
+            "value": 7.5
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 58,
+            "span_start": 46,
+            "span_text": "\u20ac2.1 billion",
+            "unit": "billion",
+            "value": 2.1
+          }
+        ],
+        "filed": "2025-10-15",
+        "form": "6-K",
+        "magnitude": "small",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "growth"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "growth"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q2 2025",
+        "quarter": "Q3 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 2.5974025974025974,
+        "score_figure": -1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 286,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac7.5 billion total net sales and \u20ac2.1 billion net income in Q3 2025 Full-year 2025 expected total net sales growth of around 15% with gross margin around 52% VELDHOVEN, the Netherlands, October 15, 2025",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "sales",
+            "span_end": 25,
+            "span_start": 13,
+            "span_text": "\u20ac7.7 billion",
+            "unit": "billion",
+            "value": 7.7
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 58,
+            "span_start": 46,
+            "span_text": "\u20ac2.3 billion",
+            "unit": "billion",
+            "value": 2.3
+          }
+        ],
+        "filed": "2025-07-16",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "growth"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "growth"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": null,
+        "quarter": "Q2 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 283,
+        "span_start": 71,
+        "status": "extracted",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac7.7 billion total net sales and \u20ac2.3 billion net income in Q2 2025 Full-year 2025 expected total net sales growth of around 15% with gross margin around 52% VELDHOVEN, the Netherlands, July 16, 2025",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 70,
+          "direction_span_start": 68,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 74,
+          "percent_span_start": 71,
+          "percent_token": "28%",
+          "relative_change_pct": 28.0
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "backlog",
+            "span_end": 66,
+            "span_start": 53,
+            "span_text": "\u20ac24.1 billion",
+            "unit": "billion",
+            "value": 24.1
+          }
+        ],
+        "filed": "2026-10-26",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "outstanding",
+            "profit"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "outstanding",
+            "profit"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q2 2026",
+        "quarter": "Q3 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 28.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 657,
+        "span_start": 59,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q3 2026 Current cloud backlog of \u20ac24.1 billion, up 28% and up 26% at constant currencies Cloud revenue up 26% and up 25% at constant currencies Cloud ERP Suite revenue up 29% and up 28% at constant currencies Total revenue up 13% and up 12% at constant currencies IFRS operating profit up 18%, non-IFRS operating profit up 18%, both at nominal and constant currencies SAP updates its 2026 cloud revenue and cloud and software revenue outlook Christian Klein, CEO: Q3 was an outstanding quarter, with current cloud backlog up 26% at constant currencies. Our Autonomous Enterprise",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 70,
+          "direction_span_start": 68,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 74,
+          "percent_span_start": 71,
+          "percent_token": "27%",
+          "relative_change_pct": 27.0
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "backlog",
+            "span_end": 66,
+            "span_start": 53,
+            "span_text": "\u20ac22.9 billion",
+            "unit": "billion",
+            "value": 22.9
+          }
+        ],
+        "filed": "2026-07-28",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "growth",
+            "profit",
+            "strong"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "growth",
+            "profit",
+            "strong"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q1 2026",
+        "quarter": "Q2 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 27.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 658,
+        "span_start": 59,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q2 2026 Current cloud backlog of \u20ac22.9 billion, up 27% and up 26% at constant currencies Cloud revenue up 22% and up 24% at constant currencies Cloud ERP Suite revenue up 25% and up 27% at constant currencies Total revenue up 9% and up 11% at constant currencies IFRS operating profit up 8%, non-IFRS operating profit up 7% and up 9% at constant currencies 2026 non-IFRS operating profit outlook updated to reflect dilutive impact from Dremio and Prior Labs acquisitions Christian Klein, CEO: We delivered another quarter of strong current cloud backlog growth, up 26% at constan",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 70,
+          "direction_span_start": 68,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 74,
+          "percent_span_start": 71,
+          "percent_token": "20%",
+          "relative_change_pct": 20.0
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "backlog",
+            "span_end": 66,
+            "span_start": 53,
+            "span_text": "\u20ac21.9 billion",
+            "unit": "billion",
+            "value": 21.9
+          }
+        ],
+        "filed": "2026-04-28",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "momentum",
+            "profit",
+            "strong"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "momentum",
+            "profit",
+            "strong"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q4 2025",
+        "quarter": "Q1 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 20.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 657,
+        "span_start": 59,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q1 2026 Current cloud backlog of \u20ac21.9 billion, up 20% and up 25% at constant currencies Cloud revenue up 19% and up 27% at constant currencies Cloud ERP Suite revenue up 23% and up 30% at constant currencies Total revenue up 6% and up 12% at constant currencies IFRS operating profit up 17%, non-IFRS operating profit up 17% and up 24% at constant currencies Christian Klein, CEO: We had a strong start to the year, with Current Cloud Backlog growing by 25% and Cloud Revenue up 27% at constant currencies. This performance is supported by our momentum in Business AI as we are",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 144,
+          "direction_span_start": 142,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 148,
+          "percent_span_start": 145,
+          "percent_token": "22%",
+          "relative_change_pct": 22.0
+        },
+        "figure_reason": null,
+        "figures": [],
+        "filed": "2026-02-03",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q3 2025",
+        "quarter": "Q4 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 22.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 657,
+        "span_start": 58,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q4 2025 SAP meets revenue and exceeds non-IFRS operating profit and free cash flow outlook for FY2025 Total cloud backlog up 22% and up 30% at constant currencies Current cloud backlog up 16% and up 25% at constant currencies Cloud revenue up 23% and up 26% at constant currencies in FY2025 Cloud ERP Suite revenue up 28% and up 32% at constant currencies in FY2025 Total revenue up 8% and up 11% at constant currencies in FY2025 IFRS operating profit up 111%, non-IFRS operating profit up 28% and up 31% at constant currencies in FY2025 SAP announces a new, two-year share repur",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 70,
+          "direction_span_start": 68,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 74,
+          "percent_span_start": 71,
+          "percent_token": "23%",
+          "relative_change_pct": 23.0
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "backlog",
+            "span_end": 66,
+            "span_start": 53,
+            "span_text": "\u20ac18.8 billion",
+            "unit": "billion",
+            "value": 18.8
+          }
+        ],
+        "filed": "2025-10-27",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": "Q2 2025",
+        "quarter": "Q3 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 23.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 619,
+        "span_start": 59,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q3 2025 Current cloud backlog of \u20ac18.8 billion, up 23% and up 27% at constant currencies Cloud revenue up 22% and up 27% at constant currencies Cloud ERP Suite revenue up 26% and up 31% at constant currencies Total revenue up 7% and up 11% at constant currencies IFRS operating profit up 12%, non-IFRS operating profit up 14% and up 19% at constant currencies SAP updates its 2025 cloud revenue, operating profit and free cash flow outlook Q3 2025 | in \u20ac millions, unless otherwise stated 1 /26 Quarterly Statement Q3 2025 Walldorf, Germany",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": true,
+        "figure_channel": "same_title_change",
+        "figure_evidence": {
+          "direction_span_end": 70,
+          "direction_span_start": 68,
+          "direction_word": "up",
+          "magnitude": "large",
+          "negated": false,
+          "negation_tokens": [],
+          "percent_span_end": 74,
+          "percent_span_start": 71,
+          "percent_token": "22%",
+          "relative_change_pct": 22.0
+        },
+        "figure_reason": null,
+        "figures": [
+          {
+            "currency": "EUR",
+            "metric": "backlog",
+            "span_end": 66,
+            "span_start": 53,
+            "span_text": "\u20ac18.1 billion",
+            "unit": "billion",
+            "value": 18.1
+          },
+          {
+            "currency": "EUR",
+            "metric": "profit",
+            "span_end": 320,
+            "span_start": 308,
+            "span_text": "\u20ac2.5 billion",
+            "unit": "billion",
+            "value": 2.5
+          },
+          {
+            "currency": "EUR",
+            "metric": "profit",
+            "span_end": 363,
+            "span_start": 351,
+            "span_text": "\u20ac2.6 billion",
+            "unit": "billion",
+            "value": 2.6
+          }
+        ],
+        "filed": "2025-07-25",
+        "form": "6-K",
+        "magnitude": "large",
+        "matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": [
+            "profit"
+          ]
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": "quarterly",
+        "previous_quarter": null,
+        "quarter": "Q2 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": 22.0,
+        "score_figure": 1.0,
+        "score_lexicon_negation": 1.0,
+        "score_lexicon_word_boundary": 1.0,
+        "span_end": 588,
+        "span_start": 59,
+        "status": "extracted",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q2 2025 Current cloud backlog of \u20ac18.1 billion, up 22% and up 28% at constant currencies Cloud revenue up 24% and up 28% at constant currencies Cloud ERP Suite revenue up 30% and up 34% at constant currencies Total revenue up 9% and up 12% at constant currencies IFRS operating profit of \u20ac2.5 billion; non-IFRS operating profit of \u20ac2.6 billion, up 32% and up 35% at constant currencies Outlook 2025 unchanged Q2 2025 | in \u20ac millions, unless otherwise stated 1 /26 Quarterly Statement Q2 2025 Walldorf, Germany",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-11-05",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 607,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "3 d87505dex992.htm FY2027 SEMI-ANNUAL FINANCIAL SUMMARY FY2027 SEMI-ANNUAL FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2027 Semi-Annual (April 1, 2026 through September 30, 2026) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2027 Semi-Annual Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document Nov",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-08-04",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 607,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "2 d258414dex991.htm FY2027 FIRST QUARTER FINANCIAL SUMMARY FY2027 FIRST QUARTER FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2027 First Quarter (April 1, 2026 through June 30, 2026) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2027 First Quarter Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-05-08",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q1 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 607,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "2 d125424dex991.htm FY2026 FINANCIAL SUMMARY FY2026 FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY FY2026 (April 1, 2025 through March 31, 2026) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2026 Consolidated Financial Results (Consolidated financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document May 8, 2026 Company name : Toyota Motor Corporation Stock exchanges on which the shares are listed : Tokyo and Nagoya Stock Exchanges in",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-02-06",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q4 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 607,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "2 d13088dex991.htm FY2026 THIRD QUARTER FINANCIAL SUMMARY FY2026 THIRD QUARTER FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2026 Third Quarter (April 1, 2025 through December 31, 2025) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2026 Third Quarter Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language docum",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-11-05",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 607,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "2 d49168dex991.htm FY2026 SEMI-ANNUAL FINANCIAL SUMMARY FY2026 SEMI-ANNUAL FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2026 Semi-Annual (April 1, 2025 through September 30, 2025) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2026 Semi-Annual Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document Nov",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-08-07",
+        "form": "6-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 606,
+        "span_start": 8,
+        "status": "extracted",
+        "ticker": "TM",
+        "title": "2 d95266dex991.htm FY2026 FIRST QUARTER FINANCIAL SUMMARY FY2026 FIRST QUARTER FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2026 First Quarter (April 1, 2025 through June 30, 2025) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2026 First Quarter Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-10-28",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 111,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Announces First Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-07-29",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 130,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Cloud and AI Strength Fuels Fourth Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-04-29",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q1 2026",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 129,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Cloud and AI Strength Fuels Third Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2026-01-28",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q4 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 131,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Cloud and AI Strength Drives Second Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-10-29",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q3 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 130,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Cloud and AI Strength Drives First Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      },
+      {
+        "combined_non_none": false,
+        "figure_channel": null,
+        "figure_evidence": null,
+        "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "figures": [],
+        "filed": "2025-07-30",
+        "form": "8-K",
+        "magnitude": null,
+        "matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "matched_words_word_boundary": {
+          "negative": [],
+          "positive": []
+        },
+        "negated_words": [],
+        "negation_affected": false,
+        "period_type": null,
+        "previous_quarter": null,
+        "quarter": "Q2 2025",
+        "range_figures": [],
+        "reason": null,
+        "relative_change_pct": null,
+        "score_figure": null,
+        "score_lexicon_negation": null,
+        "score_lexicon_word_boundary": null,
+        "span_end": 130,
+        "span_start": 55,
+        "status": "extracted",
+        "ticker": "MSFT",
+        "title": "Microsoft Cloud and AI Strength Fuels Fourth Quarter Results REDMOND, Wash.",
+        "unattributed_figures": []
+      }
+    ],
+    "previous_fixture": "exhibit-titles-2026-12-06.json",
+    "reason": "wider feed extracted 10/10 new cells (10/10 \u2014 win condition met); all 30 titles scored under lexicon word-boundary (8/30 non-None), lexicon + negation (8/30 non-None, 0 affected), and figure unified 17.1 (9/30 non-None); combined non-None 6/20 (old) -> 10/30 (new)",
+    "rule": "same selection and earnings test as \u00a715.2, two earlier quarters (Q3 2025, Q2 2025) for the same five filers, from the COMMITTED submissions recordings; the 20-title fixture stays frozen and is copied verbatim into the 30-title fixture",
+    "unified_rule_17_1": {
+      "n_combined_non_none_new": 10,
+      "n_combined_non_none_old": 6,
+      "n_figure_non_none_new_17_1": 9,
+      "n_figure_non_none_old_16_1": 9,
+      "note": "re-scored at rebase time after 17.1 landed: the figure scores in this section ARE the 17.1 unified rule; the 16.1 counts are the frozen branch record (see comment above the round_17_3 dict)",
+      "per_filer": {
+        "AAPL": {
+          "n_combined_non_none_new": 0,
+          "n_combined_non_none_old": 0,
+          "n_figure_non_none_new_17_1": 0,
+          "n_figure_non_none_old_16_1": 0,
+          "n_titles": 6
+        },
+        "ASML": {
+          "n_combined_non_none_new": 4,
+          "n_combined_non_none_old": 2,
+          "n_figure_non_none_new_17_1": 3,
+          "n_figure_non_none_old_16_1": 3,
+          "n_titles": 6
+        },
+        "MSFT": {
+          "n_combined_non_none_new": 0,
+          "n_combined_non_none_old": 0,
+          "n_figure_non_none_new_17_1": 0,
+          "n_figure_non_none_old_16_1": 0,
+          "n_titles": 6
+        },
+        "SAP": {
+          "n_combined_non_none_new": 6,
+          "n_combined_non_none_old": 4,
+          "n_figure_non_none_new_17_1": 6,
+          "n_figure_non_none_old_16_1": 6,
+          "n_titles": 6
+        },
+        "TM": {
+          "n_combined_non_none_new": 0,
+          "n_combined_non_none_old": 0,
+          "n_figure_non_none_new_17_1": 0,
+          "n_figure_non_none_old_16_1": 0,
+          "n_titles": 6
+        }
+      },
+      "rule": "direction + negation + magnitude in one rule (protocol \u00a717.1)",
+      "status": "scored"
+    },
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
