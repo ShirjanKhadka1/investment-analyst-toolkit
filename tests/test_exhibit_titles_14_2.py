@@ -136,7 +136,7 @@ def test_header_marker_beyond_250_is_ignored():
     result = titles_mod.extract_exhibit_title(text)
     assert result["status"] == "UNKNOWN"
     assert result["title"] is None
-    assert "99.1" in result["reason"]
+    assert "99.N" in result["reason"]
 
 
 def test_no_header_marker_is_unknown():
