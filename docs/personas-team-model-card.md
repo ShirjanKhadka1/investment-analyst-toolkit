@@ -1278,6 +1278,114 @@ headlines, ASML and SAP none in-window, 0 counted words in
 both modes) — verified, not assumed — so the 13.3 verdict
 stays NO EDGE. The 15.2 multi-quarter re-score was filled in at rebase time (this branch was built before 15.2 merged, so the fixture did not exist at build time; the merge-phase rebase re-ran the eval): across the 20 titles, non-None falls from 8 of 20 under the substring convention to 4 of 20 under whole words — AAPL 4/4 -> 0/4 (every "record" was inside "records"), SAP 4/4 -> 4/4, ASML, Toyota and Microsoft 0/4 in both modes. Nothing about the 15.2 set is invented here.
 
+## Round 16.1: sentiment that reads a bare reported figure
+
+Protocol §16.1 (pre-registered in `docs/round-16-protocol.md`
+before any implementation). The 15.3 lexicon still cannot see
+numbers: ASML's titles report a figure every quarter and score
+None, and Microsoft's clean one-line headlines score None. The
+rule below is written structurally — from what counts as a
+figure and what counts as direction — and is proven on
+synthetic headlines BEFORE it is run on the frozen 20-title
+fixture. No word is added to the lexicon. A bare figure with
+no direction evidence stays None: magnitude alone is never a
+score.
+
+The rule, fixed in the protocol and mechanical, implemented
+in `toolkit/figure_sentiment.py` (stdlib only): a figure is a
+currency token (€/$/¥ or EUR/USD/JPY) + a number (commas and
+decimals allowed) + an optional magnitude word (billion,
+million, trillion), attached to the NEAREST metric noun from
+the fixed vocabulary {sales, revenue, income, profit, backlog,
+earnings, EPS, margin} within 4 tokens on either side; a
+figure with no metric noun in the window is unattributed and
+ignored. Direction, in priority order: (a) a same-title
+explicit change — a percentage token with a direction word
+from {up, down, rise, fall, increase, decrease, grew,
+declined, higher, lower} within 3 tokens; (b) a sequential
+comparison — same filer, same metric, same period type,
+previous quarter's title in the frozen fixture, values
+normalised to a common unit (billion = 1000 x million).
+Quarterly means the title contains a "Q{1-4} YYYY" token;
+full-year means a bare "in YYYY" year with no quarter token;
+the two period types are never compared. The comparison uses
+the FIRST attached figure in title order. The lexicon is
+UNCHANGED. The rule is proven on synthetic headlines first
+(`tests/test_figure_sentiment_16_1.py`): same-title change up
+and down, sequential rise and fall, full-year vs quarterly
+non-comparison, equal values -> None, a guidance-range figure
+("expected to be between $12 billion and $13 billion") not
+taken as the reported figure, a figure with no nearby metric
+noun ignored, unit normalisation across million/billion, and
+the 4-token window boundary. The real titles are the
+application, never the test.
+
+Per-title old (lexicon, word-boundary 15.3) vs new (figure)
+scores, computed by the scorers — the full table, with
+figures, spans and evidence, is in
+`docs/personas-team-eval-results.json` under `round_16_1`:
+
+| Filer | Quarter | Lexicon (15.3) | Figure (16.1) | Channel |
+|---|---|---|---|---|
+| AAPL | Q3 2026 | None | None | — |
+| AAPL | Q2 2026 | None | None | — |
+| AAPL | Q1 2026 | None | None | — |
+| AAPL | Q4 2025 | None | None | — |
+| ASML | Q3 2026 | None | +1.0 | sequential (sales €11.7bn vs €9.3bn) |
+| ASML | Q2 2026 | None | +1.0 | sequential (sales €9.3bn vs €8.8bn) |
+| ASML | Q1 2026 | None | None | previous quarter is full-year, never compared |
+| ASML | Q4 2025 | None | None | no previous quarter; no stated change |
+| SAP | Q3 2026 | 1.0 | +1.0 | same-title change ("up 28%") |
+| SAP | Q2 2026 | 1.0 | +1.0 | same-title change ("up 27%") |
+| SAP | Q1 2026 | 1.0 | +1.0 | same-title change ("up 20%") |
+| SAP | Q4 2025 | 1.0 | +1.0 | same-title change ("up 22%"), no figure attached |
+| TM | Q3 2026 | None | None | — |
+| TM | Q2 2026 | None | None | — |
+| TM | Q1 2026 | None | None | — |
+| TM | Q4 2025 | None | None | — |
+| MSFT | Q3 2026 | None | None | — |
+| MSFT | Q2 2026 | None | None | — |
+| MSFT | Q1 2026 | None | None | — |
+| MSFT | Q4 2025 | None | None | — |
+
+Win condition (§16.1): the figure rule scores non-None on at
+least 2 of the 16 titles that are None under the 15.3
+word-boundary re-score. It reads exactly 2 — ASML Q2 and Q3
+2026, both on the sequential sales comparison — so the verdict
+is WIN, at the threshold, not above it. Combined (EITHER
+component non-None), 6 of 20 titles read: AAPL 0/4, ASML 2/4,
+SAP 4/4, TM 0/4, MSFT 0/4. The 15.3 sections stay as the
+historical record; the verdict is reported in
+`docs/personas-team-eval-results.json` under `round_16_1`,
+not folded into the exit code.
+
+Two mechanical outcomes are recorded plainly because a later
+reader will trip over them. First, in the ASML Q3 2026 title
+the €45 billion guidance figure attaches to "margin" under
+the nearest-noun rule (4 tokens away) while the €44 billion
+figure is unattributed (5 tokens from "sales"); neither is
+used — the comparison uses the FIRST attached figure, the
+reported €11.7 billion sales — but the attachment is what the
+rule as written produces, and it is carried in the eval
+output rather than silently dropped. Second, channel (a) is
+defined in the protocol on the percentage + direction word
+alone, with no attached-figure requirement, so SAP Q4 2025
+scores +1.0 on "backlog up 22%" although it carries no
+currency figure at all; its evidence (percentage token,
+direction word, spans) is recorded on the score. Both are
+candidates for a future-round rule refinement, not silent
+fixes here — the protocol forbids tuning the rule to the
+fixture.
+
+What still does not read: AAPL's titles carry no currency
+figure and no percentage change, Toyota's titles are header
+blobs with neither, and Microsoft's one-line headlines carry
+neither — 12 of 20 titles stay None under both components.
+The figure rule reads levels and stated changes only; it has
+no negation handling (the figure-direction tokens are NOT
+negated — that is Round 16.2's job, and the gap is recorded
+in `docs/round-16-protocol.md` §16.2).
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
@@ -1367,7 +1475,13 @@ sentiment signal.
   whole-word matching: the 14.2 set re-scores to 1 of 3
   non-None (AAPL's 1.0 was "record" inside "records"), and
   the 13.3 filing-item headlines stay None under the new rule
-  — see the Round 15.3 section above.
+  — see the Round 15.3 section above. Round 16.1 reads the
+  bare figures the lexicon cannot: ASML Q2 and Q3 2026 score
+  +1.0 on the sequential sales comparison, SAP 4/4 on the
+  stated "up N%" change, for a combined 6 of 20 titles read —
+  but AAPL, Toyota and Microsoft still read None on every
+  quarter (no figure, no stated change in their titles), so
+  the read stays thin — see the Round 16.1 section above.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a
