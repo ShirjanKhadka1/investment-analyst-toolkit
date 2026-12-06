@@ -31,7 +31,11 @@ of a lexicon match when a negation token occurs within the
 ``_negated``), with negated matches reported separately in
 the item record as ``negated_words``. The default stays off,
 so the 13.3/14.2/15.3 sections remain the historical record.
-The word lists live in ``examples/headline-sentiment-lexicon.json`` —
+Round 17.1 reuses the same machinery for figure-direction
+words via the public helper ``direction_word_negated`` — the
+16.2 machinery itself is unchanged, only exposed so the
+unified figure rule can ask whether a direction word is
+negated. The word lists live in ``examples/headline-sentiment-lexicon.json`` —
 committed as a fixture before any 11.1 sentiment was computed
 — and are read from that file, never from code. The score is
 labelled LOW-CONFIDENCE in every output that carries it, is
@@ -51,6 +55,7 @@ __all__ = [
     "FRESHNESS_DAYS",
     "ITEM_TITLES",
     "NEGATION_TOKENS",
+    "direction_word_negated",
     "filings_to_headlines",
     "in_window",
     "lexicon_sentiment",
@@ -305,19 +310,21 @@ def _word_tokens(text):
             for m in re.finditer(r"\w+", text)]
 
 
-def _negation_end_indices(text):
-    """End word-indices of the negation tokens in ``text``.
+def _negation_occurrences(text):
+    """(end word-index, token text) of each negation occurrence
+    in ``text``.
 
     The token stream is scanned left to right; at each
     position the longest negation phrase starting there wins
     (so "did not" is one occurrence ending at the index of
     "not", never also counted as a bare "not"). Each
-    occurrence contributes the index of its LAST word. A
-    token matches as a whole word only — "not" inside "knot"
-    is not an occurrence, because the scan runs over
-    ``\\w+`` tokens, not substrings."""
+    occurrence contributes the index of its LAST word and the
+    token text as listed in ``NEGATION_TOKENS``. A token
+    matches as a whole word only — "not" inside "knot" is not
+    an occurrence, because the scan runs over ``\\w+``
+    tokens, not substrings."""
     tokens = _word_tokens(text)
-    ends = []
+    occurrences = []
     i = 0
     while i < len(tokens):
         matched = False
@@ -325,13 +332,19 @@ def _negation_end_indices(text):
             n = len(phrase)
             if i + n <= len(tokens) and tuple(
                     t[0] for t in tokens[i:i + n]) == phrase:
-                ends.append(i + n - 1)
+                occurrences.append((i + n - 1, " ".join(phrase)))
                 i += n
                 matched = True
                 break
         if not matched:
             i += 1
-    return ends
+    return occurrences
+
+
+def _negation_end_indices(text):
+    """End word-indices of the negation tokens in ``text``
+    (see ``_negation_occurrences``)."""
+    return [end for end, _ in _negation_occurrences(text)]
 
 
 def _is_negated(match_word_index, negation_ends):
@@ -344,6 +357,29 @@ def _is_negated(match_word_index, negation_ends):
         1 for j in negation_ends
         if 1 <= match_word_index - j <= _NEGATION_WINDOW)
     return in_window % 2 == 1
+
+
+def direction_word_negated(text, start):
+    """Whether the word at char offset ``start`` in ``text``
+    is negated (Round 17.1, protocol §17.1 rule 3(a)).
+
+    The offset maps to its word index in the title's ``\\w+``
+    token stream (``_match_word_index``) and the flip follows
+    the exact 16.2 machinery (``_is_negated``): an ODD number
+    of negation tokens from the FIXED ``NEGATION_TOKENS``
+    list ending within 3 words before it; two cancel. Returns
+    ``(negated, negation_tokens)`` — the negation token texts
+    found ending in the window, so a caller can record the
+    evidence (an empty list when nothing is found). An offset
+    that lands on no word token is not negated.
+    """
+    tokens = _word_tokens(text)
+    idx = _match_word_index(start, tokens)
+    if idx is None:
+        return False, []
+    occurrences = _negation_occurrences(text)
+    found = [tok for end, tok in occurrences if 1 <= idx - end <= _NEGATION_WINDOW]
+    return _is_negated(idx, [end for end, _ in occurrences]), found
 
 
 def _match_word_index(start, tokens):

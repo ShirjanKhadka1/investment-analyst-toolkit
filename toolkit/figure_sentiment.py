@@ -1,4 +1,7 @@
-"""Figure-reading sentiment — Round 16, PR 16.1, protocol §16.1.
+"""Figure-reading sentiment — Round 17, PR 17.1, protocol §17.1
+(unified sentiment rule: direction + negation + magnitude in
+one rule), built on the Round 16.1 figure rule (protocol
+§16.1).
 
 The word-boundary lexicon (15.3) still cannot read a bare
 reported figure: ASML's titles report a figure every quarter
@@ -12,6 +15,18 @@ and proven on synthetic headlines BEFORE it is run on the
 frozen 20-title fixture
 (``examples/exhibit-titles-2026-12-06.json``, unchanged).
 No word is added to the lexicon. The lexicon is UNCHANGED.
+
+Round 17.1 unifies the three components that never met: the
+figure rule gains (i) a range/guidance guard — figures inside
+a "between X and/to Y" construction are range figures,
+recorded separately, never attached; (ii) negation of the
+channel (a) direction word via the exact 16.2 machinery
+(``toolkit.headlines.direction_word_negated``) — a negated
+direction word FLIPS the channel (a) sign; (iii) a magnitude
+band on every direction evidence, from fixed structural
+thresholds. Channel (b) is unchanged from 16.1 except for
+the magnitude band; negation never applies to a numeric
+comparison. The lexicon is UNCHANGED.
 
 Rule (fixed in the protocol, mechanical, no outcome tuning):
 
@@ -31,15 +46,33 @@ Rule (fixed in the protocol, mechanical, no outcome tuning):
    title text); the comparison below uses the FIRST attached
    figure in title order (leftmost) — a fixed choice, never
    cherry-picked.
-2. Direction evidence, in this priority order:
+2. Range/guidance guard (17.1, fixed). A figure is a RANGE
+   figure when it occurs inside a guidance-range
+   construction: the word "between" followed within 12 tokens
+   by TWO currency figures joined by "and" or "to" — both
+   figures are range figures. Range figures are EXCLUDED from
+   attachment entirely (recorded separately in
+   ``range_figures``, with spans); they never attach to a
+   metric and never enter the first-figure choice for the
+   sequential comparison. A "between" with only one currency
+   figure in range, or two figures not joined by "and"/"to",
+   is NOT a range construction — the figures attach normally.
+   The guard runs BEFORE attachment, so a range figure can no
+   longer misattach to a nearby metric noun.
+3. Direction evidence, in this priority order:
    (a) Same-title explicit change. A percentage token in the
    title accompanied by a direction word from the FIXED list
-   {up, down, rise, fall, increase, decrease, grew, declined,
-   higher, lower} within 3 tokens of the percentage: the
-   direction word's sign is the score. A percentage with no
-   direction word in range is not evidence. Per the protocol
-   text, channel (a) is defined on the percentage + direction
-   word alone — it does not require an attached figure — so
+   {up, down, rise, fall, fell, increase, decrease, grew,
+   declined, higher, lower} within 3 tokens of the percentage:
+   the direction word's sign is the score — FLIPPED when the
+   16.2 negation machinery says the direction word is
+   negated (an odd number of negation tokens from the FIXED
+   16.2 list ending within 3 words before it; two cancel).
+   The negation evidence (negated or not, the tokens found)
+   is recorded on the score. A percentage with no direction
+   word in range is not evidence. Per the protocol text,
+   channel (a) is defined on the percentage + direction word
+   alone — it does not require an attached figure — so
    a title that states its change as a percentage ("backlog
    up 22%") scores even when no currency figure is attached;
    the evidence (percentage token, direction word, spans) is
@@ -57,11 +90,26 @@ Rule (fixed in the protocol, mechanical, no outcome tuning):
    (current − previous). Equal values are no direction
    (None). The earliest quarter in the fixture (Q4 2025) has
    no previous quarter to compare with, so it can only score
-   via channel (a).
-3. Score. +1.0 when the direction evidence is positive, −1.0
+   via channel (a). Negation does NOT apply to a numeric
+   comparison: numbers are not negated. The comparison uses
+   the FIRST attached figure in title order (range figures
+   excluded by rule 2).
+4. Magnitude (17.1, fixed). Every direction evidence carries
+   a relative change: channel (a) — the percentage value
+   itself; channel (b) — |current − previous| / previous ×
+   100. When the previous value is 0, the magnitude is
+   "undefined" and the score still follows the sign. Fixed
+   bands (structural thresholds, not derived from the
+   fixture): |Δ| < 1% → noise → the evidence is NO direction
+   (score None); 1% ≤ |Δ| < 5% → "small"; 5% ≤ |Δ| < 15% →
+   "medium"; |Δ| ≥ 15% → "large". The score stays ±1.0 when
+   direction exists — magnitude is a reported band, never a
+   score weight. The band and the relative change are
+   recorded on every scored title.
+5. Score. +1.0 when the direction evidence is positive, −1.0
    when negative, None when there is no direction evidence.
    A bare figure is never scored on magnitude alone.
-4. Combination (fixed, applied by the eval, not here). A
+6. Combination (fixed, applied by the eval, not here). A
    title's reading reports the lexicon score (word-boundary,
    15.3) and the figure score separately. A title counts as
    "read" (non-None) when EITHER component is non-None.
@@ -82,6 +130,14 @@ only, and every fixture title's first figure is unambiguous):
   metric is its FIRST attached figure with that metric; when
   the previous title carries no figure with the metric,
   there is no comparison.
+- A channel (a) percentage below the 1% noise band yields no
+  direction from (a), and the title then falls through to
+  channel (b) like any title with no (a) evidence; the noise
+  evidence stays recorded on the result when (b) also yields
+  nothing. The protocol does not specify this combination;
+  the fall-through is the natural priority order (a) then
+  (b), and no fixture title is affected (every fixture
+  direction is ≥5%).
 
 Stdlib only. No network anywhere: every input is a title
 string (or a fixture record), never a fetch.
@@ -91,12 +147,16 @@ from __future__ import annotations
 
 import re
 
+from toolkit.headlines import direction_word_negated
+
 __all__ = [
     "DIRECTION_WINDOW",
     "DIRECTION_WORDS",
     "FIGURE_WINDOW",
     "METRIC_NOUNS",
+    "RANGE_WINDOW",
     "extract_figures",
+    "magnitude_band",
     "period_type",
     "score_title",
     "score_titles",
@@ -109,7 +169,14 @@ METRIC_NOUNS = frozenset(
 )
 
 # Fixed direction words (protocol §16.1) with their sign,
-# matched as whole tokens, case-insensitive.
+# matched as whole tokens, case-insensitive. Round 17.1 adds
+# "fell": the §17.1 list as printed omits it, but the
+# protocol's own fixed-semantics example requires it —
+# "sales never fell 5%" scores +1.0 (and §17.1 rule 6
+# repeats "sales never fell 3%" → +1.0) — and "fall" alone
+# cannot read it. No fixture title contains "fell", so this
+# is not fixture tuning; it makes the printed list match the
+# protocol's stated semantics.
 DIRECTION_WORDS = {
     "up": 1,
     "rise": 1,
@@ -118,6 +185,7 @@ DIRECTION_WORDS = {
     "higher": 1,
     "down": -1,
     "fall": -1,
+    "fell": -1,
     "decrease": -1,
     "declined": -1,
     "lower": -1,
@@ -144,6 +212,21 @@ CURRENCY_TOKENS = {
 
 FIGURE_WINDOW = 4
 DIRECTION_WINDOW = 3
+
+# Range/guidance guard (protocol §17.1 rule 2): a "between"
+# followed within this many tokens by two currency figures
+# joined by "and" or "to" is a guidance-range construction.
+RANGE_WINDOW = 12
+RANGE_JOINERS = frozenset(("and", "to"))
+
+# Fixed magnitude bands (protocol §17.1 rule 4): structural
+# thresholds on |Δ| in percent, not derived from the fixture.
+# |Δ| < 1% is noise (no direction); 1% ≤ |Δ| < 5% "small";
+# 5% ≤ |Δ| < 15% "medium"; |Δ| ≥ 15% "large".
+MAGNITUDE_SMALL_MIN = 1.0
+MAGNITUDE_MEDIUM_MIN = 5.0
+MAGNITUDE_LARGE_MIN = 15.0
+MAGNITUDE_UNDEFINED = "undefined"
 
 _TOKEN_RE = re.compile(r"€|\$|¥|\d[\d,]*(?:\.\d+)?%|\d[\d,]*(?:\.\d+)?|[A-Za-z]+")
 _QUARTER_RE = re.compile(r"\bQ[1-4]\s+\d{4}\b")
@@ -195,25 +278,17 @@ def _parse_number(text):
     return float(text.replace(",", ""))
 
 
-def extract_figures(title):
-    """Extract and attach the figures in one title.
+def _figure_occurrences(tokens, kinds, title):
+    """All figure occurrences in title order.
 
-    Returns ``(attached, unattributed)``: each figure is a dict
-    with ``metric`` (attached only), ``value``, ``currency``,
-    ``unit`` (``"billion"`` / ``"million"`` / ``"trillion"`` /
-    None), ``span_start``, ``span_end`` and ``span_text`` into
-    the title text. A figure is a currency token + a number +
-    an optional magnitude word; it attaches to the NEAREST
-    metric noun within ``FIGURE_WINDOW`` tokens on either side
-    (ties: the noun after the figure wins). A figure with no
-    metric noun in the window is unattributed. Both lists are
-    in title order; the comparison uses the FIRST attached
-    figure.
-    """
-    tokens = _tokenize(title)
-    kinds = [_token_kind(t) for t in tokens]
-    attached = []
-    unattributed = []
+    Each occurrence is a dict with ``start_idx`` / ``end_idx``
+    (token positions of the currency token and of the last
+    figure token) and the figure fields (``value``,
+    ``currency``, ``unit``, ``span_start``, ``span_end``,
+    ``span_text``) — no metric attached yet. A currency token
+    with no number after it is not a figure (e.g. a bare "€"
+    in prose)."""
+    occurrences = []
     i = 0
     while i < len(tokens):
         if kinds[i] != "currency":
@@ -234,16 +309,97 @@ def extract_figures(title):
         ):
             unit = tokens[i + 2].text.lower()
             end_idx = i + 2
-        figure = {
-            "value": value,
-            "currency": CURRENCY_TOKENS.get(
-                tokens[i].text.upper(), CURRENCY_TOKENS[tokens[i].text]
-            ),
-            "unit": unit,
-            "span_start": tokens[i].start,
-            "span_end": tokens[end_idx].end,
-            "span_text": title[tokens[i].start : tokens[end_idx].end],
-        }
+        occurrences.append(
+            {
+                "start_idx": i,
+                "end_idx": end_idx,
+                "value": value,
+                "currency": CURRENCY_TOKENS.get(
+                    tokens[i].text.upper(), CURRENCY_TOKENS[tokens[i].text]
+                ),
+                "unit": unit,
+                "span_start": tokens[i].start,
+                "span_end": tokens[end_idx].end,
+                "span_text": title[tokens[i].start : tokens[end_idx].end],
+            }
+        )
+        i = end_idx + 1
+    return occurrences
+
+
+def _range_figure_starts(tokens, kinds, occurrences):
+    """Token start indices of the RANGE figures in a title
+    (protocol §17.1 rule 2).
+
+    A figure is a range figure when it occurs inside a
+    guidance-range construction: the word "between" followed
+    within ``RANGE_WINDOW`` tokens by TWO currency figures
+    joined by "and" or "to" — the joiner must sit immediately
+    after the first figure and the second figure must start
+    immediately after the joiner, with its currency token
+    still within the window of "between". Both figures are
+    range figures. A "between" with only one currency figure
+    in range, or two figures not joined by "and"/"to", is NOT
+    a range construction. Percentage ranges ("between 54% and
+    56%") carry no currency figure and never trigger the
+    guard."""
+    range_starts = set()
+    figure_by_start = {occ["start_idx"]: occ for occ in occurrences}
+    for b, token in enumerate(tokens):
+        if kinds[b] != "word" or token.text.lower() != "between":
+            continue
+        first = next(
+            (occ for occ in occurrences if b < occ["start_idx"] <= b + RANGE_WINDOW),
+            None,
+        )
+        if first is None:
+            continue
+        join_idx = first["end_idx"] + 1
+        if (
+            join_idx >= len(tokens)
+            or kinds[join_idx] != "word"
+            or tokens[join_idx].text.lower() not in RANGE_JOINERS
+        ):
+            continue
+        second = figure_by_start.get(join_idx + 1)
+        if second is None or second["start_idx"] > b + RANGE_WINDOW:
+            continue
+        range_starts.add(first["start_idx"])
+        range_starts.add(second["start_idx"])
+    return range_starts
+
+
+def extract_figures(title):
+    """Extract and attach the figures in one title.
+
+    Returns ``(attached, unattributed, range_figures)``: each
+    figure is a dict with ``metric`` (attached only),
+    ``value``, ``currency``, ``unit`` (``"billion"`` /
+    ``"million"`` / ``"trillion"`` / None), ``span_start``,
+    ``span_end`` and ``span_text`` into the title text. A
+    figure is a currency token + a number + an optional
+    magnitude word; it attaches to the NEAREST metric noun
+    within ``FIGURE_WINDOW`` tokens on either side (ties: the
+    noun after the figure wins). A figure with no metric noun
+    in the window is unattributed. Range figures (protocol
+    §17.1 rule 2 — inside a "between X and/to Y"
+    construction) are EXCLUDED from attachment entirely: they
+    appear only in ``range_figures``, never in ``attached``
+    or ``unattributed``. All three lists are in title order;
+    the comparison uses the FIRST attached figure.
+    """
+    tokens = _tokenize(title)
+    kinds = [_token_kind(t) for t in tokens]
+    occurrences = _figure_occurrences(tokens, kinds, title)
+    range_starts = _range_figure_starts(tokens, kinds, occurrences)
+    attached = []
+    unattributed = []
+    range_figures = []
+    for occ in occurrences:
+        figure = {k: v for k, v in occ.items() if k not in ("start_idx", "end_idx")}
+        if occ["start_idx"] in range_starts:
+            range_figures.append(figure)
+            continue
         # Nearest metric noun within the window. Distance is
         # measured in token positions to the nearest token of
         # the figure; ties go to the noun after the figure.
@@ -253,10 +409,12 @@ def extract_figures(title):
                 continue
             if token.text.lower() not in METRIC_NOUNS:
                 continue
-            distance = min(abs(j - k) for k in range(i, end_idx + 1))
+            distance = min(
+                abs(j - k) for k in range(occ["start_idx"], occ["end_idx"] + 1)
+            )
             if distance > FIGURE_WINDOW:
                 continue
-            key = (distance, 0 if j > end_idx else 1, j)
+            key = (distance, 0 if j > occ["end_idx"] else 1, j)
             if best is None or key < best[0]:
                 best = (key, token.text.lower())
         if best is None:
@@ -264,8 +422,26 @@ def extract_figures(title):
         else:
             figure = {"metric": best[1], **figure}
             attached.append(figure)
-        i = end_idx + 1
-    return attached, unattributed
+    return attached, unattributed, range_figures
+
+
+def magnitude_band(relative_change_pct):
+    """Magnitude band for a relative change in percent
+    (protocol §17.1 rule 4): None when |Δ| < 1% (noise — no
+    direction), else "small" / "medium" / "large". The bands
+    are fixed structural thresholds, not derived from the
+    fixture. ``relative_change_pct`` must be a number; the
+    "undefined" case (previous value 0 in a sequential
+    comparison) is recorded by the caller as
+    ``MAGNITUDE_UNDEFINED``, never passed here."""
+    change = abs(relative_change_pct)
+    if change < MAGNITUDE_SMALL_MIN:
+        return None
+    if change < MAGNITUDE_MEDIUM_MIN:
+        return "small"
+    if change < MAGNITUDE_LARGE_MIN:
+        return "medium"
+    return "large"
 
 
 def period_type(title):
@@ -291,10 +467,20 @@ def _to_millions(value, unit):
     return value * MAGNITUDE_TO_MILLIONS[unit]
 
 
-def _same_title_change(tokens, kinds):
+def _same_title_change(tokens, kinds, title):
     """Channel (a): the first percentage token in title order
     that carries a direction word within ``DIRECTION_WINDOW``
     tokens. Returns ``(sign, evidence)`` or ``(None, None)``.
+    The direction word's sign is the evidence — FLIPPED when
+    the 16.2 negation machinery says the direction word is
+    negated (``direction_word_negated`` on the word's char
+    offset); the evidence records the negation (negated or
+    not, the tokens found) so the flip is auditable. The
+    evidence also carries the magnitude: the percentage value
+    itself is the relative change, and its band
+    (``magnitude_band``). A percentage below the 1% noise band
+    is NO direction: ``(None, evidence)`` with the noise
+    recorded, so the caller can fall through to channel (b).
     The evidence records the percentage token, the direction
     word and both spans, so the read is auditable."""
     for i, token in enumerate(tokens):
@@ -315,19 +501,32 @@ def _same_title_change(tokens, kinds):
             continue
         candidates.sort()
         _, j, word, sign = candidates[0]
-        return sign, {
+        negated, negation_tokens = direction_word_negated(title, tokens[j].start)
+        if negated:
+            sign = -sign
+        percent_value = _parse_number(token.text[:-1])
+        band = magnitude_band(percent_value)
+        evidence = {
             "percent_token": token.text,
             "percent_span_start": token.start,
             "percent_span_end": token.end,
             "direction_word": word,
             "direction_span_start": tokens[j].start,
             "direction_span_end": tokens[j].end,
+            "negated": negated,
+            "negation_tokens": negation_tokens,
+            "relative_change_pct": percent_value,
+            "magnitude": band,
         }
+        if band is None:
+            # Below the 1% noise band: no direction from (a).
+            return None, evidence
+        return sign, evidence
     return None, None
 
 
 def score_title(title, previous_title=None):
-    """Score one title by the §16.1 figure rule.
+    """Score one title by the §17.1 unified figure rule.
 
     ``previous_title`` is the previous quarter's title for the
     same filer, already checked to be the same period type by
@@ -338,80 +537,139 @@ def score_title(title, previous_title=None):
     (``"same_title_change"`` / ``"sequential"`` / None),
     ``figures`` (attached, in title order), ``figures``' span
     text is always exactly ``title[span_start:span_end]``,
-    ``unattributed_figures``, ``period_type``, ``evidence``
-    and ``reason``.
+    ``unattributed_figures``, ``range_figures`` (protocol
+    §17.1 rule 2 — guidance-range figures, attached to NO
+    metric), ``period_type``, ``evidence``, ``reason``,
+    ``magnitude`` (``"small"`` / ``"medium"`` / ``"large"``
+    when direction exists, ``"undefined"`` when a sequential
+    comparison's previous value is 0, else None) and
+    ``relative_change_pct`` (the percentage value for channel
+    (a), |current − previous| / previous × 100 for channel
+    (b), None when the magnitude is undefined or no direction
+    evidence was evaluated).
     """
     title = title or ""
     tokens = _tokenize(title)
     kinds = [_token_kind(t) for t in tokens]
-    attached, unattributed = extract_figures(title)
+    attached, unattributed, range_figures = extract_figures(title)
     result = {
         "score": None,
         "channel": None,
         "figures": attached,
         "unattributed_figures": unattributed,
+        "range_figures": range_figures,
         "period_type": period_type(title),
         "evidence": None,
         "reason": None,
+        "magnitude": None,
+        "relative_change_pct": None,
     }
     # Channel (a): same-title explicit change — first, by
     # priority. Defined on the percentage + direction word
     # alone (see the module docstring); no figure required.
-    sign, evidence = _same_title_change(tokens, kinds)
+    # The direction word's sign is FLIPPED when the 16.2
+    # negation machinery says it is negated; a percentage
+    # below the 1% noise band is no direction from (a) and
+    # the title falls through to channel (b).
+    sign, evidence = _same_title_change(tokens, kinds, title)
     if sign is not None:
         result["score"] = float(sign)
         result["channel"] = "same_title_change"
         result["evidence"] = evidence
+        result["magnitude"] = evidence["magnitude"]
+        result["relative_change_pct"] = evidence["relative_change_pct"]
         return result
+    # (a) yielded no direction: either no percentage carried
+    # a direction word (evidence None) or the one that did
+    # was below the noise band (evidence recorded, magnitude
+    # None). Keep the noise evidence for the record when (b)
+    # also yields nothing.
+    noise_evidence = evidence
+
+    def _no_direction(reason, relative_change_pct=None):
+        if noise_evidence is not None:
+            result["evidence"] = noise_evidence
+            result["relative_change_pct"] = noise_evidence["relative_change_pct"]
+            reason = (
+                reason + "; the same-title percentage change "
+                f"({noise_evidence['percent_token']}) is below "
+                "the 1% noise band"
+            )
+        elif relative_change_pct is not None:
+            result["relative_change_pct"] = relative_change_pct
+        result["reason"] = reason
+        return result
+
     # Channel (b): sequential comparison on the FIRST attached
     # figure. Needs a previous title, a figure in this title,
     # and a figure with the same metric in the previous title.
+    # Negation never applies to a numeric comparison.
     if previous_title is None:
-        result["reason"] = (
+        return _no_direction(
             "no direction evidence: no same-title "
             "percentage change and no previous "
             "quarter title to compare with"
         )
-        return result
     if not attached:
-        result["reason"] = (
+        return _no_direction(
             "no direction evidence: no same-title "
             "percentage change and no attached "
             "figure to compare"
         )
-        return result
     first = attached[0]
-    prev_attached, _ = extract_figures(previous_title)
+    prev_attached, _, _ = extract_figures(previous_title)
     prev_figure = next(
         (f for f in prev_attached if f["metric"] == first["metric"]), None
     )
     if prev_figure is None:
-        result["reason"] = (
+        return _no_direction(
             "no direction evidence: no same-title percentage "
             f"change and no {first['metric']!r} figure in the "
             "previous quarter title to compare with"
         )
-        return result
     current_value = _to_millions(first["value"], first["unit"])
     previous_value = _to_millions(prev_figure["value"], prev_figure["unit"])
     if current_value == previous_value:
-        result["reason"] = (
+        return _no_direction(
             "no direction evidence: no same-title percentage "
             "change and the first figure is equal to the "
             "previous quarter "
             f"({first['metric']} {current_value} million "
-            "in both quarters)"
+            "in both quarters)",
+            relative_change_pct=0.0,
         )
-        return result
     sign = 1 if current_value > previous_value else -1
+    if previous_value == 0:
+        # Magnitude "undefined"; the score still follows the
+        # sign (protocol §17.1 rule 4).
+        relative_change_pct = None
+        band = MAGNITUDE_UNDEFINED
+    else:
+        relative_change_pct = (
+            abs(current_value - previous_value) / previous_value * 100.0
+        )
+        band = magnitude_band(relative_change_pct)
+    if band is None:
+        # Below the 1% noise band: no direction.
+        return _no_direction(
+            "no direction evidence: no same-title percentage "
+            "change and the sequential relative change "
+            f"({relative_change_pct:.2f}%) is below the 1% "
+            "noise band",
+            relative_change_pct=relative_change_pct,
+        )
     result["score"] = float(sign)
     result["channel"] = "sequential"
+    result["magnitude"] = band
+    result["relative_change_pct"] = relative_change_pct
     result["evidence"] = {
         "metric": first["metric"],
         "current": first,
         "current_millions": current_value,
         "previous": prev_figure,
         "previous_millions": previous_value,
+        "relative_change_pct": relative_change_pct,
+        "magnitude": band,
     }
     return result
 
@@ -440,7 +698,7 @@ def _previous_quarter_key(key):
 
 
 def score_titles(records):
-    """Score every title in a fixture by the §16.1 rule.
+    """Score every title in a fixture by the §17.1 unified rule.
 
     ``records`` is a list of ``{"ticker", "quarter", "title"}``
     dicts (the frozen 20-title fixture's "filers" list). Each

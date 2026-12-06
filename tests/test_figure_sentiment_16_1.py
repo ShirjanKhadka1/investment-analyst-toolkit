@@ -241,9 +241,12 @@ def test_guidance_range_is_not_the_reported_figure():
     # Protocol §16.1 synthetic case, verbatim shape: the
     # guidance range ("between $12 billion and $13 billion")
     # sits outside the 4-token window of its metric noun, so
-    # both range figures are unattributed and the comparison
-    # uses the FIRST attached figure — the reported $3.2
-    # billion sales, up from $2.9 billion.
+    # the comparison uses the FIRST attached figure — the
+    # reported $3.2 billion sales, up from $2.9 billion.
+    # Under the §17.1 unified rule the two guidance figures
+    # are RANGE figures (recorded separately, attached to NO
+    # metric), not unattributed figures — the §16.1
+    # expectation below is superseded by the range guard.
     records = [
         {
             "ticker": "GLOBEX",
@@ -269,7 +272,8 @@ def test_guidance_range_is_not_the_reported_figure():
         "span_end": 27,
         "span_text": "$3.2 billion",
     }
-    assert [f["value"] for f in current["unattributed_figures"]] == [12.0, 13.0]
+    assert [f["value"] for f in current["range_figures"]] == [12.0, 13.0]
+    assert current["unattributed_figures"] == []
     assert current["score"] == 1.0
     assert current["channel"] == "sequential"
 
@@ -486,12 +490,15 @@ def test_fixture_combined_non_none_rates():
 
 def test_fixture_asml_q3_reported_figure_and_guidance_range():
     # The real ASML Q3 2026 title: the FIRST attached figure
-    # is the reported €11.7 billion sales; the €44 billion
-    # guidance figure is unattributed (outside the 4-token
-    # window of "sales"); the €45 billion guidance figure
-    # attaches to "margin" under the mechanical nearest-noun
-    # rule (4 tokens away) — recorded, but never used, because
-    # the comparison uses the FIRST attached figure only.
+    # is the reported €11.7 billion sales. Under the §17.1
+    # unified rule the €44 billion and €45 billion guidance
+    # figures are RANGE figures (recorded separately in
+    # ``range_figures``, attached to NO metric) — the §16.1
+    # behaviour (the €45 billion figure attaching to "margin"
+    # under the mechanical nearest-noun rule, the €44 billion
+    # figure unattributed) is superseded by the range guard.
+    # Neither is used: the comparison uses the FIRST attached
+    # figure only.
     rows = _fixture_results()
     _, figure_result, _ = next(
         r for r in rows if r[0]["ticker"] == "ASML" and r[0]["quarter"] == "Q3 2026"
@@ -508,9 +515,9 @@ def test_fixture_asml_q3_reported_figure_and_guidance_range():
     assert [f["metric"] for f in figure_result["figures"]] == [
         "sales",
         "income",
-        "margin",
     ]
-    assert [f["value"] for f in figure_result["unattributed_figures"]] == [44.0]
+    assert [f["value"] for f in figure_result["range_figures"]] == [44.0, 45.0]
+    assert figure_result["unattributed_figures"] == []
     assert figure_result["evidence"]["current_millions"] == 11700.0
     assert figure_result["evidence"]["previous_millions"] == 9300.0
 
