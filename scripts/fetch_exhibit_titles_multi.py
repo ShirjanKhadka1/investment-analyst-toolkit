@@ -102,11 +102,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import fetch_earnings_guidance as feg
+
 from toolkit import edgar
 from toolkit import exhibit_titles as titles_mod
 from toolkit import guidance as guidance_mod
-
-import fetch_earnings_guidance as feg
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "examples" / "exhibit-titles-2026-12-06.json"

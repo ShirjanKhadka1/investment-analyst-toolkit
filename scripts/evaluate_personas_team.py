@@ -87,6 +87,20 @@ at the end: the score is non-None on the exhibit titles for at
 least 2 of the 3 filers. The exit-code rule is unchanged:
 neither the 13.3 nor the 14.2 verdict changes it.
 
+Round 15, PR 15.2 widens the title feed to four quarters per
+filer plus a fifth filer (protocol §15.2): the titles in
+``examples/exhibit-titles-2026-12-06.json`` (Q3 2026, Q2 2026,
+Q1 2026, Q4 2025 for AAPL, ASML, SAP, TM and MSFT, extracted
+by ``toolkit.exhibit_titles`` under the generalised 99.N rule)
+are scored with the 13.3 lexicon UNCHANGED, and the verdict
+is reported in the output JSON under ``round_15_2`` and
+printed at the end: titles extracted for at least 3 of the 4
+quarters for EACH of AAPL/ASML/SAP/TM, with per-filer
+non-None rates reported (MSFT reported separately: added with
+at least 3 quarters, or dropped with the recorded reason).
+The exit-code rule is unchanged: the 15.2 verdict does not
+change it.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -133,6 +147,8 @@ HEADLINES_TOYOTA_FIXTURE = ROOT / "examples" / "headlines-toyota-2026-12-01.json
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 GUIDANCE_FIXTURE = ROOT / "examples" / "earnings-guidance-2026-11-27.json"
 TITLES_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-11-27.json"
+TITLES_MULTI_FIXTURE = (ROOT / "examples"
+                        / "exhibit-titles-2026-12-06.json")
 TOYOTA_GUIDANCE_FIXTURE = (ROOT / "examples"
                            / "earnings-guidance-toyota-2026-12-01.json")
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
@@ -819,6 +835,81 @@ def main(argv=None):
             "unchanged_vs_14_3": prose_unchanged,
         },
     }
+    # --- Round 15.2: sentiment on a wider headline feed
+    # (protocol §15.2) ---
+    # The titles in examples/exhibit-titles-2026-12-06.json —
+    # four earnings quarters per filer (Q3 2026, Q2 2026, Q1
+    # 2026, Q4 2025) for AAPL, ASML, SAP, TM and the fifth
+    # filer MSFT — scored with the 13.3 lexicon UNCHANGED
+    # under the substring convention in force at 15.2. Win when
+    # titles are extracted for at least 3 of the 4 quarters for
+    # EACH of AAPL/ASML/SAP/TM, with per-filer non-None rates
+    # reported; MSFT is reported separately (added with at
+    # least 3 quarters, or dropped with the recorded reason).
+    # This verdict is REPORTED, not folded into the exit code,
+    # exactly as for 13.3/14.2/14.3.
+    multi_records = json.loads(
+        TITLES_MULTI_FIXTURE.read_text(encoding="utf-8"))["filers"]
+    multi_per_filer = {}
+    for symbol in ("AAPL", "ASML", "SAP", "TM", "MSFT"):
+        quarters = {
+            record["quarter"]: _title_sentiment_summary(record, lexicon)
+            for record in multi_records
+            if record["ticker"] == symbol
+        }
+        n_extracted = sum(
+            1 for q in quarters.values()
+            if q["status"] == "extracted")
+        n_scored = sum(
+            1 for q in quarters.values()
+            if q["score"] is not None)
+        multi_per_filer[symbol] = {
+            "quarters": quarters,
+            "n_extracted": n_extracted,
+            "n_quarters": len(quarters),
+            "n_scored": n_scored,
+            "non_none_rate": (n_scored / len(quarters)
+                              if quarters else None),
+        }
+    core_short = [
+        f"{symbol}: {multi_per_filer[symbol]['n_extracted']}/"
+        f"{multi_per_filer[symbol]['n_quarters']} titles extracted"
+        for symbol in ("AAPL", "ASML", "SAP", "TM")
+        if multi_per_filer[symbol]["n_extracted"] < 3
+    ]
+    msft = multi_per_filer["MSFT"]
+    msft_added = msft["n_extracted"] >= 3
+    if not core_short and msft_added:
+        multi_win = True
+        multi_reason = (
+            "titles extracted for "
+            f"{multi_per_filer['AAPL']['n_extracted']}/4 quarters "
+            "for each of AAPL, ASML, SAP, TM; MSFT added with "
+            f"{msft['n_extracted']}/4 quarters; non-None rates "
+            + ", ".join(
+                f"{symbol} "
+                f"{multi_per_filer[symbol]['n_scored']}/"
+                f"{multi_per_filer[symbol]['n_quarters']}"
+                for symbol in
+                ("AAPL", "ASML", "SAP", "TM", "MSFT")))
+    else:
+        multi_win = False
+        parts = []
+        if core_short:
+            parts.append(
+                "coverage below 3 of 4 quarters: "
+                + "; ".join(core_short))
+        if not msft_added:
+            parts.append(
+                f"MSFT dropped: {msft['n_extracted']}/"
+                f"{msft['n_quarters']} quarters extracted")
+        multi_reason = "; ".join(parts)
+    round_15_2 = {
+        "verdict": "win" if multi_win else "no edge",
+        "reason": multi_reason,
+        "msft": "added" if msft_added else "dropped",
+        "per_filer": multi_per_filer,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -830,6 +921,7 @@ def main(argv=None):
         "round_14_2": round_14_2,
         "round_14_3": round_14_3,
         "round_15_1": round_15_1,
+        "round_15_2": round_15_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -926,6 +1018,20 @@ def main(argv=None):
           f"{round_15_1['prose_rerun']['per_filer']} "
           f"(unchanged vs 14.3: "
           f"{round_15_1['prose_rerun']['unchanged_vs_14_3']})")
+    print(f"\nRound 15.2 multi-quarter exhibit-title sentiment: "
+          f"{round_15_2['verdict'].upper()} — "
+          f"{round_15_2['reason']}")
+    for symbol, s in round_15_2["per_filer"].items():
+        print(f"  {symbol}: {s['n_extracted']}/{s['n_quarters']} "
+              f"titles extracted, {s['n_scored']} non-None")
+        for quarter in ("Q3 2026", "Q2 2026", "Q1 2026", "Q4 2025"):
+            q = s["quarters"].get(quarter)
+            if q is None:
+                continue
+            print(f"    {quarter}: score={q['score']} "
+                  f"counted={q['total_counted']} "
+                  f"matched={q['matched_words']} "
+                  f"title={q['title']!r}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
