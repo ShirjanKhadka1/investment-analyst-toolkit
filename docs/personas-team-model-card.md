@@ -1740,6 +1740,158 @@ Microsoft's one-line headlines carry neither. The unified
 rule reads figures where direction evidence exists; these
 titles carry none. Widening the feed itself is Round 17.3's
 job.
+## Round 17.2: guidance for Toyota — Table B sub-rows, more parent rows, FX rates — WIN
+
+Protocol §17.2 (pre-registered in `docs/round-17-protocol.md`
+before any implementation). The 16.3 reader parses exactly
+two rows of the supplementary table (Table B) in the frozen
+Toyota exhibit. The same table region carries more: three
+more parent rows with forecasts, geographic and
+business-segment sub-rows under Sales Revenues and under
+Operating Income, and FX-rate rows with "as premise"
+forecast assumptions. This PR parses them structurally — the
+same row machinery as 16.3, scoped by parent section — via
+a third shape of the parameterised entry point,
+`toolkit.table_guidance.parse_table(text, "table_b_subrows")`
+(`parse_supplementary_table_extended`). The 16.3 reader is
+UNCHANGED: `parse_supplementary_table` still returns exactly
+its two rows (its regression tests pass), the Table A rule is
+unchanged, and `guidance_for_record` is untouched — the new
+rows are reported in the eval's new `round_17_2` section
+alongside Table A and Table B, not merged into the fallback.
+Full results in `docs/personas-team-eval-results.json` under
+`round_17_2`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 17.2 verdict does not change
+the exit code.
+
+### The extended rule (proven on synthetics before Toyota)
+
+`toolkit/table_guidance.py` (stdlib only) reads from the
+FIRST table region only — the "Supplemental Material for
+Financial Results for FY2027" match whose region contains a
+fixed label, i.e. Supplemental 1; Supplemental 2 is a
+separate match and is NOT parsed this round. The three
+additional parent rows — "Share of Profit (Loss) of
+Investments Accounted for Using the Equity Method (billions
+of yen)", "Income before Income Taxes (billions of yen)",
+"Net Income Attributable to Toyota Motor Corporation
+(billions of yen)" — parse under the same rule as 16.3:
+each label exactly once in the region (else that metric
+UNKNOWN; more than once refuses the whole table), forecast
+the LAST numeric token in the row segment, fewer than 2
+numbers UNKNOWN, units from the parenthetical via the fixed
+map. Sub-rows parse within a parent metric's block (text
+from the end of the parent's row to the start of the next
+parent label): the "Geographic Information" and "Business
+Segment" headers delimit sub-groups; the fixed labels
+(geography: Japan, North America, Europe, Asia, Other,
+Elimination; segment: Automotive, Financial Services, All
+Other, Elimination) are matched as whole-word phrases at
+the start of a row segment, longest-first so "All Other"
+wins over "Other"; each label exactly once WITHIN its
+sub-group (else that sub-row UNKNOWN). A sub-row with 10
+numbers carries a forecast (last token); a sub-row with 9
+numbers has NO forecast column — its last token is the
+first-half actual and the forecast is recorded UNKNOWN,
+never guessed. A leading "-" is a negative value. The FX
+rows — "Yen to US Dollar Rate" and "Yen to Euro Rate", each
+exactly once in the region — parse as the plain numbers
+following the label, with the forecast assumption the number
+after the literal token "as premise:" when present (else
+forecast UNKNOWN); units are none, recorded as `"unit":
+"rate"`. Every figure carries the span of its value token,
+`"source": "table"` and `"table": "table_b"`; sub-rows
+additionally carry `"parent"` (the parent metric) and
+`"group"` ("geographic" | "segment"). Ratio rows, the
+"Number of Employees" row, dividend rows and
+share-repurchase rows are NOT parsed this round.
+
+The reader was proven on synthetic Supplemental-1-shaped
+tables before the Toyota fixture was run through it — all
+five parent rows, both sub-groups, FX rows with and without
+"as premise:", a 10-number sub-row (forecast parses) beside
+9-number sub-rows (forecast UNKNOWN), a duplicated sub-row
+label within a sub-group (that sub-row UNKNOWN, the others
+and the same label in the other parent's block unaffected),
+a missing parent row (that metric UNKNOWN), a sub-row label
+occurring in two different parents' blocks (each scoped
+correctly, with its own values), and a duplicated parent
+label (whole table refused).
+
+### The Toyota result
+
+The frozen 14.3 fixture (unchanged: 47,138 chars, exhibit
+99.2 of the 2026-11-05 6-K) now yields **5 Table B parent
+figures, all with spans, all `"source": "table"`,
+`"table": "table_b"`**, horizon FY2027:
+
+| Metric | Value | Unit |
+|---|---|---|
+| Sales Revenues (billions of yen) | 53,500.0 | JPY billion |
+| Operating Income (billions of yen) | 3,900.0 | JPY billion |
+| Share of Profit (Loss) of Investments Accounted for Using the Equity Method (billions of yen) | 600.0 | JPY billion |
+| Income before Income Taxes (billions of yen) | 4,960.0 | JPY billion |
+| Net Income Attributable to Toyota Motor Corporation (billions of yen) | 3,570.0 | JPY billion |
+
+**All 20 sub-rows parse** (6 geographic + 4 segment under
+each of Sales Revenues and Operating Income; the other
+three parents carry no sub-group headers, so no sub-rows).
+Every fixture sub-row has 9 numbers — no forecast column —
+so every sub-row forecast is UNKNOWN, never guessed; the
+9 period values parse with spans, including negatives
+(Operating Income, North America: -21.1, -46.7, -67.8,
+162.8, -287.5, -192.5, 185.4, -19.2, 166.1). **Both FX rows
+parse with their premise values**: Yen to US Dollar Rate
+145, 147, 146, 154, 157, 151, 160, 159, 159, premise
+forecast 157; Yen to Euro Rate 164, 172, 168, 179, 184,
+175, 185, 183, 184, premise forecast 182.
+
+All six pre-registered cross-checks pass: (a) Table B
+income-before-income-taxes forecast 4,960.0 x 1000 equals
+the Table A value 4,960,000 (JPY million); (b) Table B
+net-income forecast 3,570.0 x 1000 equals the Table A value
+3,570,000 (JPY million); (c) geographic sub-rows +
+Elimination sum to the parent total within ±1.0 billion yen
+on all 9 period columns, for both parents (largest absolute
+column mismatch 0.3 for Sales Revenues, 0.3 for Operating
+Income); (d) the same for business-segment sub-rows +
+Elimination (largest absolute mismatch 0.1 for Sales
+Revenues, 0.2 for Operating Income). The remaining
+differences are rounding: each value is rounded to one
+decimal. No rule was tuned to force agreement — the
+cross-checks were fixed in the protocol before the reader
+was written, and a mismatch would have been published as a
+failure. Share of Profit has no Table A counterpart and is
+reported without a cross-check. The 16.3 two-row result is
+unchanged, and the Table A reader still grounds the same 5
+figures with the same values and units.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — guidance alone never sources a section or sets
+a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+16.1, 16.2 and 16.3 verdicts are unchanged. The only
+changes in the eval output are the new `round_17_2` section
+and the frozen 14.3 fixture, which is byte-unchanged.
+
+### What still keeps this from being the most advanced, and why
+
+Table B is now fully read for its forecast-bearing rows,
+but Supplemental 2 in the same exhibit — R&D, depreciation,
+capital expenditures, liquid assets, total assets,
+shareholders' equity — is still unparsed, and the reader
+has no revision history and no comparison against the prior
+forecast. Both tables are still one filer and one exhibit:
+the SAP and ASML exhibits in the frozen 13.3 fixture state
+their outlooks as prose, not tables, so no second filer has
+a forecast table in the frozen fixtures — a second filer's
+table is a future round. The sentiment gaps from 15.3 stand
+unchanged — the lexicon still cannot see numbers (16.1) and
+has no negation handling (16.2) — those are the parallel
+Round 16 PRs, and the unified sentiment rule is the
+parallel Round 17 PR 17.1, not this one.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits

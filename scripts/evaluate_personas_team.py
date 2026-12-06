@@ -1695,6 +1695,157 @@ def main(argv=None):
         "per_filer": per_filer_17_1,
         "per_title": per_title_17_1,
     }
+    # --- Round 17.2: Table B sub-rows, more parent rows, FX
+    # rates (protocol §17.2) ---
+    # The same frozen Toyota exhibit's supplementary table
+    # (Table B) carries more than the 16.3 two rows: three
+    # more parent rows, geographic and business-segment
+    # sub-rows under Sales Revenues and Operating Income, and
+    # FX-rate rows with "as premise:" forecast assumptions —
+    # parsed by toolkit.table_guidance.parse_table with shape
+    # "table_b_subrows", with source spans. Win when all five
+    # parent rows parse with spans AND both pre-registered
+    # Table A cross-checks pass ((a) Table B
+    # income-before-income-taxes forecast x 1000 == Table A
+    # value 4,960,000; (b) Table B net-income forecast x 1000
+    # == Table A value 3,570,000, JPY million) AND all
+    # sub-rows parse AND all four pre-registered sum
+    # cross-checks pass ((c) geographic sub-rows + Elimination
+    # sum to the parent total within ±1.0 billion yen per
+    # period column, for both parents; (d) the same for
+    # business-segment sub-rows) AND both FX rows parse with
+    # their premise values. Table A figures are reported
+    # alongside. Reported, not folded into the exit code,
+    # exactly as for 15.1/16.3.
+    table_b_17_2_parsed = table_guidance_mod.parse_table(
+        toyota_text_b, "table_b_subrows")
+    table_b_17_2_figures = table_b_17_2_parsed.get("figures") or []
+    table_b_17_2_by_metric = {
+        f["metric"]: f for f in table_b_17_2_figures}
+    income_b = table_b_17_2_by_metric.get(
+        "Income before Income Taxes (billions of yen)", {}).get(
+        "value")
+    net_b = table_b_17_2_by_metric.get(
+        "Net Income Attributable to Toyota Motor Corporation "
+        "(billions of yen)", {}).get("value")
+    income_a_value = toyota_figures_by_metric.get(
+        "Income before income taxes", {}).get("value")
+    net_a_value = toyota_figures_by_metric.get(
+        "Net income attributable to Toyota Motor Corporation",
+        {}).get("value")
+    cross_17_2_a = bool(
+        income_b is not None and income_a_value is not None
+        and income_b * 1000 == income_a_value)
+    cross_17_2_b = bool(
+        net_b is not None and net_a_value is not None
+        and net_b * 1000 == net_a_value)
+    sum_checks_17_2 = table_guidance_mod.check_table_b_subrow_sums(
+        table_b_17_2_parsed)
+    sum_bools_17_2 = {
+        key: bool(check.get("passed"))
+        for key, check in sum_checks_17_2.items()}
+    sub_rows_17_2 = table_b_17_2_parsed.get("sub_rows") or []
+    fx_17_2 = table_b_17_2_parsed.get("fx") or {}
+    fx_win_17_2 = all(
+        (fx_17_2.get(label) or {}).get("status") == "grounded"
+        and (fx_17_2.get(label) or {}).get("forecast") is not None
+        for label in ("Yen to US Dollar Rate",
+                      "Yen to Euro Rate"))
+    table_b_17_2_win = (
+        table_b_17_2_parsed["status"] == "grounded"
+        and len(table_b_17_2_figures) == 5
+        and len(sub_rows_17_2) == 20
+        and all(row["status"] == "grounded"
+                for row in sub_rows_17_2)
+        and cross_17_2_a and cross_17_2_b
+        and len(sum_bools_17_2) == 4
+        and all(sum_bools_17_2.values())
+        and fx_win_17_2)
+    if table_b_17_2_win:
+        table_b_17_2_reason = (
+            f"Table B extended parse grounded via the "
+            f"supplementary-table reader "
+            f"({len(table_b_17_2_figures)} parent figure(s), "
+            f"{len(sub_rows_17_2)} sub-row(s), 2 FX row(s), "
+            f"source: table); cross-checks (a) and (b) pass "
+            f"(Table B x 1000 == Table A); sum cross-checks "
+            f"(c)/(d) pass; both FX premise values parse")
+    else:
+        failures = []
+        if table_b_17_2_parsed["status"] != "grounded":
+            failures.append(
+                f"Table B extended parse "
+                f"{table_b_17_2_parsed['status']} — "
+                f"{table_b_17_2_parsed.get('reason', '')}")
+        if len(table_b_17_2_figures) != 5:
+            failures.append(
+                f"Table B parsed {len(table_b_17_2_figures)} "
+                f"parent figure(s), expected 5")
+        if len(sub_rows_17_2) != 20 or not all(
+                row["status"] == "grounded"
+                for row in sub_rows_17_2):
+            failures.append(
+                f"Table B parsed {len(sub_rows_17_2)} sub-row(s), "
+                f"{sum(1 for row in sub_rows_17_2 if row['status'] == 'grounded')} "
+                f"grounded, expected 20 grounded")
+        if not cross_17_2_a:
+            failures.append(
+                "cross-check (a): Table B income before income "
+                "taxes x 1000 != Table A income before income "
+                "taxes")
+        if not cross_17_2_b:
+            failures.append(
+                "cross-check (b): Table B net income x 1000 != "
+                "Table A net income")
+        for key, passed in sorted(sum_bools_17_2.items()):
+            if not passed:
+                failures.append(
+                    f"sum cross-check {key} failed: "
+                    f"{sum_checks_17_2[key].get('reason')}")
+        if not fx_win_17_2:
+            failures.append(
+                "FX rows: both rows did not parse with a premise "
+                "forecast value")
+        table_b_17_2_reason = "; ".join(failures)
+    round_17_2 = {
+        "verdict": "win" if table_b_17_2_win else "no edge",
+        "reason": table_b_17_2_reason,
+        "table_b": {
+            "status": table_b_17_2_parsed["status"],
+            "horizon": table_b_17_2_parsed["horizon"],
+            "n_figures": len(table_b_17_2_figures),
+            "figures": [{
+                "metric": f["metric"], "horizon": f["horizon"],
+                "value": f["value"], "unit": f["unit"],
+                "currency": f["currency"],
+                "qualifier": f.get("qualifier"),
+                "span_start": f["span_start"],
+                "span_end": f["span_end"],
+                "span_text": f["span_text"],
+                "source": f["source"], "table": f["table"],
+            } for f in table_b_17_2_figures],
+            "metrics": table_b_17_2_parsed.get("metrics"),
+            "sub_rows": sub_rows_17_2,
+            "fx": fx_17_2,
+            "reason": table_b_17_2_parsed.get("reason"),
+        },
+        "table_a": {
+            "status": toyota_guidance["status"],
+            "n_figures": toyota_guidance.get("n_figures", 0),
+            "figures": toyota_guidance.get("figures"),
+        },
+        "cross_checks": {
+            "a_income_before_income_taxes_x1000": cross_17_2_a,
+            "b_net_income_x1000": cross_17_2_b,
+            **{key: sum_bools_17_2[key]
+               for key in ("c_geographic_sales",
+                           "c_geographic_operating_income",
+                           "d_segment_sales",
+                           "d_segment_operating_income")
+               if key in sum_bools_17_2},
+        },
+        "sum_checks": sum_checks_17_2,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -1712,6 +1863,7 @@ def main(argv=None):
         "round_16_2": round_16_2,
         "round_16_3": round_16_3,
         "round_17_1": round_17_1,
+        "round_17_2": round_17_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -1906,6 +2058,20 @@ def main(argv=None):
               f"rel={t['relative_change_pct']}) "
               f"range={[f['value'] for f in t['range_figures']]} "
               f"title={t['title']!r}")
+    print(f"\nRound 17.2 Table B sub-rows, more parents, FX rates: "
+          f"{round_17_2['verdict'].upper()} — "
+          f"{round_17_2['reason']}")
+    for f in round_17_2["table_b"]["figures"]:
+        print(f"  {f['metric']}: {f['value']} {f['unit']} "
+              f"(span {f['span_start']}-{f['span_end']})")
+    print(f"  sub-rows: {len(round_17_2['table_b']['sub_rows'])} "
+          f"parsed, "
+          f"{sum(1 for row in round_17_2['table_b']['sub_rows'] if row['status'] == 'grounded')} "
+          f"grounded")
+    for label, fx in round_17_2["table_b"]["fx"].items():
+        print(f"  {label}: values={fx['values']} "
+              f"premise forecast={fx['forecast']}")
+    print(f"  cross-checks: {round_17_2['cross_checks']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
