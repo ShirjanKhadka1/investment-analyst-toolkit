@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2 + PR 14.3
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2 + PR 14.3; Round 15, PR 15.2
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
 personas are the deterministic rules functions in
@@ -53,6 +53,14 @@ extended with ¥ / JPY (same pattern as € / $), the Toyota
 earnings exhibit is recorded, and the verdict is a published
 failure: the exhibit states its FY2027 forecast as a table
 in millions of yen, so the fixed parser returns no figure.
+
+Round 15.2 widens the 14.2 title feed from one title per
+filer to four quarters per filer, and adds a fifth filer,
+Microsoft — see "Round 15.2: sentiment on a wider headline
+feed" below. The title rule changes in exactly one way (the
+header marker becomes any exhibit number 99.N); the lexicon
+is UNCHANGED. The verdict is the coverage itself: 4 of 4
+quarters extracted for every filer.
 
 ## Inputs (fixed before the run)
 
@@ -1048,6 +1056,168 @@ are the ones the protocol already pre-registers: a wider
 headline feed (15.2) and whole-word sentiment matching
 (15.3), not a wider guidance vocabulary tuned to this one
 table.
+## Round 15.2: sentiment on a wider headline feed — WIN (coverage)
+
+Protocol §15.2 (pre-registered in `docs/round-15-protocol.md`
+before any implementation). The 14.2 win was thin: one title
+per filer, one quarter, no comparison across quarters, no
+second source. This round reads four earnings quarters per
+filer — Q3 2026 (already recorded), Q2 2026, Q1 2026, Q4
+2025 — and adds a fifth filer, Microsoft (MSFT, CIK 789019;
+new submissions recording
+`examples/real-msft-2026-12-06.json`). The fetcher is
+`scripts/fetch_exhibit_titles_multi.py`; the titles plus
+their span offsets and filing provenance are recorded in
+`examples/exhibit-titles-2026-12-06.json`. The titles are
+scored with the 13.3 lexicon UNCHANGED (no word added,
+removed or changed) via `toolkit/headlines.py`, under the
+substring convention in force at 15.2 (15.3 changes the
+matching later), in `scripts/evaluate_personas_team.py`,
+which reports the 15.2 verdict in
+`docs/personas-team-eval-results.json` under `round_15_2`.
+The exit-code rule is unchanged: the 15.2 verdict does not
+change it.
+
+The title rule changes in exactly one way from 14.2: the
+header marker becomes any exhibit number `99.N` (regex
+`99\.\d+`, last occurrence within the first 250 characters)
+instead of the literal "99.1" — because 6-K exhibits are
+99.2 and other numbers. All other constants are unchanged:
+250-character header window, 600-character title window,
+" - " dateline separator, whitespace-strip normalisation
+with the span narrowed to the stripped text. The 14.2
+fixture stays frozen, and its titles re-extract
+byte-identically under the new rule (titles and spans
+unchanged — proven in `tests/test_exhibit_titles_15_2.py`).
+
+### The earnings test (a documented deviation)
+
+The literal §15.2 selection rule — "the most recent 6-Ks
+with a press-release exhibit" — selects non-earnings filings
+for three quarters, because an AGM or annual-report 6-K also
+carries a press-release exhibit. The first run of the
+fetcher proved it: ASML Q4 2025 took the 2026-03-11 AGM 6-K
+(its exhibit is the AGM agenda announcement), SAP Q1 2026
+took the 2026-05-08 AGM voting-results 6-K, and SAP Q4 2025
+took the 2026-03-06 Integrated Report 2025 6-K. Those three
+titles are listed here so nothing is hidden; none of them is
+in the committed fixture. A 6-K is therefore required to be
+an earnings filing by the filing's own form, before its
+exhibit is read — the same category of refinement as the
+14.3 gate, which the literal "most recent 6-K" rule forced
+when the 2026-11-27 Toyota 6-K turned out to carry only a
+securities report:
+
+- ASML: the primary document must be the quarterly-filings
+  form (`form6-kquarterlyfilings.htm`). The Q4 2025 earnings
+  6-K is 2026-01-28 on that form.
+- SAP: the 6-K itself must furnish a Quarterly Statement
+  (the filing text contains "Quarterly Statement"). The
+  earnings 6-Ks are 2026-04-28 (Q1 2026) and 2026-02-03
+  (Q4 2025).
+- TM: unchanged — the "results of operations" item test
+  (14.3) already is an earnings test.
+
+The test is structural (the filing's own form and
+description), never the title or the score: it cannot see
+whether a title will extract or what it will score. The Q3
+2026 selections are unaffected by it. The merge reviewer can
+judge the refinement against the literal rule's outcome
+above.
+
+### Coverage and scores
+
+| Filer | Quarter | Filed | Span | Score | Matched words |
+|---|---|---|---|---|---|
+| AAPL | Q3 2026 | 2026-11-02 | [68:246] | 1.0 | record |
+| AAPL | Q2 2026 | 2026-07-30 | [68:242] | 1.0 | record |
+| AAPL | Q1 2026 | 2026-04-30 | [68:242] | 1.0 | record |
+| AAPL | Q4 2025 | 2026-01-29 | [68:229] | 1.0 | record |
+| ASML | Q3 2026 | 2026-10-14 | [71:311] | None | none |
+| ASML | Q2 2026 | 2026-07-15 | [71:330] | None | none |
+| ASML | Q1 2026 | 2026-04-15 | [71:315] | None | none |
+| ASML | Q4 2025 | 2026-01-28 | [71:311] | None | none |
+| SAP | Q3 2026 | 2026-10-26 | [59:657] | 1.0 | outstanding, profit, rise |
+| SAP | Q2 2026 | 2026-07-28 | [59:658] | 1.0 | acquisition, growth, profit, strong |
+| SAP | Q1 2026 | 2026-04-28 | [59:657] | 1.0 | momentum, profit, strong |
+| SAP | Q4 2025 | 2026-02-03 | [58:657] | 1.0 | profit |
+| TM | Q3 2026 | 2026-11-05 | [8:607] | None | none |
+| TM | Q2 2026 | 2026-08-04 | [8:607] | None | none |
+| TM | Q1 2026 | 2026-05-08 | [8:607] | None | none |
+| TM | Q4 2025 | 2026-02-06 | [8:607] | None | none |
+| MSFT | Q3 2026 | 2026-10-28 | [55:111] | None | none |
+| MSFT | Q2 2026 | 2026-07-29 | [55:130] | None | none |
+| MSFT | Q1 2026 | 2026-04-29 | [55:129] | None | none |
+| MSFT | Q4 2025 | 2026-01-28 | [55:131] | None | none |
+
+Per-filer non-None rates across quarters: AAPL 4/4, ASML
+0/4, SAP 4/4, TM 0/4, MSFT 0/4.
+
+The titles themselves, by shape. AAPL's four are one-line
+headlines ("Apple reports fourth quarter results September
+quarter records for total company revenue, iPhone revenue,
+and EPS Services revenue reaches new all-time high
+CUPERTINO, CALIFORNIA" for Q3 2026; the Q2, Q1 and Q4 2025
+titles follow the same pattern for the June, March and
+December quarters). MSFT's four are one-line headlines too
+("Microsoft Announces First Quarter Results REDMOND, Wash."
+for Q3 2026; "Microsoft Cloud and AI Strength Fuels Fourth
+Quarter Results", "... Third Quarter Results" and "...
+Drives Second Quarter Results" for Q2 2026, Q1 2026 and Q4
+2025). ASML's four run through the results sentence and the
+outlook sentence ("ASML reports €11.7 billion total net
+sales and €5.0 billion net income in Q3 2026 Full-year 2026
+total net sales expected to be between €44 billion and €45
+billion, with a gross margin around 56% VELDHOVEN, the
+Netherlands, October 14, 2026" for Q3 2026; Q4 2025 reports
+€32.7 billion total net sales and €9.6 billion net income
+in 2025). SAP's four are 600-character sweeps through the
+Quarterly Statement summary and into the CEO quote, as in
+14.2. Toyota's four are not headlines at all: the exhibit
+carries no dateline dash, so the rule takes the first 600
+characters after the header, and the exhibit opens with its
+own table of contents — "3 d87505dex992.htm FY2027
+SEMI-ANNUAL FINANCIAL SUMMARY FY2027 SEMI-ANNUAL FINANCIAL
+SUMMARY Table of Contents FINANCIAL SUMMARY ..." for Q3
+2026, and the same shape (First Quarter, FY2026, Third
+Quarter summaries) for the other three. Every title
+satisfies `exhibit_text[span_start:span_end] == title` —
+verified at fetch time, before the exhibit text was
+discarded.
+
+Win condition (titles extracted for at least 3 of the 4
+quarters for EACH of AAPL/ASML/SAP/TM, MSFT added with at
+least 3 quarters): **met — 4 of 4 for every filer**,
+including MSFT.
+
+Read the win honestly, because the coverage is the result
+and the sentiment signal is still thin. AAPL's 4/4 non-None
+rate is one word, "record", repeated in all four quarters —
+and it is the same substring artefact as in 14.2 ("record"
+matches inside "records" in every title). SAP's 4/4 rests on
+real words (profit in all four quarters, plus outstanding,
+growth, strong, momentum, acquisition), but its titles are
+600-character sweeps through the results summary, not clean
+headlines — the matched words come from that swept-in
+summary. ASML is 0/4 across all four quarters: four quarters
+of reported figures, and the lexicon has no word for a bare
+reported figure, so a good quarter stated as numbers alone
+reads as nothing — the same blindness as in 14.2, now proven
+across a year of releases rather than one. Toyota is 0/4
+because its "titles" are header blobs carrying no lexicon
+word. Microsoft is 0/4 on the cleanest headlines in the
+feed: "Microsoft Announces First Quarter Results" carries no
+lexicon word at all — the lexicon has no word for a bare
+results announcement. Every score is 1.0 only because no
+negative word matched — a one-to-four-word read, labelled
+LOW-CONFIDENCE in every output that carries it, never a
+prediction, and never entering the agreement rate. The next
+round (15.3) re-scores every title under whole-word
+matching, which will change AAPL's read (the "record" /
+"records" artefact) and SAP's (the "rise" inside
+"Enterprise" artefact) — the 15.2 scores above are the
+substring-convention record, kept as the historical
+comparison.
 
 ## Verdict: WIN (Round 11.1 rule)
 
@@ -1070,9 +1240,12 @@ sentiment signal.
 
 ## Known gaps
 
-- **Four real filers.** The win is AAPL, ASML and SAP as of
-  2026-11-27 plus Toyota as of 2026-12-01. No fifth filer has
-  been run; a filer with restatements, non-USD units, or an
+- **Four real filers on the team run.** The win is AAPL, ASML and SAP as of
+  2026-11-27 plus Toyota as of 2026-12-01. Microsoft is a
+  fifth filer for the exhibit-title feed only (Round 15.2:
+  four quarters of titles, scored with the lexicon
+  unchanged) — no full personas-team run has been done on
+  it, so a filer with restatements, non-USD units, or an
   uncovered concept tag could break the input builder (it would
   report UNKNOWN, not fill in). The ASML, SAP and Toyota runs
   already show the pattern: the earnings persona goes UNKNOWN
@@ -1124,7 +1297,14 @@ sentiment signal.
   the read is thin — one title per filer, a lexicon blind to
   bare numbers, and a substring match ("rise" inside
   "Enterprise") in the SAP title — see the Round 14.2
-  section above.
+  section above. Round 15.2 widens that feed to four
+  quarters per filer plus Microsoft, and the pattern holds
+  across the year: AAPL 4/4 on the single word "record"
+  (the "records" substring artefact, every quarter), SAP 4/4
+  on real words from its swept-in summaries, ASML 0/4 on
+  bare reported figures, Toyota 0/4 on header blobs,
+  Microsoft 0/4 on clean one-line headlines — see the
+  Round 15.2 section above.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a

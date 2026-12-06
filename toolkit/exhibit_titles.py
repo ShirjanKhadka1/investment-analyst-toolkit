@@ -13,8 +13,11 @@ mechanical rule pre-registered in ``docs/round-14-protocol.md``
    (``examples/earnings-guidance-2026-11-27.json`` — unchanged,
    not re-fetched, not re-normalised).
 2. Strip the EDGAR header: drop everything up to and including
-   the last occurrence of ``"99.1"`` within the first 250
-   characters of the text.
+   the last occurrence of any exhibit number ``99.N`` (regex
+   ``99\\.\\d+``) within the first 250 characters of the text.
+   Round 15, PR 15.2 generalises the 14.2 rule in exactly this
+   one way (the 14.2 rule named the literal "99.1"); every
+   other constant is unchanged.
 3. The title is the text from that point up to the first
    ``" - "`` (space-dash-space, the dateline separator)
    occurring within the next 600 characters; if no ``" - "``
@@ -41,11 +44,12 @@ prediction.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 __all__ = [
     "DATELINE_SEPARATOR",
-    "HEADER_MARKER",
+    "HEADER_MARKER_RE",
     "HEADER_WINDOW",
     "TITLE_WINDOW",
     "extract_exhibit_title",
@@ -53,10 +57,13 @@ __all__ = [
     "load_exhibit_titles_fixture",
 ]
 
-# The EDGAR header marker: the exhibit number in the filing
-# header ("EX-99.1 ... Exhibit 99.1"). The rule looks for its
+# The EDGAR header marker: any exhibit number 99.N in the filing
+# header ("EX-99.1 ... Exhibit 99.1", "EX-99.2 ... Exhibit 99.2").
+# Round 15, PR 15.2 generalises the 14.2 rule in exactly this one
+# way — the literal "99.1" becomes the regex 99\.\d+ — because
+# 6-K exhibits are 99.2 and other numbers. The rule looks for its
 # last occurrence within the first HEADER_WINDOW characters.
-HEADER_MARKER = "99.1"
+HEADER_MARKER_RE = re.compile(r"99\.\d+")
 HEADER_WINDOW = 250
 
 # The dateline separator: the release title ends where the
@@ -71,26 +78,28 @@ TITLE_WINDOW = 600
 def extract_exhibit_title(exhibit_text):
     """Extract the press-release title from one exhibit text.
 
-    Applies the §14.2 rule exactly. Returns a dict with
-    ``status`` ``"extracted"`` and the ``title`` plus its
-    ``span_start`` / ``span_end`` offsets into ``exhibit_text``
-    (so ``exhibit_text[span_start:span_end] == title``), or
-    ``status`` ``"UNKNOWN"`` with a ``reason`` and ``title``
-    None when the rule cannot extract one. The input text is
-    never modified.
+    Applies the §14.2 rule as generalised by §15.2 (the header
+    marker is any exhibit number ``99.N``) exactly. Returns a
+    dict with ``status`` ``"extracted"`` and the ``title`` plus
+    its ``span_start`` / ``span_end`` offsets into
+    ``exhibit_text`` (so ``exhibit_text[span_start:span_end]
+    == title``), or ``status`` ``"UNKNOWN"`` with a ``reason``
+    and ``title`` None when the rule cannot extract one. The
+    input text is never modified.
     """
     text = exhibit_text if isinstance(exhibit_text, str) else ""
-    marker_at = text[:HEADER_WINDOW].rfind(HEADER_MARKER)
-    if marker_at == -1:
+    matches = list(HEADER_MARKER_RE.finditer(text[:HEADER_WINDOW]))
+    if not matches:
         return {
             "title": None,
             "span_start": None,
             "span_end": None,
             "status": "UNKNOWN",
-            "reason": "no '99.1' header marker within the first "
+            "reason": "no '99.N' header marker within the first "
                       f"{HEADER_WINDOW} characters of the exhibit text",
         }
-    raw_start = marker_at + len(HEADER_MARKER)
+    marker_at = matches[-1].end()
+    raw_start = marker_at
     window = text[raw_start:raw_start + TITLE_WINDOW]
     dash_at = window.find(DATELINE_SEPARATOR)
     if dash_at == -1:
