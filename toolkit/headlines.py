@@ -16,12 +16,19 @@ Sentiment rule (pre-registered): a lexicon score over the
 in-window headlines, ``(positive - negative) / total counted
 words``, where a word counts at most once per headline
 (substring presence, the same convention as
-``toolkit.rules_mode.sentiment_score``). The word lists live in
-``examples/headline-sentiment-lexicon.json`` — committed as a
-fixture before any 11.1 sentiment was computed — and are read
-from that file, never from code. The score is labelled
-LOW-CONFIDENCE in every output that carries it, is never
-presented as a validated signal, and never enters the
+``toolkit.rules_mode.sentiment_score``). Round 15.3 adds the
+whole-word convention as an opt-in: ``lexicon_sentiment(...,
+word_boundary=True)`` counts a word only when bounded on both
+sides by a non-word character (or string start/end),
+case-insensitive for English, raw for Nepali. The default
+stays substring, so the 13.3 and 14.2 eval sections remain the
+historical record under the convention they were computed
+with; the 15.3 re-score uses the word-boundary mode. The word
+lists live in ``examples/headline-sentiment-lexicon.json`` —
+committed as a fixture before any 11.1 sentiment was computed
+— and are read from that file, never from code. The score is
+labelled LOW-CONFIDENCE in every output that carries it, is
+never presented as a validated signal, and never enters the
 agreement rate. When no lexicon word matches, the score is
 None (0 counted words) — an honest zero, not a forced read.
 """
@@ -29,6 +36,7 @@ None (0 counted words) — an honest zero, not a forced read.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -214,13 +222,31 @@ def load_lexicon(path):
     }
 
 
-def lexicon_sentiment(headlines, lexicon):
+def _word_present(word, text):
+    """Whole-word presence (Round 15.3, protocol §15.3): the word
+    matches only when bounded on both sides by a non-word
+    character (or string start/end) — ``(?<!\\w)`` / ``(?!\\w)``
+    lookarounds, so a hyphen, space, punctuation mark or string
+    edge counts as a boundary, but a letter, digit or underscore
+    does not. English words match case-insensitively; Nepali
+    words match against the raw text. ``\\w`` is Unicode-aware,
+    so a Devanagari letter is a word character on both sides of
+    a Nepali match."""
+    flags = re.IGNORECASE if word.isascii() else 0
+    return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)",
+                     text, flags) is not None
+
+
+def lexicon_sentiment(headlines, lexicon, word_boundary=False):
     """Lexicon sentiment over headlines, by the pre-registered rule.
 
     Score = (positive - negative) / total counted words, where a
     word counts at most once per headline (substring presence;
     English matched case-insensitively, Nepali against the raw
-    text — the ``rules_mode.sentiment_score`` convention). The
+    text — the ``rules_mode.sentiment_score`` convention). With
+    ``word_boundary=True`` (Round 15.3, protocol §15.3) the
+    matching hardens to whole words only — see
+    ``_word_present`` — and the lexicon is unchanged. The
     label is LOW-CONFIDENCE whenever headlines are present and
     NO HEADLINES when none are. With headlines but no lexicon
     match the score is None (0 counted words).
@@ -235,10 +261,16 @@ def lexicon_sentiment(headlines, lexicon):
         lowered = text.lower()
         # Round 13.3: keep the matched words, not just the counts,
         # so the eval can list exactly what the lexicon read.
-        pos_words = [w for w in positive_words
-                     if w in lowered or w in text]
-        neg_words = [w for w in negative_words
-                     if w in lowered or w in text]
+        if word_boundary:
+            pos_words = [w for w in positive_words
+                         if _word_present(w, text)]
+            neg_words = [w for w in negative_words
+                         if _word_present(w, text)]
+        else:
+            pos_words = [w for w in positive_words
+                         if w in lowered or w in text]
+            neg_words = [w for w in negative_words
+                         if w in lowered or w in text]
         pos = len(pos_words)
         neg = len(neg_words)
         total_pos += pos
