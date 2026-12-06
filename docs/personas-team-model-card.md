@@ -1385,6 +1385,79 @@ The figure rule reads levels and stated changes only; it has
 no negation handling (the figure-direction tokens are NOT
 negated — that is Round 16.2's job, and the gap is recorded
 in `docs/round-16-protocol.md` §16.2).
+## Round 16.2: negation handling for the sentiment scorer
+
+Protocol §16.2 (pre-registered in `docs/round-16-protocol.md`
+before any implementation). The lexicon scorer counted a
+word wherever it appeared, with no regard for negation: "no
+growth", "profit did not rise", "never a record quarter"
+would all score as if the positive word stood alone. The
+rule, fixed in the protocol and mechanical: negation is
+handled inside `toolkit/headlines.py` as a new optional
+parameter, `lexicon_sentiment(..., negation=True)`, default
+off, so the 13.3/14.2/15.3 sections remain the historical
+record. The negation tokens are the FIXED list {not, no,
+never, without, fails, failed, did not, does not, do not,
+cannot, unable, misses, missed}, matched as whole words
+(multi-word tokens as phrases, longest phrase first so
+"did not" counts once and is not also counted as a bare
+"not"), case-insensitive for English. A lexicon match is
+negated when a negation token occurs within 3 words BEFORE
+the matched word in the same title — the negation token's
+last word is one of the three words immediately preceding
+the matched word (word-distance 1..3, i.e. 0..2 words
+strictly between). A match before the negation token is
+unaffected. A negated match FLIPS polarity — a positive word
+counts as a negative hit, a negative word as a positive hit
+— and is reported separately in the item record as
+`negated_words`, so the flip is auditable per title. Two
+negation tokens inside the window cancel: the match is NOT
+flipped (the count in the window must be odd). A flip moves
+a hit from one side to the other; the total counted words
+do not change. The lexicon is UNCHANGED (no word added,
+removed or changed). The rule is proven on synthetic
+headlines first (`tests/test_headlines_negation_16_2.py`):
+"no growth", "did not achieve growth", "never record
+revenue" and "profit without growth" flip their positives;
+"no loss", "did not fall" and "never weak" flip their
+negatives; a negation more than 3 words before the match
+does not flip (and the boundary is pinned: 3 words before
+flips, 4 does not); "not without growth" does not flip
+(double negation cancels); a match before the negation
+token is unaffected; whole-word matching only ("not" inside
+"knot" is not a negation). The real titles are the
+application, never the test.
+
+Re-score of the 14.2 titles (old word-boundary, the 15.3
+record, vs new word-boundary + negation, computed by the
+scorer in both modes):
+
+| Filer | Word-boundary score | Negation score | What changed |
+|---|---|---|---|
+| AAPL | None (0 counted) | None (0 counted) | no change |
+| ASML | None (0 counted) | None (0 counted) | no change |
+| SAP | 1.0 (profit, outstanding) | 1.0 (profit, outstanding) | no change |
+
+Non-None count: 1 of 3 in both modes, 0 titles affected.
+The 15.2 multi-quarter re-score is the same story across
+all 20 titles: non-None 4 of 20 in both modes (SAP 4/4,
+AAPL, ASML, Toyota and Microsoft 0/4), 0 titles affected.
+The 13.3 filing-item headlines were re-run under the new
+rule and are still None on all three filers (AAPL 2
+headlines, ASML and SAP none in-window, 0 counted words in
+both modes) — verified, not assumed — so the 13.3 verdict
+stays NO EDGE. The honest outcome, stated plainly: NO
+CHANGE — no title in the frozen fixtures contains a
+negation token (0 titles affected out of 23). That is the
+published result, not a failure to find one: the protocol
+pre-registered exactly this possibility, and the method is
+proven on the synthetic headlines where negation does
+occur. The 15.3 section above stays as the historical
+record; the 16.2 verdict IS the method itself, reported in
+`docs/personas-team-eval-results.json` under `round_16_2`,
+not folded into the exit code. Negation applies to lexicon
+matches only; the figure-direction tokens of 16.1 are NOT
+negated in this round — recorded as a future gap.
 
 ## Verdict: WIN (Round 11.1 rule)
 
@@ -1481,7 +1554,13 @@ sentiment signal.
   stated "up N%" change, for a combined 6 of 20 titles read —
   but AAPL, Toyota and Microsoft still read None on every
   quarter (no figure, no stated change in their titles), so
-  the read stays thin — see the Round 16.1 section above.
+  the read stays thin — see the Round 16.1 section above. Round 16.2 adds
+  negation handling to the scorer (fixed token list, 3-word
+  window, polarity flip, double negation cancels), proven on
+  synthetic headlines — but no title in the frozen fixtures
+  contains a negation token, so the re-score is NO CHANGE (0
+  of 23 titles affected); the figure-direction tokens of
+  16.1 are not negated in this round, a future gap.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a

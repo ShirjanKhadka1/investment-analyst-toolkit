@@ -134,6 +134,20 @@ win count: the figure rule scores non-None on at least 2 of
 the 16 titles that are None under the 15.3 re-score. The
 lexicon is UNCHANGED. Reported, not folded into the exit
 code, exactly as for 13.3/14.2/14.3/15.1/15.2/15.3.
+Round 16, PR 16.2 adds negation handling for the sentiment
+scorer (protocol §16.2): the lexicon scorer flips the polarity
+of a lexicon match when a negation token from the fixed list
+occurs within 3 words before it, via
+``toolkit.headlines.lexicon_sentiment(..., word_boundary=True,
+negation=True)``, lexicon UNCHANGED. The 15.3 section stays
+the historical record (word-boundary, negation off); the new
+``round_16_2`` section re-scores every 14.2 title and every
+15.2 multi-quarter title under the new rule with old-vs-new
+reported, and re-runs the 13.3 filing-item headlines under
+it. The 16.2 verdict is the method itself, reported, not
+folded into the exit code. No title in the frozen fixtures is
+known to contain a negation token: if none does, the section
+publishes NO CHANGE with the exact count (0 titles affected).
 
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
@@ -342,6 +356,69 @@ def _title_rescore_summary(record, lexicon):
             "positive": sorted(new_item.get("pos_words") or []),
             "negative": sorted(new_item.get("neg_words") or []),
         },
+    })
+    return base
+
+
+def _title_negation_rescore_summary(record, lexicon):
+    """16.2 verdict input for one title: the old (word-boundary,
+    the 15.3 record) score and the new (word-boundary +
+    negation) score side by side, each with its matched words
+    and the negated words, so the change the rule makes is
+    auditable per title. An UNKNOWN title scores None under
+    both, with its reason carried, never hand-filled."""
+    filing = record.get("filing") or {}
+    base = {
+        "ticker": record.get("ticker"),
+        "title": record.get("title"),
+        "span_start": record.get("span_start"),
+        "span_end": record.get("span_end"),
+        "status": record.get("status"),
+        "reason": record.get("reason"),
+        "filed": filing.get("filed"),
+        "form": filing.get("form"),
+        "quarter": record.get("quarter"),
+    }
+    if record.get("status") != "extracted" or not record.get("title"):
+        base.update({
+            "score_word_boundary": None,
+            "score_negation": None,
+            "label": "NO TITLE",
+            "total_counted_word_boundary": 0,
+            "total_counted_negation": 0,
+            "matched_words_word_boundary": {"positive": [],
+                                            "negative": []},
+            "matched_words_negation": {"positive": [],
+                                       "negative": []},
+            "negated_words": [],
+            "affected": False,
+        })
+        return base
+    row = [{"text": record["title"],
+            "date": filing.get("filed", "UNKNOWN"),
+            "source": "EDGAR exhibit press release"}]
+    old = headlines_mod.lexicon_sentiment(
+        row, lexicon, word_boundary=True)
+    new = headlines_mod.lexicon_sentiment(
+        row, lexicon, word_boundary=True, negation=True)
+    old_item = old["items"][0]
+    new_item = new["items"][0]
+    base.update({
+        "score_word_boundary": old["score"],
+        "score_negation": new["score"],
+        "label": new["label"],
+        "total_counted_word_boundary": old["total_counted"],
+        "total_counted_negation": new["total_counted"],
+        "matched_words_word_boundary": {
+            "positive": sorted(old_item.get("pos_words") or []),
+            "negative": sorted(old_item.get("neg_words") or []),
+        },
+        "matched_words_negation": {
+            "positive": sorted(new_item.get("pos_words") or []),
+            "negative": sorted(new_item.get("neg_words") or []),
+        },
+        "negated_words": sorted(new_item.get("negated_words") or []),
+        "affected": old["score"] != new["score"],
     })
     return base
 
@@ -1216,6 +1293,138 @@ def main(argv=None):
         "per_filer": per_filer_16_1,
         "per_title": per_title_16_1,
     }
+    # --- Round 16.2: negation handling for the sentiment scorer
+    # (protocol §16.2) ---
+    # The 15.3 section above stays the historical record
+    # (word-boundary, negation off). This section re-scores
+    # every 14.2 title and every 15.2 multi-quarter title
+    # under the new rule (word-boundary + negation) with
+    # old-vs-new reported, and re-runs the 13.3 filing-item
+    # headlines under it. The verdict IS the method — the rule
+    # implemented, proven on synthetic headlines
+    # (tests/test_headlines_negation_16_2.py), and every title
+    # re-scored with old-vs-new reported. Reported, not folded
+    # into the exit code, exactly as for 13.3/14.2/15.3. No
+    # title in the frozen fixtures is known to contain a
+    # negation token: if none does, the section publishes NO
+    # CHANGE with the exact count (0 titles affected) — the
+    # honest outcome, not a failure to find one. Negation
+    # applies to lexicon matches only; the figure-direction
+    # tokens of 16.1 are NOT negated in this round.
+    title_negation_14_2 = {
+        symbol: _title_negation_rescore_summary(title_records[symbol],
+                                                lexicon)
+        for symbol in ("AAPL", "ASML", "SAP")
+    }
+    n_old_neg_14_2 = sum(
+        1 for s in title_negation_14_2.values()
+        if s["score_word_boundary"] is not None)
+    n_new_neg_14_2 = sum(
+        1 for s in title_negation_14_2.values()
+        if s["score_negation"] is not None)
+    n_affected_14_2 = sum(
+        1 for s in title_negation_14_2.values() if s["affected"])
+    # The 13.3 filing-item headlines re-run under the new rule:
+    # the committed headline recordings for the three filers,
+    # scored in both modes. Expected: still None on all three —
+    # verified here, not assumed.
+    filing_negation_13_3 = {}
+    for symbol, fixture in (
+            ("AAPL", headlines_fixture),
+            ("ASML", headlines_asml),
+            ("SAP", headlines_sap)):
+        rows = fixture.get("headlines") or []
+        old = headlines_mod.lexicon_sentiment(
+            rows, lexicon, word_boundary=True)
+        new = headlines_mod.lexicon_sentiment(
+            rows, lexicon, word_boundary=True, negation=True)
+        filing_negation_13_3[symbol] = {
+            "headline_count": len(rows),
+            "score_word_boundary": old["score"],
+            "score_negation": new["score"],
+            "total_counted_word_boundary": old["total_counted"],
+            "total_counted_negation": new["total_counted"],
+            "negated_words": sorted(
+                {w for item in new["items"]
+                 for w in item.get("negated_words") or []}),
+        }
+    n_filing_new_neg = sum(
+        1 for s in filing_negation_13_3.values()
+        if s["score_negation"] is not None)
+    # The 15.2 multi-quarter titles, when that fixture exists.
+    if TITLES_15_2_FIXTURE.exists():
+        records_15_2_neg = json.loads(
+            TITLES_15_2_FIXTURE.read_text(encoding="utf-8")
+            ).get("filers", [])
+        rescore_15_2_neg = [
+            _title_negation_rescore_summary(record, lexicon)
+            for record in records_15_2_neg
+        ]
+        n_old_neg_15_2 = sum(
+            1 for s in rescore_15_2_neg
+            if s["score_word_boundary"] is not None)
+        n_new_neg_15_2 = sum(
+            1 for s in rescore_15_2_neg
+            if s["score_negation"] is not None)
+        n_affected_15_2 = sum(
+            1 for s in rescore_15_2_neg if s["affected"])
+        titles_15_2_neg = {
+            "present": True,
+            "fixture": TITLES_15_2_FIXTURE.name,
+            "n_titles": len(rescore_15_2_neg),
+            "non_none_word_boundary": n_old_neg_15_2,
+            "non_none_negation": n_new_neg_15_2,
+            "n_affected": n_affected_15_2,
+            "per_title": rescore_15_2_neg,
+        }
+    else:
+        titles_15_2_neg = {
+            "present": False,
+            "fixture": TITLES_15_2_FIXTURE.name,
+            "note": "15.2 multi-quarter fixture not present; "
+                    "the merge-phase rebase re-runs this eval "
+                    "and this part is then filled in — the "
+                    "fixture is not invented here",
+        }
+        n_old_neg_15_2 = n_new_neg_15_2 = n_affected_15_2 = 0
+    n_affected_total = n_affected_14_2 + n_affected_15_2
+    round_16_2 = {
+        "verdict": "win",
+        "reason": (
+            "negation rule implemented, proven on synthetic "
+            "headlines, and every title re-scored with old-vs-new "
+            "reported: 14.2 titles "
+            f"{n_old_neg_14_2} of 3 non-None (word-boundary) -> "
+            f"{n_new_neg_14_2} of 3 non-None (negation), "
+            f"{n_affected_14_2} affected; 15.2 multi-quarter "
+            f"titles {n_old_neg_15_2} of 20 non-None "
+            f"(word-boundary) -> {n_new_neg_15_2} of 20 non-None "
+            f"(negation), {n_affected_15_2} affected; 13.3 "
+            "filing-item headlines still None on all three filers "
+            "under the new rule"
+            + ("" if n_affected_total else
+               " — NO CHANGE: no title in the frozen fixtures "
+               "contains a negation token (0 titles affected)")),
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "rule": "a lexicon match is negated when a negation token "
+                "from the fixed list {not, no, never, without, "
+                "fails, failed, did not, does not, do not, cannot, "
+                "unable, misses, missed} occurs within 3 words "
+                "before the matched word in the same title; a "
+                "negated match flips polarity; two negation tokens "
+                "in the window cancel",
+        "titles_14_2": {
+            "non_none_word_boundary": n_old_neg_14_2,
+            "non_none_negation": n_new_neg_14_2,
+            "n_affected": n_affected_14_2,
+            "per_filer": title_negation_14_2,
+        },
+        "filing_item_headlines_13_3": {
+            "non_none_negation": n_filing_new_neg,
+            "per_filer": filing_negation_13_3,
+        },
+        "titles_15_2": titles_15_2_neg,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -1230,6 +1439,7 @@ def main(argv=None):
         "round_15_2": round_15_2,
         "round_15_3": round_15_3,
         "round_16_1": round_16_1,
+        "round_16_2": round_16_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -1375,6 +1585,31 @@ def main(argv=None):
               f"{t['score_lexicon_word_boundary']} figure="
               f"{t['score_figure']} ({t['figure_channel']}) "
               f"title={t['title']!r}")
+    print(f"\nRound 16.2 negation handling: "
+          f"{round_16_2['verdict'].upper()} — "
+          f"{round_16_2['reason']}")
+    for symbol, s in title_negation_14_2.items():
+        print(f"  {symbol} (14.2 title): word-boundary score="
+              f"{s['score_word_boundary']} "
+              f"{s['matched_words_word_boundary']} -> negation "
+              f"score={s['score_negation']} "
+              f"{s['matched_words_negation']} "
+              f"negated={s['negated_words']}")
+    for symbol, s in filing_negation_13_3.items():
+        print(f"  {symbol} (13.3 filing-item headlines): "
+              f"word-boundary score={s['score_word_boundary']} -> "
+              f"negation score={s['score_negation']} "
+              f"({s['headline_count']} headline(s))")
+    if titles_15_2_neg["present"]:
+        for s in titles_15_2_neg["per_title"]:
+            print(f"  {s.get('ticker', '?')} "
+                  f"({s.get('quarter', '?')} 15.2 title): "
+                  f"word-boundary score={s['score_word_boundary']} "
+                  f"-> negation score={s['score_negation']} "
+                  f"negated={s['negated_words']}")
+    else:
+        print(f"  15.2 multi-quarter titles: "
+              f"{titles_15_2_neg['note']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
