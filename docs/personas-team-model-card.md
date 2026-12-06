@@ -940,6 +940,115 @@ forbade after seeing the exhibit — so they belong to a
 future round, pre-registered before any Toyota table is
 parsed, not to this PR.
 
+## Round 15.1: guidance for Toyota — the table reader + FY2027 horizon — WIN
+
+Protocol §15.1 (pre-registered in `docs/round-15-protocol.md`
+before any implementation). One PR, one filer, one verdict —
+and this time the verdict is a win: Toyota guidance is now
+grounded with spans. Full results in
+`docs/personas-team-eval-results.json` under `round_15_1`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule —
+the 15.1 verdict does not change the exit code.
+
+### The table reader (proven on synthetics before Toyota)
+
+`toolkit/table_guidance.py` (stdlib only) reads the forecast
+table structurally, from its layout, never its values: the
+section regex `Forecast of Consolidated Results for FY(\d{4})`
+to the next `(Note)` marker; the five fixed header labels in
+order, each occurring exactly once in the header area; the
+units line ("Million yen" per metric, "Yen" for EPS); the
+"Full-year" row consumed as (value, %change) pairs for the
+first four metrics plus a single EPS value, the %change kept
+as a qualifier ("5.6% vs FY2026"); every figure carrying the
+span of its value token. The reader was proven on synthetic
+tables before the Toyota fixture was run through it — a
+different fiscal year (FY2030) with different figures, a
+"Billion yen" unit table (units recorded as "JPY billion",
+never hardcoded to "Million"), a table with one metric's
+whole column missing (that metric UNKNOWN, the other four
+still parse), a table with no "Full-year" row (whole table
+UNKNOWN), a table with a duplicated label (whole table
+UNKNOWN — column attribution would be ambiguous, so the
+reader refuses rather than risk a figure under the wrong
+metric), and text with no forecast section at all.
+
+### The Toyota result
+
+The frozen 14.3 fixture (unchanged: 47,138 chars, exhibit
+99.2 of the 2026-11-05 6-K) now yields **5 figures, all with
+spans, all `"source": "table"`**, horizon FY2027:
+
+| Metric | Value | Unit | Qualifier |
+|---|---|---|---|
+| Sales revenues | 53,500,000 | JPY million | 5.6% vs FY2026 |
+| Operating income | 3,900,000 | JPY million | 3.6% vs FY2026 |
+| Income before income taxes | 4,960,000 | JPY million | -3.7% vs FY2026 |
+| Net income attributable to Toyota Motor Corporation | 3,570,000 | JPY million | -7.2% vs FY2026 |
+| Earnings per share attributable to Toyota Motor Corporation - Basic | 299.95 | JPY | — |
+
+Both pre-registered cross-checks pass: (a) sales revenues
+53,500,000 and operating income 3,900,000 equal the two
+figures already published in the 14.3 PR body; (b) the
+supplementary table's "Sales Revenues (billions of yen)" row
+ends 53,500.0, and 53,500.0 x 1000 equals the Table A
+sales-revenues value. No rule was tuned to force agreement —
+the cross-checks were fixed in the protocol before the reader
+was written, and a mismatch would have been published as a
+failure.
+
+### The FY2027 horizon (prose parser, generic)
+
+`HORIZON_PHRASES` in `toolkit/guidance.py` gains the exact
+2026 pattern shifted by one year (the 8 pairs in the
+protocol). No other prose-parser change. The re-run was
+verified, not assumed: the prose parser still returns 0
+figures for AAPL, 6 for ASML and 6 for SAP, with the exact
+same (metric, horizon, low, high, value, unit, qualifier)
+tuples as the pre-change run — including SAP's two
+"towards the upper end" qualifiers — and still 0 for Toyota
+(the exhibit carries no "expect" near a figure even with the
+2027 horizon added). `guidance_for_record` falls back to the
+table reader only when the prose parser returns no figures,
+so ASML/SAP keep their prose figures and AAPL stays UNKNOWN
+with the same reason substring.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers (AAPL 5/5 sourced, agreement 2/6; ASML 4/5, 2/6;
+SAP 4/5, 2/6; Toyota 4/5, 2/6) — guidance alone never
+sources a section or sets a stance — and the 13.3 and 14.2
+verdicts are unchanged (guidance grounded for ASML + SAP,
+UNKNOWN for AAPL; filing-item sentiment still None on all
+three filers; exhibit-title sentiment still win on 2 of 3).
+The only changes in the eval output are the new `round_15_1`
+section and the live `round_14_3` section, which now also
+reads grounded: that section is a live re-computation of the
+same question ("Toyota guidance grounded?"), not a frozen
+historical record, so 15.1's answer replaces 14.3's UNKNOWN
+there. The 14.3 round's own published failure — the prose
+parser returning UNKNOWN — stays recorded in this card and
+in `docs/round-14-protocol.md`; the three 14.3 tests that
+asserted the UNKNOWN outcome are updated with a 15.1 note,
+while the prose-cause assertions (2 "expect" hits, 73
+"FY2027", no "for 2026") are untouched. The 14.3 fixture is
+byte-unchanged, and the 14.3 PR body figures stand as
+cross-check (a), now confirmed by the reader.
+
+### What still keeps this from being the most advanced, and why
+
+Guidance now reaches all 4 filers, but only as point values
+from a single table: no ranges, no revision history, no
+comparison against the prior forecast, and no second source.
+The sentiment gaps from 14.3 stand unchanged — one title per
+filer, a substring convention that matches "rise" inside
+"Enterprise", no cross-quarter comparison. The next steps
+are the ones the protocol already pre-registers: a wider
+headline feed (15.2) and whole-word sentiment matching
+(15.3), not a wider guidance vocabulary tuned to this one
+table.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
