@@ -281,7 +281,7 @@
     "verdict": "win"
   },
   "asml_verdict": "win",
-  "date": "2026-12-03",
+  "date": "2026-12-06",
   "earnings_reason": "stance constructive (PRIOR-YEAR)",
   "estimates_doc_published": true,
   "filer": "Apple Inc.",
@@ -314,7 +314,7 @@
     "guidance": {
       "per_filer": {
         "AAPL": {
-          "reason": "the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
+          "reason": "the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context), and no forecast table parseable by toolkit.table_guidance (no forecast table section ('Forecast of Consolidated Results for FY{YYYY}') in the exhibit text)",
           "status": "UNKNOWN"
         },
         "ASML": {
@@ -592,12 +592,178 @@
   },
   "round_14_3": {
     "guidance": {
-      "reason": "Toyota guidance UNKNOWN \u2014 the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
+      "reason": "guidance grounded (with spans) for Toyota: 5 figure(s)",
       "toyota": {
-        "reason": "the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
-        "status": "UNKNOWN"
+        "figures": [
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Sales revenues",
+            "qualifier": "5.6% vs FY2026",
+            "span_end": 3070,
+            "span_start": 3060,
+            "span_text": "53,500,000",
+            "unit": "JPY million",
+            "value": 53500000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Operating income",
+            "qualifier": "3.6% vs FY2026",
+            "span_end": 3084,
+            "span_start": 3075,
+            "span_text": "3,900,000",
+            "unit": "JPY million",
+            "value": 3900000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Income before income taxes",
+            "qualifier": "-3.7% vs FY2026",
+            "span_end": 3098,
+            "span_start": 3089,
+            "span_text": "4,960,000",
+            "unit": "JPY million",
+            "value": 4960000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Net income attributable to Toyota Motor Corporation",
+            "qualifier": "-7.2% vs FY2026",
+            "span_end": 3113,
+            "span_start": 3104,
+            "span_text": "3,570,000",
+            "unit": "JPY million",
+            "value": 3570000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Earnings per share attributable to Toyota Motor Corporation - Basic",
+            "qualifier": null,
+            "span_end": 3125,
+            "span_start": 3119,
+            "span_text": "299.95",
+            "unit": "JPY",
+            "value": 299.95
+          }
+        ],
+        "n_figures": 5,
+        "source": {
+          "accession_number": "0001193125-26-448368",
+          "document": "d87505dex992.htm",
+          "exhibit": "99.2",
+          "filed": "2026-11-05",
+          "form": "6-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526448368/d87505dex992.htm"
+        },
+        "status": "grounded"
       },
-      "verdict": "no edge"
+      "verdict": "win"
+    }
+  },
+  "round_15_1": {
+    "guidance": {
+      "cross_checks": {
+        "a_operating_income_3900000": true,
+        "a_sales_revenues_53500000": true,
+        "b_table_b_agreement": true
+      },
+      "figure_sources": [
+        "table"
+      ],
+      "reason": "Toyota guidance grounded via the table reader (5 figure(s), source: table); cross-checks (a) and (b) pass; prose re-run unchanged (AAPL 0, ASML 6, SAP 6)",
+      "toyota": {
+        "figures": [
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Sales revenues",
+            "qualifier": "5.6% vs FY2026",
+            "span_end": 3070,
+            "span_start": 3060,
+            "span_text": "53,500,000",
+            "unit": "JPY million",
+            "value": 53500000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Operating income",
+            "qualifier": "3.6% vs FY2026",
+            "span_end": 3084,
+            "span_start": 3075,
+            "span_text": "3,900,000",
+            "unit": "JPY million",
+            "value": 3900000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Income before income taxes",
+            "qualifier": "-3.7% vs FY2026",
+            "span_end": 3098,
+            "span_start": 3089,
+            "span_text": "4,960,000",
+            "unit": "JPY million",
+            "value": 4960000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Net income attributable to Toyota Motor Corporation",
+            "qualifier": "-7.2% vs FY2026",
+            "span_end": 3113,
+            "span_start": 3104,
+            "span_text": "3,570,000",
+            "unit": "JPY million",
+            "value": 3570000.0
+          },
+          {
+            "high": null,
+            "horizon": "FY2027",
+            "low": null,
+            "metric": "Earnings per share attributable to Toyota Motor Corporation - Basic",
+            "qualifier": null,
+            "span_end": 3125,
+            "span_start": 3119,
+            "span_text": "299.95",
+            "unit": "JPY",
+            "value": 299.95
+          }
+        ],
+        "n_figures": 5,
+        "source": {
+          "accession_number": "0001193125-26-448368",
+          "document": "d87505dex992.htm",
+          "exhibit": "99.2",
+          "filed": "2026-11-05",
+          "form": "6-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526448368/d87505dex992.htm"
+        },
+        "status": "grounded"
+      },
+      "verdict": "win"
+    },
+    "prose_rerun": {
+      "per_filer": {
+        "AAPL": 0,
+        "ASML": 6,
+        "SAP": 6
+      },
+      "unchanged_vs_14_3": true
     }
   },
   "run_id": "personas-team-aapl-2026-11-27",
