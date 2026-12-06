@@ -36,12 +36,22 @@ currency tokens in the range regexes, "¥" -> "JPY" in the
 currency map, unit strings "JPY billion" / "JPY trillion"
 where stated. No other parser change: no new metric keywords,
 no new horizon phrases, no window changes.
+
+Round 15, PR 15.1: the horizon vocabulary gains the exact
+2026 pattern shifted to 2027, and ``guidance_for_record``
+falls back to ``toolkit.table_guidance`` when the prose
+parser returns no figures — Toyota's forecast is a table, so
+the table reader grounds it with spans while the prose
+parser still returns no figure for that exhibit. Table
+figures carry ``"source": "table"``.
 """
 
 from __future__ import annotations
 
 import html as _html
 import re
+
+from toolkit import table_guidance as _table_guidance
 
 __all__ = [
     "guidance_for_record",
@@ -78,6 +88,17 @@ HORIZON_PHRASES = (
     ("for 2026", "FY2026"),
     ("in 2026", "FY2026"),
     ("FY2026", "FY2026"),
+    # Round 15, PR 15.1: the exact 2026 pattern shifted by one
+    # year (protocol §15.1). No other prose parser change: no
+    # new metric keywords, no new window changes.
+    ("fourth-quarter 2027", "Q4 2027"),
+    ("fourth quarter 2027", "Q4 2027"),
+    ("full-year 2027", "FY2027"),
+    ("full year 2027", "FY2027"),
+    ("Q4 2027", "Q4 2027"),
+    ("for 2027", "FY2027"),
+    ("in 2027", "FY2027"),
+    ("FY2027", "FY2027"),
 )
 
 # How far back the parser looks for a metric / horizon /
@@ -427,25 +448,47 @@ def guidance_for_record(record):
         return {"status": "UNKNOWN",
                 "reason": "no exhibit text recorded for this filer"}
     figures = parse_guidance(text)
-    if not figures:
+    if figures:
         return {
-            "status": "UNKNOWN",
-            "reason": ("the earnings press-release exhibit carries "
-                       "no forward guidance figure parseable by "
-                       "toolkit.guidance (no revenue/EPS range or "
-                       "margin point in an 'expect' context)"),
+            "status": "grounded",
+            "figures": figures,
+            "source": {
+                "form": filing.get("form"),
+                "exhibit": filing.get("exhibit"),
+                "filed": filing.get("filed"),
+                "accession_number": filing.get("accession_number"),
+                "document": filing.get("document"),
+                "url": filing.get("url"),
+            },
+        }
+    # Round 15, PR 15.1: fall back to the forecast-table reader
+    # when the prose parser returns no figures. Table figures
+    # carry "source": "table" on each figure dict. The prose
+    # reason below is kept verbatim (AAPL still reports it),
+    # with the table attempt appended.
+    table = _table_guidance.parse_forecast_table(text)
+    if table["status"] == "grounded":
+        return {
+            "status": "grounded",
+            "figures": table["figures"],
+            "source": {
+                "form": filing.get("form"),
+                "exhibit": filing.get("exhibit"),
+                "filed": filing.get("filed"),
+                "accession_number": filing.get("accession_number"),
+                "document": filing.get("document"),
+                "url": filing.get("url"),
+            },
         }
     return {
-        "status": "grounded",
-        "figures": figures,
-        "source": {
-            "form": filing.get("form"),
-            "exhibit": filing.get("exhibit"),
-            "filed": filing.get("filed"),
-            "accession_number": filing.get("accession_number"),
-            "document": filing.get("document"),
-            "url": filing.get("url"),
-        },
+        "status": "UNKNOWN",
+        "reason": ("the earnings press-release exhibit carries "
+                   "no forward guidance figure parseable by "
+                   "toolkit.guidance (no revenue/EPS range or "
+                   "margin point in an 'expect' context), and "
+                   "no forecast table parseable by "
+                   "toolkit.table_guidance "
+                   f"({table['reason']})"),
     }
 
 

@@ -54,7 +54,29 @@ under ``round_14_3`` and printed at the end: guidance wins
 when grounded (with spans) for Toyota. The verdict does not
 change the exit code (the 11.1/11.2/12.2 win rule above still
 decides it): a published 14.3 failure is a finding, not a red
-eval.
+eval. NOTE (Round 15, PR 15.1): the ``round_14_3`` section is
+a live re-computation, not a frozen historical record — once
+the 15.1 table reader grounds Toyota, the same section
+reports "win". The 14.3 round's own published failure (the
+prose parser returning UNKNOWN) stays recorded in the model
+card and in ``docs/round-14-protocol.md``.
+
+Round 15, PR 15.1 adds the Toyota table-reader verdict
+(protocol §15.1): the earnings persona now carries Toyota's
+company guidance from the forecast table in the same frozen
+exhibit, parsed by ``toolkit.table_guidance`` with source
+spans, after ``toolkit.guidance`` falls back to the table
+reader when the prose parser returns no figures. The 15.1
+verdict is reported in the output JSON under ``round_15_1``
+and printed at the end: guidance wins when grounded (with
+spans) for Toyota AND both pre-registered cross-checks pass
+— (a) sales revenues 53,500,000 and operating income
+3,900,000, the figures already published in the 14.3 PR body,
+and (b) Table B agreement (Table A sales revenues ==
+Table B final token x 1000) — AND the prose re-run leaves
+the AAPL/ASML/SAP figure counts unchanged (0/6/6, the 14.3
+record). The exit-code rule is unchanged: neither the 14.3
+nor the 15.1 verdict changes it.
 
 Round 14, PR 14.2 adds the exhibit-title sentiment verdict
 (protocol §14.2): the earnings press-release titles extracted
@@ -95,6 +117,7 @@ from toolkit import exhibit_titles as titles_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import personas_team
+from toolkit import table_guidance as table_guidance_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
@@ -717,6 +740,85 @@ def main(argv=None):
             "toyota": toyota_guidance,
         },
     }
+    # --- Round 15.1: Toyota guidance via the table reader
+    # (protocol §15.1) ---
+    # Win when grounded (with spans) for Toyota AND both
+    # pre-registered cross-checks pass AND the prose re-run
+    # leaves the AAPL/ASML/SAP figure counts unchanged (0/6/6,
+    # the 14.3 record). Reported, not folded into the exit
+    # code, exactly as for 14.3.
+    toyota_record = guidance_mod.load_guidance_fixture(
+        TOYOTA_GUIDANCE_FIXTURE).get("TM")
+    toyota_figures_by_metric = {}
+    if toyota_guidance["status"] == "grounded":
+        toyota_figures_by_metric = {
+            f["metric"]: f for f in toyota_guidance["figures"]}
+    sales_value = toyota_figures_by_metric.get(
+        "Sales revenues", {}).get("value")
+    cross_a_sales = sales_value == 53500000.0
+    cross_a_op = toyota_figures_by_metric.get(
+        "Operating income", {}).get("value") == 3900000.0
+    table_b = table_guidance_mod.table_b_sales_revenues_billions(
+        (toyota_record or {}).get("exhibit_text") or "")
+    cross_b = (table_b is not None and sales_value is not None
+               and table_b * 1000 == sales_value)
+    toyota_guidance_raw, _ = _event_guidance(toyota_result)
+    toyota_figures_raw = (
+        toyota_guidance_raw.get("figures") or []
+        if isinstance(toyota_guidance_raw, dict) else [])
+    figure_sources = sorted({
+        f.get("source") for f in toyota_figures_raw})
+    prose_per_filer = {
+        symbol: len(guidance_mod.parse_guidance(
+            guidance_records[symbol]["exhibit_text"]))
+        for symbol in ("AAPL", "ASML", "SAP")}
+    prose_unchanged = prose_per_filer == {
+        "AAPL": 0, "ASML": 6, "SAP": 6}
+    toyota_table_win = (toyota_guidance_win and cross_a_sales
+                        and cross_a_op and cross_b
+                        and prose_unchanged)
+    if toyota_table_win:
+        toyota_table_reason = (
+            f"Toyota guidance grounded via the table reader "
+            f"({toyota_guidance['n_figures']} figure(s), "
+            f"source: table); cross-checks (a) and (b) pass; "
+            f"prose re-run unchanged (AAPL 0, ASML 6, SAP 6)")
+    else:
+        failures = []
+        if not toyota_guidance_win:
+            failures.append(
+                f"Toyota guidance {toyota_guidance['status']} — "
+                f"{toyota_guidance.get('reason', '')}")
+        if not cross_a_sales:
+            failures.append(
+                "cross-check (a): sales revenues != 53,500,000")
+        if not cross_a_op:
+            failures.append(
+                "cross-check (a): operating income != 3,900,000")
+        if not cross_b:
+            failures.append(
+                "cross-check (b): Table B disagreement")
+        if not prose_unchanged:
+            failures.append(
+                f"prose re-run changed: {prose_per_filer}")
+        toyota_table_reason = "; ".join(failures)
+    round_15_1 = {
+        "guidance": {
+            "verdict": "win" if toyota_table_win else "no edge",
+            "reason": toyota_table_reason,
+            "toyota": toyota_guidance,
+            "figure_sources": figure_sources,
+            "cross_checks": {
+                "a_sales_revenues_53500000": cross_a_sales,
+                "a_operating_income_3900000": cross_a_op,
+                "b_table_b_agreement": cross_b,
+            },
+        },
+        "prose_rerun": {
+            "per_filer": prose_per_filer,
+            "unchanged_vs_14_3": prose_unchanged,
+        },
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -727,6 +829,7 @@ def main(argv=None):
         "round_13_3": round_13_3,
         "round_14_2": round_14_2,
         "round_14_3": round_14_3,
+        "round_15_1": round_15_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -814,6 +917,15 @@ def main(argv=None):
         print(f"  TM: GROUNDED, {toyota_g['n_figures']} figure(s)")
     else:
         print(f"  TM: UNKNOWN — {toyota_g['reason']}")
+    print(f"\nRound 15.1 guidance (Toyota table reader): "
+          f"{round_15_1['guidance']['verdict'].upper()} — "
+          f"{round_15_1['guidance']['reason']}")
+    print(f"  cross-checks: "
+          f"{round_15_1['guidance']['cross_checks']}")
+    print(f"  prose re-run: "
+          f"{round_15_1['prose_rerun']['per_filer']} "
+          f"(unchanged vs 14.3: "
+          f"{round_15_1['prose_rerun']['unchanged_vs_14_3']})")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

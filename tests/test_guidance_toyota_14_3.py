@@ -12,9 +12,16 @@ earnings 6-K's exhibit states its FY2027 forecast as a table
 in millions of yen — no "expect" prose, no range, no
 ¥/billion unit next to a figure, and the FY2027 horizon is
 outside the parser's fixed 2026 horizon vocabulary — so the
-fixed parser returns no figure and the verdict is UNKNOWN
-with the exact reason. The synthetic tests prove the ¥/JPY
-extension itself works for prose-style yen guidance.
+fixed parser returns no figure and the 14.3 verdict was
+UNKNOWN with the exact reason. Round 15, PR 15.1 supersedes
+that verdict (not the prose finding): ``guidance_for_record``
+now falls back to the forecast-table reader, which grounds
+Toyota with 5 spanned figures — the three tests that asserted
+the UNKNOWN outcome are updated here with a 15.1 note, and
+the figure-level proof lives in
+``tests/test_table_guidance_15_1.py``. The synthetic tests
+prove the ¥/JPY extension itself works for prose-style yen
+guidance.
 """
 
 import json
@@ -149,15 +156,19 @@ def test_fixture_toyota_no_parseable_figure():
     assert guidance.parse_guidance(text) == []
 
 
-def test_fixture_toyota_unknown_reason_names_the_cause():
-    parsed = guidance.guidance_for_record(_record())
-    assert parsed["status"] == "UNKNOWN"
-    assert "no forward guidance figure" in parsed["reason"]
-    # The two "expect" hits are boilerplate, not guidance:
-    # both sit in the cautionary forward-looking-statements
-    # paragraph ("plans and expectations"), nowhere near a
-    # figure — and the exhibit's horizon is FY2027 throughout,
-    # outside the parser's fixed 2026 horizon vocabulary.
+def test_fixture_toyota_prose_cause_unchanged():
+    # 15.1 supersedes the 14.3 UNKNOWN verdict (see
+    # test_table_guidance_15_1.py: guidance_for_record now
+    # grounds Toyota via the table reader). What stays true
+    # from 14.3 is the prose cause: the two "expect" hits are
+    # boilerplate, not guidance — both sit in the cautionary
+    # forward-looking-statements paragraph ("plans and
+    # expectations"), nowhere near a figure — and the exhibit's
+    # horizon is FY2027 throughout, outside the prose parser's
+    # fixed 2026 horizon vocabulary (the 15.1 FY2027 extension
+    # adds the horizon but no "expect" appears near a figure,
+    # so the prose parser still returns no figure).
+    assert guidance.parse_guidance(_record()["exhibit_text"]) == []
     text = _record()["exhibit_text"]
     assert text.lower().count("expect") == 2
     assert "for 2026" not in text.lower()
@@ -266,7 +277,14 @@ def test_find_toyota_exhibit_from_accession_index():
 
 # --- Wiring: the Toyota personas team eval ----------------------
 
-def test_toyota_guidance_only_event_unknown():
+def test_toyota_guidance_only_event_grounded_via_table_15_1():
+    # 15.1 supersedes the 14.3 UNKNOWN event: the guidance-only
+    # event now carries the table reader's grounded guidance
+    # (see test_table_guidance_15_1.py for the figure-level
+    # assertions). What stays true from 14.3 is the wiring
+    # around it: the event names the real exhibit (99.2, not
+    # the ASML/SAP 99.1), reports no values, and guidance alone
+    # never sources the section or sets a stance.
     from toolkit import headlines as headlines_mod
     from toolkit import personas_team
 
@@ -291,8 +309,11 @@ def test_toyota_guidance_only_event_unknown():
     assert len(events) == 1
     event = events[0]
     assert event["date"] == "2026-11-05"
-    assert event["guidance"] == "UNKNOWN"
-    assert "no forward guidance figure" in event["guidance_reason"]
+    assert isinstance(event["guidance"], dict)
+    assert event["guidance"]["status"] == "grounded"
+    assert len(event["guidance"]["figures"]) == 5
+    assert all(f.get("source") == "table"
+               for f in event["guidance"]["figures"])
     # The guidance-only event names the real exhibit (99.2,
     # not the ASML/SAP 99.1) and reports no values.
     assert "exhibit 99.2" in event["derivation"]
@@ -318,10 +339,12 @@ def test_toyota_guidance_only_event_unknown():
         "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
 
 
-def test_eval_round_14_3_verdict_and_13_3_unchanged(tmp_path):
-    """The eval script reports the 14.3 verdict in a new
-    round_14_3 section, leaves the 13.3 verdicts unchanged,
-    and still exits 0 on the 11.1/11.2/12.2 win rule."""
+def test_eval_round_14_3_now_grounded_and_13_3_unchanged(tmp_path):
+    """15.1 supersedes the 14.3 verdict: the eval script's
+    round_14_3 section is a live re-computation, so it now
+    reports Toyota grounded (5 figures, table source), while
+    the 13.3 verdicts are unchanged and the eval still exits 0
+    on the 11.1/11.2/12.2 win rule."""
     from scripts import evaluate_personas_team
 
     output = tmp_path / "personas-team-eval-results.json"
@@ -332,11 +355,11 @@ def test_eval_round_14_3_verdict_and_13_3_unchanged(tmp_path):
     assert summary["verdict"] == "win"
     assert summary["toyota_verdict"] == "win"
     round_14_3 = summary["round_14_3"]
-    assert round_14_3["guidance"]["verdict"] == "no edge"
-    assert "UNKNOWN" in round_14_3["guidance"]["reason"]
+    assert round_14_3["guidance"]["verdict"] == "win"
+    assert "grounded" in round_14_3["guidance"]["reason"]
     toyota = round_14_3["guidance"]["toyota"]
-    assert toyota["status"] == "UNKNOWN"
-    assert "no forward guidance figure" in toyota["reason"]
+    assert toyota["status"] == "grounded"
+    assert toyota["n_figures"] == 5
     # The Toyota row now carries the guidance-only event.
     assert "14.3 guidance-only event" in \
         summary["toyota"]["earnings_reason"]
