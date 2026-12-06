@@ -1,4 +1,4 @@
-# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2 + PR 14.3; Round 15, PR 15.2
+# Personas team model card — Round 11, PR 11.1 + PR 11.2; Round 12, PR 12.2; Round 13, PR 13.2 + PR 13.3; Round 14, PR 14.2 + PR 14.3; Round 15, PR 15.2 + PR 15.3
 Run the five global personas as a team on a real company, score
 each persona section, and measure cross-persona agreement. The
 personas are the deterministic rules functions in
@@ -929,14 +929,21 @@ untouched. Guidance does not source a section or set a stance.
 ### What still keeps this from being the most advanced, and why
 
 The sentiment now reads, but on one title per filer, with a
-lexicon that cannot see numbers, no negation handling, and a
-substring convention that can match inside an unrelated
-word — SAP's "rise" inside "Enterprise" is the proof. A
-single release title per filer is also the thinnest possible
-feed: one title, one quarter, no comparison across quarters
-and no second source. The next step is a wider headline
-feed (more filings per filer, more filers) scored the same
-honest way, not a wider lexicon tuned to these three titles.
+lexicon that cannot see numbers and no negation handling.
+The substring convention that could match inside an
+unrelated word — SAP's "rise" inside "Enterprise" is the
+proof — was the 14.2 artefact, and Round 15.3 fixed it with
+whole-word matching: under the corrected rule the 14.2 set
+reads 1 of 3 non-None, not 2 of 3, because AAPL's whole 1.0
+was "record" inside "records". What remains thin is the feed
+itself: a single release title per filer is the thinnest
+possible feed — one title, one quarter, no comparison across
+quarters and no second source. The next step is a wider
+headline feed (more filings per filer, more filers) scored
+the same honest way, not a wider lexicon tuned to these
+three titles — that wider feed is Round 15.2's job, and its
+titles are re-scored under the whole-word rule at rebase
+time.
 
 Guidance now reaches 3 of 4 filers and fails on Toyota for a
 structural reason — Toyota states its forecast as a table in
@@ -1219,6 +1226,58 @@ matching, which will change AAPL's read (the "record" /
 substring-convention record, kept as the historical
 comparison.
 
+## Round 15.3: sentiment matching — whole words, not substrings
+
+Protocol §15.3 (pre-registered in `docs/round-15-protocol.md`
+before any implementation). The 14.2 win above rests partly
+on substring artefacts, and this PR hardens the convention
+and reports honestly what changes. The rule, fixed in the
+protocol and mechanical: a lexicon word matches only when it
+appears as a WHOLE WORD — bounded on both sides by a
+non-word character (or string start/end), case-insensitive
+for English, raw for Nepali. The lexicon is UNCHANGED (no
+word added, removed or changed). Implemented in
+`toolkit/headlines.py` as `lexicon_sentiment(...,
+word_boundary=True)`, with `(?<!\w)` / `(?!\w)` regex
+lookarounds, so a hyphen, space, punctuation mark or string
+edge counts as a boundary but a letter, digit or underscore
+does not. The default stays substring, so the 13.3 and 14.2
+sections in `docs/personas-team-eval-results.json` remain the
+historical record under the convention they were computed
+with; the new `round_15_3` section reports the re-score.
+The rule is proven on synthetic headlines first
+(`tests/test_headlines_word_boundary_15_3.py`): "rise" does
+not match inside "sunrise", "record" does not match inside
+"recording", "growth" does not match inside "outgrowth",
+while a bare "record", a sentence-initial "Record" and a
+hyphen-adjacent word do match. The real titles are the
+application, never the test.
+
+Re-score of the 14.2 titles (old substring vs new
+word-boundary, computed by the scorer in both modes):
+
+| Filer | Substring score | Word-boundary score | What changed |
+|---|---|---|---|
+| AAPL | 1.0 (record) | None (0 counted) | "record" was inside "records" — the whole 1.0 was the artefact |
+| ASML | None (0 counted) | None (0 counted) | no change |
+| SAP | 1.0 (profit, rise, outstanding) | 1.0 (profit, outstanding) | "rise" inside "Enterprise" drops; the other two words are whole words |
+
+Non-None count: 2 of 3 under the substring convention, 1 of
+3 under whole words. The verdict change, stated plainly: the
+14.2 WIN (2 of 3) becomes 1 of 3 under the corrected rule —
+the AAPL point was entirely the "records" artefact, and the
+SAP point survives on two genuine whole-word matches. The
+14.2 section above stays as the historical record; the 15.3
+verdict IS the method correction itself, reported in
+`docs/personas-team-eval-results.json` under `round_15_3`,
+not folded into the exit code.
+
+The 13.3 filing-item headlines were re-run under the new
+rule and are still None on all three filers (AAPL 2
+headlines, ASML and SAP none in-window, 0 counted words in
+both modes) — verified, not assumed — so the 13.3 verdict
+stays NO EDGE. The 15.2 multi-quarter re-score was filled in at rebase time (this branch was built before 15.2 merged, so the fixture did not exist at build time; the merge-phase rebase re-ran the eval): across the 20 titles, non-None falls from 8 of 20 under the substring convention to 4 of 20 under whole words — AAPL 4/4 -> 0/4 (every "record" was inside "records"), SAP 4/4 -> 4/4, ASML, Toyota and Microsoft 0/4 in both modes. Nothing about the 15.2 set is invented here.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
@@ -1304,7 +1363,11 @@ sentiment signal.
   on real words from its swept-in summaries, ASML 0/4 on
   bare reported figures, Toyota 0/4 on header blobs,
   Microsoft 0/4 on clean one-line headlines — see the
-  Round 15.2 section above.
+  Round 15.2 section above. Round 15.3 corrects that last defect with
+  whole-word matching: the 14.2 set re-scores to 1 of 3
+  non-None (AAPL's 1.0 was "record" inside "records"), and
+  the 13.3 filing-item headlines stay None under the new rule
+  — see the Round 15.3 section above.
 - **The stance rules are a first, coarse reduction.** A
   persona's full section carries more than its stance: the
   fundamentals stance counts flagged vs healthy checks (a
