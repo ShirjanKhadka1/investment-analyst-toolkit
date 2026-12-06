@@ -3189,6 +3189,128 @@
     },
     "verdict": "win"
   },
+  "round_16_3": {
+    "cross_checks": {
+      "a_sales_revenues_x1000": true,
+      "b_operating_income_x1000": true
+    },
+    "reason": "Table B grounded via the supplementary-table reader (2 figure(s), source: table); cross-checks (a) and (b) pass (Table B x 1000 == Table A)",
+    "table_a": {
+      "figures": [
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Sales revenues",
+          "qualifier": "5.6% vs FY2026",
+          "span_end": 3070,
+          "span_start": 3060,
+          "span_text": "53,500,000",
+          "unit": "JPY million",
+          "value": 53500000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Operating income",
+          "qualifier": "3.6% vs FY2026",
+          "span_end": 3084,
+          "span_start": 3075,
+          "span_text": "3,900,000",
+          "unit": "JPY million",
+          "value": 3900000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Income before income taxes",
+          "qualifier": "-3.7% vs FY2026",
+          "span_end": 3098,
+          "span_start": 3089,
+          "span_text": "4,960,000",
+          "unit": "JPY million",
+          "value": 4960000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Net income attributable to Toyota Motor Corporation",
+          "qualifier": "-7.2% vs FY2026",
+          "span_end": 3113,
+          "span_start": 3104,
+          "span_text": "3,570,000",
+          "unit": "JPY million",
+          "value": 3570000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Earnings per share attributable to Toyota Motor Corporation - Basic",
+          "qualifier": null,
+          "span_end": 3125,
+          "span_start": 3119,
+          "span_text": "299.95",
+          "unit": "JPY",
+          "value": 299.95
+        }
+      ],
+      "n_figures": 5,
+      "status": "grounded"
+    },
+    "table_b": {
+      "figures": [
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Sales Revenues (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 37313,
+          "span_start": 37305,
+          "span_text": "53,500.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 53500.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Operating Income (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 38288,
+          "span_start": 38281,
+          "span_text": "3,900.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 3900.0
+        }
+      ],
+      "horizon": "FY2027",
+      "metrics": {
+        "Operating Income": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 3900.0
+        },
+        "Sales Revenues": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 53500.0
+        }
+      },
+      "n_figures": 2,
+      "reason": null,
+      "status": "grounded"
+    },
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
