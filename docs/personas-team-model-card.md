@@ -1593,6 +1593,153 @@ stand unchanged — the lexicon still cannot see numbers
 (16.1) and has no negation handling (16.2) — those are the
 parallel Round 16 PRs, not this one.
 
+## Round 17.1: unified sentiment rule — direction, negation and magnitude in one rule — WIN
+
+Protocol §17.1 (pre-registered in `docs/round-17-protocol.md`
+before any implementation). The sentiment read was three
+components that never met: the lexicon flips on negation
+(16.2) but a figure-direction token did not — "sales did not
+rise 5%" would still read as a rise via the direction word;
+the figure rule had no magnitude — a 0.5% move and a 28% move
+scored the same ±1.0; and the nearest-noun rule misattributed
+a guidance-range figure (ASML Q3 2026: €45bn attached to
+"margin"). The unified rule, fixed in the protocol and
+mechanical, in `toolkit/figure_sentiment.py` plus one thin
+public helper in `toolkit/headlines.py`:
+
+1. Range/guidance guard. A figure is a RANGE figure when it
+occurs inside a guidance-range construction: the word
+"between" followed within 12 tokens by TWO currency figures
+joined by "and" or "to" — both figures are range figures.
+Range figures are EXCLUDED from attachment entirely
+(recorded separately in `range_figures`, with spans); they
+never attach to a metric and never enter the first-figure
+choice for the sequential comparison. A "between" with only
+one currency figure in range, or two figures not joined by
+"and"/"to", is NOT a range construction — the figures attach
+normally. The guard runs BEFORE attachment.
+2. Direction evidence, in priority order: (a) same-title
+explicit change — a percentage token with a direction word
+from the FIXED list {up, down, rise, fall, fell, increase,
+decrease, grew, declined, higher, lower} within 3 tokens;
+the direction word's sign is the evidence — FLIPPED when the
+16.2 negation machinery says the direction word is negated
+(`toolkit.headlines.direction_word_negated`, the exact 16.2
+rule: an odd number of negation tokens from the FIXED 16.2
+list ending within 3 words before it; two cancel). The
+negation evidence (negated or not, the tokens found) is
+recorded on the score. (b) Sequential comparison — UNCHANGED
+from 16.1; negation never applies to a numeric comparison.
+3. Magnitude. Every direction evidence carries a relative
+change: channel (a) — the percentage value itself; channel
+(b) — |current − previous| / previous × 100. When the
+previous value is 0, the magnitude is "undefined" and the
+score still follows the sign. Fixed bands (structural
+thresholds, not derived from the fixture): |Δ| < 1% → noise
+→ the evidence is NO direction (score None); 1% ≤ |Δ| < 5%
+→ "small"; 5% ≤ |Δ| < 15% → "medium"; |Δ| ≥ 15% → "large".
+The score stays ±1.0 when direction exists — magnitude is a
+reported band, never a score weight. A bare figure with no
+direction evidence stays None: magnitude alone is never a
+score. The lexicon is UNCHANGED.
+
+The rule is proven on synthetic headlines first
+(`tests/test_unified_sentiment_17_1.py`): negated direction
+words ("sales did not rise 5%" → −1.0, "sales never fell 3%"
+→ +1.0, double negation no flip, negation outside the 3-word
+window no flip, direction word before the negation token no
+flip); range figures ("expected to be between €44 billion
+and €45 billion" — both range, neither attaches; a reported
+figure before a range still attaches and still compares;
+"between" with one figure only — attaches normally; two
+figures not joined by "and"/"to" — not a range); magnitude
+bands (0.5% → None; 1.0% → small; 4.9% → small; 5.0% →
+medium; 15.0% → large; 15.1% → large; negative mirrors;
+previous value 0 → magnitude "undefined", sign kept). The
+frozen fixture was run only after the synthetic suite passed.
+
+Two protocol-text notes, recorded plainly rather than
+silently resolved. First, the §17.1 direction-word list as
+printed omits "fell", but the protocol's own fixed-semantics
+example requires it ("sales never fell 5%" scores +1.0, and
+§17.1 rule 6 repeats "sales never fell 3%" → +1.0) — so the
+implementation adds "fell" (−1) to the fixed list; no fixture
+title contains "fell", so this is not fixture tuning. Second,
+the task summary for this PR lists "15.0% → medium", but the
+pre-registered protocol §17.1 rule 4 states the bands as
+5% ≤ |Δ| < 15% → "medium" and |Δ| ≥ 15% → "large" — under
+those inequalities 15.0% is "large", and the protocol (not
+the summary) fixes the rule, so 15.0% asserts "large" in the
+tests. No fixture title sits at exactly 15.0%, so the
+discrepancy touches no fixture outcome. One
+implementation-defined combination (the protocol does not
+specify it): a sub-1% channel (a) percentage yields no
+direction from (a) and the title falls through to channel (b)
+like any title with no (a) evidence; no fixture title is
+affected (every fixture direction is ≥5%).
+
+Per-title old (figure, 16.1) vs new (unified figure, 17.1)
+scores, computed by the scorers — the full table, with
+figures, range figures, spans, evidence and magnitude bands,
+is in `docs/personas-team-eval-results.json` under
+`round_17_1`:
+
+| Filer | Quarter | Figure (16.1) | Figure (17.1) | Channel | Magnitude | Relative change |
+|---|---|---|---|---|---|---|
+| AAPL | Q3 2026 | None | None | — | — | — |
+| AAPL | Q2 2026 | None | None | — | — | — |
+| AAPL | Q1 2026 | None | None | — | — | — |
+| AAPL | Q4 2025 | None | None | — | — | — |
+| ASML | Q3 2026 | +1.0 | +1.0 | sequential (sales €11.7bn vs €9.3bn) | large | 25.8% |
+| ASML | Q2 2026 | +1.0 | +1.0 | sequential (sales €9.3bn vs €8.8bn) | medium | 5.7% |
+| ASML | Q1 2026 | None | None | — | — | — |
+| ASML | Q4 2025 | None | None | — | — | — |
+| SAP | Q3 2026 | +1.0 | +1.0 | same-title change ("up 28%") | large | 28.0% |
+| SAP | Q2 2026 | +1.0 | +1.0 | same-title change ("up 27%") | large | 27.0% |
+| SAP | Q1 2026 | +1.0 | +1.0 | same-title change ("up 20%") | large | 20.0% |
+| SAP | Q4 2025 | +1.0 | +1.0 | same-title change ("up 22%"), no figure attached | large | 22.0% |
+| TM | Q3 2026 | None | None | — | — | — |
+| TM | Q2 2026 | None | None | — | — | — |
+| TM | Q1 2026 | None | None | — | — | — |
+| TM | Q4 2025 | None | None | — | — | — |
+| MSFT | Q3 2026 | None | None | — | — | — |
+| MSFT | Q2 2026 | None | None | — | — | — |
+| MSFT | Q1 2026 | None | None | — | — | — |
+| MSFT | Q4 2025 | None | None | — | — | — |
+
+Win condition (§17.1): (i) the unified rule reads the same 6
+of 20 titles with the same signs as the 16.1 combined read —
+0 sign changes; (ii) magnitude bands recorded on all 6 scored
+titles (5 large, 1 medium); (iii) the ASML Q3 2026 €44bn/€45bn
+figures recorded as range figures attached to NO metric (the
+16.1 "€45bn attaches to margin" outcome is superseded by the
+range guard — see the note below); (iv) negation of
+figure-direction proven on synthetic headlines. The verdict is
+WIN. No fixture title negates its direction word — the frozen
+feed contains no negation to handle, the same honest outcome
+as 16.2. The 16.1 and 16.2 sections stay as the historical
+record; the verdict is reported in
+`docs/personas-team-eval-results.json` under `round_17_1`,
+not folded into the exit code.
+
+Note on the 16.1 section: the eval recomputes every section
+from the same unified scorer each run, so the 16.1 section's
+figure lists now reflect the range guard (ASML Q3 2026 shows
+attached metrics sales + income only, and the €44bn/€45bn
+figures sit in the 17.1 section's `range_figures`, not in the
+16.1 `unattributed_figures`); its scores, counts and verdict
+are unchanged — 6 of 20 combined non-None, WIN. The 16.1
+model-card text above still describes what the 16.1 rule
+produced at the time; the 17.1 rule supersedes the attachment,
+not the score.
+
+What still does not read: the same 12 of 20 titles stay None
+under both components — AAPL's titles carry no currency
+figure and no percentage change, Toyota's are header blobs,
+Microsoft's one-line headlines carry neither. The unified
+rule reads figures where direction evidence exists; these
+titles carry none. Widening the feed itself is Round 17.3's
+job.
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits

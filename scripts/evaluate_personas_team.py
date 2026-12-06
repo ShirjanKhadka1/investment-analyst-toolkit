@@ -1529,6 +1529,172 @@ def main(argv=None):
             "b_operating_income_x1000": cross_16_3_b,
         },
     }
+    # --- Round 17.1: unified sentiment rule (protocol §17.1) ---
+    # The 16.1 figure rule and the 16.2 negation handling never
+    # met: a figure-direction token was not negatable, the
+    # nearest-noun rule misattributed a guidance-range figure
+    # (ASML Q3 2026: €45bn attached to "margin"), and magnitude
+    # was nowhere in the rule. This section re-scores every
+    # title in the frozen 20-title fixture with the unified
+    # rule (toolkit.figure_sentiment, proven on synthetic
+    # headlines first in tests/test_unified_sentiment_17_1.py)
+    # and reports the 16.1 figure score vs the 17.1 unified
+    # score per title, the magnitude band on every scored
+    # title, and the range-figure records. Win when (i) the
+    # unified rule reads the same 6 of 20 titles with the same
+    # signs as the 16.1 combined read — no previously-read
+    # fixture title loses its sign; (ii) magnitude bands are
+    # recorded on all 6 scored titles; (iii) the ASML Q3 2026
+    # €44bn/€45bn figures are recorded as range figures
+    # attached to NO metric; (iv) negation of figure-direction
+    # is proven on synthetic headlines. If any fixture title
+    # loses its sign, the change is published with the exact
+    # reason — the bands are never tuned to restore it.
+    # Note: the 16.1 section above is recomputed in this run
+    # with the same unified scorer, so its figure lists now
+    # reflect the range guard (the €45bn margin attachment no
+    # longer appears); its scores, counts and verdict are
+    # unchanged — that is what "the 16.1 section stays as the
+    # historical record" means here.
+    unified_results = figure_mod.score_titles(figure_records)
+    per_title_17_1 = []
+    for record, old_16_1, unified in zip(
+            figure_records, per_title_16_1, unified_results):
+        filing = record.get("filing") or {}
+        old_score = old_16_1["score_figure"]
+        new_score = unified["score"]
+        per_title_17_1.append({
+            "ticker": record.get("ticker"),
+            "quarter": record.get("quarter"),
+            "title": record.get("title"),
+            "filed": filing.get("filed"),
+            "form": filing.get("form"),
+            "score_lexicon_word_boundary": old_16_1[
+                "score_lexicon_word_boundary"],
+            "score_figure_16_1": old_score,
+            "score_figure_17_1": new_score,
+            "sign_kept": old_score == new_score,
+            "figure_channel_17_1": unified["channel"],
+            "magnitude": unified["magnitude"],
+            "relative_change_pct": unified["relative_change_pct"],
+            "figures": unified["figures"],
+            "unattributed_figures": unified["unattributed_figures"],
+            "range_figures": unified["range_figures"],
+            "figure_evidence_17_1": unified["evidence"],
+            "figure_reason_17_1": unified["reason"],
+            "period_type": unified["period_type"],
+            "previous_quarter": unified["previous_quarter"],
+            "combined_non_none": (
+                old_16_1["score_lexicon_word_boundary"] is not None
+                or new_score is not None),
+        })
+    n_sign_changes_17_1 = sum(
+        1 for t in per_title_17_1 if not t["sign_kept"])
+    n_combined_17_1 = sum(
+        1 for t in per_title_17_1 if t["combined_non_none"])
+    n_scored_17_1 = sum(
+        1 for t in per_title_17_1
+        if t["score_figure_17_1"] is not None)
+    n_scored_with_band_17_1 = sum(
+        1 for t in per_title_17_1
+        if t["score_figure_17_1"] is not None
+        and t["magnitude"] in ("small", "medium", "large"))
+    per_filer_17_1 = {}
+    for symbol in ("AAPL", "ASML", "SAP", "TM", "MSFT"):
+        rows = [t for t in per_title_17_1 if t["ticker"] == symbol]
+        per_filer_17_1[symbol] = {
+            "n_titles": len(rows),
+            "n_figure_non_none_17_1": sum(
+                1 for t in rows
+                if t["score_figure_17_1"] is not None),
+            "n_combined_non_none": sum(
+                1 for t in rows if t["combined_non_none"]),
+            "magnitudes": {
+                t["quarter"]: t["magnitude"] for t in rows
+                if t["score_figure_17_1"] is not None
+            },
+        }
+    asml_q3_17_1 = next(
+        t for t in per_title_17_1
+        if t["ticker"] == "ASML" and t["quarter"] == "Q3 2026")
+    asml_q3_range_ok_17_1 = (
+        [f["value"] for f in asml_q3_17_1["range_figures"]]
+        == [44.0, 45.0]
+        and all("metric" not in f
+                for f in asml_q3_17_1["range_figures"]))
+    unified_win_17_1 = (
+        n_sign_changes_17_1 == 0
+        and n_combined_17_1 == n_combined_16_1
+        and n_scored_17_1 == n_figure_non_none_16_1
+        and n_scored_with_band_17_1 == n_scored_17_1
+        and asml_q3_range_ok_17_1)
+    if unified_win_17_1:
+        unified_reason_17_1 = (
+            "unified rule implemented, proven on synthetic "
+            "headlines, and every title re-scored with old-vs-new "
+            "reported: the same "
+            f"{n_combined_17_1} of {len(per_title_17_1)} titles "
+            "read with the same signs as the 16.1 combined read "
+            f"({n_sign_changes_17_1} sign changes); magnitude "
+            f"bands recorded on all {n_scored_with_band_17_1} "
+            "scored titles; ASML Q3 2026 €44bn/€45bn recorded "
+            "as range figures attached to NO metric; negation "
+            "of figure-direction proven on synthetic headlines")
+    else:
+        failures_17_1 = []
+        if n_sign_changes_17_1:
+            changed = [
+                f"{t['ticker']} {t['quarter']}: "
+                f"{t['score_figure_16_1']} -> "
+                f"{t['score_figure_17_1']}"
+                for t in per_title_17_1 if not t["sign_kept"]
+            ]
+            failures_17_1.append(
+                f"{n_sign_changes_17_1} sign change(s): "
+                + "; ".join(changed))
+        if n_combined_17_1 != n_combined_16_1:
+            failures_17_1.append(
+                f"combined non-None {n_combined_17_1} vs 16.1 "
+                f"{n_combined_16_1}")
+        if n_scored_with_band_17_1 != n_scored_17_1:
+            failures_17_1.append(
+                f"magnitude bands on {n_scored_with_band_17_1} of "
+                f"{n_scored_17_1} scored titles")
+        if not asml_q3_range_ok_17_1:
+            failures_17_1.append(
+                "ASML Q3 2026 range figures are not [44.0, 45.0] "
+                "attached to no metric")
+        unified_reason_17_1 = "; ".join(failures_17_1)
+    round_17_1 = {
+        "verdict": "win" if unified_win_17_1 else "no edge",
+        "reason": unified_reason_17_1,
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "rule": ("range guard: figures inside a 'between X and/to Y' "
+                 "construction are range figures, recorded "
+                 "separately, never attached; direction (a) "
+                 "same-title percentage with a direction word "
+                 "within 3 tokens, sign FLIPPED when the 16.2 "
+                 "negation machinery says the direction word is "
+                 "negated; direction (b) sequential comparison, "
+                 "unchanged from 16.1, negation never applies to "
+                 "a numeric comparison; magnitude bands on every "
+                 "direction evidence — |Δ| < 1% noise (no "
+                 "direction), 1–5% small, 5–15% medium, ≥15% "
+                 "large; score stays ±1.0, magnitude is a "
+                 "reported band, never a score weight"),
+        "fixture": TITLES_15_2_FIXTURE.name,
+        "n_titles": len(per_title_17_1),
+        "n_combined_non_none": n_combined_17_1,
+        "n_combined_non_none_16_1": n_combined_16_1,
+        "n_figure_non_none_17_1": n_scored_17_1,
+        "n_figure_non_none_16_1": n_figure_non_none_16_1,
+        "n_sign_changes_vs_16_1": n_sign_changes_17_1,
+        "n_scored_with_magnitude_band": n_scored_with_band_17_1,
+        "asml_q3_2026_range_figures_ok": asml_q3_range_ok_17_1,
+        "asml_q3_2026_range_figures": asml_q3_17_1["range_figures"],
+        "per_filer": per_filer_17_1,
+        "per_title": per_title_17_1,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -1545,6 +1711,7 @@ def main(argv=None):
         "round_16_1": round_16_1,
         "round_16_2": round_16_2,
         "round_16_3": round_16_3,
+        "round_17_1": round_17_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -1722,6 +1889,23 @@ def main(argv=None):
         print(f"  {f['metric']}: {f['value']} {f['unit']} "
               f"(span {f['span_start']}-{f['span_end']})")
     print(f"  cross-checks: {round_16_3['cross_checks']}")
+    print(f"\nRound 17.1 unified sentiment rule: "
+          f"{round_17_1['verdict'].upper()} — "
+          f"{round_17_1['reason']}")
+    for symbol, s in round_17_1["per_filer"].items():
+        print(f"  {symbol}: figure "
+              f"{s['n_figure_non_none_17_1']}/{s['n_titles']} "
+              f"non-None, combined "
+              f"{s['n_combined_non_none']}/{s['n_titles']}")
+    for t in round_17_1["per_title"]:
+        print(f"  {t['ticker']} {t['quarter']}: figure 16.1="
+              f"{t['score_figure_16_1']} -> 17.1="
+              f"{t['score_figure_17_1']} "
+              f"({t['figure_channel_17_1']}, "
+              f"magnitude={t['magnitude']}, "
+              f"rel={t['relative_change_pct']}) "
+              f"range={[f['value'] for f in t['range_figures']]} "
+              f"title={t['title']!r}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
