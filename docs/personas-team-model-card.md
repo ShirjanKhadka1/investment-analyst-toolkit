@@ -1458,6 +1458,140 @@ record; the 16.2 verdict IS the method itself, reported in
 not folded into the exit code. Negation applies to lexicon
 matches only; the figure-direction tokens of 16.1 are NOT
 negated in this round — recorded as a future gap.
+## Round 16.3: guidance for Toyota — the column-oriented supplementary table — WIN
+
+Protocol §16.3 (pre-registered in `docs/round-16-protocol.md`
+before any implementation). The 15.1 table reader parses
+exactly one section shape: the row-wise "Forecast of
+Consolidated Results" table (Table A), where the "Full-year"
+row carries (value, %change) pairs. The same frozen Toyota
+exhibit carries a second, differently-shaped table: the
+supplementary material table (Table B), which is
+COLUMN-oriented — columns are periods (FY2026 1Q/2Q/First
+Half/3Q/4Q/12 months; FY2027 1Q/2Q/First Half/Forecast 12
+months) and rows are metrics. This PR generalises the reader
+structurally — orientation as a parameter — via the
+parameterised entry point `toolkit.table_guidance.parse_table(text, shape)`,
+where `"table_a"` is the 15.1 rule, UNCHANGED (its
+regression tests pass), and `"table_b"` is the new rule.
+Full results in `docs/personas-team-eval-results.json` under
+`round_16_3`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 16.3 verdict does not change
+the exit code.
+
+### The Table B rule (proven on synthetics before Toyota)
+
+`toolkit/table_guidance.py` (stdlib only) reads Table B from
+its layout, never its values: the section regex
+`Supplemental Material for Financial Results for FY(\d{4})`
+(the captured year is the horizon, FY2027) to the next
+"Table of Contents" marker; the column-header area (between
+the table header and the first metric row) must contain the
+token "Forecast"; the two fixed metric rows, "Sales Revenues
+(billions of yen)" and "Operating Income (billions of yen)",
+each occurring exactly once in the region — a duplicated
+label refuses the whole table (the same ambiguity guard as
+Table A), a missing row is UNKNOWN for that metric; the
+forecast value is the LAST numeric token in the row segment
+(the final, Forecast 12 months, column), and a row with
+fewer than 2 numbers is UNKNOWN for that metric; units come
+from the label's parenthetical via the fixed map
+("(billions of yen)" -> "JPY billion", "(millions of yen)"
+-> "JPY million", bare "(yen)" -> "JPY"); every figure
+carries the span of its value token, `"source": "table"` and
+`"table": "table_b"`. All other rows (FX rates, geographic
+and business-segment sub-rows, the operating-income ratio
+row) are NOT parsed this round — out of scope, recorded in
+the protocol.
+
+Two readings in the rule are documented, not hidden. First,
+the label stem ("Sales Revenues", "Operating Income") is the
+fixed part of each metric label; the parenthetical is read
+from the table via the fixed units map — the map lists
+"(millions of yen)" and bare "(yen)" as well as "(billions
+of yen)", and the synthetic-first list requires a "millions
+of yen" table, so a reader matching only the literal
+"(billions of yen)" string could never parse it and the map
+would be unreachable. A figure's `metric` is the full label
+as it occurs in the exhibit. Second, "locate the
+supplementary table" is read structurally: the section regex
+also matches the contents-page reference ("Supplemental
+Material for Financial Results for FY2027 First Half -1-
+Table of Contents", whose region to the next marker is 70
+characters with no metric row) and the other supplementary
+pages (vehicle production; R&D and depreciation), none of
+which carries either fixed metric label — so the reader
+takes the first match whose region contains at least one of
+the two fixed labels. The scan never inspects a value; the
+literal first-match reading would select a contents-page
+line, which is not a table.
+
+The reader was proven on synthetic column-oriented tables
+before the Toyota fixture was run through it — a different
+fiscal year (FY2030) with different figures, a "millions of
+yen" unit table (units recorded as "JPY million", never
+hardcoded to "billions"), a table with one metric row missing
+(that metric UNKNOWN, the other still parses), a row with a
+single number (that metric UNKNOWN), a table with a
+duplicated label (whole table UNKNOWN), a table with no
+"Forecast" token (whole table UNKNOWN), text with no
+supplementary table at all, and text where the section regex
+first matches a contents-page reference and a
+vehicle-production page before the real table (the locator
+skips both).
+
+### The Toyota result
+
+The frozen 14.3 fixture (unchanged: 47,138 chars, exhibit
+99.2 of the 2026-11-05 6-K) now yields **2 Table B figures,
+both with spans, both `"source": "table"`, `"table": "table_b"`**,
+horizon FY2027:
+
+| Metric | Value | Unit |
+|---|---|---|
+| Sales Revenues (billions of yen) | 53,500.0 | JPY billion |
+| Operating Income (billions of yen) | 3,900.0 | JPY billion |
+
+Both pre-registered cross-checks pass: (a) Table B
+sales-revenues forecast 53,500.0 x 1000 equals the Table A
+sales-revenues value 53,500,000 (JPY million); (b) Table B
+operating-income forecast 3,900.0 x 1000 equals the Table A
+operating-income value 3,900,000 (JPY million). No rule was
+tuned to force agreement — the cross-checks were fixed in
+the protocol before the reader was written, and a mismatch
+would have been published as a failure. The 15.1 cross-check
+(b) helper still returns the same sales figure the Table B
+parse now produces (53,500.0), and the Table A reader still
+grounds the same 5 figures with the same values and units.
+`guidance_for_record` is unchanged — it still falls back to
+the Table A reader when the prose parser returns no figures;
+Table B figures are reported alongside Table A in the eval's
+`round_16_3` section, not merged into the fallback.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — guidance alone never sources a section or sets
+a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2 and 15.3
+verdicts are unchanged (the 15.1 cross-checks still pass).
+The only changes in the eval output are the new `round_16_3`
+section and the frozen 14.3 fixture, which is byte-unchanged.
+
+### What still keeps this from being the most advanced, and why
+
+Guidance now reaches Toyota from two tables that agree, but
+both tables are one filer and one exhibit: the SAP and ASML
+exhibits in the frozen 13.3 fixture state their outlooks as
+prose, not tables, so no second filer has a forecast table
+in the frozen fixtures — a second filer's table is a future
+round. Table B still parses only its two fixed rows; the FX
+rates, geographic and business-segment sub-rows and the
+operating-income ratio row in the same table are unparsed,
+and the reader has no revision history and no comparison
+against the prior forecast. The sentiment gaps from 15.3
+stand unchanged — the lexicon still cannot see numbers
+(16.1) and has no negation handling (16.2) — those are the
+parallel Round 16 PRs, not this one.
 
 ## Verdict: WIN (Round 11.1 rule)
 

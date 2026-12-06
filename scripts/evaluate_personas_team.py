@@ -148,6 +148,20 @@ it. The 16.2 verdict is the method itself, reported, not
 folded into the exit code. No title in the frozen fixtures is
 known to contain a negation token: if none does, the section
 publishes NO CHANGE with the exact count (0 titles affected).
+Round 16, PR 16.3 generalises the table reader to the
+column-oriented supplementary table (protocol §16.3): the same
+frozen Toyota exhibit carries a second forecast table whose
+columns are periods and whose rows are metrics, parsed by
+``toolkit.table_guidance.parse_supplementary_table`` with
+source spans. The 16.3 verdict is reported in the output JSON
+under ``round_16_3`` and printed at the end: both Table B
+rows parse with spans AND both pre-registered cross-checks
+pass — (a) Table B sales-revenues forecast x 1000 == Table A
+sales-revenues value (53,500,000, JPY million) and (b) Table
+B operating-income forecast x 1000 == Table A
+operating-income value (3,900,000, JPY million) — with the
+Table A figures reported alongside. The exit-code rule is
+unchanged: the 16.3 verdict does not change it.
 
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
@@ -1425,6 +1439,96 @@ def main(argv=None):
         },
         "titles_15_2": titles_15_2_neg,
     }
+    # --- Round 16.3: Table B generalisation (protocol §16.3) ---
+    # The same frozen Toyota exhibit carries a second,
+    # column-oriented table — the supplementary material table
+    # (Table B) — parsed by
+    # toolkit.table_guidance.parse_supplementary_table with
+    # source spans, after the 15.1 Table A reader. Win when
+    # both Table B rows parse with spans AND both
+    # pre-registered cross-checks pass: (a) Table B
+    # sales-revenues forecast x 1000 == Table A
+    # sales-revenues value (53,500,000, JPY million); (b)
+    # Table B operating-income forecast x 1000 == Table A
+    # operating-income value (3,900,000, JPY million).
+    # Table A figures are reported alongside Table B in this
+    # section. Reported, not folded into the exit code,
+    # exactly as for 15.1.
+    toyota_text_b = (toyota_record or {}).get("exhibit_text") or ""
+    table_b_parsed = table_guidance_mod.parse_supplementary_table(
+        toyota_text_b)
+    table_b_figures = table_b_parsed.get("figures") or []
+    table_b_by_metric = {f["metric"]: f for f in table_b_figures}
+    sales_b = table_b_by_metric.get(
+        "Sales Revenues (billions of yen)", {}).get("value")
+    op_b = table_b_by_metric.get(
+        "Operating Income (billions of yen)", {}).get("value")
+    op_value = toyota_figures_by_metric.get(
+        "Operating income", {}).get("value")
+    cross_16_3_a = bool(
+        cross_a_sales and sales_b is not None
+        and sales_value is not None and sales_b * 1000 == sales_value)
+    cross_16_3_b = bool(
+        cross_a_op and op_b is not None and op_value is not None
+        and op_b * 1000 == op_value)
+    table_b_win = (table_b_parsed["status"] == "grounded"
+                   and len(table_b_figures) == 2
+                   and cross_16_3_a and cross_16_3_b)
+    if table_b_win:
+        table_b_reason = (
+            f"Table B grounded via the supplementary-table reader "
+            f"({len(table_b_figures)} figure(s), source: table); "
+            f"cross-checks (a) and (b) pass (Table B x 1000 == "
+            f"Table A)")
+    else:
+        failures = []
+        if table_b_parsed["status"] != "grounded":
+            failures.append(
+                f"Table B {table_b_parsed['status']} — "
+                f"{table_b_parsed.get('reason', '')}")
+        if len(table_b_figures) != 2:
+            failures.append(
+                f"Table B parsed {len(table_b_figures)} figure(s), "
+                f"expected 2")
+        if not cross_16_3_a:
+            failures.append(
+                "cross-check (a): Table B sales x 1000 != Table A "
+                "sales revenues")
+        if not cross_16_3_b:
+            failures.append(
+                "cross-check (b): Table B operating income x 1000 "
+                "!= Table A operating income")
+        table_b_reason = "; ".join(failures)
+    round_16_3 = {
+        "verdict": "win" if table_b_win else "no edge",
+        "reason": table_b_reason,
+        "table_b": {
+            "status": table_b_parsed["status"],
+            "horizon": table_b_parsed["horizon"],
+            "n_figures": len(table_b_figures),
+            "figures": [{
+                "metric": f["metric"], "horizon": f["horizon"],
+                "value": f["value"], "unit": f["unit"],
+                "currency": f["currency"],
+                "qualifier": f.get("qualifier"),
+                "span_start": f["span_start"],
+                "span_end": f["span_end"],
+                "span_text": f["span_text"],
+                "source": f["source"], "table": f["table"],
+            } for f in table_b_figures],
+            "metrics": table_b_parsed.get("metrics"),
+            "reason": table_b_parsed.get("reason"),
+        },
+        "table_a": {
+            "status": toyota_guidance["status"],
+            "n_figures": toyota_guidance.get("n_figures", 0),
+            "figures": toyota_guidance.get("figures"),
+        },
+        "cross_checks": {
+            "a_sales_revenues_x1000": cross_16_3_a,
+            "b_operating_income_x1000": cross_16_3_b,
+        },
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -1440,6 +1544,7 @@ def main(argv=None):
         "round_15_3": round_15_3,
         "round_16_1": round_16_1,
         "round_16_2": round_16_2,
+        "round_16_3": round_16_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -1610,6 +1715,13 @@ def main(argv=None):
     else:
         print(f"  15.2 multi-quarter titles: "
               f"{titles_15_2_neg['note']}")
+    print(f"\nRound 16.3 supplementary-table reader (Table B): "
+          f"{round_16_3['verdict'].upper()} — "
+          f"{round_16_3['reason']}")
+    for f in round_16_3["table_b"]["figures"]:
+        print(f"  {f['metric']}: {f['value']} {f['unit']} "
+              f"(span {f['span_start']}-{f['span_end']})")
+    print(f"  cross-checks: {round_16_3['cross_checks']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
