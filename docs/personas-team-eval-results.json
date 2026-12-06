@@ -281,7 +281,7 @@
     "verdict": "win"
   },
   "asml_verdict": "win",
-  "date": "2026-12-07",
+  "date": "2026-12-06",
   "earnings_reason": "stance constructive (PRIOR-YEAR)",
   "estimates_doc_published": true,
   "filer": "Apple Inc.",
@@ -4038,6 +4038,1967 @@
     ],
     "reason": "unified rule implemented, proven on synthetic headlines, and every title re-scored with old-vs-new reported: the same 6 of 20 titles read with the same signs as the 16.1 combined read (0 sign changes); magnitude bands recorded on all 6 scored titles; ASML Q3 2026 \u20ac44bn/\u20ac45bn recorded as range figures attached to NO metric; negation of figure-direction proven on synthetic headlines",
     "rule": "range guard: figures inside a 'between X and/to Y' construction are range figures, recorded separately, never attached; direction (a) same-title percentage with a direction word within 3 tokens, sign FLIPPED when the 16.2 negation machinery says the direction word is negated; direction (b) sequential comparison, unchanged from 16.1, negation never applies to a numeric comparison; magnitude bands on every direction evidence \u2014 |\u0394| < 1% noise (no direction), 1\u20135% small, 5\u201315% medium, \u226515% large; score stays \u00b11.0, magnitude is a reported band, never a score weight",
+    "verdict": "win"
+  },
+  "round_17_2": {
+    "cross_checks": {
+      "a_income_before_income_taxes_x1000": true,
+      "b_net_income_x1000": true,
+      "c_geographic_operating_income": true,
+      "c_geographic_sales": true,
+      "d_segment_operating_income": true,
+      "d_segment_sales": true
+    },
+    "reason": "Table B extended parse grounded via the supplementary-table reader (5 parent figure(s), 20 sub-row(s), 2 FX row(s), source: table); cross-checks (a) and (b) pass (Table B x 1000 == Table A); sum cross-checks (c)/(d) pass; both FX premise values parse",
+    "sum_checks": {
+      "c_geographic_operating_income": {
+        "diffs": [
+          -0.2,
+          -0.1,
+          -0.1,
+          -0.2,
+          -0.1,
+          -0.2,
+          -0.1,
+          -0.1,
+          -0.3
+        ],
+        "max_abs_diff": 0.3,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      },
+      "c_geographic_sales": {
+        "diffs": [
+          -0.2,
+          -0.2,
+          0.0,
+          -0.1,
+          -0.3,
+          -0.3,
+          -0.3,
+          -0.1,
+          -0.2
+        ],
+        "max_abs_diff": 0.3,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      },
+      "d_segment_operating_income": {
+        "diffs": [
+          -0.1,
+          -0.2,
+          -0.2,
+          -0.1,
+          -0.1,
+          -0.2,
+          0.0,
+          -0.1,
+          0.0
+        ],
+        "max_abs_diff": 0.2,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      },
+      "d_segment_sales": {
+        "diffs": [
+          -0.1,
+          -0.1,
+          0.0,
+          0.0,
+          0.0,
+          0.1,
+          -0.1,
+          0.0,
+          -0.0
+        ],
+        "max_abs_diff": 0.1,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      }
+    },
+    "table_a": {
+      "figures": [
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Sales revenues",
+          "qualifier": "5.6% vs FY2026",
+          "span_end": 3070,
+          "span_start": 3060,
+          "span_text": "53,500,000",
+          "unit": "JPY million",
+          "value": 53500000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Operating income",
+          "qualifier": "3.6% vs FY2026",
+          "span_end": 3084,
+          "span_start": 3075,
+          "span_text": "3,900,000",
+          "unit": "JPY million",
+          "value": 3900000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Income before income taxes",
+          "qualifier": "-3.7% vs FY2026",
+          "span_end": 3098,
+          "span_start": 3089,
+          "span_text": "4,960,000",
+          "unit": "JPY million",
+          "value": 4960000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Net income attributable to Toyota Motor Corporation",
+          "qualifier": "-7.2% vs FY2026",
+          "span_end": 3113,
+          "span_start": 3104,
+          "span_text": "3,570,000",
+          "unit": "JPY million",
+          "value": 3570000.0
+        },
+        {
+          "high": null,
+          "horizon": "FY2027",
+          "low": null,
+          "metric": "Earnings per share attributable to Toyota Motor Corporation - Basic",
+          "qualifier": null,
+          "span_end": 3125,
+          "span_start": 3119,
+          "span_text": "299.95",
+          "unit": "JPY",
+          "value": 299.95
+        }
+      ],
+      "n_figures": 5,
+      "status": "grounded"
+    },
+    "table_b": {
+      "figures": [
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Sales Revenues (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 37313,
+          "span_start": 37305,
+          "span_text": "53,500.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 53500.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Operating Income (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 38288,
+          "span_start": 38281,
+          "span_text": "3,900.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 3900.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Share of Profit (Loss) of Investments Accounted for Using the Equity Method (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 39209,
+          "span_start": 39204,
+          "span_text": "600.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 600.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Income before Income Taxes (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 39330,
+          "span_start": 39323,
+          "span_text": "4,960.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 4960.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Net Income Attributable to Toyota Motor Corporation (billions of yen)",
+          "qualifier": null,
+          "source": "table",
+          "span_end": 39587,
+          "span_start": 39580,
+          "span_text": "3,570.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 3570.0
+        }
+      ],
+      "fx": {
+        "Yen to Euro Rate": {
+          "currency": null,
+          "forecast": 182.0,
+          "forecast_span_end": 37089,
+          "forecast_span_start": 37086,
+          "forecast_span_text": "182",
+          "label": "Yen to Euro Rate",
+          "n_numbers": 9,
+          "reason": null,
+          "source": "table",
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "rate",
+          "value_spans": [
+            {
+              "span_end": 37042,
+              "span_start": 37039,
+              "span_text": "164"
+            },
+            {
+              "span_end": 37046,
+              "span_start": 37043,
+              "span_text": "172"
+            },
+            {
+              "span_end": 37050,
+              "span_start": 37047,
+              "span_text": "168"
+            },
+            {
+              "span_end": 37054,
+              "span_start": 37051,
+              "span_text": "179"
+            },
+            {
+              "span_end": 37058,
+              "span_start": 37055,
+              "span_text": "184"
+            },
+            {
+              "span_end": 37062,
+              "span_start": 37059,
+              "span_text": "175"
+            },
+            {
+              "span_end": 37066,
+              "span_start": 37063,
+              "span_text": "185"
+            },
+            {
+              "span_end": 37070,
+              "span_start": 37067,
+              "span_text": "183"
+            },
+            {
+              "span_end": 37074,
+              "span_start": 37071,
+              "span_text": "184"
+            }
+          ],
+          "values": [
+            164.0,
+            172.0,
+            168.0,
+            179.0,
+            184.0,
+            175.0,
+            185.0,
+            183.0,
+            184.0
+          ]
+        },
+        "Yen to US Dollar Rate": {
+          "currency": null,
+          "forecast": 157.0,
+          "forecast_span_end": 37021,
+          "forecast_span_start": 37018,
+          "forecast_span_text": "157",
+          "label": "Yen to US Dollar Rate",
+          "n_numbers": 9,
+          "reason": null,
+          "source": "table",
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "rate",
+          "value_spans": [
+            {
+              "span_end": 36974,
+              "span_start": 36971,
+              "span_text": "145"
+            },
+            {
+              "span_end": 36978,
+              "span_start": 36975,
+              "span_text": "147"
+            },
+            {
+              "span_end": 36982,
+              "span_start": 36979,
+              "span_text": "146"
+            },
+            {
+              "span_end": 36986,
+              "span_start": 36983,
+              "span_text": "154"
+            },
+            {
+              "span_end": 36990,
+              "span_start": 36987,
+              "span_text": "157"
+            },
+            {
+              "span_end": 36994,
+              "span_start": 36991,
+              "span_text": "151"
+            },
+            {
+              "span_end": 36998,
+              "span_start": 36995,
+              "span_text": "160"
+            },
+            {
+              "span_end": 37002,
+              "span_start": 36999,
+              "span_text": "159"
+            },
+            {
+              "span_end": 37006,
+              "span_start": 37003,
+              "span_text": "159"
+            }
+          ],
+          "values": [
+            145.0,
+            147.0,
+            146.0,
+            154.0,
+            157.0,
+            151.0,
+            160.0,
+            159.0,
+            159.0
+          ]
+        }
+      },
+      "horizon": "FY2027",
+      "metrics": {
+        "Income before Income Taxes": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 4960.0,
+          "values": [
+            1252.1,
+            1225.9,
+            2478.1,
+            1710.3,
+            964.5,
+            5152.9,
+            1963.8,
+            990.5,
+            2954.4,
+            4960.0
+          ]
+        },
+        "Net Income Attributable to Toyota Motor Corporation": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 3570.0,
+          "values": [
+            841.3,
+            932.0,
+            1773.4,
+            1257.4,
+            817.2,
+            3848.0,
+            1477.0,
+            759.4,
+            2236.4,
+            3570.0
+          ]
+        },
+        "Operating Income": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 3900.0,
+          "values": [
+            1166.1,
+            839.5,
+            2005.6,
+            1191.0,
+            569.4,
+            3766.2,
+            1063.4,
+            1127.6,
+            2191.1,
+            3900.0
+          ]
+        },
+        "Sales Revenues": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 53500.0,
+          "values": [
+            12253.3,
+            12377.4,
+            24630.7,
+            13456.8,
+            12597.3,
+            50684.9,
+            13525.4,
+            13437.0,
+            26962.4,
+            53500.0
+          ]
+        },
+        "Share of Profit (Loss) of Investments Accounted for Using the Equity Method": {
+          "n_numbers": 10,
+          "reason": null,
+          "status": "grounded",
+          "value": 600.0,
+          "values": [
+            141.0,
+            131.5,
+            272.6,
+            165.2,
+            114.8,
+            552.7,
+            210.6,
+            147.6,
+            358.3,
+            600.0
+          ]
+        }
+      },
+      "n_figures": 5,
+      "reason": null,
+      "status": "grounded",
+      "sub_rows": [
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Japan",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37350,
+              "span_start": 37343,
+              "span_text": "5,210.7"
+            },
+            {
+              "span_end": 37358,
+              "span_start": 37351,
+              "span_text": "5,302.5"
+            },
+            {
+              "span_end": 37367,
+              "span_start": 37359,
+              "span_text": "10,513.2"
+            },
+            {
+              "span_end": 37375,
+              "span_start": 37368,
+              "span_text": "5,812.3"
+            },
+            {
+              "span_end": 37383,
+              "span_start": 37376,
+              "span_text": "5,748.4"
+            },
+            {
+              "span_end": 37392,
+              "span_start": 37384,
+              "span_text": "22,074.1"
+            },
+            {
+              "span_end": 37400,
+              "span_start": 37393,
+              "span_text": "5,824.5"
+            },
+            {
+              "span_end": 37408,
+              "span_start": 37401,
+              "span_text": "5,928.0"
+            },
+            {
+              "span_end": 37417,
+              "span_start": 37409,
+              "span_text": "11,752.5"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            5210.7,
+            5302.5,
+            10513.2,
+            5812.3,
+            5748.4,
+            22074.1,
+            5824.5,
+            5928.0,
+            11752.5
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "North America",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37439,
+              "span_start": 37432,
+              "span_text": "5,314.2"
+            },
+            {
+              "span_end": 37447,
+              "span_start": 37440,
+              "span_text": "5,154.2"
+            },
+            {
+              "span_end": 37456,
+              "span_start": 37448,
+              "span_text": "10,468.5"
+            },
+            {
+              "span_end": 37464,
+              "span_start": 37457,
+              "span_text": "5,676.8"
+            },
+            {
+              "span_end": 37472,
+              "span_start": 37465,
+              "span_text": "4,934.2"
+            },
+            {
+              "span_end": 37481,
+              "span_start": 37473,
+              "span_text": "21,079.6"
+            },
+            {
+              "span_end": 37489,
+              "span_start": 37482,
+              "span_text": "6,105.7"
+            },
+            {
+              "span_end": 37497,
+              "span_start": 37490,
+              "span_text": "5,816.3"
+            },
+            {
+              "span_end": 37506,
+              "span_start": 37498,
+              "span_text": "11,922.1"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            5314.2,
+            5154.2,
+            10468.5,
+            5676.8,
+            4934.2,
+            21079.6,
+            6105.7,
+            5816.3,
+            11922.1
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Europe",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37521,
+              "span_start": 37514,
+              "span_text": "1,561.6"
+            },
+            {
+              "span_end": 37529,
+              "span_start": 37522,
+              "span_text": "1,584.8"
+            },
+            {
+              "span_end": 37537,
+              "span_start": 37530,
+              "span_text": "3,146.5"
+            },
+            {
+              "span_end": 37545,
+              "span_start": 37538,
+              "span_text": "1,798.7"
+            },
+            {
+              "span_end": 37553,
+              "span_start": 37546,
+              "span_text": "1,755.9"
+            },
+            {
+              "span_end": 37561,
+              "span_start": 37554,
+              "span_text": "6,701.1"
+            },
+            {
+              "span_end": 37569,
+              "span_start": 37562,
+              "span_text": "1,879.8"
+            },
+            {
+              "span_end": 37577,
+              "span_start": 37570,
+              "span_text": "1,875.7"
+            },
+            {
+              "span_end": 37585,
+              "span_start": 37578,
+              "span_text": "3,755.6"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            1561.6,
+            1584.8,
+            3146.5,
+            1798.7,
+            1755.9,
+            6701.1,
+            1879.8,
+            1875.7,
+            3755.6
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Asia",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37598,
+              "span_start": 37591,
+              "span_text": "2,134.3"
+            },
+            {
+              "span_end": 37606,
+              "span_start": 37599,
+              "span_text": "2,317.1"
+            },
+            {
+              "span_end": 37614,
+              "span_start": 37607,
+              "span_text": "4,451.5"
+            },
+            {
+              "span_end": 37622,
+              "span_start": 37615,
+              "span_text": "2,481.7"
+            },
+            {
+              "span_end": 37630,
+              "span_start": 37623,
+              "span_text": "2,338.0"
+            },
+            {
+              "span_end": 37638,
+              "span_start": 37631,
+              "span_text": "9,271.3"
+            },
+            {
+              "span_end": 37646,
+              "span_start": 37639,
+              "span_text": "2,336.3"
+            },
+            {
+              "span_end": 37654,
+              "span_start": 37647,
+              "span_text": "2,341.0"
+            },
+            {
+              "span_end": 37662,
+              "span_start": 37655,
+              "span_text": "4,677.3"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            2134.3,
+            2317.1,
+            4451.5,
+            2481.7,
+            2338.0,
+            9271.3,
+            2336.3,
+            2341.0,
+            4677.3
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Other",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37676,
+              "span_start": 37669,
+              "span_text": "1,127.4"
+            },
+            {
+              "span_end": 37684,
+              "span_start": 37677,
+              "span_text": "1,199.7"
+            },
+            {
+              "span_end": 37692,
+              "span_start": 37685,
+              "span_text": "2,327.2"
+            },
+            {
+              "span_end": 37700,
+              "span_start": 37693,
+              "span_text": "1,161.3"
+            },
+            {
+              "span_end": 37708,
+              "span_start": 37701,
+              "span_text": "1,270.4"
+            },
+            {
+              "span_end": 37716,
+              "span_start": 37709,
+              "span_text": "4,758.9"
+            },
+            {
+              "span_end": 37724,
+              "span_start": 37717,
+              "span_text": "1,272.1"
+            },
+            {
+              "span_end": 37732,
+              "span_start": 37725,
+              "span_text": "1,386.0"
+            },
+            {
+              "span_end": 37740,
+              "span_start": 37733,
+              "span_text": "2,658.2"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            1127.4,
+            1199.7,
+            2327.2,
+            1161.3,
+            1270.4,
+            4758.9,
+            1272.1,
+            1386.0,
+            2658.2
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Elimination",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37761,
+              "span_start": 37753,
+              "span_text": "-3,095.1"
+            },
+            {
+              "span_end": 37770,
+              "span_start": 37762,
+              "span_text": "-3,181.1"
+            },
+            {
+              "span_end": 37779,
+              "span_start": 37771,
+              "span_text": "-6,276.2"
+            },
+            {
+              "span_end": 37788,
+              "span_start": 37780,
+              "span_text": "-3,474.1"
+            },
+            {
+              "span_end": 37797,
+              "span_start": 37789,
+              "span_text": "-3,449.9"
+            },
+            {
+              "span_end": 37807,
+              "span_start": 37798,
+              "span_text": "-13,200.4"
+            },
+            {
+              "span_end": 37816,
+              "span_start": 37808,
+              "span_text": "-3,893.3"
+            },
+            {
+              "span_end": 37825,
+              "span_start": 37817,
+              "span_text": "-3,910.1"
+            },
+            {
+              "span_end": 37834,
+              "span_start": 37826,
+              "span_text": "-7,803.5"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            -3095.1,
+            -3181.1,
+            -6276.2,
+            -3474.1,
+            -3449.9,
+            -13200.4,
+            -3893.3,
+            -3910.1,
+            -7803.5
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Automotive",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37871,
+              "span_start": 37863,
+              "span_text": "11,039.6"
+            },
+            {
+              "span_end": 37880,
+              "span_start": 37872,
+              "span_text": "11,060.8"
+            },
+            {
+              "span_end": 37889,
+              "span_start": 37881,
+              "span_text": "22,100.5"
+            },
+            {
+              "span_end": 37898,
+              "span_start": 37890,
+              "span_text": "12,072.7"
+            },
+            {
+              "span_end": 37907,
+              "span_start": 37899,
+              "span_text": "11,244.4"
+            },
+            {
+              "span_end": 37916,
+              "span_start": 37908,
+              "span_text": "45,417.7"
+            },
+            {
+              "span_end": 37925,
+              "span_start": 37917,
+              "span_text": "12,012.7"
+            },
+            {
+              "span_end": 37934,
+              "span_start": 37926,
+              "span_text": "11,968.3"
+            },
+            {
+              "span_end": 37943,
+              "span_start": 37935,
+              "span_text": "23,981.1"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            11039.6,
+            11060.8,
+            22100.5,
+            12072.7,
+            11244.4,
+            45417.7,
+            12012.7,
+            11968.3,
+            23981.1
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Financial Services",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 37970,
+              "span_start": 37963,
+              "span_text": "1,136.1"
+            },
+            {
+              "span_end": 37978,
+              "span_start": 37971,
+              "span_text": "1,194.2"
+            },
+            {
+              "span_end": 37986,
+              "span_start": 37979,
+              "span_text": "2,330.3"
+            },
+            {
+              "span_end": 37994,
+              "span_start": 37987,
+              "span_text": "1,257.0"
+            },
+            {
+              "span_end": 38002,
+              "span_start": 37995,
+              "span_text": "1,269.7"
+            },
+            {
+              "span_end": 38010,
+              "span_start": 38003,
+              "span_text": "4,857.1"
+            },
+            {
+              "span_end": 38018,
+              "span_start": 38011,
+              "span_text": "1,400.6"
+            },
+            {
+              "span_end": 38026,
+              "span_start": 38019,
+              "span_text": "1,361.4"
+            },
+            {
+              "span_end": 38034,
+              "span_start": 38027,
+              "span_text": "2,762.0"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            1136.1,
+            1194.2,
+            2330.3,
+            1257.0,
+            1269.7,
+            4857.1,
+            1400.6,
+            1361.4,
+            2762.0
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "All Other",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38050,
+              "span_start": 38045,
+              "span_text": "342.8"
+            },
+            {
+              "span_end": 38056,
+              "span_start": 38051,
+              "span_text": "392.9"
+            },
+            {
+              "span_end": 38062,
+              "span_start": 38057,
+              "span_text": "735.8"
+            },
+            {
+              "span_end": 38068,
+              "span_start": 38063,
+              "span_text": "432.3"
+            },
+            {
+              "span_end": 38074,
+              "span_start": 38069,
+              "span_text": "483.2"
+            },
+            {
+              "span_end": 38082,
+              "span_start": 38075,
+              "span_text": "1,651.4"
+            },
+            {
+              "span_end": 38088,
+              "span_start": 38083,
+              "span_text": "469.9"
+            },
+            {
+              "span_end": 38094,
+              "span_start": 38089,
+              "span_text": "469.0"
+            },
+            {
+              "span_end": 38100,
+              "span_start": 38095,
+              "span_text": "938.9"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            342.8,
+            392.9,
+            735.8,
+            432.3,
+            483.2,
+            1651.4,
+            469.9,
+            469.0,
+            938.9
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Elimination",
+          "n_numbers": 9,
+          "parent": "Sales Revenues (billions of yen)",
+          "parent_stem": "Sales Revenues",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38119,
+              "span_start": 38113,
+              "span_text": "-265.3"
+            },
+            {
+              "span_end": 38126,
+              "span_start": 38120,
+              "span_text": "-270.6"
+            },
+            {
+              "span_end": 38133,
+              "span_start": 38127,
+              "span_text": "-535.9"
+            },
+            {
+              "span_end": 38140,
+              "span_start": 38134,
+              "span_text": "-305.2"
+            },
+            {
+              "span_end": 38147,
+              "span_start": 38141,
+              "span_text": "-400.0"
+            },
+            {
+              "span_end": 38156,
+              "span_start": 38148,
+              "span_text": "-1,241.2"
+            },
+            {
+              "span_end": 38163,
+              "span_start": 38157,
+              "span_text": "-357.9"
+            },
+            {
+              "span_end": 38170,
+              "span_start": 38164,
+              "span_text": "-361.7"
+            },
+            {
+              "span_end": 38177,
+              "span_start": 38171,
+              "span_text": "-719.6"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            -265.3,
+            -270.6,
+            -535.9,
+            -305.2,
+            -400.0,
+            -1241.2,
+            -357.9,
+            -361.7,
+            -719.6
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Japan",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38422,
+              "span_start": 38417,
+              "span_text": "645.0"
+            },
+            {
+              "span_end": 38428,
+              "span_start": 38423,
+              "span_text": "472.1"
+            },
+            {
+              "span_end": 38436,
+              "span_start": 38429,
+              "span_text": "1,117.1"
+            },
+            {
+              "span_end": 38442,
+              "span_start": 38437,
+              "span_text": "679.3"
+            },
+            {
+              "span_end": 38448,
+              "span_start": 38443,
+              "span_text": "524.5"
+            },
+            {
+              "span_end": 38456,
+              "span_start": 38449,
+              "span_text": "2,321.0"
+            },
+            {
+              "span_end": 38462,
+              "span_start": 38457,
+              "span_text": "540.1"
+            },
+            {
+              "span_end": 38468,
+              "span_start": 38463,
+              "span_text": "713.2"
+            },
+            {
+              "span_end": 38476,
+              "span_start": 38469,
+              "span_text": "1,253.3"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            645.0,
+            472.1,
+            1117.1,
+            679.3,
+            524.5,
+            2321.0,
+            540.1,
+            713.2,
+            1253.3
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "North America",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38496,
+              "span_start": 38491,
+              "span_text": "-21.1"
+            },
+            {
+              "span_end": 38502,
+              "span_start": 38497,
+              "span_text": "-46.7"
+            },
+            {
+              "span_end": 38508,
+              "span_start": 38503,
+              "span_text": "-67.8"
+            },
+            {
+              "span_end": 38514,
+              "span_start": 38509,
+              "span_text": "162.8"
+            },
+            {
+              "span_end": 38521,
+              "span_start": 38515,
+              "span_text": "-287.5"
+            },
+            {
+              "span_end": 38528,
+              "span_start": 38522,
+              "span_text": "-192.5"
+            },
+            {
+              "span_end": 38534,
+              "span_start": 38529,
+              "span_text": "185.4"
+            },
+            {
+              "span_end": 38540,
+              "span_start": 38535,
+              "span_text": "-19.2"
+            },
+            {
+              "span_end": 38546,
+              "span_start": 38541,
+              "span_text": "166.1"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            -21.1,
+            -46.7,
+            -67.8,
+            162.8,
+            -287.5,
+            -192.5,
+            185.4,
+            -19.2,
+            166.1
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Europe",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38558,
+              "span_start": 38554,
+              "span_text": "96.9"
+            },
+            {
+              "span_end": 38564,
+              "span_start": 38559,
+              "span_text": "103.7"
+            },
+            {
+              "span_end": 38570,
+              "span_start": 38565,
+              "span_text": "200.7"
+            },
+            {
+              "span_end": 38576,
+              "span_start": 38571,
+              "span_text": "123.9"
+            },
+            {
+              "span_end": 38581,
+              "span_start": 38577,
+              "span_text": "33.0"
+            },
+            {
+              "span_end": 38587,
+              "span_start": 38582,
+              "span_text": "357.7"
+            },
+            {
+              "span_end": 38593,
+              "span_start": 38588,
+              "span_text": "107.2"
+            },
+            {
+              "span_end": 38599,
+              "span_start": 38594,
+              "span_text": "111.9"
+            },
+            {
+              "span_end": 38605,
+              "span_start": 38600,
+              "span_text": "219.2"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            96.9,
+            103.7,
+            200.7,
+            123.9,
+            33.0,
+            357.7,
+            107.2,
+            111.9,
+            219.2
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Asia",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38616,
+              "span_start": 38611,
+              "span_text": "215.7"
+            },
+            {
+              "span_end": 38622,
+              "span_start": 38617,
+              "span_text": "228.5"
+            },
+            {
+              "span_end": 38628,
+              "span_start": 38623,
+              "span_text": "444.2"
+            },
+            {
+              "span_end": 38634,
+              "span_start": 38629,
+              "span_text": "190.7"
+            },
+            {
+              "span_end": 38640,
+              "span_start": 38635,
+              "span_text": "234.7"
+            },
+            {
+              "span_end": 38646,
+              "span_start": 38641,
+              "span_text": "869.8"
+            },
+            {
+              "span_end": 38652,
+              "span_start": 38647,
+              "span_text": "208.3"
+            },
+            {
+              "span_end": 38658,
+              "span_start": 38653,
+              "span_text": "228.8"
+            },
+            {
+              "span_end": 38664,
+              "span_start": 38659,
+              "span_text": "437.1"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            215.7,
+            228.5,
+            444.2,
+            190.7,
+            234.7,
+            869.8,
+            208.3,
+            228.8,
+            437.1
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Other",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38675,
+              "span_start": 38671,
+              "span_text": "94.0"
+            },
+            {
+              "span_end": 38681,
+              "span_start": 38676,
+              "span_text": "107.8"
+            },
+            {
+              "span_end": 38687,
+              "span_start": 38682,
+              "span_text": "201.9"
+            },
+            {
+              "span_end": 38692,
+              "span_start": 38688,
+              "span_text": "56.2"
+            },
+            {
+              "span_end": 38697,
+              "span_start": 38693,
+              "span_text": "70.7"
+            },
+            {
+              "span_end": 38703,
+              "span_start": 38698,
+              "span_text": "328.9"
+            },
+            {
+              "span_end": 38708,
+              "span_start": 38704,
+              "span_text": "92.5"
+            },
+            {
+              "span_end": 38714,
+              "span_start": 38709,
+              "span_text": "108.4"
+            },
+            {
+              "span_end": 38720,
+              "span_start": 38715,
+              "span_text": "200.9"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            94.0,
+            107.8,
+            201.9,
+            56.2,
+            70.7,
+            328.9,
+            92.5,
+            108.4,
+            200.9
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Elimination",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38738,
+              "span_start": 38733,
+              "span_text": "135.4"
+            },
+            {
+              "span_end": 38744,
+              "span_start": 38739,
+              "span_text": "-26.0"
+            },
+            {
+              "span_end": 38750,
+              "span_start": 38745,
+              "span_text": "109.4"
+            },
+            {
+              "span_end": 38756,
+              "span_start": 38751,
+              "span_text": "-22.1"
+            },
+            {
+              "span_end": 38761,
+              "span_start": 38757,
+              "span_text": "-6.1"
+            },
+            {
+              "span_end": 38766,
+              "span_start": 38762,
+              "span_text": "81.1"
+            },
+            {
+              "span_end": 38772,
+              "span_start": 38767,
+              "span_text": "-70.2"
+            },
+            {
+              "span_end": 38778,
+              "span_start": 38773,
+              "span_text": "-15.6"
+            },
+            {
+              "span_end": 38784,
+              "span_start": 38779,
+              "span_text": "-85.8"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            135.4,
+            -26.0,
+            109.4,
+            -22.1,
+            -6.1,
+            81.1,
+            -70.2,
+            -15.6,
+            -85.8
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Automotive",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38818,
+              "span_start": 38813,
+              "span_text": "911.4"
+            },
+            {
+              "span_end": 38824,
+              "span_start": 38819,
+              "span_text": "574.0"
+            },
+            {
+              "span_end": 38832,
+              "span_start": 38825,
+              "span_text": "1,485.4"
+            },
+            {
+              "span_end": 38838,
+              "span_start": 38833,
+              "span_text": "934.9"
+            },
+            {
+              "span_end": 38844,
+              "span_start": 38839,
+              "span_text": "356.6"
+            },
+            {
+              "span_end": 38852,
+              "span_start": 38845,
+              "span_text": "2,777.0"
+            },
+            {
+              "span_end": 38858,
+              "span_start": 38853,
+              "span_text": "719.9"
+            },
+            {
+              "span_end": 38864,
+              "span_start": 38859,
+              "span_text": "878.2"
+            },
+            {
+              "span_end": 38872,
+              "span_start": 38865,
+              "span_text": "1,598.2"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            911.4,
+            574.0,
+            1485.4,
+            934.9,
+            356.6,
+            2777.0,
+            719.9,
+            878.2,
+            1598.2
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Financial Services",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38897,
+              "span_start": 38892,
+              "span_text": "222.2"
+            },
+            {
+              "span_end": 38903,
+              "span_start": 38898,
+              "span_text": "228.2"
+            },
+            {
+              "span_end": 38909,
+              "span_start": 38904,
+              "span_text": "450.4"
+            },
+            {
+              "span_end": 38915,
+              "span_start": 38910,
+              "span_text": "212.9"
+            },
+            {
+              "span_end": 38921,
+              "span_start": 38916,
+              "span_text": "188.3"
+            },
+            {
+              "span_end": 38927,
+              "span_start": 38922,
+              "span_text": "851.7"
+            },
+            {
+              "span_end": 38933,
+              "span_start": 38928,
+              "span_text": "275.6"
+            },
+            {
+              "span_end": 38939,
+              "span_start": 38934,
+              "span_text": "196.7"
+            },
+            {
+              "span_end": 38945,
+              "span_start": 38940,
+              "span_text": "472.3"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            222.2,
+            228.2,
+            450.4,
+            212.9,
+            188.3,
+            851.7,
+            275.6,
+            196.7,
+            472.3
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "All Other",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 38960,
+              "span_start": 38956,
+              "span_text": "37.4"
+            },
+            {
+              "span_end": 38965,
+              "span_start": 38961,
+              "span_text": "31.3"
+            },
+            {
+              "span_end": 38970,
+              "span_start": 38966,
+              "span_text": "68.8"
+            },
+            {
+              "span_end": 38975,
+              "span_start": 38971,
+              "span_text": "46.8"
+            },
+            {
+              "span_end": 38980,
+              "span_start": 38976,
+              "span_text": "16.3"
+            },
+            {
+              "span_end": 38986,
+              "span_start": 38981,
+              "span_text": "132.0"
+            },
+            {
+              "span_end": 38991,
+              "span_start": 38987,
+              "span_text": "81.6"
+            },
+            {
+              "span_end": 38996,
+              "span_start": 38992,
+              "span_text": "47.3"
+            },
+            {
+              "span_end": 39002,
+              "span_start": 38997,
+              "span_text": "129.0"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            37.4,
+            31.3,
+            68.8,
+            46.8,
+            16.3,
+            132.0,
+            81.6,
+            47.3,
+            129.0
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "segment",
+          "label": "Elimination",
+          "n_numbers": 9,
+          "parent": "Operating Income (billions of yen)",
+          "parent_stem": "Operating Income",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 39019,
+              "span_start": 39015,
+              "span_text": "-5.0"
+            },
+            {
+              "span_end": 39023,
+              "span_start": 39020,
+              "span_text": "5.8"
+            },
+            {
+              "span_end": 39027,
+              "span_start": 39024,
+              "span_text": "0.8"
+            },
+            {
+              "span_end": 39032,
+              "span_start": 39028,
+              "span_text": "-3.7"
+            },
+            {
+              "span_end": 39036,
+              "span_start": 39033,
+              "span_text": "8.1"
+            },
+            {
+              "span_end": 39040,
+              "span_start": 39037,
+              "span_text": "5.3"
+            },
+            {
+              "span_end": 39046,
+              "span_start": 39041,
+              "span_text": "-13.7"
+            },
+            {
+              "span_end": 39050,
+              "span_start": 39047,
+              "span_text": "5.3"
+            },
+            {
+              "span_end": 39055,
+              "span_start": 39051,
+              "span_text": "-8.4"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            -5.0,
+            5.8,
+            0.8,
+            -3.7,
+            8.1,
+            5.3,
+            -13.7,
+            5.3,
+            -8.4
+          ]
+        }
+      ]
+    },
     "verdict": "win"
   },
   "run_id": "personas-team-aapl-2026-11-27",
