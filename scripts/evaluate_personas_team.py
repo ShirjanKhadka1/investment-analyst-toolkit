@@ -116,6 +116,25 @@ part is skipped with a note, and the merge-phase rebase re-runs
 the eval to fill it. The 15.3 verdict is the method correction
 itself, reported, not folded into the exit code.
 
+Round 16, PR 16.1 adds figure-reading sentiment (protocol
+§16.1): the lexicon cannot read a bare reported figure
+(ASML's titles report a figure every quarter and score None),
+so ``toolkit.figure_sentiment`` reads figures from the frozen
+20-title fixture — a currency token + a number + an optional
+magnitude word, attached to the nearest metric noun from the
+fixed vocabulary within 4 tokens — and scores direction from
+(a) a same-title percentage with a direction word within 3
+tokens, or (b) a sequential comparison with the previous
+quarter's title for the same filer, same metric, same period
+type, units normalised. A bare figure is never scored on
+magnitude alone. The new ``round_16_1`` section reports the
+lexicon score (word-boundary, 15.3) and the figure score
+separately per title, the combined non-None rates, and the
+win count: the figure rule scores non-None on at least 2 of
+the 16 titles that are None under the 15.3 re-score. The
+lexicon is UNCHANGED. Reported, not folded into the exit
+code, exactly as for 13.3/14.2/14.3/15.1/15.2/15.3.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -143,6 +162,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from toolkit import exhibit_titles as titles_mod
+from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import personas_team
@@ -1096,6 +1116,106 @@ def main(argv=None):
         },
         "titles_15_2": titles_15_2,
     }
+    # --- Round 16.1: figure-reading sentiment (protocol §16.1) ---
+    # The 15.3 lexicon sections stay the historical record. This
+    # section scores every title in the frozen 20-title fixture
+    # with the figure rule (toolkit.figure_sentiment, proven on
+    # synthetic headlines first in
+    # tests/test_figure_sentiment_16_1.py) and reports the
+    # lexicon score (word-boundary, 15.3) and the figure score
+    # separately per title. A title counts as read when EITHER
+    # component is non-None. Win when the figure rule scores
+    # non-None on at least 2 of the 16 titles that are None
+    # under the 15.3 word-boundary re-score. Reported, not
+    # folded into the exit code, exactly as for 13.3/14.2.
+    figure_records = json.loads(
+        TITLES_15_2_FIXTURE.read_text(encoding="utf-8"))["filers"]
+    figure_results = figure_mod.score_titles(figure_records)
+    per_title_16_1 = []
+    for record, figure_result in zip(figure_records, figure_results):
+        rescore = _title_rescore_summary(record, lexicon)
+        filing = record.get("filing") or {}
+        lexicon_score = rescore["score_word_boundary"]
+        figure_score = figure_result["score"]
+        per_title_16_1.append({
+            "ticker": record.get("ticker"),
+            "quarter": record.get("quarter"),
+            "title": record.get("title"),
+            "filed": filing.get("filed"),
+            "form": filing.get("form"),
+            "score_lexicon_word_boundary": lexicon_score,
+            "matched_words_word_boundary": rescore[
+                "matched_words_word_boundary"],
+            "score_figure": figure_score,
+            "figure_channel": figure_result["channel"],
+            "figures": figure_result["figures"],
+            "unattributed_figures": figure_result[
+                "unattributed_figures"],
+            "figure_evidence": figure_result["evidence"],
+            "figure_reason": figure_result["reason"],
+            "period_type": figure_result["period_type"],
+            "previous_quarter": figure_result["previous_quarter"],
+            "combined_non_none": (lexicon_score is not None
+                                  or figure_score is not None),
+        })
+    n_lexicon_none_16_1 = sum(
+        1 for t in per_title_16_1
+        if t["score_lexicon_word_boundary"] is None)
+    n_figure_read_16_1 = sum(
+        1 for t in per_title_16_1
+        if t["score_lexicon_word_boundary"] is None
+        and t["score_figure"] is not None)
+    n_figure_non_none_16_1 = sum(
+        1 for t in per_title_16_1
+        if t["score_figure"] is not None)
+    n_combined_16_1 = sum(
+        1 for t in per_title_16_1 if t["combined_non_none"])
+    per_filer_16_1 = {}
+    for symbol in ("AAPL", "ASML", "SAP", "TM", "MSFT"):
+        rows = [t for t in per_title_16_1 if t["ticker"] == symbol]
+        per_filer_16_1[symbol] = {
+            "n_titles": len(rows),
+            "n_lexicon_non_none": sum(
+                1 for t in rows
+                if t["score_lexicon_word_boundary"] is not None),
+            "n_figure_non_none": sum(
+                1 for t in rows if t["score_figure"] is not None),
+            "n_combined_non_none": sum(
+                1 for t in rows if t["combined_non_none"]),
+        }
+    figure_win_16_1 = n_figure_read_16_1 >= 2
+    round_16_1 = {
+        "verdict": "win" if figure_win_16_1 else "no edge",
+        "reason": (
+            "figure rule implemented, proven on synthetic "
+            "headlines, and every title scored with lexicon "
+            "vs figure reported: the figure rule reads "
+            f"{n_figure_read_16_1} of the "
+            f"{n_lexicon_none_16_1} titles that are None under "
+            "the 15.3 word-boundary re-score "
+            f"({n_figure_non_none_16_1} of "
+            f"{len(per_title_16_1)} titles non-None on the "
+            f"figure score; combined non-None "
+            f"{n_combined_16_1} of {len(per_title_16_1)})"),
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "rule": ("figure = currency token + number + optional "
+                 "magnitude word, attached to the nearest metric "
+                 "noun from {sales, revenue, income, profit, "
+                 "backlog, earnings, EPS, margin} within 4 "
+                 "tokens; direction (a) same-title percentage "
+                 "with a direction word within 3 tokens, else "
+                 "(b) sequential comparison, same filer/metric/"
+                 "period type, units normalised; a bare figure "
+                 "is never scored on magnitude alone"),
+        "fixture": TITLES_15_2_FIXTURE.name,
+        "n_titles": len(per_title_16_1),
+        "n_lexicon_none": n_lexicon_none_16_1,
+        "n_figure_read_of_lexicon_none": n_figure_read_16_1,
+        "n_figure_non_none": n_figure_non_none_16_1,
+        "n_combined_non_none": n_combined_16_1,
+        "per_filer": per_filer_16_1,
+        "per_title": per_title_16_1,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -1109,6 +1229,7 @@ def main(argv=None):
         "round_15_1": round_15_1,
         "round_15_2": round_15_2,
         "round_15_3": round_15_3,
+        "round_16_1": round_16_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -1240,6 +1361,20 @@ def main(argv=None):
                   f"score={s['score_word_boundary']}")
     else:
         print(f"  15.2 multi-quarter titles: {titles_15_2['note']}")
+    print(f"\nRound 16.1 figure-reading sentiment: "
+          f"{round_16_1['verdict'].upper()} — "
+          f"{round_16_1['reason']}")
+    for symbol, s in round_16_1["per_filer"].items():
+        print(f"  {symbol}: lexicon "
+              f"{s['n_lexicon_non_none']}/{s['n_titles']} non-None, "
+              f"figure {s['n_figure_non_none']}/{s['n_titles']} "
+              f"non-None, combined "
+              f"{s['n_combined_non_none']}/{s['n_titles']}")
+    for t in round_16_1["per_title"]:
+        print(f"  {t['ticker']} {t['quarter']}: lexicon="
+              f"{t['score_lexicon_word_boundary']} figure="
+              f"{t['score_figure']} ({t['figure_channel']}) "
+              f"title={t['title']!r}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
