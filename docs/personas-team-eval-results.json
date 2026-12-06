@@ -590,6 +590,16 @@
     "reason": "exhibit-title sentiment score non-None for 2 filer(s)",
     "verdict": "win"
   },
+  "round_14_3": {
+    "guidance": {
+      "reason": "Toyota guidance UNKNOWN \u2014 the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
+      "toyota": {
+        "reason": "the earnings press-release exhibit carries no forward guidance figure parseable by toolkit.guidance (no revenue/EPS range or margin point in an 'expect' context)",
+        "status": "UNKNOWN"
+      },
+      "verdict": "no edge"
+    }
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
@@ -994,7 +1004,7 @@
       "reason": "2 of 6 persona pairs agree"
     },
     "as_of": "2026-12-01",
-    "earnings_reason": "earnings persona stays UNKNOWN on Toyota: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record",
+    "earnings_reason": "earnings persona stays UNKNOWN on Toyota: the filer files no 10-Q and no XBRL in its 6-K filings, so no quarterly earnings event is derivable from the companyfacts record \u2014 but the 14.3 guidance-only event carries the 6-K press release's guidance verdict (see round_14_3)",
     "filer": "TOYOTA MOTOR CORP/",
     "headline_reason": "3 in-window headline(s), sentiment LOW-CONFIDENCE \u2014 three 6-Ks (2026-11-04, 2026-11-05, 2026-11-27), all with the generic 6-K headline text, so the lexicon matches no words",
     "last_close": 213.64999389648438,
@@ -1126,8 +1136,11 @@
         "stance": "cautious"
       },
       "earnings": {
+        "detail": {
+          "event_date": "2026-11-05"
+        },
         "persona": "earnings",
-        "reason": "no earnings event",
+        "reason": "most recent event carries no computable surprise (no consensus expectation in any public source this programme uses) and no derivable prior-year same-quarter values",
         "stance": "UNKNOWN"
       },
       "etf_index": {
