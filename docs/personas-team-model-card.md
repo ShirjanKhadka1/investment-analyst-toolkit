@@ -2435,6 +2435,123 @@ exhibit (a later filing, or a filer whose earnings release
 actually tabulates its outlook), which is outside the
 frozen-fixture discipline of this round.
 
+## Round 19.1: fresh-exhibit second-filer survey: MSFT — WIN (the survey is complete; the negative is published)
+
+Protocol §19.1 (pre-registered in
+`docs/round-19-protocol.md` before any implementation).
+Guidance is still Toyota-only, and the 18.3 survey could not
+reach the one filer it had not surveyed — MSFT, for which no
+frozen exhibit existed. This PR fetches that exhibit live,
+freezes it, and surveys it with the 18.3 detector. The new
+fetch script is `scripts/fetch_msft_exhibit_19_1.py` (live
+EDGAR fetch, contact email in the User-Agent only, same 13.3
+flattening) and the survey script is
+`scripts/survey_forecast_tables_19_1.py` (pure, frozen text
+only — NO network; the detector is imported from
+`scripts/survey_forecast_tables_18_3.py`, not rewritten; the
+EDGAR contact email goes nowhere in it, pinned by
+`test_no_email_address_in_survey_result_19_1`). Full results
+in `docs/personas-team-eval-results.json` under `round_19_1`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule
+— the 19.1 verdict does not change the exit code.
+`guidance_for_record` is untouched; the 13.3/14.3/15.1/16.3/
+17.2/18.2/18.3 sections stay as the historical record; all
+guidance fixtures stay frozen.
+
+### The exhibit — fetched live, frozen, provenance pinned
+
+MSFT's Q3 2026 earnings exhibit 99.1 — the exhibit behind
+its Q3 2026 title in the frozen 30-title fixture — filed
+2026-10-28, accession 0001193125-26-436122, document
+msft-ex99_1.htm, 8-K, frozen as
+`examples/msft-exhibit-2026-12-07.json` (19,701 characters of
+plain text). The 13.3 prose parse on it is UNKNOWN with 0
+figures: the exhibit reports results (revenue $92.3 billion,
+up 19%; operating income $45.9 billion, up 21%) and carries
+no forward guidance figure parseable by `toolkit.guidance`.
+
+### The survey — NEGATIVE, with evidence
+
+The control PASSES: the Toyota exhibit carries 4 "Forecast"
+tokens, and the Table A region counts exactly its five rows
+— Sales revenues, Operating income, Income before income
+taxes, Net income attributable to Toyota Motor Corporation,
+Earnings per share attributable to Toyota Motor Corporation
+- Basic — each with a numeric value. Had the control failed,
+the detector would have been broken and the survey would
+have stopped with no verdict.
+
+MSFT does NOT pass. The fresh exhibit carries no "Forecast"
+column header at all:
+
+| Filer | "Forecast" tokens | "forecast" any case | "outlook" | Historical tables | Prose guidance figures | Finding |
+|---|---|---|---|---|---|---|
+| MSFT | 0 | 0 | 1 | Income Statements ×2, Comprehensive Income Statements, Balance Sheets, Cash Flows Statements | 0 | prose outlook only; historical tables only; no guidance figure in the exhibit |
+
+The one "outlook" token is the "Business Outlook" section,
+which defers guidance to the earnings conference call:
+"Microsoft will provide forward-looking guidance in
+connection with this quarterly earnings announcement on its
+earnings conference call and webcast" — so there is no
+guidance figure in the exhibit to cross-check, and no prose
+outlook to tabulate. The only tables are historical
+statements with period columns ("Three Months Ended
+September 30, 2026"). MSFT's headings are not even the
+"Consolidated Statements" the 18.3 detector counts (0) —
+they are Income Statements, Comprehensive Income Statements,
+Balance Sheets and Cash Flows Statements.
+
+No second filer is selected, so there is no second-stage
+shape-rules commit and no parse commit this round — the
+selection rule is fixed (MSFT, one shot), and there is no
+passing filer to shape. The win condition is the completed
+survey: control passing, the fresh MSFT exhibit surveyed,
+the negative published with evidence. That is the win
+recorded here — the survey, not a found table. Guidance
+stays Toyota-only across all four surveyed filers now
+(ASML, SAP, AAPL prose-or-nothing; MSFT call-deferred), and
+the next gap is unchanged: a second filer's forecast table
+can only come from a new exhibit, not from re-reading these
+four.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — guidance alone never sources a section or sets
+a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2 and 18.3
+verdicts are unchanged. The only changes in the eval output
+are the new `round_19_1` section and the run date. The
+30-title fixture is byte-unchanged; the frozen 14.3 fixture
+is byte-unchanged; all guidance fixtures are byte-unchanged;
+the lexicon is UNCHANGED; the figure rule is UNCHANGED. The
+16.1 section's figure lists are NOT "fixed" back: the range
+guard (17.1) means ASML Q3 shows sales + income only — that
+is the 17.1 consequence, not a regression.
+
+### What still keeps this from being the most advanced, and why
+
+The survey is now complete over every filer the fixtures
+can reach — four exhibits surveyed, none with a second
+forecast table — but the read is no deeper: 20 of 30 titles
+still stay None under both components (AAPL, TM and MSFT
+unread on six quarters), and the reader still has no
+revision history and no comparison against the prior
+forecast. Guidance is still Toyota-only, now proven across
+a fourth filer: MSFT does not even put its outlook in the
+exhibit — it defers it to the call, which this reader never
+hears. A second table needs a new exhibit from a filer
+whose earnings release actually tabulates its outlook, and
+a revision history needs the prior Toyota exhibit — both
+are the next rounds' work, not this one's.
+
+### README delta-chain reconciliation (19.1)
+
+The 19.1 entry (+11) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits

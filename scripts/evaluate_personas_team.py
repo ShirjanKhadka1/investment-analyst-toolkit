@@ -200,6 +200,27 @@ survey is a win, not a failure. ``guidance_for_record`` is
 untouched. The exit-code rule is unchanged: the 18.3 verdict
 does not change it.
 
+Round 19, PR 19.1 surveys the fresh MSFT exhibit for a tabular
+forecast (protocol §19.1): ``scripts/fetch_msft_exhibit_19_1.py``
+fetches MSFT's Q3 2026 earnings exhibit 99.1 live from EDGAR
+(filed 2026-10-28, accession 0001193125-26-436122) and freezes
+it as ``examples/msft-exhibit-2026-12-07.json`` (same 13.3
+flattening), and ``scripts/survey_forecast_tables_19_1.py``
+runs the 18.3 detector — imported, not rewritten — on it, with
+the Toyota exhibit as the control that proves the detector
+works (Table A carries a "Forecast" column with five rows).
+MSFT is the only filer surveyed this round. The 19.1 verdict
+is reported in the output JSON under ``round_19_1`` and
+printed at the end: win when the survey is complete over the
+fresh MSFT exhibit with the Toyota control passing AND either
+a second filer's table is parsed with spans and all
+cross-checks passing, OR the negative is published with
+evidence — the protocol's win condition names the published
+negative as meeting it, so a complete negative survey is a
+win, not a failure. ``guidance_for_record`` is untouched. The
+exit-code rule is unchanged: the 19.1 verdict does not change
+it.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -227,6 +248,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts import survey_forecast_tables_18_3 as survey_18_3
+from scripts import survey_forecast_tables_19_1 as survey_19_1
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -254,6 +276,7 @@ TITLES_15_2_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-12-06.json"
 TITLES_17_3_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-12-07.json"
 TOYOTA_GUIDANCE_FIXTURE = (ROOT / "examples"
                            / "earnings-guidance-toyota-2026-12-01.json")
+MSFT_FIXTURE = ROOT / "examples" / "msft-exhibit-2026-12-07.json"
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
@@ -2477,6 +2500,60 @@ def main(argv=None):
         "second_filer": survey_result_18_3["second_filer"],
         "outcome": survey_result_18_3["outcome"],
     }
+    # --- Round 19.1: fresh-exhibit second-filer survey: MSFT
+    # (protocol §19.1) ---
+    # The 18.3 detector (imported, not rewritten) runs on the
+    # fresh MSFT exhibit frozen by fetch_msft_exhibit_19_1.py
+    # (Q3 2026 exhibit 99.1, filed 2026-10-28), with the Toyota
+    # exhibit as the control. MSFT is the only filer surveyed
+    # this round. The survey is the deliverable: the win
+    # condition is a COMPLETE survey with the control passing
+    # AND either a parsed second table with passing
+    # cross-checks, OR the negative published with evidence. A
+    # complete negative is therefore a win, not a failure —
+    # the 14.3/16.2/18.3 precedent for publishing negatives,
+    # with the protocol's win condition naming the published
+    # negative as meeting it. No second filer is selected when
+    # the outcome is NEGATIVE, so there is no second-stage
+    # shape-rules commit and no parse commit this round.
+    # ``guidance_for_record`` is untouched; the 13.3/14.3/15.1/
+    # 16.3/17.2/18.2/18.3 sections stay as the historical
+    # record; all guidance fixtures stay frozen.
+    survey_result_19_1 = survey_19_1.run_survey(
+        MSFT_FIXTURE, TOYOTA_GUIDANCE_FIXTURE)
+    win_19_1 = (
+        survey_result_19_1["control_passes"]
+        and set(survey_result_19_1["per_filer"]) == {"MSFT"}
+        and survey_result_19_1["outcome"] in ("second_filer",
+                                              "negative")
+    )
+    if win_19_1:
+        reason_19_1 = (
+            f"survey complete over the fresh MSFT exhibit with "
+            f"the Toyota control passing "
+            f"({survey_result_19_1['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_19_1['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_19_1['outcome'].upper()} — "
+            f"{survey_result_19_1['reason']}")
+    else:
+        reason_19_1 = (
+            "survey incomplete or control failed: "
+            f"{survey_result_19_1['reason']}")
+    round_19_1 = {
+        "verdict": "win" if win_19_1 else "no edge",
+        "reason": reason_19_1,
+        "protocol": survey_result_19_1["protocol"],
+        "msft_fixture": survey_result_19_1["msft_fixture"],
+        "toyota_fixture": survey_result_19_1["toyota_fixture"],
+        "survey_ticker": survey_result_19_1["survey_ticker"],
+        "control": survey_result_19_1["control"],
+        "control_passes": survey_result_19_1["control_passes"],
+        "per_filer": survey_result_19_1["per_filer"],
+        "second_filer": survey_result_19_1["second_filer"],
+        "outcome": survey_result_19_1["outcome"],
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2499,6 +2576,7 @@ def main(argv=None):
         "round_18_1": round_18_1,
         "round_18_2": round_18_2,
         "round_18_3": round_18_3,
+        "round_19_1": round_19_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -2776,6 +2854,16 @@ def main(argv=None):
               f"{s['finding']}")
     print(f"  MSFT: NOT SURVEYED — {round_18_3['msft']['reason']}")
     print(f"  outcome: {round_18_3['outcome'].upper()}")
+    print(f"\nRound 19.1 fresh-exhibit second-filer survey (MSFT): "
+          f"{round_19_1['verdict'].upper()} — "
+          f"{round_19_1['reason']}")
+    print(f"  control (Toyota): "
+          f"{'PASS' if round_19_1['control_passes'] else 'FAIL'} — "
+          f"{round_19_1['control']['finding']}")
+    for symbol, s in round_19_1["per_filer"].items():
+        print(f"  {symbol}: {'PASS' if s['passes'] else 'FAIL'} — "
+              f"{s['finding']}")
+    print(f"  outcome: {round_19_1['outcome'].upper()}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
