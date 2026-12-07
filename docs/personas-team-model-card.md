@@ -2513,19 +2513,153 @@ stays Toyota-only across all four surveyed filers now
 the next gap is unchanged: a second filer's forecast table
 can only come from a new exhibit, not from re-reading these
 four.
+## Round 19.2: forecast revision — Toyota FY2027, prior quarter vs current — WIN (the revision table is published; the outcome is partial)
+
+Protocol §19.2 (pre-registered in
+`docs/round-19-protocol.md` before any implementation). The
+reader parses the current Toyota exhibit's forecasts but has
+no revision history and no comparison against the prior
+forecast. This PR fetches the prior exhibit, freezes it,
+runs the EXISTING readers on it, and publishes the revision
+table: 15 rows, each with old value, new value, direction
+and magnitude — or UNKNOWN with the exact reason. The
+revision read is a measurement of what changed, not a
+direction signal: no sentiment score, no edge claim, and no
+trade call is made from it. Full results in
+`docs/personas-team-eval-results.json` under `round_19_2`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule
+— the 19.2 verdict does not change the exit code.
+
+### The prior exhibit — the walk, not the date
+
+The selection is mechanical: the most recent Toyota 6-K
+filed BEFORE 2026-11-05 that passes the §14.3 TM earnings
+test (the filing's "results of operations" item numeral
+gives the exhibit number; the accession index supplies the
+document), walking back from 2026-11-05, first passing
+filing wins. The walk, recorded in the frozen fixture's
+`discovery` block:
+
+| Filed | Accession | Result |
+|---|---|---|
+| 2026-11-04 | 0001193125-26-446018 | FAIL — no "results of operations" item |
+| 2026-10-05 | 0001193125-26-413029 | FAIL — no "results of operations" item |
+| 2026-09-03 | 0001193125-26-380869 | FAIL — no "results of operations" item |
+| 2026-08-07 | 0001193125-26-339003 | FAIL — no "results of operations" item |
+| 2026-08-04 | 0001193125-26-331392 | PASS — exhibit 99.1 |
+
+The prior exhibit is therefore the **2026-08-04 6-K,
+exhibit 99.1** (d258414dex991.htm, 44,418 chars), NOT the
+expected 2026-08-07 6-K: that filing is a treasury-stock
+disposal notice ("Notice Concerning Determination of
+Disposal Price, etc. for Disposition of Treasury Stock
+under the Share-Based Compensation Plan for Employees") and
+names no "results of operations" item, so it correctly fails
+the gate. The selection is the walk, not the date — and the
+difference is recorded here, not hidden. The fetch script
+is `scripts/fetch_toyota_prior_guidance_19_2.py` (live EDGAR,
+contact email in the User-Agent only, same flattening as
+13.3); the frozen fixture is
+`examples/earnings-guidance-toyota-prior-2026-12-07.json`
+with filing provenance and the walk. The fixture carries no
+email address.
+
+### The comparison rule (proven on synthetics before the frozen run)
+
+`scripts/revision_toyota_19_2.py` (pure, frozen text only —
+NO network) compares each in-scope row: raised if new >
+old, lowered if new < old, unchanged if exactly equal after
+unit normalisation via the fixed map (JPY million ↔ JPY
+billion ↔ JPY, FX rates unscaled); magnitude = |new − old|
+/ |old| × 100, reported with the 17.1 bands (small <5%,
+medium 5–15%, large ≥15%), never a score weight; previous
+value 0 → magnitude "undefined", direction still follows
+the sign. Rows UNKNOWN in either exhibit are recorded
+UNKNOWN with the reason — never filled, never carried
+forward. The comparison was proven on synthetic old/new
+pairs before the frozen run (raised, lowered, unchanged,
+magnitude bands including the 5% and 15% boundaries,
+undefined magnitude on previous 0, UNKNOWN on a missing
+row, unit normalisation million → billion). Current values
+are RE-DERIVED by running the same readers on the frozen
+current exhibit — never copied from the eval-results JSON.
+No reader is modified this round.
+
+### The Toyota result — 5 measured, 10 UNKNOWN, none dropped
+
+| Table | Metric | Old | New | Direction | Magnitude |
+|---|---|---|---|---|---|
+| Table A | Sales revenues | 54,000,000 JPY million | 53,500,000 JPY million | lowered | 0.93% small |
+| Table A | Operating income | 3,400,000 JPY million | 3,900,000 JPY million | raised | 14.71% medium |
+| Table A | Income before income taxes | 4,570,000 JPY million | 4,960,000 JPY million | raised | 8.53% medium |
+| Table A | Net income attributable to Toyota Motor Corporation | 3,250,000 JPY million | 3,570,000 JPY million | raised | 9.85% medium |
+| Table A | Earnings per share attributable to Toyota Motor Corporation — Basic | 272.17 JPY | 299.95 JPY | raised | 10.21% medium |
+
+The Table A read counts: the prior exhibit's cross-checks
+pass — 15.1 (b) literally (Table B sales 54,000 × 1000 ==
+Table A sales 54,000,000) and 15.1 (a) by its structural
+analogue (Table A sales / operating income == Supplemental
+1 sales / operating income × 1000), plus the 17.2 (a)/(b)
+-style agreement (income before taxes 4,570 × 1000 and net
+income 3,250 × 1000 == Table A). The (a) analogue is
+recorded as such, not as the literal check: the literal
+15.1 (a) names the CURRENT exhibit's published anchors
+(53,500,000 / 3,900,000), which cannot validate the prior
+exhibit — the prior forecast differs by construction, and
+applying the current anchors to it would fail by design.
+Every measured row carries its old/new source spans.
+
+The other 10 rows are UNKNOWN with the exact reason, and
+their reader-derived old/new values are recorded alongside
+as evidence (the direction is never invented):
+
+- **Supplemental 1 (5 rows) — UNKNOWN.** The pre-registered
+  sum cross-checks 17.2 (c)/(d) fail: the prior Q1 exhibit's
+  Supplemental 1 carries 6 period columns, and the checks
+  require 9 ("parent row carries fewer than 9
+  period-column values"). This is a shape failure, not a
+  numeric disagreement: the same sub-row sums over the 6
+  available columns agree within ±1.0 billion yen (largest
+  absolute column mismatch 0.3), published as diagnostic
+  evidence in the eval JSON — the gate outcome stands, and
+  no rule was tuned to force agreement. The parent
+  forecasts themselves parse and agree with Table A × 1000
+  (54,000 / 3,400 / 580 / 4,570 / 3,250), but agreement does
+  not override the pre-registered gate.
+- **Supplemental 2 (3 rows) — UNKNOWN.** The same shape
+  failure on the 18.2 (a)/(b) sum checks (largest 6-column
+  diagnostic mismatch 0.4). The flow forecasts parse
+  unchanged from the prior quarter (R&D 1,600.0,
+  Depreciation 1,650.0, Capex 2,300.0 JPY billion — the same
+  values as the current exhibit), but an unchanged reading
+  is not a measured revision while the gate fails, so the
+  direction is UNKNOWN, not "unchanged".
+- **FX premise rows (2 rows) — UNKNOWN.** The prior
+  exhibit's FX rows carry no forecast under the fixed "as
+  premise:" pattern: the reader's premise regex needs the
+  number immediately after the colon, and the prior exhibit
+  writes "as premise: 160" with a space (current: "as
+  premise:157", no space). The reader is UNCHANGED — the
+  spacing difference is not tuned to — so the prior FX
+  forecasts are UNKNOWN. The raw values are visible in the
+  text (160 USD / 181 EUR after the spaced token) but are
+  NOT recorded as forecasts: never guessed, never carried
+  forward.
 
 ### What did not change
 
 Scores, stances and agreement rates are identical on all
 four filers — guidance alone never sources a section or sets
-a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
-16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2 and 18.3
-verdicts are unchanged. The only changes in the eval output
-are the new `round_19_1` section and the run date. The
-30-title fixture is byte-unchanged; the frozen 14.3 fixture
-is byte-unchanged; all guidance fixtures are byte-unchanged;
-the lexicon is UNCHANGED; the figure rule is UNCHANGED. The
-16.1 section's figure lists are NOT "fixed" back: the range
+a stance, and a revision measurement never sources a section
+or sets a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2,
+15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2 and
+18.3 verdicts are unchanged. The only changes in the eval
+output are the new `round_19_1` and `round_19_2` sections
+and the run date. The 30-title fixture is byte-unchanged;
+the frozen 14.3 fixture is byte-unchanged; all guidance
+fixtures are byte-unchanged; the lexicon is UNCHANGED; the
+figure rule is UNCHANGED; no reader is modified. The 16.1
+section's figure lists are NOT "fixed" back: the range
 guard (17.1) means ASML Q3 shows sales + income only — that
 is the 17.1 consequence, not a regression.
 
@@ -2545,9 +2679,33 @@ whose earnings release actually tabulates its outlook, and
 a revision history needs the prior Toyota exhibit — both
 are the next rounds' work, not this one's.
 
+The reader now has a revision history, but only one quarter
+deep and only on Table A: the pre-registered sum checks
+were written for the half-year exhibit's 9-column tables
+and cannot run on a Q1 exhibit's 6-column tables, so 8 of
+15 rows stay UNKNOWN on a shape limitation the protocol
+foresaw but did not pre-register a variant for — a future
+round would need a column-count-aware sum check, written
+before the exhibit is run through it, not after. The FX
+premise read is spacing-fragile: one space after a colon
+is enough to lose the forecast under the fixed pattern.
+And the revision is still Toyota-only and one step deep:
+no second filer has a forecast table to revise, and there
+is no chain of three forecasts to show a revision trend.
+The revision is a measurement, not a signal — nothing in
+this round says whether a raised forecast is good news, and
+no trade call is made from it.
+
 ### README delta-chain reconciliation (19.1)
 
 The 19.1 entry (+11) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
+### README delta-chain reconciliation (19.2)
+
+The 19.2 entry (+20) is appended to the chain and the
 header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.

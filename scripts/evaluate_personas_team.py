@@ -247,6 +247,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts import revision_toyota_19_2 as revision_19_2
 from scripts import survey_forecast_tables_18_3 as survey_18_3
 from scripts import survey_forecast_tables_19_1 as survey_19_1
 from toolkit import exhibit_titles as titles_mod
@@ -277,6 +278,9 @@ TITLES_17_3_FIXTURE = ROOT / "examples" / "exhibit-titles-2026-12-07.json"
 TOYOTA_GUIDANCE_FIXTURE = (ROOT / "examples"
                            / "earnings-guidance-toyota-2026-12-01.json")
 MSFT_FIXTURE = ROOT / "examples" / "msft-exhibit-2026-12-07.json"
+TOYOTA_PRIOR_GUIDANCE_FIXTURE = (ROOT / "examples"
+                                 / "earnings-guidance-toyota-prior-"
+                                   "2026-12-07.json")
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
@@ -2554,6 +2558,137 @@ def main(argv=None):
         "second_filer": survey_result_19_1["second_filer"],
         "outcome": survey_result_19_1["outcome"],
     }
+    # --- Round 19.2: forecast revision, Toyota FY2027 prior
+    # quarter vs current (protocol §19.2) ---
+    # The reader parses the current exhibit's forecasts but has
+    # no revision history. This section runs the EXISTING
+    # readers on the frozen prior exhibit (the 2026-08-04 6-K
+    # exhibit 99.1, selected by the mechanical walk — the
+    # 2026-08-07 6-K is a treasury-stock notice with no
+    # "results of operations" item, so it fails the §14.3
+    # gate) and re-derives the current values with the same
+    # readers (never copied from the eval-results JSON), and
+    # publishes the 15-row revision table. The revision read
+    # is a measurement of what changed, not a direction
+    # signal: no sentiment score, no edge claim, no trade
+    # call is made from it. Win when the table is published
+    # for all 15 rows (none silently dropped) AND the prior
+    # Table A read counts (its cross-checks pass). The
+    # outcome is "partial" when any row is UNKNOWN with its
+    # reason — here the Supplemental 1/2 sum gates fail on
+    # the prior Q1 exhibit's 6-column shape (the
+    # pre-registered checks require 9 period columns) and
+    # the prior FX rows carry no forecast under the fixed
+    # "as premise:" pattern — published with the exact
+    # reasons, never filled. Reported, not folded into the
+    # exit code, exactly as for 15.1/16.3/17.2/18.2/18.3.
+    # ``guidance_for_record`` is untouched; the
+    # 15.1/16.3/17.2/18.2 sections stay as the historical
+    # record; both Toyota fixtures stay frozen.
+    revision_result_19_2 = revision_19_2.run_revision(
+        TOYOTA_PRIOR_GUIDANCE_FIXTURE, TOYOTA_GUIDANCE_FIXTURE)
+    n_measured_19_2 = revision_result_19_2["n_measured"]
+    n_unknown_19_2 = revision_result_19_2["n_unknown"]
+    table_a_19_2 = revision_result_19_2["table_a_gate_passes"]
+    win_19_2 = (len(revision_result_19_2["rows"]) == 15
+                and table_a_19_2)
+    if win_19_2:
+        reason_19_2 = (
+            f"revision table published for all 15 in-scope "
+            f"rows ({n_measured_19_2} measured, "
+            f"{n_unknown_19_2} UNKNOWN with reasons; outcome "
+            f"{revision_result_19_2['outcome'].upper()}): "
+            f"Table A 5 measured (sales lowered, operating "
+            f"income / income before taxes / net income / EPS "
+            f"raised); Supplemental 1 (5) and Supplemental 2 "
+            f"(3) UNKNOWN — the prior Q1 exhibit's 6-column "
+            f"table fails the pre-registered 9-column sum "
+            f"checks (17.2 (c)/(d), 18.2 (a)/(b)) on shape; "
+            f"FX (2) UNKNOWN — the prior exhibit's FX rows "
+            f"carry no forecast under the fixed 'as premise:' "
+            f"pattern")
+    else:
+        failures_19_2 = []
+        if len(revision_result_19_2["rows"]) != 15:
+            failures_19_2.append(
+                f"revision table covers "
+                f"{len(revision_result_19_2['rows'])} rows, "
+                f"expected 15")
+        if not table_a_19_2:
+            failures_19_2.append(
+                "prior Table A cross-checks failed; the prior "
+                "Table A read does not count")
+        reason_19_2 = "; ".join(failures_19_2)
+    round_19_2 = {
+        "verdict": "win" if win_19_2 else "no edge",
+        "reason": reason_19_2,
+        "protocol": revision_result_19_2["protocol"],
+        "prior_fixture": revision_result_19_2["prior_fixture"],
+        "current_fixture":
+            revision_result_19_2["current_fixture"],
+        "prior_filing": revision_result_19_2["prior_filing"],
+        "current_filing":
+            revision_result_19_2["current_filing"],
+        "prior_discovery":
+            revision_result_19_2["prior_discovery"],
+        "rows": revision_result_19_2["rows"],
+        "n_rows": revision_result_19_2["n_rows"],
+        "n_measured": n_measured_19_2,
+        "n_unknown": n_unknown_19_2,
+        "outcome": revision_result_19_2["outcome"],
+        "table_a_gate_passes":
+            revision_result_19_2["table_a_gate_passes"],
+        "supplemental_1_gate_passes":
+            revision_result_19_2["supplemental_1_gate_passes"],
+        "supplemental_2_gate_passes":
+            revision_result_19_2["supplemental_2_gate_passes"],
+        "prior_cross_checks":
+            revision_result_19_2["prior_cross_checks"],
+        "prior_six_column_sum_diagnostic":
+            revision_result_19_2[
+                "prior_six_column_sum_diagnostic"],
+        "prior_parse_status":
+            revision_result_19_2["prior_parse_status"],
+        "current_parse_status":
+            revision_result_19_2["current_parse_status"],
+        "prior_fx": revision_result_19_2["prior_fx"],
+        "current_fx": revision_result_19_2["current_fx"],
+        "table_a_note": (
+            "15.1 (a) as written names the CURRENT exhibit's "
+            "published anchors (53,500,000 / 3,900,000), which "
+            "cannot validate the prior exhibit; its structural "
+            "analogue is used instead (Table A sales / "
+            "operating income == Supplemental 1 sales / "
+            "operating income x 1000), recorded as "
+            "a_structural_sales_operating_income_x1000"),
+        "sum_gate_note": (
+            "The Supplemental 1/2 sum checks are run exactly "
+            "as pre-registered (9 period columns). The prior "
+            "Q1 exhibit's tables carry 6 period columns, so "
+            "the checks fail on shape ('parent row carries "
+            "fewer than 9 period-column values'), not on a "
+            "numeric disagreement: the same sub-row sums over "
+            "the 6 available columns agree within +/-1.0 "
+            "billion yen (largest absolute column mismatch "
+            f"{round(revision_result_19_2['prior_six_column_sum_diagnostic']['supplemental_1']['max_abs_diff'], 1)} "
+            "Supplemental 1, "
+            f"{round(revision_result_19_2['prior_six_column_sum_diagnostic']['supplemental_2']['max_abs_diff'], 1)} "
+            "Supplemental 2 — see "
+            "prior_six_column_sum_diagnostic). That "
+            "diagnostic is evidence only — the gate outcome "
+            "stands, and no rule was tuned to force agreement"),
+        "fx_note": (
+            "The reader's fixed premise pattern needs the "
+            "number immediately after 'as premise:'; the "
+            "prior exhibit writes 'as premise: 160' with a "
+            "space, so the forecast is UNKNOWN under the "
+            "unchanged reader — never guessed"),
+        "revision_is_measurement": (
+            "The revision read is a measurement of what "
+            "changed, not a direction signal — no sentiment "
+            "score, no edge claim, no trade call is made "
+            "from it"),
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2577,6 +2712,7 @@ def main(argv=None):
         "round_18_2": round_18_2,
         "round_18_3": round_18_3,
         "round_19_1": round_19_1,
+        "round_19_2": round_19_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -2864,6 +3000,29 @@ def main(argv=None):
         print(f"  {symbol}: {'PASS' if s['passes'] else 'FAIL'} — "
               f"{s['finding']}")
     print(f"  outcome: {round_19_1['outcome'].upper()}")
+    print(f"\nRound 19.2 Toyota forecast revision (prior vs "
+          f"current): {round_19_2['verdict'].upper()} — "
+          f"{round_19_2['reason']}")
+    print(f"  prior: {round_19_2['prior_filing']['form']} "
+          f"{round_19_2['prior_filing']['filed']} exhibit "
+          f"{round_19_2['prior_filing']['exhibit']} "
+          f"({round_19_2['prior_filing']['accession_number']}); "
+          f"current: {round_19_2['current_filing']['form']} "
+          f"{round_19_2['current_filing']['filed']} exhibit "
+          f"{round_19_2['current_filing']['exhibit']}")
+    for row in round_19_2["rows"]:
+        old = row["old"]
+        new = row["new"]
+        old_s = (f"{old['value']} {old['unit']}"
+                 if old is not None else "UNKNOWN")
+        new_s = (f"{new['value']} {new['unit']}"
+                 if new is not None else "UNKNOWN")
+        print(f"  [{row['table']}] {row['metric']}: "
+              f"{old_s} -> {new_s} {row['direction']} "
+              f"({row['magnitude_pct']}% "
+              f"{row['magnitude_band']})"
+              + (f" — {row['reason']}" if row["reason"] else ""))
+    print(f"  cross-checks: {round_19_2['prior_cross_checks']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

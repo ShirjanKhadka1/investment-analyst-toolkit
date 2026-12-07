@@ -9467,6 +9467,528 @@
     "toyota_fixture": "earnings-guidance-toyota-2026-12-01.json",
     "verdict": "win"
   },
+  "round_19_2": {
+    "current_filing": {
+      "accession_number": "0001193125-26-448368",
+      "document": "d87505dex992.htm",
+      "exhibit": "99.2",
+      "filed": "2026-11-05",
+      "filing_document": "d87505d6k.htm",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526448368/d87505d6k.htm",
+      "form": "6-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526448368/d87505dex992.htm"
+    },
+    "current_fixture": "examples/earnings-guidance-toyota-2026-12-01.json",
+    "current_fx": {
+      "Yen to Euro Rate": {
+        "forecast": 182.0,
+        "reason": null,
+        "status": "grounded"
+      },
+      "Yen to US Dollar Rate": {
+        "forecast": 157.0,
+        "reason": null,
+        "status": "grounded"
+      }
+    },
+    "current_parse_status": {
+      "supplemental_1": "grounded",
+      "supplemental_1_horizon": "FY2027",
+      "supplemental_2": "grounded",
+      "supplemental_2_horizon": "FY2027",
+      "table_a": "grounded",
+      "table_a_horizon": "FY2027"
+    },
+    "fx_note": "The reader's fixed premise pattern needs the number immediately after 'as premise:'; the prior exhibit writes 'as premise: 160' with a space, so the forecast is UNKNOWN under the unchanged reader \u2014 never guessed",
+    "n_measured": 5,
+    "n_rows": 15,
+    "n_unknown": 10,
+    "outcome": "partial",
+    "prior_cross_checks": {
+      "supplemental_1_sum": {
+        "c_geographic_operating_income": false,
+        "c_geographic_sales": false,
+        "d_segment_operating_income": false,
+        "d_segment_sales": false
+      },
+      "supplemental_2_sum": {
+        "a_geographic_depreciation_expenses": false,
+        "b_geographic_capital_expenditures": false
+      },
+      "table_a": {
+        "a_structural_sales_operating_income_x1000": true,
+        "b_table_b_agreement": true,
+        "prior_table_a_operating_income": 3400000.0,
+        "prior_table_a_sales_revenues": 54000000.0,
+        "prior_table_b_sales_revenues_billions": 54000.0,
+        "supporting_income_before_income_taxes_x1000": true,
+        "supporting_net_income_x1000": true
+      }
+    },
+    "prior_discovery": {
+      "cutoff": "2026-11-04",
+      "rule": "most recent Toyota 6-K filed before 2026-11-05 passing the \u00a714.3 TM earnings test (the filing's 'results of operations' item numeral gives the exhibit number; the accession index supplies the document); walk newest-first from the committed submissions recording examples/real-toyota-2026-12-01.json; first passing filing is the prior exhibit",
+      "walk": [
+        {
+          "accession": "0001193125-26-446018",
+          "document": "d193967d6k.htm",
+          "exhibit_number": null,
+          "filed": "2026-11-04",
+          "passed": false,
+          "reason": "filing names no 'results of operations' item"
+        },
+        {
+          "accession": "0001193125-26-413029",
+          "document": "d147797d6k.htm",
+          "exhibit_number": null,
+          "filed": "2026-10-05",
+          "passed": false,
+          "reason": "filing names no 'results of operations' item"
+        },
+        {
+          "accession": "0001193125-26-380869",
+          "document": "d126654d6k.htm",
+          "exhibit_number": null,
+          "filed": "2026-09-03",
+          "passed": false,
+          "reason": "filing names no 'results of operations' item"
+        },
+        {
+          "accession": "0001193125-26-339003",
+          "document": "d183810d6k.htm",
+          "exhibit_number": null,
+          "filed": "2026-08-07",
+          "passed": false,
+          "reason": "filing names no 'results of operations' item"
+        },
+        {
+          "accession": "0001193125-26-331392",
+          "document": "d258414d6k.htm",
+          "exhibit_number": 1,
+          "filed": "2026-08-04",
+          "passed": true,
+          "reason": null
+        }
+      ]
+    },
+    "prior_filing": {
+      "accession_number": "0001193125-26-331392",
+      "document": "d258414dex991.htm",
+      "exhibit": "99.1",
+      "filed": "2026-08-04",
+      "filing_document": "d258414d6k.htm",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526331392/d258414d6k.htm",
+      "form": "6-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526331392/d258414dex991.htm"
+    },
+    "prior_fixture": "examples/earnings-guidance-toyota-prior-2026-12-07.json",
+    "prior_fx": {
+      "Yen to Euro Rate": {
+        "forecast": null,
+        "reason": "no 'as premise:' forecast assumption in the row; forecast UNKNOWN",
+        "status": "grounded"
+      },
+      "Yen to US Dollar Rate": {
+        "forecast": null,
+        "reason": "no 'as premise:' forecast assumption in the row; forecast UNKNOWN",
+        "status": "grounded"
+      }
+    },
+    "prior_parse_status": {
+      "supplemental_1": "grounded",
+      "supplemental_1_horizon": "FY2027",
+      "supplemental_2": "grounded",
+      "supplemental_2_horizon": "FY2027",
+      "table_a": "grounded",
+      "table_a_horizon": "FY2027"
+    },
+    "prior_six_column_sum_diagnostic": {
+      "supplemental_1": {
+        "max_abs_diff": 0.3000000000029104,
+        "n_columns_checked": 24,
+        "period_columns": 6
+      },
+      "supplemental_2": {
+        "max_abs_diff": 0.39999999999997726,
+        "n_columns_checked": 12,
+        "period_columns": 6
+      }
+    },
+    "protocol": "docs/round-19-protocol.md \u00a719.2",
+    "reason": "revision table published for all 15 in-scope rows (5 measured, 10 UNKNOWN with reasons; outcome PARTIAL): Table A 5 measured (sales lowered, operating income / income before taxes / net income / EPS raised); Supplemental 1 (5) and Supplemental 2 (3) UNKNOWN \u2014 the prior Q1 exhibit's 6-column table fails the pre-registered 9-column sum checks (17.2 (c)/(d), 18.2 (a)/(b)) on shape; FX (2) UNKNOWN \u2014 the prior exhibit's FX rows carry no forecast under the fixed 'as premise:' pattern",
+    "revision_is_measurement": "The revision read is a measurement of what changed, not a direction signal \u2014 no sentiment score, no edge claim, no trade call is made from it",
+    "rows": [
+      {
+        "direction": "lowered",
+        "magnitude_band": "small",
+        "magnitude_pct": 0.9259259259259258,
+        "metric": "Sales revenues",
+        "new": {
+          "span_end": 3070,
+          "span_start": 3060,
+          "span_text": "53,500,000",
+          "unit": "JPY million",
+          "value": 53500000.0
+        },
+        "new_normalised": 53500000000000.0,
+        "old": {
+          "span_end": 3004,
+          "span_start": 2994,
+          "span_text": "54,000,000",
+          "unit": "JPY million",
+          "value": 54000000.0
+        },
+        "old_normalised": 54000000000000.0,
+        "reason": null,
+        "status": "measured",
+        "table": "table_a"
+      },
+      {
+        "direction": "raised",
+        "magnitude_band": "medium",
+        "magnitude_pct": 14.705882352941178,
+        "metric": "Operating income",
+        "new": {
+          "span_end": 3084,
+          "span_start": 3075,
+          "span_text": "3,900,000",
+          "unit": "JPY million",
+          "value": 3900000.0
+        },
+        "new_normalised": 3900000000000.0,
+        "old": {
+          "span_end": 3018,
+          "span_start": 3009,
+          "span_text": "3,400,000",
+          "unit": "JPY million",
+          "value": 3400000.0
+        },
+        "old_normalised": 3400000000000.0,
+        "reason": null,
+        "status": "measured",
+        "table": "table_a"
+      },
+      {
+        "direction": "raised",
+        "magnitude_band": "medium",
+        "magnitude_pct": 8.533916849015318,
+        "metric": "Income before income taxes",
+        "new": {
+          "span_end": 3098,
+          "span_start": 3089,
+          "span_text": "4,960,000",
+          "unit": "JPY million",
+          "value": 4960000.0
+        },
+        "new_normalised": 4960000000000.0,
+        "old": {
+          "span_end": 3033,
+          "span_start": 3024,
+          "span_text": "4,570,000",
+          "unit": "JPY million",
+          "value": 4570000.0
+        },
+        "old_normalised": 4570000000000.0,
+        "reason": null,
+        "status": "measured",
+        "table": "table_a"
+      },
+      {
+        "direction": "raised",
+        "magnitude_band": "medium",
+        "magnitude_pct": 9.846153846153847,
+        "metric": "Net income attributable to Toyota Motor Corporation",
+        "new": {
+          "span_end": 3113,
+          "span_start": 3104,
+          "span_text": "3,570,000",
+          "unit": "JPY million",
+          "value": 3570000.0
+        },
+        "new_normalised": 3570000000000.0,
+        "old": {
+          "span_end": 3049,
+          "span_start": 3040,
+          "span_text": "3,250,000",
+          "unit": "JPY million",
+          "value": 3250000.0
+        },
+        "old_normalised": 3250000000000.0,
+        "reason": null,
+        "status": "measured",
+        "table": "table_a"
+      },
+      {
+        "direction": "raised",
+        "magnitude_band": "medium",
+        "magnitude_pct": 10.206856009111942,
+        "metric": "Earnings per share attributable to Toyota Motor Corporation - Basic",
+        "new": {
+          "span_end": 3125,
+          "span_start": 3119,
+          "span_text": "299.95",
+          "unit": "JPY",
+          "value": 299.95
+        },
+        "new_normalised": 299.95,
+        "old": {
+          "span_end": 3062,
+          "span_start": 3056,
+          "span_text": "272.17",
+          "unit": "JPY",
+          "value": 272.17
+        },
+        "old_normalised": 272.17,
+        "reason": null,
+        "status": "measured",
+        "table": "table_a"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Sales Revenues (billions of yen)",
+        "new": {
+          "span_end": 37313,
+          "span_start": 37305,
+          "span_text": "53,500.0",
+          "unit": "JPY billion",
+          "value": 53500.0
+        },
+        "new_normalised": 53500000000000.0,
+        "old": {
+          "span_end": 34984,
+          "span_start": 34976,
+          "span_text": "54,000.0",
+          "unit": "JPY billion",
+          "value": 54000.0
+        },
+        "old_normalised": 54000000000000.0,
+        "reason": "prior Supplemental 1 sum cross-checks (17.2 (c)/(d)) failed (c_geographic_operating_income: parent row carries fewer than 9 period-column values; c_geographic_sales: parent row carries fewer than 9 period-column values; d_segment_operating_income: parent row carries fewer than 9 period-column values; d_segment_sales: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_1"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Operating Income (billions of yen)",
+        "new": {
+          "span_end": 38288,
+          "span_start": 38281,
+          "span_text": "3,900.0",
+          "unit": "JPY billion",
+          "value": 3900.0
+        },
+        "new_normalised": 3900000000000.0,
+        "old": {
+          "span_end": 35694,
+          "span_start": 35687,
+          "span_text": "3,400.0",
+          "unit": "JPY billion",
+          "value": 3400.0
+        },
+        "old_normalised": 3400000000000.0,
+        "reason": "prior Supplemental 1 sum cross-checks (17.2 (c)/(d)) failed (c_geographic_operating_income: parent row carries fewer than 9 period-column values; c_geographic_sales: parent row carries fewer than 9 period-column values; d_segment_operating_income: parent row carries fewer than 9 period-column values; d_segment_sales: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_1"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Share of Profit (Loss) of Investments Accounted for Using the Equity Method (billions of yen)",
+        "new": {
+          "span_end": 39209,
+          "span_start": 39204,
+          "span_text": "600.0",
+          "unit": "JPY billion",
+          "value": 600.0
+        },
+        "new_normalised": 600000000000.0,
+        "old": {
+          "span_end": 36395,
+          "span_start": 36390,
+          "span_text": "580.0",
+          "unit": "JPY billion",
+          "value": 580.0
+        },
+        "old_normalised": 580000000000.0,
+        "reason": "prior Supplemental 1 sum cross-checks (17.2 (c)/(d)) failed (c_geographic_operating_income: parent row carries fewer than 9 period-column values; c_geographic_sales: parent row carries fewer than 9 period-column values; d_segment_operating_income: parent row carries fewer than 9 period-column values; d_segment_sales: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_1"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Income before Income Taxes (billions of yen)",
+        "new": {
+          "span_end": 39330,
+          "span_start": 39323,
+          "span_text": "4,960.0",
+          "unit": "JPY billion",
+          "value": 4960.0
+        },
+        "new_normalised": 4960000000000.0,
+        "old": {
+          "span_end": 36494,
+          "span_start": 36487,
+          "span_text": "4,570.0",
+          "unit": "JPY billion",
+          "value": 4570.0
+        },
+        "old_normalised": 4570000000000.0,
+        "reason": "prior Supplemental 1 sum cross-checks (17.2 (c)/(d)) failed (c_geographic_operating_income: parent row carries fewer than 9 period-column values; c_geographic_sales: parent row carries fewer than 9 period-column values; d_segment_operating_income: parent row carries fewer than 9 period-column values; d_segment_sales: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_1"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Net Income Attributable to Toyota Motor Corporation (billions of yen)",
+        "new": {
+          "span_end": 39587,
+          "span_start": 39580,
+          "span_text": "3,570.0",
+          "unit": "JPY billion",
+          "value": 3570.0
+        },
+        "new_normalised": 3570000000000.0,
+        "old": {
+          "span_end": 36706,
+          "span_start": 36699,
+          "span_text": "3,250.0",
+          "unit": "JPY billion",
+          "value": 3250.0
+        },
+        "old_normalised": 3250000000000.0,
+        "reason": "prior Supplemental 1 sum cross-checks (17.2 (c)/(d)) failed (c_geographic_operating_income: parent row carries fewer than 9 period-column values; c_geographic_sales: parent row carries fewer than 9 period-column values; d_segment_operating_income: parent row carries fewer than 9 period-column values; d_segment_sales: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_1"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "R&D Expenses (billions of yen)",
+        "new": {
+          "span_end": 40726,
+          "span_start": 40719,
+          "span_text": "1,600.0",
+          "unit": "JPY billion",
+          "value": 1600.0
+        },
+        "new_normalised": 1600000000000.0,
+        "old": {
+          "span_end": 37621,
+          "span_start": 37614,
+          "span_text": "1,600.0",
+          "unit": "JPY billion",
+          "value": 1600.0
+        },
+        "old_normalised": 1600000000000.0,
+        "reason": "prior Supplemental 2 sum cross-checks (18.2 (a)/(b)) failed (a_geographic_depreciation_expenses: parent row carries fewer than 9 period-column values; b_geographic_capital_expenditures: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_2"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Depreciation Expenses (billions of yen)",
+        "new": {
+          "span_end": 40839,
+          "span_start": 40832,
+          "span_text": "1,650.0",
+          "unit": "JPY billion",
+          "value": 1650.0
+        },
+        "new_normalised": 1650000000000.0,
+        "old": {
+          "span_end": 37716,
+          "span_start": 37709,
+          "span_text": "1,650.0",
+          "unit": "JPY billion",
+          "value": 1650.0
+        },
+        "old_normalised": 1650000000000.0,
+        "reason": "prior Supplemental 2 sum cross-checks (18.2 (a)/(b)) failed (a_geographic_depreciation_expenses: parent row carries fewer than 9 period-column values; b_geographic_capital_expenditures: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_2"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Capital Expenditures (billions of yen)",
+        "new": {
+          "span_end": 41256,
+          "span_start": 41249,
+          "span_text": "2,300.0",
+          "unit": "JPY billion",
+          "value": 2300.0
+        },
+        "new_normalised": 2300000000000.0,
+        "old": {
+          "span_end": 38034,
+          "span_start": 38027,
+          "span_text": "2,300.0",
+          "unit": "JPY billion",
+          "value": 2300.0
+        },
+        "old_normalised": 2300000000000.0,
+        "reason": "prior Supplemental 2 sum cross-checks (18.2 (a)/(b)) failed (a_geographic_depreciation_expenses: parent row carries fewer than 9 period-column values; b_geographic_capital_expenditures: parent row carries fewer than 9 period-column values); the region's revision is UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "supplemental_2"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Yen to US Dollar Rate",
+        "new": {
+          "span_end": 37021,
+          "span_start": 37018,
+          "span_text": "157",
+          "unit": "rate",
+          "value": 157.0
+        },
+        "new_normalised": 157.0,
+        "old": null,
+        "old_normalised": null,
+        "reason": "prior exhibit FX row: no 'as premise:' forecast assumption in the row; forecast UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "fx"
+      },
+      {
+        "direction": "UNKNOWN",
+        "magnitude_band": "UNKNOWN",
+        "magnitude_pct": null,
+        "metric": "Yen to Euro Rate",
+        "new": {
+          "span_end": 37089,
+          "span_start": 37086,
+          "span_text": "182",
+          "unit": "rate",
+          "value": 182.0
+        },
+        "new_normalised": 182.0,
+        "old": null,
+        "old_normalised": null,
+        "reason": "prior exhibit FX row: no 'as premise:' forecast assumption in the row; forecast UNKNOWN",
+        "status": "UNKNOWN",
+        "table": "fx"
+      }
+    ],
+    "sum_gate_note": "The Supplemental 1/2 sum checks are run exactly as pre-registered (9 period columns). The prior Q1 exhibit's tables carry 6 period columns, so the checks fail on shape ('parent row carries fewer than 9 period-column values'), not on a numeric disagreement: the same sub-row sums over the 6 available columns agree within +/-1.0 billion yen (largest absolute column mismatch 0.3 Supplemental 1, 0.4 Supplemental 2 \u2014 see prior_six_column_sum_diagnostic). That diagnostic is evidence only \u2014 the gate outcome stands, and no rule was tuned to force agreement",
+    "supplemental_1_gate_passes": false,
+    "supplemental_2_gate_passes": false,
+    "table_a_gate_passes": true,
+    "table_a_note": "15.1 (a) as written names the CURRENT exhibit's published anchors (53,500,000 / 3,900,000), which cannot validate the prior exhibit; its structural analogue is used instead (Table A sales / operating income == Supplemental 1 sales / operating income x 1000), recorded as a_structural_sales_operating_income_x1000",
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
