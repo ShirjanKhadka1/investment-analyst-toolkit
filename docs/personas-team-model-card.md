@@ -2300,6 +2300,103 @@ The 18.2 entry (+17) is appended to the chain and the
 header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
+## Round 18.3: second-filer forecast-table survey — WIN (the survey is complete; the negative is published)
+
+Protocol §18.3 (pre-registered in
+`docs/round-18-protocol.md` before any implementation).
+Guidance is still Toyota-only: every forecast table read so
+far lives in the one Toyota exhibit, and the 17.2 blunt
+section named a second filer's forecast table as the gap.
+This PR SURVEYS the three frozen non-Toyota exhibits for a
+tabular forecast — it does not go looking for a better filer
+than the fixed selection rule allows. The new script is
+`scripts/survey_forecast_tables_18_3.py` (pure, frozen text
+only — NO network; the EDGAR contact email goes nowhere in
+it, pinned by `test_no_email_address_in_survey_result`).
+Full results in `docs/personas-team-eval-results.json` under
+`round_18_3`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 18.3 verdict does not change
+the exit code. `guidance_for_record` is untouched; both
+guidance fixtures stay frozen.
+
+### The detector — fixed, mechanical, proven on the control first
+
+An exhibit contains a tabular forecast when a region in its
+text contains BOTH (a) a column header token "Forecast" and
+(b) at least TWO distinct row labels, each with a numeric
+value in that forecast column. The operationalisation is
+fixed in the script before the survey runs: "Forecast" is
+matched case-sensitively as a whole word (a lowercase
+"forecast" in prose is not a header); a region runs from one
+"Forecast" token to the next "Supplemental \d" or "Table of
+Contents" marker, capped at 10,000 characters; row labels
+come from a fixed lexicon of generic financial-statement
+labels (the five Table A labels, the Table B parent labels,
+and the prose guidance metrics already grounded in 13.3) —
+a label counts when it occurs in the region AND a numeric
+token follows it within the region, which excludes the
+year/date numbers in the section header that precede the
+labels. A label that is a substring of another counted label
+("revenues" inside "sales revenues") is the same row, not a
+second one. The detector is proven on synthetic texts before
+the frozen fixtures are asserted on: a two-label "Forecast"
+table passes; prose outlook only, a historical table only, a
+one-label table, labels with no numbers, and a lowercase
+"forecast" all fail.
+
+The control PASSES: the Toyota exhibit carries 4 "Forecast"
+tokens, and the Table A region counts exactly its five rows
+— Sales revenues, Operating income, Income before income
+taxes, Net income attributable to Toyota Motor Corporation,
+Earnings per share attributable to Toyota Motor Corporation
+- Basic — each with a numeric value. Had the control failed,
+the detector would have been broken and the survey would
+have stopped with no verdict.
+
+### The survey — NEGATIVE, with per-filer evidence
+
+Survey order, fixed: ASML, then SAP, then AAPL. No frozen
+exhibit carries a "Forecast" column header at all:
+
+| Filer | "Forecast" tokens | "forecast" any case | "outlook" | Historical tables | Prose guidance figures | Finding |
+|---|---|---|---|---|---|---|
+| ASML | 0 | 3 | 9 | 5 Consolidated Statements | 6 | prose outlook only; historical tables only |
+| SAP | 0 | 1 | 10 | 4 Consolidated Statements | 6 | prose outlook only; historical tables only |
+| AAPL | 0 | 0 | 0 | 2 Condensed Consolidated Statements | 0 | historical tables only; no guidance at all |
+
+ASML's three lowercase "forecast" hits are prose, not a
+header: "equipment demand forecasts", "demand forecasts" in
+the forward-looking-statement list, and "forecast" in the
+forward-looking-statement boilerplate ("estimate",
+"forecast", "guide" ...). Its guidance lives in a prose
+outlook — "CEO statement and outlook", total net sales
+expected between €44 billion and €45 billion for FY2026,
+gross margin around 56% — with 6 grounded prose figures.
+SAP's one lowercase hit is the same boilerplate ("based on
+current expectations, forecasts, and assumptions"); its
+guidance lives in a prose outlook — "SAP updates its 2026
+cloud revenue and cloud and software revenue outlook",
+cloud revenue towards the upper end of €25.8–26.2 billion —
+with 6 grounded prose figures. AAPL's exhibit contains no
+"forecast", no "outlook", no "expects", no guidance figure
+at all: only the historical Condensed Consolidated
+Statements of Operations and of Cash Flows, with period
+columns ("Three Months Ended", "Twelve Months Ended").
+MSFT was NOT surveyed: no frozen MSFT exhibit exists in the
+guidance fixtures, and fetching a new exhibit live is out of
+scope this round — the absence is recorded in the eval's
+`round_18_3.msft`, not filled.
+
+No second filer is selected, so there is no second-stage
+shape-rules commit and no parse commit this round — the
+selection rule is fixed (first passing filer, one shot),
+and there is no passing filer to shape. The win condition
+is the completed survey: control passing, all three frozen
+exhibits surveyed, the negative published with per-filer
+evidence. That is the win recorded here — the survey, not a
+found table. Guidance stays Toyota-only, and the next gap
+is unchanged: a second filer's forecast table can only come
+from a new exhibit, not from re-reading these three.
 
 ### What did not change
 
@@ -2308,10 +2405,14 @@ four filers — guidance alone never sources a section or sets
 a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
 16.1, 16.2, 16.3, 17.1, 17.2 and 17.3 verdicts are
 unchanged. The only changes in the eval output are the new
-`round_18_1` and `round_18_2` sections and the run date.
+`round_18_1`, `round_18_2` and `round_18_3` sections and the run date.
 The 30-title fixture is byte-unchanged; the frozen 14.3
-fixture is byte-unchanged; the lexicon is UNCHANGED; the
-figure rule is UNCHANGED.
+fixture is byte-unchanged; both guidance fixtures are
+byte-unchanged; the lexicon is UNCHANGED; the figure rule is
+UNCHANGED. The 16.1 section's figure lists are NOT "fixed"
+back: the range guard (17.1) means ASML Q3 shows sales +
+income only — that is the 17.1 consequence, not a
+regression.
 
 ### What still keeps this from being the most advanced, and why
 
@@ -2325,10 +2426,14 @@ has been exercised once, on one title, in one direction.
 Supplemental 2 is now read, but Supplemental 3 is a
 trailing marker with no table content and the reader still
 has no revision history and no comparison against the prior
-forecast. Both tables are still one filer and one exhibit:
-no second filer has a forecast table in the frozen
-fixtures — that survey is the parallel Round 18 PR 18.3,
-not this one.
+forecast. Guidance is still Toyota-only: the survey proves
+rather than assumes that no second filer has a forecast
+table in the frozen fixtures — the three frozen non-Toyota
+exhibits state their outlooks as prose (ASML, SAP) or carry
+no guidance at all (AAPL). A second table needs a new
+exhibit (a later filing, or a filer whose earnings release
+actually tabulates its outlook), which is outside the
+frozen-fixture discipline of this round.
 
 ## Verdict: WIN (Round 11.1 rule)
 

@@ -179,6 +179,26 @@ end: win when at least 8 of the 10 new (filer, quarter) cells
 extract AND all 30 titles are scored under all three
 components with old-vs-new reported. The exit-code rule is
 unchanged: the 17.3 verdict does not change it.
+Round 18, PR 18.3 surveys the three frozen non-Toyota
+exhibits for a tabular forecast (protocol §18.3):
+``scripts/survey_forecast_tables_18_3.py`` runs the fixed
+detector — a region containing BOTH a "Forecast" column-header
+token AND at least two distinct row labels, each with a numeric
+value — on ASML, SAP and AAPL in that order, with the Toyota
+exhibit as the control that proves the detector works (Table A
+carries a "Forecast" column with five rows). MSFT is not
+surveyed: no frozen MSFT exhibit exists in the guidance
+fixtures, and fetching one live is out of scope. The 18.3
+verdict is reported in the output JSON under ``round_18_3``
+and printed at the end: win when the survey is complete over
+all three frozen exhibits with the Toyota control passing AND
+either a second filer's table is parsed with spans and all
+cross-checks passing, OR the negative is published with
+per-filer survey evidence — the protocol's win condition names
+the published negative as meeting it, so a complete negative
+survey is a win, not a failure. ``guidance_for_record`` is
+untouched. The exit-code rule is unchanged: the 18.3 verdict
+does not change it.
 
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
@@ -206,6 +226,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts import survey_forecast_tables_18_3 as survey_18_3
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -2403,6 +2424,59 @@ def main(argv=None):
         },
         "sum_checks": sum_checks_18_2,
     }
+    # --- Round 18.3: second-filer forecast-table survey
+    # (protocol §18.3) ---
+    # The fixed detector (a "Forecast" column-header token AND
+    # at least two distinct row labels, each with a numeric
+    # value) runs on the three frozen non-Toyota exhibits in
+    # the order ASML, SAP, AAPL, with the Toyota exhibit as the
+    # control. MSFT is not surveyed — no frozen MSFT exhibit
+    # exists in the guidance fixtures. The survey is the
+    # deliverable: the win condition is a COMPLETE survey with
+    # the control passing AND either a parsed second table with
+    # passing cross-checks, OR the negative published with
+    # per-filer evidence. A complete negative is therefore a
+    # win, not a failure — the 14.3/16.2 precedent for
+    # publishing negatives, with the protocol's win condition
+    # naming the published negative as meeting it.
+    # ``guidance_for_record`` is untouched; the 13.3/14.3/15.1/
+    # 16.3/17.2 sections stay as the historical record; both
+    # guidance fixtures stay frozen.
+    survey_result_18_3 = survey_18_3.run_survey(
+        GUIDANCE_FIXTURE, TOYOTA_GUIDANCE_FIXTURE)
+    win_18_3 = (
+        survey_result_18_3["control_passes"]
+        and set(survey_result_18_3["per_filer"]) == {"ASML", "SAP", "AAPL"}
+        and survey_result_18_3["outcome"] in ("second_filer", "negative")
+    )
+    if win_18_3:
+        reason_18_3 = (
+            f"survey complete over ASML, SAP, AAPL with the "
+            f"Toyota control passing "
+            f"({survey_result_18_3['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_18_3['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_18_3['outcome'].upper()} — "
+            f"{survey_result_18_3['reason']}")
+    else:
+        reason_18_3 = (
+            "survey incomplete or control failed: "
+            f"{survey_result_18_3['reason']}")
+    round_18_3 = {
+        "verdict": "win" if win_18_3 else "no edge",
+        "reason": reason_18_3,
+        "protocol": survey_result_18_3["protocol"],
+        "guidance_fixture": survey_result_18_3["guidance_fixture"],
+        "toyota_fixture": survey_result_18_3["toyota_fixture"],
+        "survey_order": survey_result_18_3["survey_order"],
+        "control": survey_result_18_3["control"],
+        "control_passes": survey_result_18_3["control_passes"],
+        "per_filer": survey_result_18_3["per_filer"],
+        "msft": survey_result_18_3["msft"],
+        "second_filer": survey_result_18_3["second_filer"],
+        "outcome": survey_result_18_3["outcome"],
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2424,6 +2498,7 @@ def main(argv=None):
         "round_17_3": round_17_3,
         "round_18_1": round_18_1,
         "round_18_2": round_18_2,
+        "round_18_3": round_18_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -2690,6 +2765,17 @@ def main(argv=None):
           f"{sum(1 for row in round_18_2['table_b']['sub_rows'] if row['status'] == 'grounded')} "
           f"grounded")
     print(f"  cross-checks: {round_18_2['cross_checks']}")
+    print(f"\nRound 18.3 second-filer forecast-table survey: "
+          f"{round_18_3['verdict'].upper()} — "
+          f"{round_18_3['reason']}")
+    print(f"  control (Toyota): "
+          f"{'PASS' if round_18_3['control_passes'] else 'FAIL'} — "
+          f"{round_18_3['control']['finding']}")
+    for symbol, s in round_18_3["per_filer"].items():
+        print(f"  {symbol}: {'PASS' if s['passes'] else 'FAIL'} — "
+              f"{s['finding']}")
+    print(f"  MSFT: NOT SURVEYED — {round_18_3['msft']['reason']}")
+    print(f"  outcome: {round_18_3['outcome'].upper()}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
