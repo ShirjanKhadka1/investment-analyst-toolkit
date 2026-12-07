@@ -2154,16 +2154,164 @@ header is regenerated from the live run. No earlier entry
 is changed — the whole 40-test gap sits before PR #67
 (root commit, no earlier git history), recorded as
 unverifiable (see the 17.3 reconciliation above).
+## Round 18.2: guidance for Toyota — Supplemental 2: R&D, depreciation, capex, balance-sheet rows — WIN
+
+Protocol §18.2 (pre-registered in
+`docs/round-18-protocol.md` before any implementation). The
+16.3/17.2 reader parses Supplemental 1 of the frozen Toyota
+exhibit; the same exhibit carries a second table region,
+Supplemental 2, still unread. This PR parses it
+structurally — the same row machinery as 16.3/17.2, scoped
+by region — via a fourth shape of the parameterised entry
+point, `toolkit.table_guidance.parse_table(text,
+"table_b_supplemental_2")` (`parse_supplemental_2_table`).
+The Table A rule, the 16.3 two rows and the 17.2 rows are
+UNCHANGED (their regression tests pass), and
+`guidance_for_record` is untouched — the new rows are
+reported in the eval's new `round_18_2` section alongside
+Table A, Table B (Supplemental 1) and the 17.2 rows, not
+merged into the fallback. Full results in
+`docs/personas-team-eval-results.json` under `round_18_2`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule
+— the 18.2 verdict does not change the exit code.
+
+### The Supplemental 2 rule (proven on synthetics before Toyota)
+
+`toolkit/table_guidance.py` (stdlib only) reads the
+"Supplemental 2" region — from the "Supplemental 2" marker
+to the next "Supplemental \d" marker (Supplemental 3) or
+the end of the text — taking the FIRST marker whose region
+contains at least one fixed Supplemental-2 label. The
+contents-page reference to Supplemental 2 carries no fixed
+label and is skipped, the same locator pattern as 16.3. The
+column-header area between the region start and the first
+parent row must contain the token "Forecast", else the whole
+region is UNKNOWN. Six parent rows parse under the same
+rule as 16.3/17.2 — each label exactly once in the region
+(else that metric UNKNOWN, recorded in the per-stem detail;
+a duplicated label does not refuse the other rows),
+forecast the LAST numeric token in the row segment, fewer
+than 2 numbers UNKNOWN, units from the parenthetical via
+the fixed map: the flow rows "R&D Expenses (billions of
+yen)", "Depreciation Expenses (billions of yen)" and
+"Capital Expenditures (billions of yen)" (10 numbers — the
+last token is the forecast) and the balance-sheet rows
+"Total Liquid Assets (billions of yen)", "Total Assets
+(billions of yen)" and "Toyota Motor Corporation
+Shareholders' Equity (billions of yen)" (9 numbers — NO
+forecast column — forecast UNKNOWN, never guessed). A
+trailing "(Note N)" after a row's numbers is NOT a value —
+the numeric run ends at the non-numeric "(" token.
+Geographic sub-rows parse within a parent metric's block,
+delimited by the "Geographic Information" header: the fixed
+labels Japan, North America, Europe, Asia, Other — NO
+Elimination sub-row and NO business-segment sub-group in
+Supplemental 2 — each exactly once WITHIN its sub-group
+(else that sub-row UNKNOWN); a leading "-" is a negative
+value; every fixture sub-row has 9 numbers, so every
+sub-row forecast is UNKNOWN. Every figure carries a span,
+`"source": "table"`, `"table": "table_b"` and `"region":
+"supplemental_2"`; sub-rows additionally carry `"parent"`
+and `"group": "geographic"`. Ratio rows ("Return on Equity
+(%)", "Return on Asset (%)") and the subsidiary counts are
+NOT parsed this round.
+
+One normalisation the fixture forced, structurally: the
+balance-sheet label reads "Shareholders' Equity" with a
+typographic apostrophe (U+2019) in the stored exhibit text,
+while the fixed label stem is the ASCII form. The reader's
+`_normalize` now maps U+2018/U+2019 to the ASCII apostrophe
+(one character for one character, so spans — offsets into
+the stored text — are preserved), the same way it already
+normalised dashes. No value was inspected to make this
+change: the label is the table's own fixed label, and the
+normalisation applies to the whole text before any label
+matching. The Table A, 16.3 and 17.2 readers carry no
+apostrophe in any label, so their outputs are unchanged —
+their regression tests pass.
+
+The reader was proven on synthetic Supplemental-2-shaped
+tables before the Toyota fixture was run through it — all
+six parent rows, geo sub-rows under two parents (including
+a negative value), a 9-number balance-sheet row (forecast
+UNKNOWN), a duplicated sub-row label within a sub-group
+(that sub-row UNKNOWN, the same label in the other
+parent's block unaffected), a missing parent row (that
+metric UNKNOWN), a duplicated parent row (that metric
+UNKNOWN, the others unaffected), a "(Note N)" reference
+after a forecast value (not read as a value — including a
+"(Note 12)" after a 9-number row, which still has exactly
+9 numbers), a contents-page reference to Supplemental 2
+before the real table (skipped by the locator), and a table
+with no "Forecast" header token (whole region UNKNOWN).
+
+### The Toyota result
+
+The frozen 14.3 fixture (unchanged: 47,138 chars, exhibit
+99.2 of the 2026-11-05 6-K) now yields **3 Supplemental 2
+flow-parent figures, all with spans, all `"source":
+"table"`, `"table": "table_b"`, `"region":
+"supplemental_2"`**, horizon FY2027:
+
+| Metric | Value | Unit |
+|---|---|---|
+| R&D Expenses (billions of yen) | 1,600.0 | JPY billion |
+| Depreciation Expenses (billions of yen) | 1,650.0 | JPY billion |
+| Capital Expenditures (billions of yen) | 2,300.0 | JPY billion |
+
+**All three balance-sheet parents parse with forecast
+UNKNOWN** (9 numbers each, never guessed): Total Liquid
+Assets 17,016.3, 17,709.5, 17,709.5, 18,005.8, 17,418.0,
+17,418.0, 14,727.6, 15,171.5, 15,171.5; Total Assets
+93,468.1, 97,574.8, 97,574.8, 102,344.5, 105,522.3,
+105,522.3, 102,635.1, 101,980.7, 101,980.7; Toyota Motor
+Corporation Shareholders' Equity 36,040.2, 37,492.1,
+37,492.1, 38,974.6, 39,918.8, 39,918.8, 37,308.8, 37,447.0,
+37,447.0 (JPY billion).
+
+**All 10 geo sub-rows parse** (5 under each of Depreciation
+Expenses and Capital Expenditures; R&D and the three
+balance-sheet parents carry no sub-group header, so no
+sub-rows). Every fixture sub-row has 9 numbers — no
+forecast column — so every sub-row forecast is UNKNOWN,
+never guessed; the 9 period values parse with spans.
+
+Both pre-registered sum cross-checks pass: (a) the five
+Depreciation geographic sub-rows sum to the parent total
+within ±1.0 billion yen on all 9 period columns (largest
+absolute column mismatch 0.3); (b) the same for Capital
+Expenditures (largest absolute mismatch 0.4). There is no
+Elimination row in Supplemental 2 — the five regions sum
+directly to the parent. The remaining differences are
+rounding: each value is rounded to one decimal. No rule was
+tuned to force agreement — the cross-checks were fixed in
+the protocol before the reader was written, and a mismatch
+would have been published as a failure. The three flow
+parents have no Table A counterpart (Table A carries no
+R&D, depreciation or capex row) and are reported without a
+Table A cross-check. The 16.3 two-row result and the 17.2
+five-parent result are unchanged, and the Table A reader
+still grounds the same 5 figures with the same values and
+units.
+
+### README delta-chain reconciliation (18.2)
+
+The 18.2 entry (+17) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
 
 ### What did not change
 
 Scores, stances and agreement rates are identical on all
-four filers, and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+four filers — guidance alone never sources a section or sets
+a stance — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
 16.1, 16.2, 16.3, 17.1, 17.2 and 17.3 verdicts are
 unchanged. The only changes in the eval output are the new
-`round_18_1` section and the run date. The 30-title fixture
-is byte-unchanged; the lexicon is UNCHANGED; the figure
-rule is UNCHANGED.
+`round_18_1` and `round_18_2` sections and the run date.
+The 30-title fixture is byte-unchanged; the frozen 14.3
+fixture is byte-unchanged; the lexicon is UNCHANGED; the
+figure rule is UNCHANGED.
 
 ### What still keeps this from being the most advanced, and why
 
@@ -2174,11 +2322,13 @@ MSFT unread on six quarters, not four), and the abstention
 is honest, not a signal — the feed still carries exactly
 one title where the components disagree, so the tie-break
 has been exercised once, on one title, in one direction.
-Supplemental 2 in the Toyota exhibit — R&D, depreciation,
-capital expenditures, liquid assets, total assets,
-shareholders' equity — is still unparsed, and no second
-filer has a forecast table in the frozen fixtures. Those
-are the parallel Round 18 PRs, 18.2 and 18.3, not this one.
+Supplemental 2 is now read, but Supplemental 3 is a
+trailing marker with no table content and the reader still
+has no revision history and no comparison against the prior
+forecast. Both tables are still one filer and one exhibit:
+no second filer has a forecast table in the frozen
+fixtures — that survey is the parallel Round 18 PR 18.3,
+not this one.
 
 ## Verdict: WIN (Round 11.1 rule)
 

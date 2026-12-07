@@ -8201,6 +8201,977 @@
     "rule": "combined score from the LIVE pair \u2014 negation-aware lexicon (16.2) + unified figure (17.1): both None -> None; exactly one non-None -> that sign; agreeing -> that sign; DISAGREEING in sign -> combined None (conflict -> abstain), recorded with component_disagreement true, both component scores, both magnitudes, combined_reason 'component_disagreement' (protocol \u00a718.1)",
     "verdict": "win"
   },
+  "round_18_2": {
+    "cross_checks": {
+      "a_geographic_depreciation_expenses": true,
+      "b_geographic_capital_expenditures": true
+    },
+    "reason": "Supplemental 2 parse grounded via the supplementary-table reader (3 flow parent figure(s) with forecasts, 3 balance-sheet parent(s) with forecast UNKNOWN, 10 geo sub-row(s), source: table); sum cross-checks (a)/(b) pass; the three flow parents have no Table A counterpart",
+    "sum_checks": {
+      "a_geographic_depreciation_expenses": {
+        "diffs": [
+          -0.1,
+          -0.3,
+          -0.1,
+          -0.2,
+          -0.2,
+          -0.1,
+          -0.2,
+          -0.1,
+          -0.3
+        ],
+        "max_abs_diff": 0.3,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      },
+      "b_geographic_capital_expenditures": {
+        "diffs": [
+          -0.1,
+          -0.2,
+          -0.2,
+          -0.2,
+          -0.2,
+          -0.3,
+          -0.4,
+          -0.1,
+          -0.1
+        ],
+        "max_abs_diff": 0.4,
+        "missing": [],
+        "passed": true,
+        "reason": null
+      }
+    },
+    "table_a_note": "The three flow parents (R&D Expenses, Depreciation Expenses, Capital Expenditures) have no Table A counterpart (Table A carries no R&D, depreciation or capex row) and are reported without a Table A cross-check",
+    "table_b": {
+      "figures": [
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "R&D Expenses (billions of yen)",
+          "qualifier": null,
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": 40726,
+          "span_start": 40719,
+          "span_text": "1,600.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 1600.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Depreciation Expenses (billions of yen)",
+          "qualifier": null,
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": 40839,
+          "span_start": 40832,
+          "span_text": "1,650.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 1650.0
+        },
+        {
+          "currency": "JPY",
+          "horizon": "FY2027",
+          "metric": "Capital Expenditures (billions of yen)",
+          "qualifier": null,
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": 41256,
+          "span_start": 41249,
+          "span_text": "2,300.0",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": 2300.0
+        }
+      ],
+      "horizon": "FY2027",
+      "metrics": {
+        "Capital Expenditures": {
+          "n_numbers": 10,
+          "reason": null,
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": 2300.0,
+          "values": [
+            392.4,
+            530.4,
+            922.8,
+            594.2,
+            873.4,
+            2390.6,
+            410.5,
+            471.9,
+            882.4,
+            2300.0
+          ]
+        },
+        "Depreciation Expenses": {
+          "n_numbers": 10,
+          "reason": null,
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": 1650.0,
+          "values": [
+            327.5,
+            344.3,
+            671.9,
+            360.6,
+            386.3,
+            1418.9,
+            377.8,
+            376.4,
+            754.3,
+            1650.0
+          ]
+        },
+        "R&D Expenses": {
+          "n_numbers": 10,
+          "reason": null,
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": 1600.0,
+          "values": [
+            355.8,
+            354.4,
+            710.3,
+            372.9,
+            439.5,
+            1522.8,
+            383.2,
+            412.9,
+            796.2,
+            1600.0
+          ]
+        },
+        "Total Assets": {
+          "n_numbers": 9,
+          "reason": "parent row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": null,
+          "values": [
+            93468.1,
+            97574.8,
+            97574.8,
+            102344.5,
+            105522.3,
+            105522.3,
+            102635.1,
+            101980.7,
+            101980.7
+          ]
+        },
+        "Total Liquid Assets": {
+          "n_numbers": 9,
+          "reason": "parent row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": null,
+          "values": [
+            17016.3,
+            17709.5,
+            17709.5,
+            18005.8,
+            17418.0,
+            17418.0,
+            14727.6,
+            15171.5,
+            15171.5
+          ]
+        },
+        "Toyota Motor Corporation Shareholders' Equity": {
+          "n_numbers": 9,
+          "reason": "parent row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "status": "grounded",
+          "value": null,
+          "values": [
+            36040.2,
+            37492.1,
+            37492.1,
+            38974.6,
+            39918.8,
+            39918.8,
+            37308.8,
+            37447.0,
+            37447.0
+          ]
+        }
+      },
+      "n_figures": 3,
+      "reason": null,
+      "region": "supplemental_2",
+      "status": "grounded",
+      "sub_rows": [
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Japan",
+          "n_numbers": 9,
+          "parent": "Depreciation Expenses (billions of yen)",
+          "parent_stem": "Depreciation Expenses",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 40883,
+              "span_start": 40878,
+              "span_text": "143.5"
+            },
+            {
+              "span_end": 40889,
+              "span_start": 40884,
+              "span_text": "155.5"
+            },
+            {
+              "span_end": 40895,
+              "span_start": 40890,
+              "span_text": "299.1"
+            },
+            {
+              "span_end": 40901,
+              "span_start": 40896,
+              "span_text": "164.2"
+            },
+            {
+              "span_end": 40907,
+              "span_start": 40902,
+              "span_text": "179.0"
+            },
+            {
+              "span_end": 40913,
+              "span_start": 40908,
+              "span_text": "642.4"
+            },
+            {
+              "span_end": 40919,
+              "span_start": 40914,
+              "span_text": "163.6"
+            },
+            {
+              "span_end": 40925,
+              "span_start": 40920,
+              "span_text": "165.4"
+            },
+            {
+              "span_end": 40931,
+              "span_start": 40926,
+              "span_text": "329.0"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            143.5,
+            155.5,
+            299.1,
+            164.2,
+            179.0,
+            642.4,
+            163.6,
+            165.4,
+            329.0
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "North America",
+          "n_numbers": 9,
+          "parent": "Depreciation Expenses (billions of yen)",
+          "parent_stem": "Depreciation Expenses",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 40951,
+              "span_start": 40946,
+              "span_text": "108.7"
+            },
+            {
+              "span_end": 40957,
+              "span_start": 40952,
+              "span_text": "109.4"
+            },
+            {
+              "span_end": 40963,
+              "span_start": 40958,
+              "span_text": "218.2"
+            },
+            {
+              "span_end": 40969,
+              "span_start": 40964,
+              "span_text": "112.3"
+            },
+            {
+              "span_end": 40975,
+              "span_start": 40970,
+              "span_text": "118.2"
+            },
+            {
+              "span_end": 40981,
+              "span_start": 40976,
+              "span_text": "448.8"
+            },
+            {
+              "span_end": 40987,
+              "span_start": 40982,
+              "span_text": "119.3"
+            },
+            {
+              "span_end": 40993,
+              "span_start": 40988,
+              "span_text": "125.2"
+            },
+            {
+              "span_end": 40999,
+              "span_start": 40994,
+              "span_text": "244.5"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            108.7,
+            109.4,
+            218.2,
+            112.3,
+            118.2,
+            448.8,
+            119.3,
+            125.2,
+            244.5
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Europe",
+          "n_numbers": 9,
+          "parent": "Depreciation Expenses (billions of yen)",
+          "parent_stem": "Depreciation Expenses",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41011,
+              "span_start": 41007,
+              "span_text": "23.3"
+            },
+            {
+              "span_end": 41016,
+              "span_start": 41012,
+              "span_text": "25.9"
+            },
+            {
+              "span_end": 41021,
+              "span_start": 41017,
+              "span_text": "49.3"
+            },
+            {
+              "span_end": 41026,
+              "span_start": 41022,
+              "span_text": "28.9"
+            },
+            {
+              "span_end": 41031,
+              "span_start": 41027,
+              "span_text": "28.1"
+            },
+            {
+              "span_end": 41037,
+              "span_start": 41032,
+              "span_text": "106.4"
+            },
+            {
+              "span_end": 41042,
+              "span_start": 41038,
+              "span_text": "28.7"
+            },
+            {
+              "span_end": 41047,
+              "span_start": 41043,
+              "span_text": "25.0"
+            },
+            {
+              "span_end": 41052,
+              "span_start": 41048,
+              "span_text": "53.8"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            23.3,
+            25.9,
+            49.3,
+            28.9,
+            28.1,
+            106.4,
+            28.7,
+            25.0,
+            53.8
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Asia",
+          "n_numbers": 9,
+          "parent": "Depreciation Expenses (billions of yen)",
+          "parent_stem": "Depreciation Expenses",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41062,
+              "span_start": 41058,
+              "span_text": "42.7"
+            },
+            {
+              "span_end": 41067,
+              "span_start": 41063,
+              "span_text": "43.1"
+            },
+            {
+              "span_end": 41072,
+              "span_start": 41068,
+              "span_text": "85.9"
+            },
+            {
+              "span_end": 41077,
+              "span_start": 41073,
+              "span_text": "44.4"
+            },
+            {
+              "span_end": 41082,
+              "span_start": 41078,
+              "span_text": "46.7"
+            },
+            {
+              "span_end": 41088,
+              "span_start": 41083,
+              "span_text": "177.1"
+            },
+            {
+              "span_end": 41093,
+              "span_start": 41089,
+              "span_text": "50.6"
+            },
+            {
+              "span_end": 41098,
+              "span_start": 41094,
+              "span_text": "45.8"
+            },
+            {
+              "span_end": 41103,
+              "span_start": 41099,
+              "span_text": "96.4"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            42.7,
+            43.1,
+            85.9,
+            44.4,
+            46.7,
+            177.1,
+            50.6,
+            45.8,
+            96.4
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Other",
+          "n_numbers": 9,
+          "parent": "Depreciation Expenses (billions of yen)",
+          "parent_stem": "Depreciation Expenses",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41113,
+              "span_start": 41110,
+              "span_text": "9.2"
+            },
+            {
+              "span_end": 41118,
+              "span_start": 41114,
+              "span_text": "10.1"
+            },
+            {
+              "span_end": 41123,
+              "span_start": 41119,
+              "span_text": "19.3"
+            },
+            {
+              "span_end": 41128,
+              "span_start": 41124,
+              "span_text": "10.6"
+            },
+            {
+              "span_end": 41133,
+              "span_start": 41129,
+              "span_text": "14.1"
+            },
+            {
+              "span_end": 41138,
+              "span_start": 41134,
+              "span_text": "44.1"
+            },
+            {
+              "span_end": 41143,
+              "span_start": 41139,
+              "span_text": "15.4"
+            },
+            {
+              "span_end": 41148,
+              "span_start": 41144,
+              "span_text": "14.9"
+            },
+            {
+              "span_end": 41153,
+              "span_start": 41149,
+              "span_text": "30.3"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            9.2,
+            10.1,
+            19.3,
+            10.6,
+            14.1,
+            44.1,
+            15.4,
+            14.9,
+            30.3
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Japan",
+          "n_numbers": 9,
+          "parent": "Capital Expenditures (billions of yen)",
+          "parent_stem": "Capital Expenditures",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41300,
+              "span_start": 41295,
+              "span_text": "193.8"
+            },
+            {
+              "span_end": 41306,
+              "span_start": 41301,
+              "span_text": "254.4"
+            },
+            {
+              "span_end": 41312,
+              "span_start": 41307,
+              "span_text": "448.3"
+            },
+            {
+              "span_end": 41318,
+              "span_start": 41313,
+              "span_text": "249.1"
+            },
+            {
+              "span_end": 41324,
+              "span_start": 41319,
+              "span_text": "401.7"
+            },
+            {
+              "span_end": 41332,
+              "span_start": 41325,
+              "span_text": "1,099.2"
+            },
+            {
+              "span_end": 41338,
+              "span_start": 41333,
+              "span_text": "199.8"
+            },
+            {
+              "span_end": 41344,
+              "span_start": 41339,
+              "span_text": "200.6"
+            },
+            {
+              "span_end": 41350,
+              "span_start": 41345,
+              "span_text": "400.4"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            193.8,
+            254.4,
+            448.3,
+            249.1,
+            401.7,
+            1099.2,
+            199.8,
+            200.6,
+            400.4
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "North America",
+          "n_numbers": 9,
+          "parent": "Capital Expenditures (billions of yen)",
+          "parent_stem": "Capital Expenditures",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41370,
+              "span_start": 41365,
+              "span_text": "125.4"
+            },
+            {
+              "span_end": 41376,
+              "span_start": 41371,
+              "span_text": "165.2"
+            },
+            {
+              "span_end": 41382,
+              "span_start": 41377,
+              "span_text": "290.6"
+            },
+            {
+              "span_end": 41388,
+              "span_start": 41383,
+              "span_text": "165.4"
+            },
+            {
+              "span_end": 41394,
+              "span_start": 41389,
+              "span_text": "215.8"
+            },
+            {
+              "span_end": 41400,
+              "span_start": 41395,
+              "span_text": "671.9"
+            },
+            {
+              "span_end": 41406,
+              "span_start": 41401,
+              "span_text": "105.6"
+            },
+            {
+              "span_end": 41412,
+              "span_start": 41407,
+              "span_text": "139.8"
+            },
+            {
+              "span_end": 41418,
+              "span_start": 41413,
+              "span_text": "245.5"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            125.4,
+            165.2,
+            290.6,
+            165.4,
+            215.8,
+            671.9,
+            105.6,
+            139.8,
+            245.5
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Europe",
+          "n_numbers": 9,
+          "parent": "Capital Expenditures (billions of yen)",
+          "parent_stem": "Capital Expenditures",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41430,
+              "span_start": 41426,
+              "span_text": "18.8"
+            },
+            {
+              "span_end": 41435,
+              "span_start": 41431,
+              "span_text": "17.5"
+            },
+            {
+              "span_end": 41440,
+              "span_start": 41436,
+              "span_text": "36.3"
+            },
+            {
+              "span_end": 41445,
+              "span_start": 41441,
+              "span_text": "30.0"
+            },
+            {
+              "span_end": 41450,
+              "span_start": 41446,
+              "span_text": "43.9"
+            },
+            {
+              "span_end": 41456,
+              "span_start": 41451,
+              "span_text": "110.2"
+            },
+            {
+              "span_end": 41461,
+              "span_start": 41457,
+              "span_text": "33.4"
+            },
+            {
+              "span_end": 41466,
+              "span_start": 41462,
+              "span_text": "19.3"
+            },
+            {
+              "span_end": 41471,
+              "span_start": 41467,
+              "span_text": "52.8"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            18.8,
+            17.5,
+            36.3,
+            30.0,
+            43.9,
+            110.2,
+            33.4,
+            19.3,
+            52.8
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Asia",
+          "n_numbers": 9,
+          "parent": "Capital Expenditures (billions of yen)",
+          "parent_stem": "Capital Expenditures",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41481,
+              "span_start": 41477,
+              "span_text": "28.5"
+            },
+            {
+              "span_end": 41486,
+              "span_start": 41482,
+              "span_text": "62.1"
+            },
+            {
+              "span_end": 41491,
+              "span_start": 41487,
+              "span_text": "90.6"
+            },
+            {
+              "span_end": 41497,
+              "span_start": 41492,
+              "span_text": "114.2"
+            },
+            {
+              "span_end": 41503,
+              "span_start": 41498,
+              "span_text": "159.2"
+            },
+            {
+              "span_end": 41509,
+              "span_start": 41504,
+              "span_text": "364.2"
+            },
+            {
+              "span_end": 41514,
+              "span_start": 41510,
+              "span_text": "42.3"
+            },
+            {
+              "span_end": 41519,
+              "span_start": 41515,
+              "span_text": "67.0"
+            },
+            {
+              "span_end": 41525,
+              "span_start": 41520,
+              "span_text": "109.4"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            28.5,
+            62.1,
+            90.6,
+            114.2,
+            159.2,
+            364.2,
+            42.3,
+            67.0,
+            109.4
+          ]
+        },
+        {
+          "currency": "JPY",
+          "group": "geographic",
+          "label": "Other",
+          "n_numbers": 9,
+          "parent": "Capital Expenditures (billions of yen)",
+          "parent_stem": "Capital Expenditures",
+          "reason": "sub-row carries 9 numbers (no forecast column); forecast UNKNOWN",
+          "region": "supplemental_2",
+          "source": "table",
+          "span_end": null,
+          "span_start": null,
+          "span_text": null,
+          "spans": [
+            {
+              "span_end": 41536,
+              "span_start": 41532,
+              "span_text": "25.8"
+            },
+            {
+              "span_end": 41541,
+              "span_start": 41537,
+              "span_text": "31.0"
+            },
+            {
+              "span_end": 41546,
+              "span_start": 41542,
+              "span_text": "56.8"
+            },
+            {
+              "span_end": 41551,
+              "span_start": 41547,
+              "span_text": "35.3"
+            },
+            {
+              "span_end": 41556,
+              "span_start": 41552,
+              "span_text": "52.6"
+            },
+            {
+              "span_end": 41562,
+              "span_start": 41557,
+              "span_text": "144.8"
+            },
+            {
+              "span_end": 41567,
+              "span_start": 41563,
+              "span_text": "29.0"
+            },
+            {
+              "span_end": 41572,
+              "span_start": 41568,
+              "span_text": "45.1"
+            },
+            {
+              "span_end": 41577,
+              "span_start": 41573,
+              "span_text": "74.2"
+            }
+          ],
+          "status": "grounded",
+          "table": "table_b",
+          "unit": "JPY billion",
+          "value": null,
+          "values": [
+            25.8,
+            31.0,
+            56.8,
+            35.3,
+            52.6,
+            144.8,
+            29.0,
+            45.1,
+            74.2
+          ]
+        }
+      ]
+    },
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {

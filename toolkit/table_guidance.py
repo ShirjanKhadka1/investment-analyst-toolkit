@@ -147,6 +147,43 @@ cross-checks (c)/(d) over an extended parse: for each of
 the 9 period columns, the geographic (resp. segment)
 sub-rows plus Elimination sum to the parent total within
 +/-1.0 billion yen, for both parents.
+
+Round 18, PR 18.2 (protocol §18.2) adds a fourth shape via
+the same entry point, ``parse_table(text,
+"table_b_supplemental_2")`` (``parse_supplemental_2_table``):
+the Supplemental 2 region of the same frozen Toyota exhibit
+— the "Supplemental 2" marker to the next "Supplemental \\d"
+marker (Supplemental 3) or the end of the text, taking the
+FIRST "Supplemental 2" marker whose region contains at least
+one fixed Supplemental-2 label (the contents-page reference
+carries no fixed label and is skipped, the same locator
+pattern as 16.3). Three flow parent rows ("R&D Expenses",
+"Depreciation Expenses", "Capital Expenditures", each with a
+Forecast column — forecast the LAST numeric token) and three
+balance-sheet parent rows ("Total Liquid Assets", "Total
+Assets", "Toyota Motor Corporation Shareholders' Equity",
+9 numbers, NO forecast column — forecast UNKNOWN, never
+guessed), each label exactly once in the region (else that
+metric UNKNOWN), fewer than 2 numbers UNKNOWN, units from
+the parenthetical via the fixed map, the column-header area
+between the region start and the first parent row required
+to contain "Forecast" (else the whole region UNKNOWN).
+Geographic sub-rows (Japan, North America, Europe, Asia,
+Other — NO Elimination, NO business-segment sub-group)
+parse within a parent's block, delimited by the "Geographic
+Information" header, each label exactly once WITHIN its
+sub-group (else that sub-row UNKNOWN); every fixture sub-row
+has 9 numbers, so every sub-row forecast is UNKNOWN. A
+trailing "(Note N)" after a row's numbers is NOT a value —
+the numeric run ends at the non-numeric "(" token. Ratio
+rows and subsidiary counts are NOT parsed.
+``check_supplemental_2_subrow_sums`` runs the pre-registered
+sum cross-checks (a)/(b): for each of the 9 period columns,
+the five geographic sub-rows sum to the parent total within
++/-1.0 billion yen, for Depreciation Expenses and for
+Capital Expenditures (no Elimination row — the five regions
+sum directly). The three flow parents have no Table A
+counterpart and are reported without a Table A cross-check.
 """
 
 from __future__ import annotations
@@ -157,8 +194,11 @@ __all__ = [
     "METRIC_LABELS",
     "TABLE_B_LABELS",
     "TABLE_B_PARENT_STEMS_17_2",
+    "TABLE_B_PARENT_STEMS_18_2",
+    "check_supplemental_2_subrow_sums",
     "check_table_b_subrow_sums",
     "parse_forecast_table",
+    "parse_supplemental_2_table",
     "parse_supplementary_table",
     "parse_supplementary_table_extended",
     "parse_table",
@@ -259,14 +299,58 @@ _TABLE_B_PREMISE_RE = re.compile(
 _TABLE_B_SUBROW_PERIOD_COLUMNS = 9
 _TABLE_B_SUM_TOLERANCE = 1.0
 
+# Table B, Round 18, PR 18.2 (protocol section 18.2): the
+# Supplemental 2 table. The parent stems are the six fixed
+# row labels; the first three are flow rows (10 numbers, the
+# last token is the forecast column) and the last three are
+# balance-sheet rows (9 numbers, NO forecast column — their
+# forecast is UNKNOWN, never guessed). The geographic
+# sub-row labels are fixed and carry NO Elimination row and
+# NO business-segment sub-group — do not invent either.
+TABLE_B_PARENT_STEMS_18_2 = (
+    "R&D Expenses",
+    "Depreciation Expenses",
+    "Capital Expenditures",
+    "Total Liquid Assets",
+    "Total Assets",
+    "Toyota Motor Corporation Shareholders' Equity",
+)
+_TABLE_B_FLOW_STEMS_18_2 = (
+    "R&D Expenses",
+    "Depreciation Expenses",
+    "Capital Expenditures",
+)
+_TABLE_B_BALANCE_STEMS_18_2 = (
+    "Total Liquid Assets",
+    "Total Assets",
+    "Toyota Motor Corporation Shareholders' Equity",
+)
+_TABLE_B_STEMS_18_2_RES = {
+    stem: re.compile(re.escape(stem) + r" \(([^)]*)\)")
+    for stem in TABLE_B_PARENT_STEMS_18_2
+}
+_TABLE_B_GEO_LABELS_18_2 = (
+    "Japan", "North America", "Europe", "Asia", "Other",
+)
+_SUPPLEMENTAL_2_RE = re.compile(r"Supplemental 2\b")
+_SUPPLEMENTAL_N_RE = re.compile(r"Supplemental \d")
+
 
 def _normalize(text):
     """Collapse whitespace and normalise dashes, exactly as
     ``toolkit.guidance.normalize_text`` — the fixture stores
     text already normalised by it, so spans are offsets into
-    the stored text. Idempotent on already-normalised text."""
+    the stored text. Idempotent on already-normalised text.
+    Additionally normalises typographic apostrophes (U+2018 /
+    U+2019) to the ASCII apostrophe: the Supplemental 2
+    balance-sheet label reads "Shareholders' Equity" with a
+    curly apostrophe in the stored text, and the fixed label
+    stem is the ASCII form. Each replacement is one
+    character for one character, so offsets into the stored
+    text are preserved."""
     text = text.replace("\u00a0", " ")
     text = text.replace("\u2013", "-").replace("\u2014", "-")
+    text = text.replace("\u2018", "'").replace("\u2019", "'")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -1109,19 +1193,399 @@ def check_table_b_subrow_sums(parsed):
     return checks
 
 
+def _supplemental_2_locate(text, stems=None):
+    """Locate the Supplemental 2 region (protocol §18.2 rule
+    1): from a "Supplemental 2" marker to the next
+    "Supplemental \\d" marker (Supplemental 3) or the end of
+    the text. Returns ``(match, region_start, region_end)``
+    for the FIRST marker whose region contains at least one
+    fixed Supplemental-2 label (label stem plus
+    parenthetical), or ``(None, None, None)`` when no marker
+    exists or no marker's region carries a label. The scan
+    never inspects a value — the contents-page reference to
+    Supplemental 2 carries no fixed label and is skipped,
+    the same locator pattern as 16.3.
+    """
+    if stems is None:
+        stems = TABLE_B_PARENT_STEMS_18_2
+    stem_res = {stem: _TABLE_B_STEMS_18_2_RES[stem]
+                for stem in stems}
+    markers = list(_SUPPLEMENTAL_2_RE.finditer(text))
+    if not markers:
+        return None, None, None
+    for marker in markers:
+        nxt = _SUPPLEMENTAL_N_RE.search(text, marker.end())
+        region_end = nxt.start() if nxt is not None else len(text)
+        region = text[marker.start():region_end]
+        if any(stem_res[stem].search(region) is not None
+               for stem in stems):
+            return marker, marker.start(), region_end
+    return None, None, None
+
+
+def parse_supplemental_2_table(text):
+    """Parse the Supplemental 2 table (Table B, Round 18, PR
+    18.2, protocol §18.2) from normalised exhibit text.
+
+    The FIRST Supplemental 2 region only (see
+    ``_supplemental_2_locate``). Three flow parent rows parse
+    with spans and forecasts ("R&D Expenses", "Depreciation
+    Expenses", "Capital Expenditures" — forecast the LAST
+    numeric token; a trailing "(Note N)" after the numbers is
+    NOT a value, the numeric run ends at the "(" token) and
+    three balance-sheet parent rows parse with forecast
+    UNKNOWN ("Total Liquid Assets", "Total Assets", "Toyota
+    Motor Corporation Shareholders' Equity" — 9 numbers, no
+    forecast column, never guessed). Each label exactly once
+    in the region, else that metric UNKNOWN (recorded in the
+    per-stem detail — a duplicated label does not refuse the
+    other rows); fewer than 2 numbers UNKNOWN; units from
+    the parenthetical via the fixed map. Geographic sub-rows
+    (Japan, North America, Europe, Asia, Other) parse within
+    a parent metric's block, delimited by the "Geographic
+    Information" header; each label exactly once WITHIN its
+    sub-group (else that sub-row UNKNOWN); a sub-row with 10
+    numbers carries a forecast (last token), a sub-row with
+    9 numbers has NO forecast column — forecast UNKNOWN,
+    never guessed. R&D Expenses and the three balance-sheet
+    parents carry no sub-group header, so no sub-rows. Ratio
+    rows and subsidiary counts are NOT parsed.
+
+    Returns the 16.3 shape plus ``"region":
+    "supplemental_2"`` (top level, on every figure and on
+    every sub-row), ``"sub_rows"`` (one record per fixed
+    geographic label of each sub-group that exists in a
+    parent's block) and per-stem ``"metrics"`` detail that
+    also carries each parent row's full ``"values"`` list
+    for the sum cross-checks. ``"figures"`` is the three
+    flow-parent figures (or fewer, when a flow parent is
+    UNKNOWN); the balance-sheet parents are reported in
+    ``"metrics"`` with status grounded, their 9 values and
+    ``"value": None``. The 16.3 two-row reader and the 17.2
+    extended reader are untouched — see
+    ``parse_supplementary_table`` and
+    ``parse_supplementary_table_extended``.
+    """
+    text = _normalize(text)
+    match, region_start, region_end = _supplemental_2_locate(text)
+    if match is None:
+        if not _SUPPLEMENTAL_2_RE.search(text):
+            reason = ("no Supplemental 2 region "
+                      "('Supplemental 2' marker) in the exhibit "
+                      "text")
+        else:
+            reason = ("no Supplemental 2 region carries a "
+                      "Supplemental-2 metric row")
+        return {"status": "UNKNOWN", "horizon": None,
+                "figures": [], "reason": reason,
+                "table": "table_b", "region": "supplemental_2",
+                "metrics": {}, "sub_rows": []}
+    region = text[region_start:region_end]
+    section = _TABLE_B_SECTION_RE.search(region)
+    horizon = f"FY{section.group(1)}" if section is not None \
+        else None
+
+    # Each parent label stem must occur exactly once in the
+    # region. A stem that does not occur — or occurs more
+    # than once, which makes attribution ambiguous for that
+    # row — means that metric is UNKNOWN, recorded in the
+    # per-stem detail; the other rows still parse.
+    found = {stem: list(_TABLE_B_STEMS_18_2_RES[stem].finditer(
+        region)) for stem in TABLE_B_PARENT_STEMS_18_2}
+
+    # Forecast column: the column-header area — between the
+    # region start and the first parent row — must contain
+    # the token "Forecast".
+    present_stems = [stem for stem in TABLE_B_PARENT_STEMS_18_2
+                     if found[stem]]
+    if not present_stems:
+        return {"status": "UNKNOWN", "horizon": horizon,
+                "figures": [],
+                "reason": "Supplemental 2 region carries no "
+                          "Supplemental-2 metric row",
+                "table": "table_b", "region": "supplemental_2",
+                "metrics": {}, "sub_rows": []}
+    first_row = min(found[stem][0].start()
+                    for stem in present_stems)
+    header_area = text[match.end():region_start + first_row]
+    if _TABLE_B_FORECAST_RE.search(header_area) is None:
+        return {"status": "UNKNOWN", "horizon": horizon,
+                "figures": [],
+                "reason": "Supplemental 2 region carries no "
+                          "'Forecast' token in the column-header "
+                          "area (between the region start and the "
+                          "first parent row)",
+                "table": "table_b", "region": "supplemental_2",
+                "metrics": {}, "sub_rows": []}
+
+    figures = []
+    metrics = {}
+    parents = []  # (stem, label, label_start, row_end, unit)
+    for stem in TABLE_B_PARENT_STEMS_18_2:
+        if not found[stem]:
+            metrics[stem] = {
+                "status": "UNKNOWN",
+                "reason": "metric label does not occur in the "
+                          "region",
+                "n_numbers": None, "value": None, "values": [],
+                "region": "supplemental_2"}
+            continue
+        if len(found[stem]) > 1:
+            metrics[stem] = {
+                "status": "UNKNOWN",
+                "reason": "metric label occurs "
+                          f"{len(found[stem])} times in the "
+                          "region (expected exactly once)",
+                "n_numbers": None, "value": None, "values": [],
+                "region": "supplemental_2"}
+            continue
+        label_match = found[stem][0]
+        label = label_match.group(0)
+        label_start = region_start + label_match.start()
+        label_end = region_start + label_match.end()
+        numbers = _table_b_row_numbers(text, label_end, region_end)
+        unit = _TABLE_B_UNITS.get(
+            label_match.group(1).strip().lower())
+        values = [_number(raw) for _, _, raw in numbers]
+        if len(numbers) < 2:
+            metrics[stem] = {
+                "status": "UNKNOWN",
+                "reason": "metric row carries fewer than 2 "
+                          f"numbers ({len(numbers)})",
+                "n_numbers": len(numbers), "value": None,
+                "values": values, "region": "supplemental_2"}
+            row_end = numbers[-1][1] if numbers else label_end
+            parents.append((stem, label, label_start, row_end,
+                            unit))
+            continue
+        if unit is None:
+            metrics[stem] = {
+                "status": "UNKNOWN",
+                "reason": "metric label parenthetical "
+                          f"{label_match.group(1)!r} is not in "
+                          "the fixed units map",
+                "n_numbers": len(numbers), "value": None,
+                "values": values, "region": "supplemental_2"}
+            row_end = numbers[-1][1]
+            parents.append((stem, label, label_start, row_end,
+                            unit))
+            continue
+        if stem in _TABLE_B_BALANCE_STEMS_18_2:
+            # Nine numbers, NO forecast column — the
+            # forecast is recorded UNKNOWN, never guessed
+            # (the same rule as the 17.2 sub-rows).
+            metrics[stem] = {
+                "status": "grounded",
+                "reason": "parent row carries "
+                          f"{len(numbers)} numbers (no forecast "
+                          "column); forecast UNKNOWN",
+                "n_numbers": len(numbers), "value": None,
+                "values": values, "region": "supplemental_2"}
+            parents.append((stem, label, label_start,
+                            numbers[-1][1], unit))
+            continue
+        span_start, span_end, raw = numbers[-1]
+        value = _number(raw)
+        figures.append({
+            "metric": label,
+            "horizon": horizon,
+            "value": value,
+            "unit": unit,
+            "currency": "JPY",
+            "qualifier": None,
+            "span_start": span_start,
+            "span_end": span_end,
+            "span_text": raw,
+            "source": "table",
+            "table": "table_b",
+            "region": "supplemental_2",
+        })
+        metrics[stem] = {
+            "status": "grounded",
+            "reason": None,
+            "n_numbers": len(numbers), "value": value,
+            "values": values, "region": "supplemental_2"}
+        parents.append((stem, label, label_start, numbers[-1][1],
+                        unit))
+
+    # Sub-rows: within each parent's block — from the end of
+    # the parent's row to the start of the next parent label
+    # (or the region end) — the "Geographic Information"
+    # header delimits the geographic sub-group. There is NO
+    # business-segment sub-group and NO Elimination sub-row
+    # in Supplemental 2. A parent whose block carries no
+    # such header has no sub-rows.
+    sub_rows = []
+    parents_sorted = sorted(parents, key=lambda p: p[2])
+    for index, (stem, label, label_start, row_end, unit) in \
+            enumerate(parents_sorted):
+        block_end = (parents_sorted[index + 1][2]
+                     if index + 1 < len(parents_sorted)
+                     else region_end)
+        block = text[row_end:block_end]
+        geo_at = block.find(_TABLE_B_GEO_HEADER)
+        if geo_at < 0:
+            continue
+        geo_start = row_end + geo_at + len(_TABLE_B_GEO_HEADER)
+        occurrences = _table_b_17_2_scan_group(
+            text, geo_start, block_end, _TABLE_B_GEO_LABELS_18_2)
+        for sub_label in _TABLE_B_GEO_LABELS_18_2:
+            found_rows = occurrences[sub_label]
+            record = {
+                "parent": label,
+                "parent_stem": stem,
+                "group": "geographic",
+                "label": sub_label,
+                "status": "UNKNOWN",
+                "value": None,
+                "values": [],
+                "n_numbers": None,
+                "unit": unit,
+                "currency": "JPY",
+                "span_start": None,
+                "span_end": None,
+                "span_text": None,
+                "source": "table",
+                "table": "table_b",
+                "region": "supplemental_2",
+                "reason": None,
+                "spans": []}
+            if not found_rows:
+                record["reason"] = (
+                    "sub-row label does not occur in the "
+                    "geographic sub-group")
+            elif len(found_rows) > 1:
+                record["reason"] = (
+                    f"sub-row label occurs {len(found_rows)} "
+                    "times within the geographic sub-group "
+                    "(expected exactly once)")
+            elif len(found_rows[0]["values"]) < 2:
+                record["n_numbers"] = len(found_rows[0]["values"])
+                record["values"] = found_rows[0]["values"]
+                record["spans"] = found_rows[0]["spans"]
+                record["reason"] = (
+                    "sub-row carries fewer than 2 numbers "
+                    f"({len(found_rows[0]['values'])})")
+            else:
+                values = found_rows[0]["values"]
+                spans = found_rows[0]["spans"]
+                record["status"] = "grounded"
+                record["values"] = values
+                record["n_numbers"] = len(values)
+                record["spans"] = spans
+                if len(values) >= _TABLE_B_SUBROW_PERIOD_COLUMNS + 1:
+                    record["value"] = values[-1]
+                    record["span_start"] = spans[-1]["span_start"]
+                    record["span_end"] = spans[-1]["span_end"]
+                    record["span_text"] = spans[-1]["span_text"]
+                else:
+                    record["reason"] = (
+                        f"sub-row carries {len(values)} numbers "
+                        "(no forecast column); forecast UNKNOWN")
+            sub_rows.append(record)
+
+    if not figures:
+        reasons = "; ".join(
+            f"{stem}: {detail['reason']}"
+            for stem, detail in metrics.items()
+            if detail["reason"])
+        return {"status": "UNKNOWN", "horizon": horizon,
+                "figures": [],
+                "reason": "Supplemental 2 region carries no "
+                          f"parsable flow parent row ({reasons})",
+                "table": "table_b", "region": "supplemental_2",
+                "metrics": metrics, "sub_rows": sub_rows}
+    return {"status": "grounded", "horizon": horizon,
+            "figures": figures, "reason": None,
+            "table": "table_b", "region": "supplemental_2",
+            "metrics": metrics, "sub_rows": sub_rows}
+
+
+def check_supplemental_2_subrow_sums(parsed):
+    """Pre-registered cross-checks (a)/(b) over a
+    Supplemental 2 parse (protocol §18.2): for each of the 9
+    period columns (the forecast column has no sub-row
+    values and is excluded), the five geographic sub-rows
+    must sum to the parent total within ±1.0 billion yen —
+    (a) Depreciation Expenses, (b) Capital Expenditures.
+    There is no Elimination row in Supplemental 2 — the
+    five regions sum directly to the parent. Returns
+    ``{check: {"passed": bool, "max_abs_diff": float or
+    None, "diffs": [float, ...], "missing": [label, ...],
+    "reason": str or None}}``. A check fails — it is never
+    tuned — when a sub-row is missing/UNKNOWN, a parent
+    total is missing, or any column differs by more than
+    the tolerance.
+    """
+    metrics = parsed.get("metrics") or {}
+    sub_rows = parsed.get("sub_rows") or []
+    checks = {}
+    for stem, key in (
+            ("Depreciation Expenses",
+             "a_geographic_depreciation_expenses"),
+            ("Capital Expenditures",
+             "b_geographic_capital_expenditures")):
+        parent_values = (metrics.get(stem) or {}).get("values") or []
+        by_label = {
+            row["label"]: row for row in sub_rows
+            if row.get("parent_stem") == stem
+            and row.get("group") == "geographic"}
+        missing = [
+            lab for lab in _TABLE_B_GEO_LABELS_18_2
+            if by_label.get(lab, {}).get("status") != "grounded"
+            or len(by_label.get(lab, {}).get("values") or [])
+            < _TABLE_B_SUBROW_PERIOD_COLUMNS]
+        if len(parent_values) < _TABLE_B_SUBROW_PERIOD_COLUMNS:
+            checks[key] = {
+                "passed": False, "max_abs_diff": None,
+                "diffs": [], "missing": missing,
+                "reason": "parent row carries fewer than 9 "
+                          "period-column values"}
+            continue
+        if missing:
+            checks[key] = {
+                "passed": False, "max_abs_diff": None,
+                "diffs": [], "missing": missing,
+                "reason": "sub-row(s) missing or UNKNOWN in the "
+                          "geographic sub-group: "
+                          + ", ".join(missing)}
+            continue
+        diffs = [
+            round(sum(by_label[lab]["values"][col]
+                      for lab in _TABLE_B_GEO_LABELS_18_2)
+                  - parent_values[col], 4)
+            for col in range(_TABLE_B_SUBROW_PERIOD_COLUMNS)]
+        max_abs = max(abs(diff) for diff in diffs)
+        checks[key] = {
+            "passed": max_abs <= _TABLE_B_SUM_TOLERANCE,
+            "max_abs_diff": max_abs,
+            "diffs": diffs,
+            "missing": [],
+            "reason": None if max_abs <= _TABLE_B_SUM_TOLERANCE
+            else f"largest column sum mismatch {max_abs} "
+                 "exceeds ±1.0 billion yen"}
+    return checks
+
+
 def parse_table(text, shape):
     """Parameterised entry point (protocol §16.3, extended
-    §17.2): ``shape`` is ``"table_a"`` (the row-wise forecast
+    §17.2 and §18.2): ``shape`` is ``"table_a"`` (the row-wise forecast
     table, 15.1), ``"table_b"`` (the column-oriented
-    supplementary table, 16.3) or ``"table_b_subrows"`` (the
-    17.2 extension: five parent rows, sub-rows, FX rows).
-    Anything else raises ``ValueError``."""
+    supplementary table, 16.3), ``"table_b_subrows"`` (the
+    17.2 extension: five parent rows, sub-rows, FX rows) or
+    ``"table_b_supplemental_2"`` (the 18.2 extension:
+    Supplemental 2 — R&D, depreciation, capex, balance-sheet
+    rows, geographic sub-rows). Anything else raises
+    ``ValueError``."""
     if shape == "table_a":
         return parse_forecast_table(text)
     if shape == "table_b":
         return parse_supplementary_table(text)
     if shape == "table_b_subrows":
         return parse_supplementary_table_extended(text)
+    if shape == "table_b_supplemental_2":
+        return parse_supplemental_2_table(text)
     raise ValueError(
         f"unknown table shape {shape!r} "
-        "(expected 'table_a', 'table_b' or 'table_b_subrows')")
+        "(expected 'table_a', 'table_b', 'table_b_subrows' or "
+        "'table_b_supplemental_2')")
