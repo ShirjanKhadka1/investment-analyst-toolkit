@@ -9172,6 +9172,181 @@
     },
     "verdict": "win"
   },
+  "round_18_3": {
+    "control": {
+      "detection": {
+        "labels_found": [
+          "earnings per share attributable to toyota motor corporation - basic",
+          "income before income taxes",
+          "net income attributable to toyota motor corporation",
+          "operating income",
+          "sales revenues"
+        ],
+        "n_forecast_tokens": 4,
+        "passes": true,
+        "passing_region": 0,
+        "reason": "region 0 carries 5 distinct row labels with numeric values",
+        "regions": [
+          {
+            "labels": [
+              "earnings per share attributable to toyota motor corporation - basic",
+              "income before income taxes",
+              "net income attributable to toyota motor corporation",
+              "operating income",
+              "sales revenues"
+            ],
+            "n_labels": 5,
+            "region_chars": 516,
+            "region_end": 3218,
+            "region_start": 2702,
+            "token_span_end": 2710,
+            "token_span_start": 2702
+          },
+          {
+            "labels": [],
+            "n_labels": 0,
+            "region_chars": 1692,
+            "region_end": 36577,
+            "region_start": 34885,
+            "token_span_end": 34893,
+            "token_span_start": 34885
+          },
+          {
+            "labels": [
+              "income before income taxes (billions of yen)",
+              "net income attributable to toyota motor corporation (billions of yen)",
+              "operating income (billions of yen)",
+              "sales revenues (billions of yen)",
+              "share of profit (loss) of investments accounted for using the equity method (billions of yen)",
+              "yen to euro rate",
+              "yen to us dollar rate"
+            ],
+            "n_labels": 7,
+            "region_chars": 3390,
+            "region_end": 40283,
+            "region_start": 36893,
+            "token_span_end": 36901,
+            "token_span_start": 36893
+          },
+          {
+            "labels": [
+              "capital expenditures (billions of yen)",
+              "depreciation expenses (billions of yen)",
+              "r&d expenses (billions of yen)",
+              "total assets (billions of yen)",
+              "total liquid assets (billions of yen)"
+            ],
+            "n_labels": 5,
+            "region_chars": 6525,
+            "region_end": 47124,
+            "region_start": 40599,
+            "token_span_end": 40607,
+            "token_span_start": 40599
+          }
+        ]
+      },
+      "finding": "TABULAR FORECAST: region 0 carries 5 distinct row labels with numeric values",
+      "forecast_contexts": [
+        "ond quarter End of third quarter Year-end Total Yen Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of C",
+        "en Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 thr",
+        "027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 through March 31, 2027) (% of change from FY2026) Sales revenues Oper"
+      ],
+      "n_consolidated_statements": 0,
+      "n_forecast_any_case": 8,
+      "n_forecast_tokens": 4,
+      "n_outlook_tokens": 0,
+      "n_prose_guidance_figures": 0,
+      "passes": true,
+      "prose_guidance_status": "UNKNOWN",
+      "ticker": "TM"
+    },
+    "control_passes": true,
+    "guidance_fixture": "earnings-guidance-2026-11-27.json",
+    "msft": {
+      "reason": "no frozen MSFT exhibit exists in the guidance fixtures, and fetching a new exhibit live is OUT OF SCOPE this round (protocol \u00a718.3 rule 3); the absence is recorded, not filled",
+      "surveyed": false,
+      "ticker": "MSFT"
+    },
+    "outcome": "negative",
+    "per_filer": {
+      "AAPL": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [],
+        "n_consolidated_statements": 2,
+        "n_forecast_any_case": 0,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "AAPL"
+      },
+      "ASML": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "finding": "NO tabular forecast \u2014 prose outlook only; historical Consolidated Statements tables with period columns only (6 prose guidance figure(s))",
+        "forecast_contexts": [
+          "gross margin above guidance at 57.5%. \"Our customers continue to increase their short- and medium-term equipment demand forecasts with us, driven primarily by their views on the size and duration of AI-related investments. In light of their demand ",
+          "spect to dividends, expected performance and capabilities of our systems and product roadmaps, customer outlook, demand forecasts, demand visibility and plans including customer orders and interest in placing orders in future years, customer roadma",
+          "rds like \u201cmay\u201d, \u201cexpect\u201d, \u201cwill\u201d, \u201ccould\u201d, \u201cshould\u201d, \u201cproject\u201d, \u201cbelieve\u201d, \u201canticipate\u201d, \u201cexpect\u201d, \u201cplan\u201d, \u201cestimate\u201d, \u201cforecast\u201d, \u201cguide\u201d, \u201cpotential\u201d, \u201cintend\u201d, \u201ccontinue\u201d, \u201ctarget\u201d, \u201cfuture\u201d, \u201cprogress\u201d, \u201cgoal\u201d, \u201cmodel\u201d, \u201copportunity\u201d, \u201ccommitme"
+        ],
+        "n_consolidated_statements": 5,
+        "n_forecast_any_case": 3,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 9,
+        "n_prose_guidance_figures": 6,
+        "passes": false,
+        "prose_guidance_status": "grounded",
+        "ticker": "ASML"
+      },
+      "SAP": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "finding": "NO tabular forecast \u2014 prose outlook only; historical Consolidated Statements tables with period columns only (6 prose guidance figure(s))",
+        "forecast_contexts": [
+          " predictions, projections, or other statements about future events. These statements are based on current expectations, forecasts, and assumptions that are subject to risks and uncertainties that could cause actual results and outcomes to materiall"
+        ],
+        "n_consolidated_statements": 4,
+        "n_forecast_any_case": 1,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 10,
+        "n_prose_guidance_figures": 6,
+        "passes": false,
+        "prose_guidance_status": "grounded",
+        "ticker": "SAP"
+      }
+    },
+    "protocol": "docs/round-18-protocol.md \u00a718.3",
+    "reason": "survey complete over ASML, SAP, AAPL with the Toyota control passing (4 'Forecast' tokens, 5 Table A rows); outcome NEGATIVE \u2014 no frozen non-Toyota exhibit carries a tabular forecast: ASML prose outlook only, SAP prose outlook only, AAPL no guidance at all",
+    "second_filer": null,
+    "survey_order": [
+      "ASML",
+      "SAP",
+      "AAPL"
+    ],
+    "toyota_fixture": "earnings-guidance-toyota-2026-12-01.json",
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
