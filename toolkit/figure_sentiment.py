@@ -109,10 +109,21 @@ Rule (fixed in the protocol, mechanical, no outcome tuning):
 5. Score. +1.0 when the direction evidence is positive, −1.0
    when negative, None when there is no direction evidence.
    A bare figure is never scored on magnitude alone.
-6. Combination (fixed, applied by the eval, not here). A
-   title's reading reports the lexicon score (word-boundary,
-   15.3) and the figure score separately. A title counts as
-   "read" (non-None) when EITHER component is non-None.
+6. Combination (fixed, protocol §18.1, applied by the eval
+   via ``combine_scores`` below). A title's combined score
+   is defined from the LIVE pair — the negation-aware
+   lexicon score (``score_lexicon_negation``, 16.2) and the
+   unified figure score (``score_figure``, this module) —
+   never the word-boundary lexicon score, which stays as the
+   historical record only. Both None → combined None.
+   Exactly one non-None → that component's sign. Both
+   non-None and agreeing → that sign. Both non-None and
+   DISAGREEING in sign → combined None (conflict → abstain),
+   recorded with ``component_disagreement: true``, both
+   component scores, both magnitudes, and ``combined_reason:
+   "component_disagreement"``. The disagreement is preserved
+   in the record, not hidden: the information survives, the
+   invented sign does not.
 
 Implementation-defined tie-breaks (the protocol fixes the
 rule but not these; neither affects any score on the frozen
@@ -155,6 +166,7 @@ __all__ = [
     "FIGURE_WINDOW",
     "METRIC_NOUNS",
     "RANGE_WINDOW",
+    "combine_scores",
     "extract_figures",
     "magnitude_band",
     "period_type",
@@ -442,6 +454,76 @@ def magnitude_band(relative_change_pct):
     if change < MAGNITUDE_LARGE_MIN:
         return "medium"
     return "large"
+
+
+def combine_scores(lexicon_score, figure_score,
+                     lexicon_magnitude=None, figure_magnitude=None):
+    """Combine the LIVE sentiment pair into one score
+    (protocol §18.1, Round 18.1 — the tie-break rule).
+
+    The pair is the negation-aware lexicon score
+    (``score_lexicon_negation``, 16.2) and the unified figure
+    score (``score_figure``, §17.1); the word-boundary
+    lexicon score is NOT part of the pair. The rule is
+    mechanical, no outcome tuning:
+
+    1. Both None → combined None (``"both_none"``).
+    2. Exactly one non-None → combined is that sign
+       (``"lexicon_only"`` / ``"figure_only"``).
+    3. Both non-None and the signs AGREE → combined is that
+       sign (``"agreement"``).
+    4. Both non-None and the signs DISAGREE → combined None
+       (conflict → abstain), recorded with
+       ``component_disagreement: True``, both component
+       scores, both magnitudes, and ``combined_reason:
+       "component_disagreement"``.
+
+    Scores are ±1.0 or None from both scorers; a 0.0 score
+    (never produced by either scorer) has sign 0 and agrees
+    only with another 0.0. The lexicon carries no magnitude,
+    so ``lexicon_magnitude`` is None unless the caller
+    supplies one; the figure magnitude is the band
+    (``"small"`` / ``"medium"`` / ``"large"`` /
+    ``"undefined"``) or None. Returns a dict with the two
+    component scores and magnitudes, ``combined_score``
+    (+1.0 / -1.0 / None), ``component_disagreement`` (bool)
+    and ``combined_reason``. Pure function, stdlib only.
+    """
+    def _sign(score):
+        if score is None:
+            return None
+        if score > 0:
+            return 1.0
+        if score < 0:
+            return -1.0
+        return 0.0
+
+    record = {
+        "lexicon_score": lexicon_score,
+        "figure_score": figure_score,
+        "lexicon_magnitude": lexicon_magnitude,
+        "figure_magnitude": figure_magnitude,
+        "combined_score": None,
+        "component_disagreement": False,
+        "combined_reason": "both_none",
+    }
+    if lexicon_score is None and figure_score is None:
+        return record
+    if lexicon_score is None:
+        record["combined_score"] = _sign(figure_score)
+        record["combined_reason"] = "figure_only"
+        return record
+    if figure_score is None:
+        record["combined_score"] = _sign(lexicon_score)
+        record["combined_reason"] = "lexicon_only"
+        return record
+    if _sign(lexicon_score) == _sign(figure_score):
+        record["combined_score"] = _sign(lexicon_score)
+        record["combined_reason"] = "agreement"
+        return record
+    record["component_disagreement"] = True
+    record["combined_reason"] = "component_disagreement"
+    return record
 
 
 def period_type(title):
