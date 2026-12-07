@@ -2064,6 +2064,122 @@ call-site bug in the tree — corrected only in the 17.3
 script — so any future re-run of the 15.2 script would
 still return UNKNOWN for every SAP quarter.
 
+## Round 18.1: tie-break rule — component disagreement abstains — WIN
+
+Protocol §18.1 (pre-registered in
+`docs/round-18-protocol.md` before any implementation). The
+sentiment read had two live components — the negation-aware
+lexicon (16.2) and the unified figure score (17.1) — but no
+rule for what the combined score is when they point
+opposite ways: the 17.3 "combined" was only a non-None count
+("either component non-None"), so the one disagreement in
+the feed stood unresolved in the record. The two components
+measure different horizons — the lexicon reads a stated
+expectation (ASML Q3 2025: "growth of around 15%" is a
+forward-looking full-year expectation vs the prior year),
+while the figure rule reads a sequential reported change
+(€7.5bn vs €7.7bn in Q2 2025) — so both readings are honest
+and choosing one by fiat would manufacture a signal. This
+PR resolves the disagreement STRUCTURALLY: the combination
+rule (`toolkit.figure_sentiment.combine_scores`, pure,
+stdlib-only) is fixed in the protocol and proven on
+synthetic headlines BEFORE the frozen 30-title fixture is
+run — invented disagreements in BOTH directions, agreements
+in both signs, each component alone, both None, and a
+negated-lexicon disagreement (lexicon flipped by negation
+vs figure). The lexicon is UNCHANGED. The figure rule is
+UNCHANGED — only the combination layer changes. The
+word-boundary lexicon score (15.3) stays as the historical
+record and is NOT part of the pair. Full results in
+`docs/personas-team-eval-results.json` under `round_18_1`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule
+— the 18.1 verdict does not change the exit code.
+
+### The rule
+
+A title's combined score is defined from the LIVE pair —
+the negation-aware lexicon score (`score_lexicon_negation`,
+16.2) and the unified figure score (`score_figure`, 17.1):
+
+1. Both components None → combined None.
+2. Exactly one component non-None → combined is that
+   component's sign.
+3. Both non-None and the signs AGREE → combined is that
+   sign.
+4. Both non-None and the signs DISAGREE → combined None
+   (conflict → abstain), recorded with
+   `component_disagreement: true`, both component scores,
+   both magnitudes, and `combined_reason:
+   "component_disagreement"`. The disagreement is preserved
+   in the record, not hidden: the information survives, the
+   invented sign does not.
+
+### The re-score — combined non-None 10/30 -> 9/30
+
+All 30 titles re-scored old-vs-new (old = 17.3 combined,
+new = tie-break combined), per filer. The win condition is
+structural: the tie-break changes NO title's combined score
+except titles where the two live components disagree in
+sign, which abstain with the disagreement recorded. That
+condition holds exactly:
+
+| Filer | Combined old (17.3) | Combined new (18.1) | Disagreements | Changed |
+|---|---|---|---|---|
+| AAPL | 0/6 | 0/6 | 0 | 0 |
+| ASML | 4/6 | 3/6 | 1 | 1 |
+| SAP | 6/6 | 6/6 | 0 | 0 |
+| TM | 0/6 | 0/6 | 0 | 0 |
+| MSFT | 0/6 | 0/6 | 0 | 0 |
+| **Total** | **10/30** | **9/30** | **1** | **1** |
+
+The single change is the single disagreement, ASML Q3 2025:
+lexicon +1.0 ("growth of around 15%") vs figure −1.0
+(sequential: €7.5bn total net sales vs €7.7bn in Q2 2025,
+small magnitude, −2.6%), combined None with
+`component_disagreement: true`, both scores, both
+magnitudes, `combined_reason: "component_disagreement"`.
+Every agreeing and single-component title keeps its
+combined score — 9 of 9. The 20 titles that stay None under
+both components are untouched: no new reading rule is
+attempted on them this round, and widening the word list to
+fit them is forbidden. The 16.1 section's figure lists are
+NOT "fixed" back — the range guard (17.1) means ASML Q3
+shows sales + income only; that is the 17.1 consequence,
+not a regression.
+
+### README delta-chain reconciliation (18.1)
+
+The 18.1 entry (+18) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+is changed — the whole 40-test gap sits before PR #67
+(root commit, no earlier git history), recorded as
+unverifiable (see the 17.3 reconciliation above).
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers, and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+16.1, 16.2, 16.3, 17.1, 17.2 and 17.3 verdicts are
+unchanged. The only changes in the eval output are the new
+`round_18_1` section and the run date. The 30-title fixture
+is byte-unchanged; the lexicon is UNCHANGED; the figure
+rule is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The disagreement is now resolved structurally instead of
+standing unresolved, but the read is no deeper: 20 of 30
+titles still stay None under both components (AAPL, TM and
+MSFT unread on six quarters, not four), and the abstention
+is honest, not a signal — the feed still carries exactly
+one title where the components disagree, so the tie-break
+has been exercised once, on one title, in one direction.
+Supplemental 2 in the Toyota exhibit — R&D, depreciation,
+capital expenditures, liquid assets, total assets,
+shareholders' equity — is still unparsed, and no second
+filer has a forecast table in the frozen fixtures. Those
+are the parallel Round 18 PRs, 18.2 and 18.3, not this one.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits

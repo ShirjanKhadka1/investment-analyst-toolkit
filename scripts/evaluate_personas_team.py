@@ -2112,6 +2112,166 @@ def main(argv=None):
                                      "10/10 after the fix",
         },
     }
+    # --- Round 18.1: tie-break rule (protocol §18.1) ---
+    # The sentiment read has two live components — the
+    # negation-aware lexicon (16.2) and the unified figure
+    # score (17.1) — but until now no rule for what the
+    # combined score is when they point opposite ways: the
+    # 17.3 "combined" is only a non-None count ("either
+    # component non-None"), so the one disagreement in the
+    # feed (ASML Q3 2025: lexicon +1.0 vs figure −1.0) stood
+    # unresolved in the record. The tie-break, fixed in the
+    # protocol and proven on synthetic headlines first in
+    # tests/test_tie_break_18_1.py, combines the LIVE pair
+    # (toolkit.figure_sentiment.combine_scores): both None →
+    # None; exactly one non-None → that sign; agreeing →
+    # that sign; DISAGREEING in sign → combined None
+    # (conflict → abstain), recorded with
+    # component_disagreement true, both component scores,
+    # both magnitudes, combined_reason
+    # "component_disagreement". The word-boundary lexicon
+    # score stays as the historical record and is NOT part of
+    # the pair; the lexicon is UNCHANGED and the figure rule
+    # is UNCHANGED — only the combination layer changes. The
+    # frozen 30-title fixture is re-scored old-vs-new (old =
+    # 17.3 combined, new = tie-break combined), per filer.
+    # Win when the tie-break changes NO title's combined
+    # score except titles where the two live components
+    # disagree in sign, which abstain with the disagreement
+    # recorded — or the change is published with the exact
+    # reason. Reported, not folded into the exit code,
+    # exactly as for 16.1/16.2/17.1/17.3.
+    per_title_18_1 = []
+    for t in per_title_17_3:
+        combined_18_1 = figure_mod.combine_scores(
+            t["score_lexicon_negation"], t["score_figure"],
+            figure_magnitude=t["magnitude"])
+        old_non_none_18_1 = t["combined_non_none"]
+        new_score_18_1 = combined_18_1["combined_score"]
+        # Old combined score: the unambiguous sign where the
+        # 17.3 record carries one (exactly one component
+        # non-None, or both agreeing); None where both are
+        # None; the disagreement title carries NO single score
+        # in the 17.3 record — it was counted as read with the
+        # conflict unresolved.
+        if (t["score_lexicon_negation"] is not None
+                and t["score_figure"] is not None
+                and (t["score_lexicon_negation"] > 0)
+                != (t["score_figure"] > 0)):
+            old_score_18_1 = None
+            old_unresolved_18_1 = True
+        elif t["score_lexicon_negation"] is not None:
+            old_score_18_1 = t["score_lexicon_negation"]
+            old_unresolved_18_1 = False
+        else:
+            old_score_18_1 = t["score_figure"]
+            old_unresolved_18_1 = False
+        changed_18_1 = (
+            old_non_none_18_1 != (new_score_18_1 is not None)
+            or old_score_18_1 != new_score_18_1)
+        per_title_18_1.append({
+            "ticker": t["ticker"],
+            "quarter": t["quarter"],
+            "title": t["title"],
+            "score_lexicon_word_boundary": t[
+                "score_lexicon_word_boundary"],
+            "score_lexicon_negation": t["score_lexicon_negation"],
+            "score_figure": t["score_figure"],
+            "figure_channel": t["figure_channel"],
+            "figure_magnitude": t["magnitude"],
+            "lexicon_magnitude": combined_18_1["lexicon_magnitude"],
+            "combined_old_non_none": old_non_none_18_1,
+            "combined_old_score": old_score_18_1,
+            "combined_old_unresolved_disagreement":
+                old_unresolved_18_1,
+            "combined_score": new_score_18_1,
+            "component_disagreement": combined_18_1[
+                "component_disagreement"],
+            "combined_reason": combined_18_1["combined_reason"],
+            "changed": changed_18_1,
+        })
+    n_combined_old_18_1 = sum(
+        1 for t in per_title_18_1 if t["combined_old_non_none"])
+    n_combined_new_18_1 = sum(
+        1 for t in per_title_18_1 if t["combined_score"] is not None)
+    n_disagreements_18_1 = sum(
+        1 for t in per_title_18_1 if t["component_disagreement"])
+    changed_18_1 = [t for t in per_title_18_1 if t["changed"]]
+    unexplained_18_1 = [
+        t for t in changed_18_1 if not t["component_disagreement"]]
+    per_filer_18_1 = {}
+    for symbol in ("AAPL", "ASML", "SAP", "TM", "MSFT"):
+        rows = [t for t in per_title_18_1 if t["ticker"] == symbol]
+        per_filer_18_1[symbol] = {
+            "n_titles": len(rows),
+            "n_combined_non_none_old": sum(
+                1 for t in rows if t["combined_old_non_none"]),
+            "n_combined_non_none_new": sum(
+                1 for t in rows if t["combined_score"] is not None),
+            "n_disagreements": sum(
+                1 for t in rows if t["component_disagreement"]),
+            "n_changed": sum(1 for t in rows if t["changed"]),
+        }
+    win_18_1 = (len(unexplained_18_1) == 0
+                and len(changed_18_1) == n_disagreements_18_1
+                and n_combined_new_18_1
+                == n_combined_old_18_1 - n_disagreements_18_1)
+    if win_18_1:
+        reason_18_1 = (
+            f"tie-break rule implemented, proven on synthetic "
+            f"headlines, and all 30 titles re-scored old-vs-new: "
+            f"combined non-None {n_combined_old_18_1}/30 -> "
+            f"{n_combined_new_18_1}/30; the only change is the "
+            f"{n_disagreements_18_1} component disagreement"
+            f"{'s' if n_disagreements_18_1 != 1 else ''} "
+            f"({', '.join(t['ticker'] + ' ' + t['quarter'] for t in changed_18_1)}), "
+            f"which abstain{'s' if n_disagreements_18_1 == 1 else ''} "
+            f"with the disagreement recorded; every other title "
+            f"keeps its combined score")
+    else:
+        failures_18_1 = []
+        if unexplained_18_1:
+            failures_18_1.append(
+                f"{len(unexplained_18_1)} title(s) changed "
+                f"without a component disagreement: "
+                + "; ".join(
+                    f"{t['ticker']} {t['quarter']}: "
+                    f"{t['combined_old_score']} -> "
+                    f"{t['combined_score']}"
+                    for t in unexplained_18_1))
+        if len(changed_18_1) != n_disagreements_18_1:
+            failures_18_1.append(
+                f"{len(changed_18_1)} title(s) changed but "
+                f"{n_disagreements_18_1} disagreement(s)")
+        if (n_combined_new_18_1
+                != n_combined_old_18_1 - n_disagreements_18_1):
+            failures_18_1.append(
+                f"combined non-None {n_combined_new_18_1} vs "
+                f"expected "
+                f"{n_combined_old_18_1 - n_disagreements_18_1}")
+        reason_18_1 = "; ".join(failures_18_1)
+    round_18_1 = {
+        "verdict": "win" if win_18_1 else "no edge",
+        "reason": reason_18_1,
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "figure_rule": "UNCHANGED (toolkit.figure_sentiment, unified rule 17.1)",
+        "rule": ("combined score from the LIVE pair — negation-aware "
+                 "lexicon (16.2) + unified figure (17.1): both None "
+                 "-> None; exactly one non-None -> that sign; "
+                 "agreeing -> that sign; DISAGREEING in sign -> "
+                 "combined None (conflict -> abstain), recorded "
+                 "with component_disagreement true, both component "
+                 "scores, both magnitudes, combined_reason "
+                 "'component_disagreement' (protocol §18.1)"),
+        "fixture": TITLES_17_3_FIXTURE.name,
+        "n_titles": len(per_title_18_1),
+        "n_combined_non_none_old": n_combined_old_18_1,
+        "n_combined_non_none_new": n_combined_new_18_1,
+        "n_disagreements": n_disagreements_18_1,
+        "n_changed": len(changed_18_1),
+        "per_filer": per_filer_18_1,
+        "per_title": per_title_18_1,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2131,6 +2291,7 @@ def main(argv=None):
         "round_17_1": round_17_1,
         "round_17_2": round_17_2,
         "round_17_3": round_17_3,
+        "round_18_1": round_18_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -2359,6 +2520,27 @@ def main(argv=None):
     print(f"  [unified rule 17.1] "
           f"{round_17_3['unified_rule_17_1']['status'].upper()} — "
           f"{round_17_3['unified_rule_17_1']['note']}")
+    print(f"\nRound 18.1 tie-break rule: "
+          f"{round_18_1['verdict'].upper()} — "
+          f"{round_18_1['reason']}")
+    for symbol, s in round_18_1["per_filer"].items():
+        print(f"  {symbol}: combined "
+              f"{s['n_combined_non_none_old']}/"
+              f"{s['n_titles']} (old) -> "
+              f"{s['n_combined_non_none_new']}/"
+              f"{s['n_titles']} (new), disagreements "
+              f"{s['n_disagreements']}, changed "
+              f"{s['n_changed']}")
+    for t in round_18_1["per_title"]:
+        if t["component_disagreement"] or t["changed"]:
+            print(f"  {t['ticker']} {t['quarter']}: lexicon="
+                  f"{t['score_lexicon_negation']} figure="
+                  f"{t['score_figure']} "
+                  f"({t['figure_channel']}, {t['figure_magnitude']}) "
+                  f"old={t['combined_old_score']} "
+                  f"new={t['combined_score']} "
+                  f"reason={t['combined_reason']} "
+                  f"title={t['title']!r}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
