@@ -1,0 +1,4164 @@
+{
+  "bnt_unsourced_advantage": "dossier 0 unsourced numbers on every fixture vs 202 numeric claims in the BNT note with no event log to trace against",
+  "date": "2026-12-07",
+  "fixtures": [
+    {
+      "as_of": "2026-03-31",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "dossier_sourced_count": 23,
+      "fixes": [],
+      "fixture": "synthetic-edgar",
+      "numbers_checked": 58,
+      "numbers_grounded": 58,
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "status": "complete",
+      "ticker": "DEMO",
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 20.86,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 1.94,
+            "multiple": 10.75,
+            "multiple_source": "median of 2 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 1795776221.54,
+        "dcf_per_share": 29.52,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-03-31",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "dossier_sourced_count": 9,
+      "fixes": [],
+      "fixture": "demo-csvs",
+      "numbers_checked": 22,
+      "numbers_grounded": 22,
+      "reality_checker": "Pass",
+      "rules_sourced_count": 1,
+      "sections_covered_count": 10,
+      "status": "complete",
+      "ticker": "DEMO",
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 336.0,
+            "method": "P/B",
+            "metric": "book_value_per_share",
+            "metric_value": 240.0,
+            "multiple": 1.4,
+            "multiple_source": "median of 1 peer price_to_book value"
+          }
+        ],
+        "dcf_enterprise_value": null,
+        "dcf_per_share": null,
+        "not_built": [
+          "DCF not built: no free-cash-flow inputs supplied"
+        ]
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-12-04",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "DELL",
+        "OMCL",
+        "OSS",
+        "SMCI"
+      ],
+      "currency": "USD",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dossier_sourced_count": 23,
+      "fixes": [],
+      "fixture": "real-aapl",
+      "last_close": 345.8699951171875,
+      "last_close_date": "2026-12-04",
+      "numbers_checked": 61,
+      "numbers_grounded": 61,
+      "peer_exclusions": [
+        {
+          "cik": "0002133022",
+          "name": "Oura Inc.",
+          "reason": "no Yahoo price: All data sources failed or stale for OURA (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for OURA: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/OURA?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "OURA"
+        },
+        {
+          "cik": "0000944075",
+          "name": "SOCKET MOBILE, INC.",
+          "reason": "non-positive EPS -1.8025 (no meaningful P/E)",
+          "ticker": "SCKT"
+        },
+        {
+          "cik": "0002097163",
+          "name": "Xanadu Quantum Technologies Ltd",
+          "reason": "non-positive EPS -0.0691 (no meaningful P/E)",
+          "ticker": "XNDU"
+        },
+        {
+          "cik": "0001720446",
+          "name": "Zepp Health Corp",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "ZEPP"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0001571996",
+          "eps": 9.1043,
+          "exchange": "NYSE",
+          "name": "Dell Technologies Inc.",
+          "net_income": 5936000000,
+          "net_income_end": "2026-01-30",
+          "net_income_filed": "2026-03-16",
+          "net_income_form": "10-K",
+          "pe_ratio": 39.01,
+          "price": 355.17,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-16",
+          "shares_form": "10-K",
+          "shares_outstanding": 652000000,
+          "ticker": "DELL"
+        },
+        {
+          "cik": "0000926326",
+          "eps": 0.0456,
+          "exchange": "Nasdaq",
+          "name": "OMNICELL, INC.",
+          "net_income": 2052000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 749.57,
+          "price": 34.16,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 45027000,
+          "ticker": "OMCL"
+        },
+        {
+          "cik": "0001394056",
+          "eps": 0.207,
+          "exchange": "Nasdaq",
+          "name": "ONE STOP SYSTEMS, INC.",
+          "net_income": 5087694,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 24.21,
+          "price": 5.01,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 24583775,
+          "ticker": "OSS"
+        },
+        {
+          "cik": "0001375365",
+          "eps": 3.3955,
+          "exchange": "Nasdaq",
+          "name": "Super Micro Computer, Inc.",
+          "net_income": 2230453000,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-08-31",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.22,
+          "price": 24.53,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-31",
+          "shares_form": "10-K",
+          "shares_outstanding": 656882000,
+          "ticker": "SMCI"
+        }
+      ],
+      "price_bars": 251,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "sic": "3571",
+      "sic_description": "Electronic Computers",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 8,
+      "sic_rows_parsed": 114,
+      "sic_without_ticker": 105,
+      "sourced_concepts": 11,
+      "status": "complete",
+      "ticker": "AAPL",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 287.65,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 9.1,
+            "multiple": 31.61,
+            "multiple_source": "median of 4 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 1923637181695.24,
+        "dcf_per_share": 114.74,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-12-04",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "ACLS",
+        "CRCT",
+        "ERII",
+        "LRCX",
+        "SOTK",
+        "VECO"
+      ],
+      "currency": "EUR",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dossier_sourced_count": 23,
+      "filed_values": {
+        "capex": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "value": 1573600000.0
+        },
+        "cash": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "taxonomy": "us-gaap",
+          "value": 12916000000.0
+        },
+        "equity": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "StockholdersEquity",
+          "taxonomy": "us-gaap",
+          "value": 19612200000.0
+        },
+        "gross_profit": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "GrossProfit",
+          "taxonomy": "us-gaap",
+          "value": 17258000000.0
+        },
+        "net_income": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "NetIncomeLoss",
+          "taxonomy": "us-gaap",
+          "value": 9609400000.0
+        },
+        "operating_cash_flow": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "taxonomy": "us-gaap",
+          "value": 12658500000.0
+        },
+        "operating_income": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "OperatingIncomeLoss",
+          "taxonomy": "us-gaap",
+          "value": 11301400000.0
+        },
+        "revenue": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "taxonomy": "us-gaap",
+          "value": 32667300000.0
+        },
+        "shares_outstanding": {
+          "currency": null,
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "CommonStockSharesOutstanding",
+          "taxonomy": "us-gaap",
+          "value": 385417665.0
+        },
+        "total_assets": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "Assets",
+          "taxonomy": "us-gaap",
+          "value": 50566600000.0
+        },
+        "total_liabilities": {
+          "currency": "EUR",
+          "filed": "2026-02-25",
+          "period": "FY 2025",
+          "tag": "Liabilities",
+          "taxonomy": "us-gaap",
+          "value": 30954400000.0
+        }
+      },
+      "fixes": [],
+      "fixture": "real-asml",
+      "last_close": 1323.3499755859375,
+      "last_close_date": "2026-12-04",
+      "numbers_checked": 62,
+      "numbers_grounded": 62,
+      "peer_exclusions": [
+        {
+          "cik": "0001680062",
+          "name": "ACM Research, Inc.",
+          "reason": "no CommonStockSharesOutstanding filed by as_of",
+          "ticker": "ACMR"
+        },
+        {
+          "cik": "0000720500",
+          "name": "AMTECH SYSTEMS INC",
+          "reason": "non-positive EPS -2.1126 (no meaningful P/E)",
+          "ticker": "ASYS"
+        },
+        {
+          "cik": "0000933974",
+          "name": "Azenta, Inc.",
+          "reason": "non-positive EPS -3.9990 (no meaningful P/E)",
+          "ticker": "AZTA"
+        },
+        {
+          "cik": "0000766792",
+          "name": "CVD EQUIPMENT CORP",
+          "reason": "non-positive EPS -0.2285 (no meaningful P/E)",
+          "ticker": "CVV"
+        },
+        {
+          "cik": "0002101833",
+          "name": "Forge Nano Holdings, Inc.",
+          "reason": "non-positive EPS -1005599.0400 (no meaningful P/E)",
+          "ticker": "NANO"
+        },
+        {
+          "cik": "0001088413",
+          "name": "GREYSTONE LOGISTICS, INC.",
+          "reason": "non-positive EPS -0.3020 (no meaningful P/E)",
+          "ticker": "GLGI"
+        },
+        {
+          "cik": "0000732026",
+          "name": "TRIO-TECH INTERNATIONAL",
+          "reason": "non-positive EPS -0.0033 (no meaningful P/E)",
+          "ticker": "TRT"
+        },
+        {
+          "cik": "0001825079",
+          "name": "Velo3D, Inc.",
+          "reason": "non-positive EPS -2.9000 (no meaningful P/E)",
+          "ticker": "VELO"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0001113232",
+          "eps": 3.9144,
+          "exchange": "Nasdaq",
+          "name": "AXCELIS TECHNOLOGIES INC",
+          "net_income": 120238000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 26.98,
+          "price": 105.62,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 30717000,
+          "ticker": "ACLS"
+        },
+        {
+          "cik": "0001828962",
+          "eps": 0.363,
+          "exchange": "Nasdaq",
+          "name": "Cricut, Inc.",
+          "net_income": 76705000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-04",
+          "net_income_form": "10-K",
+          "pe_ratio": 25.68,
+          "price": 9.32,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-04",
+          "shares_form": "10-K",
+          "shares_outstanding": 211336284,
+          "ticker": "CRCT"
+        },
+        {
+          "cik": "0001421517",
+          "eps": 0.4348,
+          "exchange": "Nasdaq",
+          "name": "Energy Recovery, Inc.",
+          "net_income": 22962000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 16.9,
+          "price": 7.35,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 52806822,
+          "ticker": "ERII"
+        },
+        {
+          "cik": "0000707549",
+          "eps": 5.8064,
+          "exchange": "Nasdaq",
+          "name": "LAM RESEARCH CORP",
+          "net_income": 7265396000,
+          "net_income_end": "2026-06-28",
+          "net_income_filed": "2026-08-07",
+          "net_income_form": "10-K",
+          "pe_ratio": 33.84,
+          "price": 196.5,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-07",
+          "shares_form": "10-K",
+          "shares_outstanding": 1251278000,
+          "ticker": "LRCX"
+        },
+        {
+          "cik": "0000806172",
+          "eps": 0.0705,
+          "exchange": "Nasdaq",
+          "name": "SONO TEK CORP",
+          "net_income": 1107462,
+          "net_income_end": "2026-08-31",
+          "net_income_filed": "2026-10-14",
+          "net_income_form": "10-Q",
+          "pe_ratio": 66.53,
+          "price": 4.69,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-28",
+          "shares_form": "10-K",
+          "shares_outstanding": 15710389,
+          "ticker": "SOTK"
+        },
+        {
+          "cik": "0000103145",
+          "eps": 0.586,
+          "exchange": "Nasdaq",
+          "name": "VEECO INSTRUMENTS INC",
+          "net_income": 35390000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 67.56,
+          "price": 39.59,
+          "price_date": "2026-12-04",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 60388539,
+          "ticker": "VECO"
+        }
+      ],
+      "price_bars": 251,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "sic": "3559",
+      "sic_description": "Special Industry Machinery, NEC",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 14,
+      "sic_rows_parsed": 118,
+      "sic_without_ticker": 103,
+      "sourced_concepts": 11,
+      "status": "complete",
+      "ticker": "ASML",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 758.12,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 24.93,
+            "multiple": 30.41,
+            "multiple_source": "median of 6 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 156724626590.33,
+        "dcf_per_share": 359.83,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-11-27",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "DDD",
+        "ACIW",
+        "ADBE",
+        "ADBT",
+        "API",
+        "AISP",
+        "ALRM",
+        "ALAR",
+        "APPN",
+        "ADSK",
+        "AVPT",
+        "RTCJF",
+        "BDAI",
+        "BLKB",
+        "BB",
+        "BL",
+        "BOX",
+        "CDNS",
+        "CCLD",
+        "CCC",
+        "CLBT",
+        "CHKP",
+        "YOU",
+        "CVLT",
+        "CCSI",
+        "DSGX",
+        "DCBO",
+        "DOCU",
+        "DUOL",
+        "DT",
+        "EGAN",
+        "ESTC",
+        "EVCM",
+        "XZO",
+        "FATN",
+        "FDCT",
+        "FMTOF",
+        "FIEE",
+        "FRSH",
+        "GEN",
+        "GLBE",
+        "GEG",
+        "GDYN",
+        "MOMO",
+        "HUBS",
+        "IDN",
+        "INTU",
+        "KARO",
+        "RMTHF",
+        "MANH",
+        "MKTW",
+        "MTLS",
+        "MSFT",
+        "MNDY",
+        "NYAX",
+        "NCNO",
+        "NTES",
+        "NTWK",
+        "LIME",
+        "NICE",
+        "NTNX",
+        "OPRA",
+        "ORCL",
+        "PD",
+        "PLTR",
+        "PDYN",
+        "PAYC",
+        "PCTY",
+        "PRGS",
+        "PTC",
+        "QTWO",
+        "QLYS",
+        "RPD",
+        "RDVT",
+        "SAGT",
+        "CRM",
+        "NOW",
+        "SKKY",
+        "SPSC",
+        "SSNC",
+        "SNPS",
+        "TDC",
+        "TWLO",
+        "TYL",
+        "VEEV",
+        "VERX",
+        "VTEX",
+        "WFCF",
+        "WIMI",
+        "MAPS",
+        "XNET",
+        "ZPTA",
+        "GTM"
+      ],
+      "currency": "EUR",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dossier_sourced_count": 23,
+      "filed_values": {
+        "capex": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets",
+          "taxonomy": "ifrs-full",
+          "value": 739000000.0
+        },
+        "cash": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "CashAndCashEquivalents",
+          "taxonomy": "ifrs-full",
+          "value": 8220000000.0
+        },
+        "equity": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "Equity",
+          "taxonomy": "ifrs-full",
+          "value": 45073000000.0
+        },
+        "gross_profit": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "GrossProfit",
+          "taxonomy": "ifrs-full",
+          "value": 26814000000.0
+        },
+        "net_income": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "ProfitLoss",
+          "taxonomy": "ifrs-full",
+          "value": 7326000000.0
+        },
+        "operating_cash_flow": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "CashFlowsFromUsedInOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 9156000000.0
+        },
+        "operating_income": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "ProfitLossFromOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 9617000000.0
+        },
+        "revenue": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "Revenue",
+          "taxonomy": "ifrs-full",
+          "value": 36800000000.0
+        },
+        "shares_outstanding": {
+          "currency": null,
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "EntityCommonStockSharesOutstanding",
+          "taxonomy": "dei",
+          "value": 1228504232.0
+        },
+        "total_assets": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "Assets",
+          "taxonomy": "ifrs-full",
+          "value": 70362000000.0
+        },
+        "total_liabilities": {
+          "currency": "EUR",
+          "filed": "2026-02-26",
+          "period": "FY 2025",
+          "tag": "Liabilities",
+          "taxonomy": "ifrs-full",
+          "value": 25288000000.0
+        }
+      },
+      "fixes": [],
+      "fixture": "real-sap",
+      "last_close": 213.64999389648438,
+      "last_close_date": "2026-11-27",
+      "numbers_checked": 149,
+      "numbers_grounded": 149,
+      "peer_exclusions": [
+        {
+          "cik": "0001877461",
+          "name": "1606 CORP.",
+          "reason": "non-positive EPS -0.0017 (no meaningful P/E)",
+          "ticker": "CBDW"
+        },
+        {
+          "cik": "0001971975",
+          "name": "Abaxx Technologies Inc.",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0001971975.json",
+          "ticker": "ABXXF"
+        },
+        {
+          "cik": "0002026353",
+          "name": "Aether Holdings, Inc.",
+          "reason": "non-positive EPS -0.2592 (no meaningful P/E)",
+          "ticker": "ATHR"
+        },
+        {
+          "cik": "0001529274",
+          "name": "ALKAMI TECHNOLOGY, INC.",
+          "reason": "non-positive EPS -0.4489 (no meaningful P/E)",
+          "ticker": "ALKT"
+        },
+        {
+          "cik": "0001865111",
+          "name": "Alpha Star Acquisition Corp",
+          "reason": "non-positive EPS -0.2624 (no meaningful P/E)",
+          "ticker": "ALSAF"
+        },
+        {
+          "cik": "0001807166",
+          "name": "Amesite Inc.",
+          "reason": "non-positive EPS -0.4727 (no meaningful P/E)",
+          "ticker": "AMST"
+        },
+        {
+          "cik": "0001866692",
+          "name": "Amplitude, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "AMPL"
+        },
+        {
+          "cik": "0002130357",
+          "name": "Anthropic, PBC",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "ANT"
+        },
+        {
+          "cik": "0001433195",
+          "name": "APPFOLIO INC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "APPF"
+        },
+        {
+          "cik": "0001651992",
+          "name": "Appsoft Technologies, Inc.",
+          "reason": "non-positive EPS -0.0208 (no meaningful P/E)",
+          "ticker": "ASFT"
+        },
+        {
+          "cik": "0001070050",
+          "name": "AppTech Payments Corp.",
+          "reason": "non-positive EPS -0.1955 (no meaningful P/E)",
+          "ticker": "APCX"
+        },
+        {
+          "cik": "0001859690",
+          "name": "Arqit Quantum Inc.",
+          "reason": "non-positive EPS -1.4868 (no meaningful P/E)",
+          "ticker": "ARQQ"
+        },
+        {
+          "cik": "0001498148",
+          "name": "Artificial Intelligence Technology Solutions Inc.",
+          "reason": "non-positive EPS -0.0375 (no meaningful P/E)",
+          "ticker": "AITX"
+        },
+        {
+          "cik": "0001477720",
+          "name": "Asana, Inc.",
+          "reason": "non-positive EPS -0.8411 (no meaningful P/E)",
+          "ticker": "ASAN"
+        },
+        {
+          "cik": "0001650372",
+          "name": "Atlassian Corp",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "TEAM"
+        },
+        {
+          "cik": "0001362190",
+          "name": "AUDIOEYE INC",
+          "reason": "non-positive EPS -0.2462 (no meaningful P/E)",
+          "ticker": "AEYE"
+        },
+        {
+          "cik": "0001534154",
+          "name": "authID Inc.",
+          "reason": "non-positive EPS -1.1116 (no meaningful P/E)",
+          "ticker": "AUID"
+        },
+        {
+          "cik": "0001015739",
+          "name": "AWARE INC /MA/",
+          "reason": "non-positive EPS -0.2719 (no meaningful P/E)",
+          "ticker": "AWRE"
+        },
+        {
+          "cik": "0001341878",
+          "name": "B-Scada, Inc.",
+          "reason": "non-positive EPS -0.0146 (no meaningful P/E)",
+          "ticker": "SCDA"
+        },
+        {
+          "cik": "0001462056",
+          "name": "Backblaze, Inc.",
+          "reason": "non-positive EPS -0.4262 (no meaningful P/E)",
+          "ticker": "BLZE"
+        },
+        {
+          "cik": "0001514416",
+          "name": "Bandwidth Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "BAND"
+        },
+        {
+          "cik": "0001899005",
+          "name": "Beamr Imaging Ltd.",
+          "reason": "non-positive EPS -0.3876 (no meaningful P/E)",
+          "ticker": "BMR"
+        },
+        {
+          "cik": "0001031308",
+          "name": "BENTLEY SYSTEMS INC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "BSY"
+        },
+        {
+          "cik": "0001836981",
+          "name": "BigBear.ai Holdings, Inc.",
+          "reason": "non-positive EPS -0.6174 (no meaningful P/E)",
+          "ticker": "BBAI"
+        },
+        {
+          "cik": "0001786352",
+          "name": "BILL Holdings, Inc.",
+          "reason": "non-positive EPS -0.1318 (no meaningful P/E)",
+          "ticker": "BILL"
+        },
+        {
+          "cik": "0001019034",
+          "name": "BIO KEY INTERNATIONAL INC",
+          "reason": "non-positive EPS -6.5950 (no meaningful P/E)",
+          "ticker": "BKYI"
+        },
+        {
+          "cik": "0001512673",
+          "name": "Block, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "XYZ"
+        },
+        {
+          "cik": "0001852207",
+          "name": "Bold Eagle Acquisition Corp.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "BEAG"
+        },
+        {
+          "cik": "0001676238",
+          "name": "Braze, Inc.",
+          "reason": "non-positive EPS -1.1572 (no meaningful P/E)",
+          "ticker": "BRZE"
+        },
+        {
+          "cik": "0001378590",
+          "name": "Bridgeline Digital, Inc.",
+          "reason": "non-positive EPS -0.2060 (no meaningful P/E)",
+          "ticker": "BLIN"
+        },
+        {
+          "cik": "0001577526",
+          "name": "C3.ai, Inc.",
+          "reason": "non-positive EPS -134.3915 (no meaningful P/E)",
+          "ticker": "AI"
+        },
+        {
+          "cik": "0001768267",
+          "name": "Cerence Inc.",
+          "reason": "non-positive EPS -0.4164 (no meaningful P/E)",
+          "ticker": "CRNC"
+        },
+        {
+          "cik": "0001827090",
+          "name": "Certara, Inc.",
+          "reason": "non-positive EPS -0.0100 (no meaningful P/E)",
+          "ticker": "CERT"
+        },
+        {
+          "cik": "0001597835",
+          "name": "Cheetah Mobile Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "CMCM"
+        },
+        {
+          "cik": "0002041829",
+          "name": "ChowChow Cloud International Holdings Ltd",
+          "reason": "non-positive EPS -0.6636 (no meaningful P/E)",
+          "ticker": "CHOW"
+        },
+        {
+          "cik": "0001477333",
+          "name": "Cloudflare, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "NET"
+        },
+        {
+          "cik": "0001724542",
+          "name": "CLPS Inc",
+          "reason": "non-positive EPS -0.4414 (no meaningful P/E)",
+          "ticker": "CLPS"
+        },
+        {
+          "cik": "0001824814",
+          "name": "Cognyte Software Ltd.",
+          "reason": "non-positive EPS -0.0087 (no meaningful P/E)",
+          "ticker": "CGNT"
+        },
+        {
+          "cik": "0001626450",
+          "name": "Commerce.com, Inc.",
+          "reason": "non-positive EPS -0.2353 (no meaningful P/E)",
+          "ticker": "CMRC"
+        },
+        {
+          "cik": "0001769628",
+          "name": "CoreWeave, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "CRWV"
+        },
+        {
+          "cik": "0001651562",
+          "name": "Coursera, Inc.",
+          "reason": "non-positive EPS -0.3032 (no meaningful P/E)",
+          "ticker": "COUR"
+        },
+        {
+          "cik": "0001535527",
+          "name": "CrowdStrike Holdings, Inc.",
+          "reason": "non-positive EPS -0.1577 (no meaningful P/E)",
+          "ticker": "CRWD"
+        },
+        {
+          "cik": "0001625641",
+          "name": "CS Disco, Inc.",
+          "reason": "non-positive EPS -0.7007 (no meaningful P/E)",
+          "ticker": "LAW"
+        },
+        {
+          "cik": "0001820875",
+          "name": "CXApp Inc.",
+          "reason": "non-positive EPS -0.2359 (no meaningful P/E)",
+          "ticker": "CXAI"
+        },
+        {
+          "cik": "0002032341",
+          "name": "CYABRA, INC.",
+          "reason": "non-positive EPS -156.3480 (no meaningful P/E)",
+          "ticker": "CYAB"
+        },
+        {
+          "cik": "0001437517",
+          "name": "CYBERLOQ TECHNOLOGIES, INC.",
+          "reason": "non-positive EPS -0.0081 (no meaningful P/E)",
+          "ticker": "CLOQ"
+        },
+        {
+          "cik": "0002065287",
+          "name": "Dankon Corp",
+          "reason": "no Yahoo price: All data sources failed or stale for DNKC (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for DNKC: Unexpected Yahoo response for DNKC'}]. No fresh data was returned.",
+          "ticker": "DNKC"
+        },
+        {
+          "cik": "0002058584",
+          "name": "DarkIris Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "DKI"
+        },
+        {
+          "cik": "0000866439",
+          "name": "DarkPulse, Inc.",
+          "reason": "non-positive EPS -0.0253 (no meaningful P/E)",
+          "ticker": "DPLS"
+        },
+        {
+          "cik": "0001068689",
+          "name": "Data443 Risk Mitigation, Inc.",
+          "reason": "non-positive EPS -0.0020 (no meaningful P/E)",
+          "ticker": "ATDS"
+        },
+        {
+          "cik": "0001561550",
+          "name": "Datadog, Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "DDOG"
+        },
+        {
+          "cik": "0002110423",
+          "name": "Datasea Intelligent Technology Ltd.",
+          "reason": "non-positive EPS -0.1193 (no meaningful P/E)",
+          "ticker": "DTSS"
+        },
+        {
+          "cik": "0001861795",
+          "name": "Definitive Healthcare Corp.",
+          "reason": "non-positive EPS -1.3298 (no meaningful P/E)",
+          "ticker": "DH"
+        },
+        {
+          "cik": "0001889823",
+          "name": "DEFSEC Technologies Inc.",
+          "reason": "non-positive EPS -4.7099 (no meaningful P/E)",
+          "ticker": "DFSC"
+        },
+        {
+          "cik": "0001099369",
+          "name": "DESTINY MEDIA TECHNOLOGIES INC",
+          "reason": "non-positive EPS -0.0860 (no meaningful P/E)",
+          "ticker": "DSNY"
+        },
+        {
+          "cik": "0001340476",
+          "name": "DIRTT ENVIRONMENTAL SOLUTIONS LTD",
+          "reason": "non-positive EPS -0.0753 (no meaningful P/E)",
+          "ticker": "DRTTF"
+        },
+        {
+          "cik": "0001467623",
+          "name": "DROPBOX, INC.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "DBX"
+        },
+        {
+          "cik": "0001396536",
+          "name": "DUOS TECHNOLOGIES GROUP, INC.",
+          "reason": "non-positive EPS -0.3329 (no meaningful P/E)",
+          "ticker": "DUOT"
+        },
+        {
+          "cik": "0000832370",
+          "name": "Ealixir, Inc.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "EAXR"
+        },
+        {
+          "cik": "0002028464",
+          "name": "ENTRATA, INC.",
+          "reason": "no Yahoo price: All data sources failed or stale for ENT (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for ENT: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/ENT?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "ENT"
+        },
+        {
+          "cik": "0001730869",
+          "name": "Everything Blockchain, Inc.",
+          "reason": "non-positive EPS -0.4509 (no meaningful P/E)",
+          "ticker": "EBZT"
+        },
+        {
+          "cik": "0002109869",
+          "name": "Exascale Labs Holdings Inc.",
+          "reason": "non-positive EPS -8108.2607 (no meaningful P/E)",
+          "ticker": "XLAB"
+        },
+        {
+          "cik": "0001476840",
+          "name": "Expensify, Inc.",
+          "reason": "non-positive EPS -0.5902 (no meaningful P/E)",
+          "ticker": "EXFY"
+        },
+        {
+          "cik": "0001960355",
+          "name": "Exyn Technologies, Inc.",
+          "reason": "non-positive EPS -1.8626 (no meaningful P/E)",
+          "ticker": "EXYN"
+        },
+        {
+          "cik": "0001517413",
+          "name": "Fastly, Inc.",
+          "reason": "non-positive EPS -0.8016 (no meaningful P/E)",
+          "ticker": "FSLY"
+        },
+        {
+          "cik": "0001579878",
+          "name": "Figma, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "FIG"
+        },
+        {
+          "cik": "0001602409",
+          "name": "FingerMotion, Inc.",
+          "reason": "non-positive EPS -0.1149 (no meaningful P/E)",
+          "ticker": "BFLR"
+        },
+        {
+          "cik": "0000803578",
+          "name": "FIREFLY NEUROSCIENCE, INC.",
+          "reason": "non-positive EPS -1.3440 (no meaningful P/E)",
+          "ticker": "AIFF"
+        },
+        {
+          "cik": "0001691221",
+          "name": "Foresight Autonomous Holdings Ltd.",
+          "reason": "non-positive EPS -0.0861 (no meaningful P/E)",
+          "ticker": "FRSX"
+        },
+        {
+          "cik": "0001838413",
+          "name": "Full Truck Alliance Co. Ltd.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "YMM"
+        },
+        {
+          "cik": "0002111846",
+          "name": "Game Your Game Inc.",
+          "reason": "non-positive EPS -0.4976 (no meaningful P/E)",
+          "ticker": "GYGY"
+        },
+        {
+          "cik": "0001895618",
+          "name": "GAXOS.AI INC.",
+          "reason": "non-positive EPS -0.3817 (no meaningful P/E)",
+          "ticker": "GXAI"
+        },
+        {
+          "cik": "0002002045",
+          "name": "GCL Global Holdings Ltd",
+          "reason": "non-positive EPS -0.1953 (no meaningful P/E)",
+          "ticker": "GCL"
+        },
+        {
+          "cik": "0001847806",
+          "name": "Genius Group Ltd",
+          "reason": "non-positive EPS -0.3470 (no meaningful P/E)",
+          "ticker": "GNS"
+        },
+        {
+          "cik": "0001121795",
+          "name": "GHST World Inc.",
+          "reason": "non-positive EPS -0.0007 (no meaningful P/E)",
+          "ticker": "GHST"
+        },
+        {
+          "cik": "0002034520",
+          "name": "GIBO HOLDINGS Ltd",
+          "reason": "non-positive EPS -61.7541 (no meaningful P/E)",
+          "ticker": "GIBO"
+        },
+        {
+          "cik": "0001653482",
+          "name": "Gitlab Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "GTLB"
+        },
+        {
+          "cik": "0001782265",
+          "name": "Gix Internet Ltd.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "GIXI"
+        },
+        {
+          "cik": "0001114859",
+          "name": "Glow Holdings, Inc.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "GLOH"
+        },
+        {
+          "cik": "0001454742",
+          "name": "GOOD GAMING, INC.",
+          "reason": "non-positive EPS -0.0018 (no meaningful P/E)",
+          "ticker": "GMER"
+        },
+        {
+          "cik": "0001903145",
+          "name": "Gorilla Technology Group Inc.",
+          "reason": "non-positive EPS -0.3247 (no meaningful P/E)",
+          "ticker": "GRRR"
+        },
+        {
+          "cik": "0001584480",
+          "name": "Greentech Innovations, Inc.",
+          "reason": "non-positive EPS -0.1000 (no meaningful P/E)",
+          "ticker": "GTIC"
+        },
+        {
+          "cik": "0001528396",
+          "name": "Guidewire Software, Inc.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "GWRE"
+        },
+        {
+          "cik": "0002001699",
+          "name": "Helport AI Ltd",
+          "reason": "non-positive EPS -0.6935 (no meaningful P/E)",
+          "ticker": "HPAI"
+        },
+        {
+          "cik": "0001853630",
+          "name": "Hold Me Ltd",
+          "reason": "non-positive EPS -0.4083 (no meaningful P/E)",
+          "ticker": "HMELF"
+        },
+        {
+          "cik": "0001505952",
+          "name": "Huckleberry.ai, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "HUCK"
+        },
+        {
+          "cik": "0001728688",
+          "name": "i3 Verticals, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "IIIV"
+        },
+        {
+          "cik": "0001290658",
+          "name": "IIOT-OXYS, Inc.",
+          "reason": "non-positive EPS -0.0011 (no meaningful P/E)",
+          "ticker": "ITOX"
+        },
+        {
+          "cik": "0001815566",
+          "name": "Infobird Co., Ltd",
+          "reason": "non-positive EPS -6.5488 (no meaningful P/E)",
+          "ticker": "IFBD"
+        },
+        {
+          "cik": "0001615063",
+          "name": "Inspired Entertainment, Inc.",
+          "reason": "non-positive EPS -0.6282 (no meaningful P/E)",
+          "ticker": "INSE"
+        },
+        {
+          "cik": "0001565687",
+          "name": "Intapp, Inc.",
+          "reason": "non-positive EPS -0.5399 (no meaningful P/E)",
+          "ticker": "INTA"
+        },
+        {
+          "cik": "0001081745",
+          "name": "INTELLINETICS, INC.",
+          "reason": "non-positive EPS -0.4186 (no meaningful P/E)",
+          "ticker": "INLX"
+        },
+        {
+          "cik": "0002113060",
+          "name": "IQM Quantum Computers Oyj",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "IQMX"
+        },
+        {
+          "cik": "0001397183",
+          "name": "Iveda Solutions, Inc.",
+          "reason": "non-positive EPS -0.2871 (no meaningful P/E)",
+          "ticker": "IVDA"
+        },
+        {
+          "cik": "0001061612",
+          "name": "Jackpot Digital Inc.",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0001061612.json",
+          "ticker": "JPOTF"
+        },
+        {
+          "cik": "0001800667",
+          "name": "JFrog Ltd",
+          "reason": "non-positive EPS -0.6003 (no meaningful P/E)",
+          "ticker": "FROG"
+        },
+        {
+          "cik": "0001647822",
+          "name": "Jingbo Technology, Inc.",
+          "reason": "non-positive EPS -0.0120 (no meaningful P/E)",
+          "ticker": "SVMB"
+        },
+        {
+          "cik": "0001432133",
+          "name": "KALTURA INC",
+          "reason": "non-positive EPS -0.0812 (no meaningful P/E)",
+          "ticker": "KLTR"
+        },
+        {
+          "cik": "0001795589",
+          "name": "Kingsoft Cloud Holdings Ltd",
+          "reason": "non-positive EPS -0.2539 (no meaningful P/E)",
+          "ticker": "KC"
+        },
+        {
+          "cik": "0001835830",
+          "name": "Klaviyo, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "KVYO"
+        },
+        {
+          "cik": "0001946746",
+          "name": "Leet INC.",
+          "reason": "non-positive EPS -0.0007 (no meaningful P/E)",
+          "ticker": "LTESF"
+        },
+        {
+          "cik": "0002004024",
+          "name": "Lianhe Sowell International Group Ltd",
+          "reason": "non-positive EPS -0.1139 (no meaningful P/E)",
+          "ticker": "LHSW"
+        },
+        {
+          "cik": "0001823306",
+          "name": "Lightspeed Commerce Inc.",
+          "reason": "non-positive EPS -4.5574 (no meaningful P/E)",
+          "ticker": "LSPD"
+        },
+        {
+          "cik": "0001224133",
+          "name": "MARCHEX INC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "MCHX"
+        },
+        {
+          "cik": "0001522540",
+          "name": "Marqeta, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "MQ"
+        },
+        {
+          "cik": "0002067592",
+          "name": "McKinley Acquisition Corp",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "MKLY"
+        },
+        {
+          "cik": "0001437925",
+          "name": "Meridian Holdings Inc./NV",
+          "reason": "non-positive EPS -7.2765 (no meaningful P/E)",
+          "ticker": "MRDN"
+        },
+        {
+          "cik": "0001976695",
+          "name": "Mobile-health Network Solutions",
+          "reason": "non-positive EPS -3.5983 (no meaningful P/E)",
+          "ticker": "MNDR"
+        },
+        {
+          "cik": "0001910139",
+          "name": "Mobileye Global Inc.",
+          "reason": "non-positive EPS -1.5531 (no meaningful P/E)",
+          "ticker": "MBLY"
+        },
+        {
+          "cik": "0001441816",
+          "name": "MongoDB, Inc.",
+          "reason": "non-positive EPS -0.8838 (no meaningful P/E)",
+          "ticker": "MDB"
+        },
+        {
+          "cik": "0001821175",
+          "name": "Motorsport Games Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "MSGM"
+        },
+        {
+          "cik": "0001211805",
+          "name": "My Size, Inc.",
+          "reason": "non-positive EPS -1.2146 (no meaningful P/E)",
+          "ticker": "MYSZ"
+        },
+        {
+          "cik": "0001834488",
+          "name": "N-able, Inc.",
+          "reason": "non-positive EPS -0.0904 (no meaningful P/E)",
+          "ticker": "NABL"
+        },
+        {
+          "cik": "0001639723",
+          "name": "Navan, Inc.",
+          "reason": "non-positive EPS -8.6939 (no meaningful P/E)",
+          "ticker": "NAVN"
+        },
+        {
+          "cik": "0001927578",
+          "name": "NetClass Technology Inc",
+          "reason": "no Yahoo price: All data sources failed or stale for NTCL (stock). Attempts: [{'source': 'yahoo', 'status': 'stale', 'error': 'yahoo: last date 2026-11-19 is 13 days old (max 7)'}]. No fresh data was returned.",
+          "ticker": "NTCL"
+        },
+        {
+          "cik": "0002063196",
+          "name": "Netskope Inc",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "NTSK"
+        },
+        {
+          "cik": "0001918414",
+          "name": "Newbridge Acquisition Ltd",
+          "reason": "non-positive EPS -0.1537 (no meaningful P/E)",
+          "ticker": "NBRG"
+        },
+        {
+          "cik": "0001976663",
+          "name": "Nexscient, Inc.",
+          "reason": "non-positive EPS -0.0248 (no meaningful P/E)",
+          "ticker": "NXNT"
+        },
+        {
+          "cik": "0002110365",
+          "name": "Nscale plc",
+          "reason": "no Yahoo price: All data sources failed or stale for NSCL (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for NSCL: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/NSCL?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "NSCL"
+        },
+        {
+          "cik": "0001965143",
+          "name": "Nvni Group Ltd",
+          "reason": "non-positive EPS -5.7120 (no meaningful P/E)",
+          "ticker": "NVNIF"
+        },
+        {
+          "cik": "0002025416",
+          "name": "OBOOK HOLDINGS INC.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "OWLS"
+        },
+        {
+          "cik": "0002083632",
+          "name": "Octave Intelligence plc",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "OCTV"
+        },
+        {
+          "cik": "0001660134",
+          "name": "Okta, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "OKTA"
+        },
+        {
+          "cik": "0001979407",
+          "name": "ORANGEKLOUD TECHNOLOGY INC.",
+          "reason": "non-positive EPS -0.7657 (no meaningful P/E)",
+          "ticker": "ORKT"
+        },
+        {
+          "cik": "0001826011",
+          "name": "Parabolic Technologies, Inc.",
+          "reason": "non-positive EPS -2.1327 (no meaningful P/E)",
+          "ticker": "PARA"
+        },
+        {
+          "cik": "0001120914",
+          "name": "PDF SOLUTIONS INC",
+          "reason": "non-positive EPS -0.0160 (no meaningful P/E)",
+          "ticker": "PDFS"
+        },
+        {
+          "cik": "0001899830",
+          "name": "Perfect Corp.",
+          "reason": "no Yahoo price: All data sources failed or stale for PERFF (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for PERFF: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/PERFF?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "PERFF"
+        },
+        {
+          "cik": "0001710495",
+          "name": "PINEAPPLE EXPRESS CANNABIS Co",
+          "reason": "non-positive EPS -0.0015 (no meaningful P/E)",
+          "ticker": "PNXP"
+        },
+        {
+          "cik": "0001823878",
+          "name": "PLAYSTUDIOS, Inc.",
+          "reason": "non-positive EPS -0.2277 (no meaningful P/E)",
+          "ticker": "MYPS"
+        },
+        {
+          "cik": "0001611052",
+          "name": "PROCORE TECHNOLOGIES, INC.",
+          "reason": "non-positive EPS -0.6714 (no meaningful P/E)",
+          "ticker": "PCOR"
+        },
+        {
+          "cik": "0001758009",
+          "name": "Quantum Computing Inc.",
+          "reason": "non-positive EPS -0.0832 (no meaningful P/E)",
+          "ticker": "QUBT"
+        },
+        {
+          "cik": "0002106613",
+          "name": "Quantum eMotion Corp",
+          "reason": "non-positive EPS -0.0483 (no meaningful P/E)",
+          "ticker": "QNC"
+        },
+        {
+          "cik": "0000797542",
+          "name": "QUANTUM X LABS INC.",
+          "reason": "non-positive EPS -1.4460 (no meaningful P/E)",
+          "ticker": "QXL"
+        },
+        {
+          "cik": "0002077709",
+          "name": "Rank One Computing Corp",
+          "reason": "non-positive EPS -0.1403 (no meaningful P/E)",
+          "ticker": "ROC"
+        },
+        {
+          "cik": "0000748268",
+          "name": "Red Cat Holdings, Inc.",
+          "reason": "non-positive EPS -0.5950 (no meaningful P/E)",
+          "ticker": "RCAT"
+        },
+        {
+          "cik": "0001437283",
+          "name": "REGO PAYMENT ARCHITECTURES, INC.",
+          "reason": "non-positive EPS -0.0702 (no meaningful P/E)",
+          "ticker": "RPMT"
+        },
+        {
+          "cik": "0001912884",
+          "name": "Republic Power Group Ltd",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "RPGL"
+        },
+        {
+          "cik": "0000897078",
+          "name": "Resonate Blends, Inc.",
+          "reason": "non-positive EPS -0.0109 (no meaningful P/E)",
+          "ticker": "KOAN"
+        },
+        {
+          "cik": "0001315098",
+          "name": "Roblox Corp",
+          "reason": "non-positive EPS -1.5036 (no meaningful P/E)",
+          "ticker": "RBLX"
+        },
+        {
+          "cik": "0001924064",
+          "name": "RoyaLand Co Ltd.",
+          "reason": "no Yahoo price: All data sources failed or stale for RLNDF (stock). Attempts: [{'source': 'yahoo', 'status': 'stale', 'error': 'yahoo: last date 2026-10-05 is 58 days old (max 7)'}]. No fresh data was returned.",
+          "ticker": "RLNDF"
+        },
+        {
+          "cik": "0001873454",
+          "name": "Ruanyun Edai Technology Inc.",
+          "reason": "non-positive EPS -0.2209 (no meaningful P/E)",
+          "ticker": "RYET"
+        },
+        {
+          "cik": "0001943896",
+          "name": "Rubrik, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "RBRK"
+        },
+        {
+          "cik": "0002011208",
+          "name": "Safe Pro Group Inc.",
+          "reason": "non-positive EPS -0.6856 (no meaningful P/E)",
+          "ticker": "SPAI"
+        },
+        {
+          "cik": "0002030781",
+          "name": "SailPoint, Inc.",
+          "reason": "non-positive EPS -0.4790 (no meaningful P/E)",
+          "ticker": "SAIL"
+        },
+        {
+          "cik": "0001583708",
+          "name": "SentinelOne, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "S"
+        },
+        {
+          "cik": "0001638826",
+          "name": "ServiceTitan, Inc.",
+          "reason": "non-positive EPS -4.5160 (no meaningful P/E)",
+          "ticker": "TTAN"
+        },
+        {
+          "cik": "0001594805",
+          "name": "SHOPIFY INC.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "SHOP"
+        },
+        {
+          "cik": "0002112466",
+          "name": "Silentium Ltd.",
+          "reason": "no Yahoo price: All data sources failed or stale for SIAI (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for SIAI: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/SIAI?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "SIAI"
+        },
+        {
+          "cik": "0002085659",
+          "name": "Silicon Valley Acquisition Corp.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "SVAQ"
+        },
+        {
+          "cik": "0001943289",
+          "name": "Silvaco Group, Inc.",
+          "reason": "non-positive EPS -1.3106 (no meaningful P/E)",
+          "ticker": "SVCO"
+        },
+        {
+          "cik": "0001774675",
+          "name": "Skillsoft Corp.",
+          "reason": "non-positive EPS -15.8669 (no meaningful P/E)",
+          "ticker": "SKIL"
+        },
+        {
+          "cik": "0000948708",
+          "name": "SMITH MICRO SOFTWARE, INC.",
+          "reason": "non-positive EPS -1.1383 (no meaningful P/E)",
+          "ticker": "SMSI"
+        },
+        {
+          "cik": "0001886894",
+          "name": "Snail, Inc.",
+          "reason": "non-positive EPS -54.4703 (no meaningful P/E)",
+          "ticker": "SNAL"
+        },
+        {
+          "cik": "0001640147",
+          "name": "Snowflake Inc.",
+          "reason": "non-positive EPS -3.7781 (no meaningful P/E)",
+          "ticker": "SNOW"
+        },
+        {
+          "cik": "0001840856",
+          "name": "SOUNDHOUND AI, INC.",
+          "reason": "non-positive EPS -0.0713 (no meaningful P/E)",
+          "ticker": "SOUN"
+        },
+        {
+          "cik": "0001468978",
+          "name": "SOUTHERN ITS INTERNATIONAL, INC.",
+          "reason": "non-positive EPS -0.0487 (no meaningful P/E)",
+          "ticker": "SITS"
+        },
+        {
+          "cik": "0002081300",
+          "name": "SPACSphere Acquisition Corp.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "SSAC"
+        },
+        {
+          "cik": "0001673481",
+          "name": "Sports Entertainment Gaming Global Corp",
+          "reason": "non-positive EPS -0.8899 (no meaningful P/E)",
+          "ticker": "SEGG"
+        },
+        {
+          "cik": "0001569345",
+          "name": "Sprinklr, Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "CXM"
+        },
+        {
+          "cik": "0001517375",
+          "name": "Sprout Social, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "SPT"
+        },
+        {
+          "cik": "0002092574",
+          "name": "Swarmer, Inc",
+          "reason": "non-positive EPS -1.0874 (no meaningful P/E)",
+          "ticker": "SWMR"
+        },
+        {
+          "cik": "0001718939",
+          "name": "T Stamp Inc",
+          "reason": "non-positive EPS -1.5752 (no meaningful P/E)",
+          "ticker": "IDAI"
+        },
+        {
+          "cik": "0000946581",
+          "name": "TAKE TWO INTERACTIVE SOFTWARE INC",
+          "reason": "non-positive EPS -1.6061 (no meaningful P/E)",
+          "ticker": "TTWO"
+        },
+        {
+          "cik": "0001552670",
+          "name": "Taoping Inc.",
+          "reason": "non-positive EPS -1.0533 (no meaningful P/E)",
+          "ticker": "TAOP"
+        },
+        {
+          "cik": "0001660280",
+          "name": "Tenable Holdings, Inc.",
+          "reason": "non-positive EPS -0.3144 (no meaningful P/E)",
+          "ticker": "TENB"
+        },
+        {
+          "cik": "0001739174",
+          "name": "Tessera Defense & Homeland Security Inc.",
+          "reason": "non-positive EPS -22.7138 (no meaningful P/E)",
+          "ticker": "HLSQ"
+        },
+        {
+          "cik": "0002016167",
+          "name": "Transit Pro Tech Inc.",
+          "reason": "no Yahoo price: All data sources failed or stale for TPTI (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for TPTI: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/TPTI?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "TPTI"
+        },
+        {
+          "cik": "0001829118",
+          "name": "Tuya Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "TUYA"
+        },
+        {
+          "cik": "0001734722",
+          "name": "UiPath, Inc.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "PATH"
+        },
+        {
+          "cik": "0001114936",
+          "name": "UMeWorld Inc.",
+          "reason": "non-positive EPS -0.0009 (no meaningful P/E)",
+          "ticker": "UMEW"
+        },
+        {
+          "cik": "0001810806",
+          "name": "Unity Software Inc.",
+          "reason": "non-positive EPS -0.9302 (no meaningful P/E)",
+          "ticker": "U"
+        },
+        {
+          "cik": "0001677897",
+          "name": "UPAY",
+          "reason": "non-positive EPS -0.0799 (no meaningful P/E)",
+          "ticker": "UPYY"
+        },
+        {
+          "cik": "0001505155",
+          "name": "Upland Software, Inc.",
+          "reason": "non-positive EPS -1.3361 (no meaningful P/E)",
+          "ticker": "UPLD"
+        },
+        {
+          "cik": "0001361113",
+          "name": "VARONIS SYSTEMS INC",
+          "reason": "non-positive EPS -1.1011 (no meaningful P/E)",
+          "ticker": "VRNS"
+        },
+        {
+          "cik": "0002074652",
+          "name": "Venyra Corp",
+          "reason": "no Yahoo price: All data sources failed or stale for VNYR (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for VNYR: Unexpected Yahoo response for VNYR'}]. No fresh data was returned.",
+          "ticker": "VNYR"
+        },
+        {
+          "cik": "0001603015",
+          "name": "Via Transportation, Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "VIA"
+        },
+        {
+          "cik": "0001973062",
+          "name": "VIDA Global Inc.",
+          "reason": "shares outstanding is 0 in the latest filing",
+          "ticker": "VIDA"
+        },
+        {
+          "cik": "0002038439",
+          "name": "VisionWave Holdings, Inc.",
+          "reason": "non-positive EPS -0.3965 (no meaningful P/E)",
+          "ticker": "VWAV"
+        },
+        {
+          "cik": "0001470129",
+          "name": "VisitIQ Corp.",
+          "reason": "non-positive EPS -3.7337 (no meaningful P/E)",
+          "ticker": "VIIQ"
+        },
+        {
+          "cik": "0001376231",
+          "name": "VPR Brands, LP.",
+          "reason": "non-positive EPS -0.0130 (no meaningful P/E)",
+          "ticker": "VPRB"
+        },
+        {
+          "cik": "0001645155",
+          "name": "Webstar Technology Group Inc.",
+          "reason": "non-positive EPS -0.0030 (no meaningful P/E)",
+          "ticker": "WBSR"
+        },
+        {
+          "cik": "0001990251",
+          "name": "Wellchange Holdings Co Ltd",
+          "reason": "non-positive EPS -0.1428 (no meaningful P/E)",
+          "ticker": "WCT"
+        },
+        {
+          "cik": "0001445305",
+          "name": "WORKIVA INC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "WK"
+        },
+        {
+          "cik": "0001935172",
+          "name": "Xiao-I Corp",
+          "reason": "non-positive EPS -1.8325 (no meaningful P/E)",
+          "ticker": "AIXI"
+        },
+        {
+          "cik": "0001788999",
+          "name": "Xperi Inc.",
+          "reason": "non-positive EPS -1.1995 (no meaningful P/E)",
+          "ticker": "XPER"
+        },
+        {
+          "cik": "0001964946",
+          "name": "Youxin Technology Ltd",
+          "reason": "non-positive EPS -4.1479 (no meaningful P/E)",
+          "ticker": "YAAS"
+        },
+        {
+          "cik": "0001872090",
+          "name": "YXT.COM GROUP HOLDING Ltd",
+          "reason": "non-positive EPS -0.8906 (no meaningful P/E)",
+          "ticker": "YXT"
+        },
+        {
+          "cik": "0001667313",
+          "name": "Zedge, Inc.",
+          "reason": "non-positive EPS -0.2496 (no meaningful P/E)",
+          "ticker": "ZDGE"
+        },
+        {
+          "cik": "0001997403",
+          "name": "ZenaTech, Inc.",
+          "reason": "non-positive EPS -0.9416 (no meaningful P/E)",
+          "ticker": "ZENA"
+        },
+        {
+          "cik": "0002136881",
+          "name": "Zeno42 Inc.",
+          "reason": "no Yahoo price: All data sources failed or stale for ZENO (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for ZENO: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/ZENO?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "ZENO"
+        },
+        {
+          "cik": "0001851003",
+          "name": "Zeta Global Holdings Corp.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "ZETA"
+        },
+        {
+          "cik": "0001637147",
+          "name": "zSpace, Inc.",
+          "reason": "non-positive EPS -0.6568 (no meaningful P/E)",
+          "ticker": "ZSPC"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0000910638",
+          "eps": 0.2046,
+          "exchange": "NYSE",
+          "name": "3D SYSTEMS CORP",
+          "net_income": 29883000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-09",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.33,
+          "price": 1.5,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-09",
+          "shares_form": "10-K",
+          "shares_outstanding": 146066333,
+          "ticker": "DDD"
+        },
+        {
+          "cik": "0000935036",
+          "eps": 2.2283,
+          "exchange": "Nasdaq",
+          "name": "ACI WORLDWIDE, INC.",
+          "net_income": 226658000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 23.44,
+          "price": 52.24,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 101719981,
+          "ticker": "ACIW"
+        },
+        {
+          "cik": "0000796343",
+          "eps": 17.3691,
+          "exchange": "Nasdaq",
+          "name": "ADOBE INC.",
+          "net_income": 7130000000,
+          "net_income_end": "2025-11-28",
+          "net_income_filed": "2026-01-15",
+          "net_income_form": "10-K",
+          "pe_ratio": 13.52,
+          "price": 234.79,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-15",
+          "shares_form": "10-K",
+          "shares_outstanding": 410500000,
+          "ticker": "ADBE"
+        },
+        {
+          "cik": "0002084227",
+          "eps": 0.0054,
+          "exchange": "Nasdaq",
+          "name": "Advasa Holdings, Inc.",
+          "net_income": 2646000,
+          "net_income_end": "2026-09-30",
+          "net_income_filed": "2026-11-24",
+          "net_income_form": "10-Q",
+          "pe_ratio": 16.57,
+          "price": 0.09,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-11-24",
+          "shares_form": "10-Q",
+          "shares_outstanding": 487065702,
+          "ticker": "ADBT"
+        },
+        {
+          "cik": "0001802883",
+          "eps": 0.0273,
+          "exchange": "Nasdaq",
+          "name": "Agora, Inc.",
+          "net_income": 9528000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-15",
+          "net_income_form": "20-F",
+          "pe_ratio": 122.07,
+          "price": 3.33,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-15",
+          "shares_form": "20-F",
+          "shares_outstanding": 349264771,
+          "ticker": "API"
+        },
+        {
+          "cik": "0001842566",
+          "eps": 0.8531,
+          "exchange": "Nasdaq",
+          "name": "Airship AI Holdings, Inc.",
+          "net_income": 29321363,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-17",
+          "net_income_form": "10-K",
+          "pe_ratio": 1.76,
+          "price": 1.5,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-17",
+          "shares_form": "10-K",
+          "shares_outstanding": 34372162,
+          "ticker": "AISP"
+        },
+        {
+          "cik": "0001459200",
+          "eps": 0.6106,
+          "exchange": "Nasdaq",
+          "name": "Alarm.com Holdings, Inc.",
+          "net_income": 30328000,
+          "net_income_end": "2024-12-31",
+          "net_income_filed": "2025-02-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 110.65,
+          "price": 67.57,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 49666158,
+          "ticker": "ALRM"
+        },
+        {
+          "cik": "0001725332",
+          "eps": 0.0134,
+          "exchange": "Nasdaq",
+          "name": "Alarum Technologies Ltd.",
+          "net_income": 963000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-19",
+          "net_income_form": "20-F",
+          "pe_ratio": 72.28,
+          "price": 0.97,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-19",
+          "shares_form": "20-F",
+          "shares_outstanding": 71758374,
+          "ticker": "ALAR"
+        },
+        {
+          "cik": "0001441683",
+          "eps": 0.0167,
+          "exchange": "Nasdaq",
+          "name": "APPIAN CORP",
+          "net_income": 1233000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 3368.71,
+          "price": 56.13,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 74000000,
+          "ticker": "APPN"
+        },
+        {
+          "cik": "0000769397",
+          "eps": 5.327,
+          "exchange": "Nasdaq",
+          "name": "Autodesk, Inc.",
+          "net_income": 1124000000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-03",
+          "net_income_form": "10-K",
+          "pe_ratio": 47.28,
+          "price": 251.88,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-03",
+          "shares_form": "10-K",
+          "shares_outstanding": 211000000,
+          "ticker": "ADSK"
+        },
+        {
+          "cik": "0001777921",
+          "eps": 0.1615,
+          "exchange": "Nasdaq",
+          "name": "AvePoint, Inc.",
+          "net_income": 34799000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 109.78,
+          "price": 17.73,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 215466019,
+          "ticker": "AVPT"
+        },
+        {
+          "cik": "0001381074",
+          "eps": 0.1005,
+          "exchange": "OTC",
+          "name": "Baijiayun Group Ltd",
+          "net_income": 4430865,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-10-23",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.04,
+          "price": 0.0,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2024-01-16",
+          "shares_form": "20-F",
+          "shares_outstanding": 44069300,
+          "ticker": "RTCJF"
+        },
+        {
+          "cik": "0001742341",
+          "eps": 0.0125,
+          "exchange": "Nasdaq",
+          "name": "Biddance AI Systems, Inc.",
+          "net_income": 180142,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-24",
+          "net_income_form": "20-F",
+          "pe_ratio": 130.23,
+          "price": 1.63,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2025-04-25",
+          "shares_form": "20-F",
+          "shares_outstanding": 14392364,
+          "ticker": "BDAI"
+        },
+        {
+          "cik": "0001280058",
+          "eps": 2.503,
+          "exchange": "Nasdaq",
+          "name": "BLACKBAUD INC",
+          "net_income": 114970000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 21.65,
+          "price": 54.2,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 45933454,
+          "ticker": "BLKB"
+        },
+        {
+          "cik": "0001070235",
+          "eps": 0.0905,
+          "exchange": "NYSE",
+          "name": "BLACKBERRY Ltd",
+          "net_income": 53200000,
+          "net_income_end": "2026-02-28",
+          "net_income_filed": "2026-04-09",
+          "net_income_form": "10-K",
+          "pe_ratio": 100.01,
+          "price": 9.05,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-09",
+          "shares_form": "10-K",
+          "shares_outstanding": 587882400,
+          "ticker": "BB"
+        },
+        {
+          "cik": "0001666134",
+          "eps": 0.4118,
+          "exchange": "Nasdaq",
+          "name": "BLACKLINE, INC.",
+          "net_income": 24518000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 70.11,
+          "price": 28.87,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 59542335,
+          "ticker": "BL"
+        },
+        {
+          "cik": "0001372612",
+          "eps": 0.8334,
+          "exchange": "NYSE",
+          "name": "BOX INC",
+          "net_income": 115383000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-09",
+          "net_income_form": "10-K",
+          "pe_ratio": 56.13,
+          "price": 46.78,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-09",
+          "shares_form": "10-K",
+          "shares_outstanding": 138449581,
+          "ticker": "BOX"
+        },
+        {
+          "cik": "0000813672",
+          "eps": 4.0671,
+          "exchange": "Nasdaq",
+          "name": "CADENCE DESIGN SYSTEMS INC",
+          "net_income": 1108888000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 74.72,
+          "price": 303.91,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 272651000,
+          "ticker": "CDNS"
+        },
+        {
+          "cik": "0001582982",
+          "eps": 0.2541,
+          "exchange": "Nasdaq",
+          "name": "CareCloud, Inc.",
+          "net_income": 10798000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-12",
+          "net_income_form": "10-K",
+          "pe_ratio": 9.13,
+          "price": 2.32,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-12",
+          "shares_form": "10-K",
+          "shares_outstanding": 42492949,
+          "ticker": "CCLD"
+        },
+        {
+          "cik": "0001818201",
+          "eps": 0.0028,
+          "exchange": "Nasdaq",
+          "name": "CCC Intelligent Solutions Holdings Inc.",
+          "net_income": 1688000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-24",
+          "net_income_form": "10-K",
+          "pe_ratio": 2783.86,
+          "price": 7.74,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-24",
+          "shares_form": "10-K",
+          "shares_outstanding": 607126060,
+          "ticker": "CCC"
+        },
+        {
+          "cik": "0001854587",
+          "eps": 0.314,
+          "exchange": "Nasdaq",
+          "name": "Cellebrite DI Ltd.",
+          "net_income": 78326000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-03",
+          "net_income_form": "20-F",
+          "pe_ratio": 38.76,
+          "price": 12.17,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-03",
+          "shares_form": "20-F",
+          "shares_outstanding": 249439817,
+          "ticker": "CLBT"
+        },
+        {
+          "cik": "0001015922",
+          "eps": 10.0089,
+          "exchange": "Nasdaq",
+          "name": "CHECK POINT SOFTWARE TECHNOLOGIES LTD",
+          "net_income": 1056900000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-31",
+          "net_income_form": "20-F",
+          "pe_ratio": 16.84,
+          "price": 168.57,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-31",
+          "shares_form": "20-F",
+          "shares_outstanding": 105596035,
+          "ticker": "CHKP"
+        },
+        {
+          "cik": "0001856314",
+          "eps": 1.2439,
+          "exchange": "NYSE",
+          "name": "Clear Secure, Inc.",
+          "net_income": 109168000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 44.79,
+          "price": 55.71,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2023-03-02",
+          "shares_form": "10-K",
+          "shares_outstanding": 87760831,
+          "ticker": "YOU"
+        },
+        {
+          "cik": "0001169561",
+          "eps": 1.7129,
+          "exchange": "Nasdaq",
+          "name": "COMMVAULT SYSTEMS INC",
+          "net_income": 70657000,
+          "net_income_end": "2026-03-31",
+          "net_income_filed": "2026-05-11",
+          "net_income_form": "10-K",
+          "pe_ratio": 96.21,
+          "price": 164.79,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-11",
+          "shares_form": "10-K",
+          "shares_outstanding": 41250627,
+          "ticker": "CVLT"
+        },
+        {
+          "cik": "0001866633",
+          "eps": 4.4797,
+          "exchange": "Nasdaq",
+          "name": "Consensus Cloud Solutions, Inc.",
+          "net_income": 84527000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-13",
+          "net_income_form": "10-K",
+          "pe_ratio": 9.3,
+          "price": 41.66,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-13",
+          "shares_form": "10-K",
+          "shares_outstanding": 18868935,
+          "ticker": "CCSI"
+        },
+        {
+          "cik": "0001050140",
+          "eps": 1.9038,
+          "exchange": "Nasdaq",
+          "name": "DESCARTES SYSTEMS GROUP INC",
+          "net_income": 163767000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-11",
+          "net_income_form": "40-F",
+          "pe_ratio": 48.45,
+          "price": 92.23,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-11",
+          "shares_form": "40-F",
+          "shares_outstanding": 86022028,
+          "ticker": "DSGX"
+        },
+        {
+          "cik": "0001829959",
+          "eps": 1.3049,
+          "exchange": "Nasdaq",
+          "name": "Docebo Inc.",
+          "net_income": 37512000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-27",
+          "net_income_form": "40-F",
+          "pe_ratio": 25.18,
+          "price": 32.86,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-27",
+          "shares_form": "40-F",
+          "shares_outstanding": 28747289,
+          "ticker": "DCBO"
+        },
+        {
+          "cik": "0001261333",
+          "eps": 1.5897,
+          "exchange": "Nasdaq",
+          "name": "DOCUSIGN, INC.",
+          "net_income": 309085000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 50.77,
+          "price": 80.71,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 194427928,
+          "ticker": "DOCU"
+        },
+        {
+          "cik": "0001562088",
+          "eps": 32.364,
+          "exchange": "Nasdaq",
+          "name": "Duolingo, Inc.",
+          "net_income": 414065000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-27",
+          "net_income_form": "10-K",
+          "pe_ratio": 4.8,
+          "price": 155.34,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2022-03-04",
+          "shares_form": "10-K",
+          "shares_outstanding": 12794000,
+          "ticker": "DUOL"
+        },
+        {
+          "cik": "0001773383",
+          "eps": 0.5581,
+          "exchange": "NYSE",
+          "name": "Dynatrace, Inc.",
+          "net_income": 162669000,
+          "net_income_end": "2026-03-31",
+          "net_income_filed": "2026-05-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 85.02,
+          "price": 47.45,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 291475733,
+          "ticker": "DT"
+        },
+        {
+          "cik": "0001066194",
+          "eps": 0.3391,
+          "exchange": "Nasdaq",
+          "name": "EGAIN Corp",
+          "net_income": 8876000,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-09-10",
+          "net_income_form": "10-K",
+          "pe_ratio": 18.34,
+          "price": 6.22,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-09-10",
+          "shares_form": "10-K",
+          "shares_outstanding": 26171467,
+          "ticker": "EGAN"
+        },
+        {
+          "cik": "0001707753",
+          "eps": 3.5379,
+          "exchange": "NYSE",
+          "name": "Elastic N.V.",
+          "net_income": 367766000,
+          "net_income_end": "2026-04-30",
+          "net_income_filed": "2026-06-08",
+          "net_income_form": "10-K",
+          "pe_ratio": 23.82,
+          "price": 84.28,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-06-08",
+          "shares_form": "10-K",
+          "shares_outstanding": 103951633,
+          "ticker": "ESTC"
+        },
+        {
+          "cik": "0001853145",
+          "eps": 0.0991,
+          "exchange": "Nasdaq",
+          "name": "EverCommerce Inc.",
+          "net_income": 17599000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-12",
+          "net_income_form": "10-K",
+          "pe_ratio": 65.38,
+          "price": 6.48,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-12",
+          "shares_form": "10-K",
+          "shares_outstanding": 177566869,
+          "ticker": "EVCM"
+        },
+        {
+          "cik": "0001873951",
+          "eps": 0.9102,
+          "exchange": "NYSE",
+          "name": "Exzeo Group, Inc.",
+          "net_income": 82749000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 16.19,
+          "price": 14.74,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 90913540,
+          "ticker": "XZO"
+        },
+        {
+          "cik": "0001993400",
+          "eps": 0.3544,
+          "exchange": "Nasdaq",
+          "name": "Fatpipe Inc/UT",
+          "net_income": 4969961,
+          "net_income_end": "2026-03-31",
+          "net_income_filed": "2026-05-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 10.3,
+          "price": 3.65,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 14024468,
+          "ticker": "FATN"
+        },
+        {
+          "cik": "0001722731",
+          "eps": 0.0137,
+          "exchange": "OTC",
+          "name": "FDCTECH, INC.",
+          "net_income": 5783223,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-17",
+          "net_income_form": "10-K",
+          "pe_ratio": 219.47,
+          "price": 3.0,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-17",
+          "shares_form": "10-K",
+          "shares_outstanding": 423084729,
+          "ticker": "FDCT"
+        },
+        {
+          "cik": "0001888151",
+          "eps": 17.0036,
+          "exchange": "OTC",
+          "name": "Femto Technologies Inc.",
+          "net_income": 14642022,
+          "net_income_end": "2025-09-30",
+          "net_income_filed": "2025-11-25",
+          "net_income_form": "6-K",
+          "pe_ratio": 0.02,
+          "price": 0.4,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-30",
+          "shares_form": "20-F",
+          "shares_outstanding": 861111,
+          "ticker": "FMTOF"
+        },
+        {
+          "cik": "0001467761",
+          "eps": 0.1352,
+          "exchange": "Nasdaq",
+          "name": "FiEE, Inc.",
+          "net_income": 1072434,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 19.38,
+          "price": 2.62,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 7934122,
+          "ticker": "FIEE"
+        },
+        {
+          "cik": "0001544522",
+          "eps": 1.1935,
+          "exchange": "Nasdaq",
+          "name": "Freshworks Inc.",
+          "net_income": 183723000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 10.84,
+          "price": 12.94,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2022-08-05",
+          "shares_form": "10-Q",
+          "shares_outstanding": 153937730,
+          "ticker": "FRSH"
+        },
+        {
+          "cik": "0000849399",
+          "eps": 1.6151,
+          "exchange": "Nasdaq",
+          "name": "Gen Digital Inc.",
+          "net_income": 973000000,
+          "net_income_end": "2026-04-03",
+          "net_income_filed": "2026-05-21",
+          "net_income_form": "10-K",
+          "pe_ratio": 18.87,
+          "price": 30.47,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-05-21",
+          "shares_form": "10-K",
+          "shares_outstanding": 602433854,
+          "ticker": "GEN"
+        },
+        {
+          "cik": "0001835963",
+          "eps": 0.4038,
+          "exchange": "Nasdaq",
+          "name": "Global-E Online Ltd.",
+          "net_income": 68270000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-26",
+          "net_income_form": "20-F",
+          "pe_ratio": 94.54,
+          "price": 38.18,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-26",
+          "shares_form": "20-F",
+          "shares_outstanding": 169049616,
+          "ticker": "GLBE"
+        },
+        {
+          "cik": "0001831096",
+          "eps": 0.4146,
+          "exchange": "Nasdaq",
+          "name": "Great Elm Group, Inc.",
+          "net_income": 12891000,
+          "net_income_end": "2025-06-30",
+          "net_income_filed": "2025-09-02",
+          "net_income_form": "10-K",
+          "pe_ratio": 4.46,
+          "price": 1.85,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 31094890,
+          "ticker": "GEG"
+        },
+        {
+          "cik": "0001743725",
+          "eps": 0.1133,
+          "exchange": "Nasdaq",
+          "name": "GRID DYNAMICS HOLDINGS, INC.",
+          "net_income": 9668000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-05",
+          "net_income_form": "10-K",
+          "pe_ratio": 127.31,
+          "price": 14.42,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-05",
+          "shares_form": "10-K",
+          "shares_outstanding": 85353771,
+          "ticker": "GDYN"
+        },
+        {
+          "cik": "0001610601",
+          "eps": 5.4695,
+          "exchange": "Nasdaq",
+          "name": "Hello Group Inc.",
+          "net_income": 804013000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-28",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.79,
+          "price": 4.32,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2015-05-08",
+          "shares_form": "20-F/A",
+          "shares_outstanding": 147000000,
+          "ticker": "MOMO"
+        },
+        {
+          "cik": "0001404655",
+          "eps": 0.8705,
+          "exchange": "NYSE",
+          "name": "HUBSPOT INC",
+          "net_income": 45911000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-11",
+          "net_income_form": "10-K",
+          "pe_ratio": 238.31,
+          "price": 207.45,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-11",
+          "shares_form": "10-K",
+          "shares_outstanding": 52740536,
+          "ticker": "HUBS"
+        },
+        {
+          "cik": "0001040896",
+          "eps": 0.0629,
+          "exchange": "Nasdaq",
+          "name": "Intellicheck, Inc.",
+          "net_income": 1273000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 26.39,
+          "price": 1.66,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 20239060,
+          "ticker": "IDN"
+        },
+        {
+          "cik": "0000896878",
+          "eps": 17.086,
+          "exchange": "Nasdaq",
+          "name": "INTUIT INC.",
+          "net_income": 4566000000,
+          "net_income_end": "2026-07-31",
+          "net_income_filed": "2026-09-09",
+          "net_income_form": "10-K",
+          "pe_ratio": 15.92,
+          "price": 271.94,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-09-09",
+          "shares_form": "10-K",
+          "shares_outstanding": 267236000,
+          "ticker": "INTU"
+        },
+        {
+          "cik": "0001828102",
+          "eps": 30.3338,
+          "exchange": "Nasdaq",
+          "name": "Karooooo Ltd.",
+          "net_income": 937110000,
+          "net_income_end": "2025-02-28",
+          "net_income_filed": "2025-06-09",
+          "net_income_form": "20-F",
+          "pe_ratio": 2.03,
+          "price": 61.61,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-06-09",
+          "shares_form": "20-F",
+          "shares_outstanding": 30893300,
+          "ticker": "KARO"
+        },
+        {
+          "cik": "0000876779",
+          "eps": 0.8817,
+          "exchange": "OTC",
+          "name": "MAGIC SOFTWARE ENTERPRISES LTD",
+          "net_income": 43291000,
+          "net_income_end": "2024-12-31",
+          "net_income_filed": "2025-05-15",
+          "net_income_form": "20-F",
+          "pe_ratio": 39.7,
+          "price": 35.0,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2025-05-15",
+          "shares_form": "20-F",
+          "shares_outstanding": 49099305,
+          "ticker": "RMTHF"
+        },
+        {
+          "cik": "0001056696",
+          "eps": 3.6751,
+          "exchange": "Nasdaq",
+          "name": "MANHATTAN ASSOCIATES INC",
+          "net_income": 219948000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-04",
+          "net_income_form": "10-K",
+          "pe_ratio": 68.94,
+          "price": 253.36,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-04",
+          "shares_form": "10-K",
+          "shares_outstanding": 59847548,
+          "ticker": "MANH"
+        },
+        {
+          "cik": "0001805651",
+          "eps": 0.543,
+          "exchange": "Nasdaq",
+          "name": "MARKETWISE, INC.",
+          "net_income": 5620000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-06",
+          "net_income_form": "10-K",
+          "pe_ratio": 37.0,
+          "price": 20.09,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2021-03-22",
+          "shares_form": "10-K",
+          "shares_outstanding": 10350000,
+          "ticker": "MKTW"
+        },
+        {
+          "cik": "0001091223",
+          "eps": 0.227,
+          "exchange": "Nasdaq",
+          "name": "MATERIALISE NV",
+          "net_income": 13406000,
+          "net_income_end": "2024-12-31",
+          "net_income_filed": "2025-04-22",
+          "net_income_form": "20-F",
+          "pe_ratio": 27.63,
+          "price": 6.27,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-23",
+          "shares_form": "20-F",
+          "shares_outstanding": 59067186,
+          "ticker": "MTLS"
+        },
+        {
+          "cik": "0000789019",
+          "eps": 18.012,
+          "exchange": "Nasdaq",
+          "name": "MICROSOFT CORP",
+          "net_income": 133749000000,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-07-29",
+          "net_income_form": "10-K",
+          "pe_ratio": 27.36,
+          "price": 492.85,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-07-29",
+          "shares_form": "10-K",
+          "shares_outstanding": 7425545491,
+          "ticker": "MSFT"
+        },
+        {
+          "cik": "0001845338",
+          "eps": 2.321,
+          "exchange": "Nasdaq",
+          "name": "monday.com Ltd.",
+          "net_income": 118742000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-13",
+          "net_income_form": "20-F",
+          "pe_ratio": 33.06,
+          "price": 76.72,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-13",
+          "shares_form": "20-F",
+          "shares_outstanding": 51160822,
+          "ticker": "MNDY"
+        },
+        {
+          "cik": "0001901279",
+          "eps": 0.9521,
+          "exchange": "Nasdaq",
+          "name": "Nayax Ltd.",
+          "net_income": 35516000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-09",
+          "net_income_form": "20-F",
+          "pe_ratio": 53.25,
+          "price": 50.7,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-09",
+          "shares_form": "20-F",
+          "shares_outstanding": 37301367,
+          "ticker": "NYAX"
+        },
+        {
+          "cik": "0001902733",
+          "eps": 0.0452,
+          "exchange": "Nasdaq",
+          "name": "nCino, Inc.",
+          "net_income": 5180000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-31",
+          "net_income_form": "10-K",
+          "pe_ratio": 482.02,
+          "price": 21.8,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-31",
+          "shares_form": "10-K",
+          "shares_outstanding": 114534701,
+          "ticker": "NCNO"
+        },
+        {
+          "cik": "0001110646",
+          "eps": 3.6354,
+          "exchange": "Nasdaq",
+          "name": "NetEase, Inc.",
+          "net_income": 11604520000,
+          "net_income_end": "2016-12-31",
+          "net_income_filed": "2017-04-21",
+          "net_income_form": "20-F",
+          "pe_ratio": 29.39,
+          "price": 106.85,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-15",
+          "shares_form": "20-F",
+          "shares_outstanding": 3192111251,
+          "ticker": "NTES"
+        },
+        {
+          "cik": "0001039280",
+          "eps": 0.2468,
+          "exchange": "Nasdaq",
+          "name": "NETSOL TECHNOLOGIES INC",
+          "net_income": 2950353,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-09-28",
+          "net_income_form": "10-K",
+          "pe_ratio": 17.3,
+          "price": 4.27,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-09-28",
+          "shares_form": "10-K",
+          "shares_outstanding": 11952568,
+          "ticker": "NTWK"
+        },
+        {
+          "cik": "0001699963",
+          "eps": 4.2516,
+          "exchange": "Nasdaq",
+          "name": "Neutron Holdings, Inc.",
+          "net_income": 277802000,
+          "net_income_end": "2026-09-30",
+          "net_income_filed": "2026-11-12",
+          "net_income_form": "10-Q",
+          "pe_ratio": 4.5,
+          "price": 19.14,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-11-12",
+          "shares_form": "10-Q",
+          "shares_outstanding": 65339948,
+          "ticker": "LIME"
+        },
+        {
+          "cik": "0001003935",
+          "eps": 10.1295,
+          "exchange": "Nasdaq",
+          "name": "NICE Ltd.",
+          "net_income": 612101000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "20-F",
+          "pe_ratio": 8.92,
+          "price": 90.32,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "20-F",
+          "shares_outstanding": 60427562,
+          "ticker": "NICE"
+        },
+        {
+          "cik": "0001618732",
+          "eps": 5.5691,
+          "exchange": "Nasdaq",
+          "name": "Nutanix, Inc.",
+          "net_income": 1506837000,
+          "net_income_end": "2026-07-31",
+          "net_income_filed": "2026-09-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 8.35,
+          "price": 46.5,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-09-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 270570179,
+          "ticker": "NTNX"
+        },
+        {
+          "cik": "0001737450",
+          "eps": 1.2079,
+          "exchange": "Nasdaq",
+          "name": "Opera Ltd",
+          "net_income": 108282000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-27",
+          "net_income_form": "20-F",
+          "pe_ratio": 11.6,
+          "price": 14.01,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-27",
+          "shares_form": "20-F",
+          "shares_outstanding": 89648056,
+          "ticker": "OPRA"
+        },
+        {
+          "cik": "0001341439",
+          "eps": 5.932,
+          "exchange": "NYSE",
+          "name": "ORACLE CORP",
+          "net_income": 17087000000,
+          "net_income_end": "2026-05-31",
+          "net_income_filed": "2026-06-22",
+          "net_income_form": "10-K",
+          "pe_ratio": 18.06,
+          "price": 107.13,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-06-22",
+          "shares_form": "10-K",
+          "shares_outstanding": 2880471000,
+          "ticker": "ORCL"
+        },
+        {
+          "cik": "0001568100",
+          "eps": 2.0402,
+          "exchange": "NYSE",
+          "name": "PagerDuty, Inc.",
+          "net_income": 173373000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-12",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.46,
+          "price": 15.22,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-12",
+          "shares_form": "10-K",
+          "shares_outstanding": 84979482,
+          "ticker": "PD"
+        },
+        {
+          "cik": "0001321655",
+          "eps": 0.6796,
+          "exchange": "Nasdaq",
+          "name": "Palantir Technologies Inc.",
+          "net_income": 1625033000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-17",
+          "net_income_form": "10-K",
+          "pe_ratio": 253.34,
+          "price": 172.17,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-17",
+          "shares_form": "10-K",
+          "shares_outstanding": 2391192000,
+          "ticker": "PLTR"
+        },
+        {
+          "cik": "0001826681",
+          "eps": 0.2159,
+          "exchange": "Nasdaq",
+          "name": "Palladyne AI Corp.",
+          "net_income": 10039000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-05",
+          "net_income_form": "10-K",
+          "pe_ratio": 12.09,
+          "price": 2.61,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-05",
+          "shares_form": "10-K",
+          "shares_outstanding": 46494865,
+          "ticker": "PDYN"
+        },
+        {
+          "cik": "0001590955",
+          "eps": 8.3537,
+          "exchange": "NYSE",
+          "name": "Paycom Software, Inc.",
+          "net_income": 453400000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 29.39,
+          "price": 245.55,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 54275097,
+          "ticker": "PAYC"
+        },
+        {
+          "cik": "0001591698",
+          "eps": 5.084,
+          "exchange": "Nasdaq",
+          "name": "Paylocity Holding Corp",
+          "net_income": 269741000,
+          "net_income_end": "2026-06-30",
+          "net_income_filed": "2026-08-05",
+          "net_income_form": "10-K",
+          "pe_ratio": 35.61,
+          "price": 181.03,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-08-05",
+          "shares_form": "10-K",
+          "shares_outstanding": 53056963,
+          "ticker": "PCTY"
+        },
+        {
+          "cik": "0000876167",
+          "eps": 1.7366,
+          "exchange": "Nasdaq",
+          "name": "PROGRESS SOFTWARE CORP /MA",
+          "net_income": 73133000,
+          "net_income_end": "2025-11-30",
+          "net_income_filed": "2026-01-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 25.01,
+          "price": 43.44,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 42113648,
+          "ticker": "PRGS"
+        },
+        {
+          "cik": "0000857005",
+          "eps": 9.5118,
+          "exchange": "Nasdaq",
+          "name": "PTC INC.",
+          "net_income": 1033284000,
+          "net_income_end": "2026-09-30",
+          "net_income_filed": "2026-11-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 20.7,
+          "price": 196.85,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-11-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 108632000,
+          "ticker": "PTC"
+        },
+        {
+          "cik": "0001410384",
+          "eps": 0.8334,
+          "exchange": "NYSE",
+          "name": "Q2 Holdings, Inc.",
+          "net_income": 52008000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-11",
+          "net_income_form": "10-K",
+          "pe_ratio": 84.76,
+          "price": 70.64,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-11",
+          "shares_form": "10-K",
+          "shares_outstanding": 62404372,
+          "ticker": "QTWO"
+        },
+        {
+          "cik": "0001107843",
+          "eps": 5.5589,
+          "exchange": "Nasdaq",
+          "name": "QUALYS, INC.",
+          "net_income": 198320000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 37.12,
+          "price": 206.33,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 35675926,
+          "ticker": "QLYS"
+        },
+        {
+          "cik": "0001560327",
+          "eps": 0.3548,
+          "exchange": "Nasdaq",
+          "name": "Rapid7, Inc.",
+          "net_income": 23381000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 48.11,
+          "price": 17.07,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 65893112,
+          "ticker": "RPD"
+        },
+        {
+          "cik": "0001720116",
+          "eps": 0.9323,
+          "exchange": "Nasdaq",
+          "name": "Red Violet, Inc.",
+          "net_income": 13154000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-04",
+          "net_income_form": "10-K",
+          "pe_ratio": 75.95,
+          "price": 70.8,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-04",
+          "shares_form": "10-K",
+          "shares_outstanding": 14109914,
+          "ticker": "RDVT"
+        },
+        {
+          "cik": "0002029138",
+          "eps": 1.0165,
+          "exchange": "Nasdaq",
+          "name": "SAGTEC GLOBAL Ltd",
+          "net_income": 10978614,
+          "net_income_end": "2025-09-30",
+          "net_income_filed": "2025-11-25",
+          "net_income_form": "6-K",
+          "pe_ratio": 1.0,
+          "price": 1.01,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2025-11-25",
+          "shares_form": "6-K",
+          "shares_outstanding": 10800000,
+          "ticker": "SAGT"
+        },
+        {
+          "cik": "0001108524",
+          "eps": 8.0791,
+          "exchange": "NYSE",
+          "name": "Salesforce, Inc.",
+          "net_income": 7457000000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-02",
+          "net_income_form": "10-K",
+          "pe_ratio": 24.53,
+          "price": 198.21,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-02",
+          "shares_form": "10-K",
+          "shares_outstanding": 923000000,
+          "ticker": "CRM"
+        },
+        {
+          "cik": "0001373715",
+          "eps": 1.6711,
+          "exchange": "NYSE",
+          "name": "ServiceNow, Inc.",
+          "net_income": 1748000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-01-29",
+          "net_income_form": "10-K",
+          "pe_ratio": 55.53,
+          "price": 92.8,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-29",
+          "shares_form": "10-K",
+          "shares_outstanding": 1046000000,
+          "ticker": "NOW"
+        },
+        {
+          "cik": "0001546853",
+          "eps": 0.0007,
+          "exchange": "OTC",
+          "name": "Skkynet Cloud Systems, Inc.",
+          "net_income": 35351,
+          "net_income_end": "2025-10-31",
+          "net_income_filed": "2026-01-27",
+          "net_income_form": "10-K",
+          "pe_ratio": 897.48,
+          "price": 0.6,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-27",
+          "shares_form": "10-K",
+          "shares_outstanding": 53143822,
+          "ticker": "SKKY"
+        },
+        {
+          "cik": "0001092699",
+          "eps": 2.4963,
+          "exchange": "Nasdaq",
+          "name": "SPS COMMERCE INC",
+          "net_income": 93339000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "10-K",
+          "pe_ratio": 32.75,
+          "price": 81.76,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-19",
+          "shares_form": "10-K",
+          "shares_outstanding": 37390873,
+          "ticker": "SPSC"
+        },
+        {
+          "cik": "0001402436",
+          "eps": 3.2997,
+          "exchange": "Nasdaq",
+          "name": "SS&C Technologies Holdings Inc",
+          "net_income": 796900000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 23.83,
+          "price": 78.62,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 241505294,
+          "ticker": "SSNC"
+        },
+        {
+          "cik": "0000883241",
+          "eps": 6.9634,
+          "exchange": "Nasdaq",
+          "name": "SYNOPSYS INC",
+          "net_income": 1332220000,
+          "net_income_end": "2025-10-31",
+          "net_income_filed": "2025-12-22",
+          "net_income_form": "10-K",
+          "pe_ratio": 60.33,
+          "price": 420.07,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2025-12-22",
+          "shares_form": "10-K",
+          "shares_outstanding": 191318206,
+          "ticker": "SNPS"
+        },
+        {
+          "cik": "0000816761",
+          "eps": 1.41,
+          "exchange": "NYSE",
+          "name": "TERADATA CORP /DE/",
+          "net_income": 130000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-27",
+          "net_income_form": "10-K",
+          "pe_ratio": 26.7,
+          "price": 37.64,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-27",
+          "shares_form": "10-K",
+          "shares_outstanding": 92200000,
+          "ticker": "TDC"
+        },
+        {
+          "cik": "0001447669",
+          "eps": 0.2233,
+          "exchange": "NYSE",
+          "name": "TWILIO INC",
+          "net_income": 33834000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-24",
+          "net_income_form": "10-K",
+          "pe_ratio": 831.19,
+          "price": 185.61,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-24",
+          "shares_form": "10-K",
+          "shares_outstanding": 151513999,
+          "ticker": "TWLO"
+        },
+        {
+          "cik": "0000860731",
+          "eps": 6.5549,
+          "exchange": "NYSE",
+          "name": "TYLER TECHNOLOGIES INC",
+          "net_income": 315603000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 64.45,
+          "price": 422.47,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-10-28",
+          "shares_form": "10-Q",
+          "shares_outstanding": 48147969,
+          "ticker": "TYL"
+        },
+        {
+          "cik": "0001393052",
+          "eps": 5.5648,
+          "exchange": "NYSE",
+          "name": "VEEVA SYSTEMS INC",
+          "net_income": 908906000,
+          "net_income_end": "2026-01-31",
+          "net_income_filed": "2026-03-20",
+          "net_income_form": "10-K",
+          "pe_ratio": 48.81,
+          "price": 271.6,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-20",
+          "shares_form": "10-K",
+          "shares_outstanding": 163330933,
+          "ticker": "VEEV"
+        },
+        {
+          "cik": "0001806837",
+          "eps": 0.2736,
+          "exchange": "Nasdaq",
+          "name": "Vertex, Inc.",
+          "net_income": 7211000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-24",
+          "net_income_form": "10-K",
+          "pe_ratio": 69.2,
+          "price": 18.93,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2020-09-11",
+          "shares_form": "10-Q",
+          "shares_outstanding": 26359623,
+          "ticker": "VERX"
+        },
+        {
+          "cik": "0001793663",
+          "eps": 0.1083,
+          "exchange": "NYSE",
+          "name": "VTEX",
+          "net_income": 20010000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "20-F",
+          "pe_ratio": 33.25,
+          "price": 3.6,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2025-02-25",
+          "shares_form": "20-F",
+          "shares_outstanding": 184813974,
+          "ticker": "VTEX"
+        },
+        {
+          "cik": "0001360565",
+          "eps": 0.3043,
+          "exchange": "Nasdaq",
+          "name": "Where Food Comes From, Inc.",
+          "net_income": 1536000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-26",
+          "net_income_form": "10-K",
+          "pe_ratio": 46.93,
+          "price": 14.28,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-26",
+          "shares_form": "10-K",
+          "shares_outstanding": 5048251,
+          "ticker": "WFCF"
+        },
+        {
+          "cik": "0001770088",
+          "eps": 1.7541,
+          "exchange": "Nasdaq",
+          "name": "WiMi Hologram Cloud Inc.",
+          "net_income": 309246488,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-24",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.25,
+          "price": 0.44,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2024-04-25",
+          "shares_form": "20-F",
+          "shares_outstanding": 176300513,
+          "ticker": "WIMI"
+        },
+        {
+          "cik": "0001779474",
+          "eps": 0.0152,
+          "exchange": "OTC",
+          "name": "WM TECHNOLOGY, INC.",
+          "net_income": 1962000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-12",
+          "net_income_form": "10-K",
+          "pe_ratio": 12.19,
+          "price": 0.19,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2024-05-24",
+          "shares_form": "10-K",
+          "shares_outstanding": 129240910,
+          "ticker": "MAPS"
+        },
+        {
+          "cik": "0001510593",
+          "eps": 3.3355,
+          "exchange": "Nasdaq",
+          "name": "Xunlei Ltd",
+          "net_income": 1048265000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-04-28",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.97,
+          "price": 3.24,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-04-28",
+          "shares_form": "20-F",
+          "shares_outstanding": 314277001,
+          "ticker": "XNET"
+        },
+        {
+          "cik": "0001843714",
+          "eps": 0.0542,
+          "exchange": "OTC",
+          "name": "Zapata Quantum, Inc.",
+          "net_income": 9336000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-03-31",
+          "net_income_form": "10-K",
+          "pe_ratio": 8.58,
+          "price": 0.47,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-03-31",
+          "shares_form": "10-K",
+          "shares_outstanding": 172293506,
+          "ticker": "ZPTA"
+        },
+        {
+          "cik": "0001794515",
+          "eps": 0.4068,
+          "exchange": "Nasdaq",
+          "name": "ZoomInfo Technologies Inc.",
+          "net_income": 124200000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-12",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.52,
+          "price": 3.06,
+          "price_date": "2026-11-27",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-12",
+          "shares_form": "10-K",
+          "shares_outstanding": 305294644,
+          "ticker": "GTM"
+        }
+      ],
+      "price_bars": 249,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 4,
+      "sections_covered_count": 10,
+      "sic": "7372",
+      "sic_description": "Services-Prepackaged Software",
+      "sic_pages": 18,
+      "sic_peers_with_ticker": 285,
+      "sic_rows_parsed": 1792,
+      "sic_without_ticker": 1506,
+      "sourced_concepts": 11,
+      "status": "complete",
+      "ticker": "SAP",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 175.16,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 5.96,
+            "multiple": 29.39,
+            "multiple_source": "median of 93 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": 119004337613.4,
+        "dcf_per_share": 82.98,
+        "not_built": []
+      },
+      "win": true
+    },
+    {
+      "as_of": "2026-12-01",
+      "beats_rules_baseline": true,
+      "checker_verdict": "PASS",
+      "comparable_sections_covered": [
+        "Thesis",
+        "Business",
+        "Industry",
+        "Financials",
+        "Forensic",
+        "Valuation",
+        "Key risks",
+        "What would change my mind",
+        "Open questions",
+        "Sources"
+      ],
+      "comps_peers": [
+        "FSS",
+        "RACE",
+        "F",
+        "GM",
+        "HMC",
+        "OSK",
+        "PCAR",
+        "TSLA"
+      ],
+      "currency": "JPY",
+      "dcf_assumptions": {
+        "discount_rate": 0.09,
+        "forecast": "flat at the filed free cash flow for 5 years",
+        "forecast_years": 5,
+        "terminal_growth": 0.025,
+        "terminal_year_fcf_rule": "filed free cash flow x (1 + terminal_growth)"
+      },
+      "dcf_not_built_reason": "no same-year free cash flow: operating cash flow (2025-03-31, filed 2025-06-18) and capex (2020-03-31, filed 2020-06-24) are different fiscal years \u2014 the capex value is the stale FY2020 us-gaap tag, Toyota's last US-GAAP filing",
+      "dossier_sourced_count": 20,
+      "filed_values": {
+        "capex": {
+          "currency": "JPY",
+          "filed": "2020-06-24",
+          "period": "FY 2020",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "taxonomy": "us-gaap",
+          "value": 1407832000000.0
+        },
+        "cash": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "CashAndCashEquivalents",
+          "taxonomy": "ifrs-full",
+          "value": 8982404000000.0
+        },
+        "equity": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Equity",
+          "taxonomy": "ifrs-full",
+          "value": 36878913000000.0
+        },
+        "net_income": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "ProfitLoss",
+          "taxonomy": "ifrs-full",
+          "value": 4789755000000.0
+        },
+        "operating_cash_flow": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "CashFlowsFromUsedInOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 3696934000000.0
+        },
+        "operating_income": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "ProfitLossFromOperatingActivities",
+          "taxonomy": "ifrs-full",
+          "value": 4795586000000.0
+        },
+        "revenue": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Revenue",
+          "taxonomy": "ifrs-full",
+          "value": 48036704000000.0
+        },
+        "shares_outstanding": {
+          "currency": null,
+          "filed": "2026-06-10",
+          "period": "FY 2026",
+          "tag": "EntityCommonStockSharesOutstanding",
+          "taxonomy": "dei",
+          "value": 13033931974.0
+        },
+        "total_assets": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Assets",
+          "taxonomy": "ifrs-full",
+          "value": 93601350000000.0
+        },
+        "total_liabilities": {
+          "currency": "JPY",
+          "filed": "2025-06-18",
+          "period": "FY 2025",
+          "tag": "Liabilities",
+          "taxonomy": "ifrs-full",
+          "value": 56722437000000.0
+        }
+      },
+      "fixes": [],
+      "fixture": "real-toyota",
+      "last_close": 213.64999389648438,
+      "last_close_date": "2026-12-01",
+      "numbers_checked": 41,
+      "numbers_grounded": 41,
+      "peer_exclusions": [
+        {
+          "cik": "0001786471",
+          "name": "Aptera Motors Corp",
+          "reason": "non-positive EPS -1.1997 (no meaningful P/E)",
+          "ticker": "SEV"
+        },
+        {
+          "cik": "0001499961",
+          "name": "BOLLINGER INNOVATIONS, INC.",
+          "reason": "non-positive EPS -7.4203 (no meaningful P/E)",
+          "ticker": "BINI"
+        },
+        {
+          "cik": "0001707919",
+          "name": "Cenntro Inc.",
+          "reason": "non-positive EPS -0.8302 (no meaningful P/E)",
+          "ticker": "CENN"
+        },
+        {
+          "cik": "0001067318",
+          "name": "DAIMLER AG",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0001067318.json",
+          "ticker": "MBGAF"
+        },
+        {
+          "cik": "0001957413",
+          "name": "Digital Currency X Technology Inc.",
+          "reason": "non-positive EPS -1.5375 (no meaningful P/E)",
+          "ticker": "DCX"
+        },
+        {
+          "cik": "0002048740",
+          "name": "EUROEV Holdings Ltd",
+          "reason": "no Yahoo price: All data sources failed or stale for EUEV (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for EUEV: API call failed (404) for https://query1.finance.yahoo.com/v8/finance/chart/EUEV?range=1y&interval=1d'}]. No fresh data was returned.",
+          "ticker": "EUEV"
+        },
+        {
+          "cik": "0001805521",
+          "name": "FARADAY FUTURE INTELLIGENT ELECTRIC INC.",
+          "reason": "non-positive EPS -1.2193 (no meaningful P/E)",
+          "ticker": "FFAI"
+        },
+        {
+          "cik": "0001975940",
+          "name": "Fly-E Group, Inc.",
+          "reason": "non-positive EPS -5.6713 (no meaningful P/E)",
+          "ticker": "FLYE"
+        },
+        {
+          "cik": "0001886190",
+          "name": "Gogoro Inc.",
+          "reason": "non-positive EPS -5.4130 (no meaningful P/E)",
+          "ticker": "GGR"
+        },
+        {
+          "cik": "0001791706",
+          "name": "Li Auto Inc.",
+          "reason": "non-positive EPS -1.1191 (no meaningful P/E)",
+          "ticker": "LI"
+        },
+        {
+          "cik": "0001962746",
+          "name": "Lotus Technology Inc.",
+          "reason": "non-positive EPS -0.7246 (no meaningful P/E)",
+          "ticker": "LOT"
+        },
+        {
+          "cik": "0001811210",
+          "name": "Lucid Group, Inc.",
+          "reason": "non-positive EPS -8.2337 (no meaningful P/E)",
+          "ticker": "LCID"
+        },
+        {
+          "cik": "0002134863",
+          "name": "NeoCryo Inc",
+          "reason": "no Yahoo price: All data sources failed or stale for NYO (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for NYO: Unexpected Yahoo response for NYO'}]. No fresh data was returned.",
+          "ticker": "NYO"
+        },
+        {
+          "cik": "0001736541",
+          "name": "NIO Inc.",
+          "reason": "no NetIncomeLoss/ProfitLoss filed by as_of",
+          "ticker": "NIO"
+        },
+        {
+          "cik": "0001744781",
+          "name": "Niu Technologies",
+          "reason": "non-positive EPS -0.6100 (no meaningful P/E)",
+          "ticker": "NIU"
+        },
+        {
+          "cik": "0001884082",
+          "name": "Polestar Automotive Holding UK PLC",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "PSNY"
+        },
+        {
+          "cik": "0002126221",
+          "name": "Recreatives Industries, Inc.",
+          "reason": "no EDGAR facts: EDGAR request failed (404) for https://data.sec.gov/api/xbrl/companyfacts/CIK0002126221.json",
+          "ticker": "RECX"
+        },
+        {
+          "cik": "0001843588",
+          "name": "REE Automotive Ltd.",
+          "reason": "non-positive EPS -4.9682 (no meaningful P/E)",
+          "ticker": "REEAF"
+        },
+        {
+          "cik": "0001874178",
+          "name": "Rivian Automotive, Inc. / DE",
+          "reason": "non-positive EPS -2.9403 (no meaningful P/E)",
+          "ticker": "RIVN"
+        },
+        {
+          "cik": "0001932737",
+          "name": "ROBO.AI INC.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "AIIO"
+        },
+        {
+          "cik": "0001698506",
+          "name": "Simwon America Corp.",
+          "reason": "no Yahoo price: All data sources failed or stale for SWA (stock). Attempts: [{'source': 'yahoo', 'status': 'failed', 'error': 'yahoo: fetch failed for SWA: Unexpected Yahoo response for SWA'}]. No fresh data was returned.",
+          "ticker": "SWA"
+        },
+        {
+          "cik": "0001759546",
+          "name": "Stark Novus Financial Inc.",
+          "reason": "non-positive EPS -0.0385 (no meaningful P/E)",
+          "ticker": "SNFI"
+        },
+        {
+          "cik": "0001605484",
+          "name": "Stellantis N.V.",
+          "reason": "non-positive EPS -7.7074 (no meaningful P/E)",
+          "ticker": "STLA"
+        },
+        {
+          "cik": "0001912582",
+          "name": "Thunder Power Holdings, Inc.",
+          "reason": "non-positive EPS -0.0418 (no meaningful P/E)",
+          "ticker": "AIEV"
+        },
+        {
+          "cik": "0001913510",
+          "name": "VinFast Auto Ltd.",
+          "reason": "non-positive EPS -0.6483 (no meaningful P/E)",
+          "ticker": "VFS"
+        },
+        {
+          "cik": "0001425287",
+          "name": "Workhorse Group Inc.",
+          "reason": "non-positive EPS -6.1327 (no meaningful P/E)",
+          "ticker": "WKHS"
+        },
+        {
+          "cik": "0001810997",
+          "name": "XPENG INC.",
+          "reason": "no shares outstanding filed by as_of",
+          "ticker": "XPEV"
+        }
+      ],
+      "peer_multiples": [
+        {
+          "cik": "0000277509",
+          "eps": 4.05,
+          "exchange": "NYSE",
+          "name": "FEDERAL SIGNAL CORP /DE/",
+          "net_income": 246600000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-25",
+          "net_income_form": "10-K",
+          "pe_ratio": 29.35,
+          "price": 118.88,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-25",
+          "shares_form": "10-K",
+          "shares_outstanding": 60888150,
+          "ticker": "FSS"
+        },
+        {
+          "cik": "0001648416",
+          "eps": 8.6578,
+          "exchange": "NYSE",
+          "name": "Ferrari N.V.",
+          "net_income": 1599516000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-19",
+          "net_income_form": "20-F",
+          "pe_ratio": 45.8,
+          "price": 396.51,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2021-02-26",
+          "shares_form": "20-F",
+          "shares_outstanding": 184747890,
+          "ticker": "RACE"
+        },
+        {
+          "cik": "0000037996",
+          "eps": 1.5838,
+          "exchange": "NYSE",
+          "name": "FORD MOTOR CO",
+          "net_income": 5879000000,
+          "net_income_end": "2024-12-31",
+          "net_income_filed": "2025-02-06",
+          "net_income_form": "10-K",
+          "pe_ratio": 7.78,
+          "price": 12.32,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2011-02-28",
+          "shares_form": "10-K",
+          "shares_outstanding": 3711858859,
+          "ticker": "F"
+        },
+        {
+          "cik": "0001467858",
+          "eps": 2.9835,
+          "exchange": "Nasdaq",
+          "name": "General Motors Co",
+          "net_income": 2697000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-01-27",
+          "net_income_form": "10-K",
+          "pe_ratio": 28.7,
+          "price": 85.62,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-27",
+          "shares_form": "10-K",
+          "shares_outstanding": 903967853,
+          "ticker": "GM"
+        },
+        {
+          "cik": "0000715153",
+          "eps": 171.0292,
+          "exchange": "NYSE",
+          "name": "HONDA MOTOR CO LTD",
+          "net_income": 903034000000,
+          "net_income_end": "2025-03-31",
+          "net_income_filed": "2025-06-18",
+          "net_income_form": "20-F",
+          "pe_ratio": 0.2,
+          "price": 34.12,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2025-06-18",
+          "shares_form": "20-F",
+          "shares_outstanding": 5280000000,
+          "ticker": "HMC"
+        },
+        {
+          "cik": "0000775158",
+          "eps": 3.6691,
+          "exchange": "NYSE",
+          "name": "OSHKOSH CORP",
+          "net_income": 229500000,
+          "net_income_end": "2015-09-30",
+          "net_income_filed": "2015-11-13",
+          "net_income_form": "10-K",
+          "pe_ratio": 38.91,
+          "price": 142.76,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-17",
+          "shares_form": "10-K",
+          "shares_outstanding": 62548631,
+          "ticker": "OSK"
+        },
+        {
+          "cik": "0000075362",
+          "eps": 4.5176,
+          "exchange": "Nasdaq",
+          "name": "PACCAR INC",
+          "net_income": 2375800000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-02-18",
+          "net_income_form": "10-K",
+          "pe_ratio": 24.5,
+          "price": 110.66,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-02-18",
+          "shares_form": "10-K",
+          "shares_outstanding": 525894443,
+          "ticker": "PCAR"
+        },
+        {
+          "cik": "0001318605",
+          "eps": 1.0111,
+          "exchange": "Nasdaq",
+          "name": "Tesla, Inc.",
+          "net_income": 3794000000,
+          "net_income_end": "2025-12-31",
+          "net_income_filed": "2026-01-29",
+          "net_income_form": "10-K",
+          "pe_ratio": 419.81,
+          "price": 424.46,
+          "price_date": "2026-12-01",
+          "price_source": "yahoo",
+          "shares_filed": "2026-01-29",
+          "shares_form": "10-K",
+          "shares_outstanding": 3752431984,
+          "ticker": "TSLA"
+        }
+      ],
+      "price_bars": 250,
+      "price_currency": "USD",
+      "reality_checker": "Pass",
+      "rules_sourced_count": 3,
+      "sections_covered_count": 10,
+      "sic": "3711",
+      "sic_description": "Motor Vehicles & Passenger Car Bodies",
+      "sic_pages": 2,
+      "sic_peers_with_ticker": 35,
+      "sic_rows_parsed": 155,
+      "sic_without_ticker": 119,
+      "sourced_concepts": 10,
+      "status": "complete",
+      "ticker": "TM",
+      "total_concepts": 11,
+      "unparseable_numbers": 0,
+      "unsourced_numbers": 0,
+      "valuation": {
+        "comps": [
+          {
+            "implied_price": 10664.27,
+            "method": "P/E",
+            "metric": "eps",
+            "metric_value": 367.48,
+            "multiple": 29.02,
+            "multiple_source": "median of 8 peer pe_ratio values"
+          }
+        ],
+        "dcf_enterprise_value": null,
+        "dcf_per_share": null,
+        "not_built": [
+          "DCF not built: no free-cash-flow inputs supplied"
+        ]
+      },
+      "win": true
+    }
+  ],
+  "runbook_baseline_bnt": {
+    "comparable_sections_covered": [
+      "Thesis",
+      "Financials",
+      "Forensic",
+      "Valuation",
+      "Key risks",
+      "Open questions",
+      "Sources"
+    ],
+    "has_event_log": false,
+    "note": "finance-research-agents/docs/worked-example/bottlers-nepal-terai-bnt-research-note.md",
+    "numeric_claim_count": 202,
+    "sections_covered_count": 7,
+    "stated_limits": [
+      "Verified-inputs dataset plus model skeleton; no DCF claimed.",
+      "The ~Rs 81M bridge gap is unresolved.",
+      "EM beverage beta anchor vintage unverified."
+    ],
+    "unparseable_token_count": 170
+  },
+  "verdict": "win"
+}
