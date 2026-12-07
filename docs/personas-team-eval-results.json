@@ -9989,6 +9989,297 @@
     "table_a_note": "15.1 (a) as written names the CURRENT exhibit's published anchors (53,500,000 / 3,900,000), which cannot validate the prior exhibit; its structural analogue is used instead (Table A sales / operating income == Supplemental 1 sales / operating income x 1000), recorded as a_structural_sales_operating_income_x1000",
     "verdict": "win"
   },
+  "round_19_3": {
+    "complete": true,
+    "figure_rule": "UNCHANGED (toolkit.figure_sentiment, unified rule 17.1)",
+    "gained": [
+      "AAPL Q3 2026"
+    ],
+    "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+    "n_exhibits": 4,
+    "n_gained": 1,
+    "n_scored": 4,
+    "n_span_verified": 4,
+    "notes": [
+      "AAPL's passage states 'up 12 percent' \u2014 spelled out, not a '%' token \u2014 so the UNCHANGED 17.1 figure rule finds no percentage + direction word and scores None; the passage score comes from the lexicon alone ('record')",
+      "ASML's passage carries its Q4 and full-year outlooks as ranges (\u20ac14.2 billion, \u20ac15.2 billion, \u20ac44.0 billion, \u20ac45.0 billion); the UNCHANGED 17.1 range guard excludes them, so the passage figure score is None"
+    ],
+    "outcome": "gained",
+    "passage_length": 600,
+    "per_exhibit": [
+      {
+        "accession_number": "0000320193-26-000024",
+        "gained": true,
+        "passage": " - Apple \u00ae today announced financial results for its fiscal 2026 fourth quarter ended September 26, 2026. The Company posted quarterly revenue of $114.5 billion, up 12 percent year over year. Company gross margin was 47.9 percent, including a favorable impact of approximately 1 percentage point from tariff refunds. Diluted earnings per share was $2.10, up 14 percent year over year, and included a favorable impact of $0.05 from tariff refunds. \u201cToday, Apple is proud to report a September quarter revenue record of $114.5 billion, up 12 percent from a year ago, with iPhone reaching a September qu",
+        "passage_combined_reason": "lexicon_only",
+        "passage_combined_score": 1.0,
+        "passage_component_disagreement": false,
+        "passage_figure_channel": null,
+        "passage_figure_evidence": null,
+        "passage_figure_magnitude": null,
+        "passage_figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "passage_figure_relative_change_pct": null,
+        "passage_figures": [
+          {
+            "currency": "USD",
+            "metric": "revenue",
+            "span_end": 160,
+            "span_start": 146,
+            "span_text": "$114.5 billion",
+            "unit": "billion",
+            "value": 114.5
+          },
+          {
+            "currency": "USD",
+            "metric": "earnings",
+            "span_end": 353,
+            "span_start": 348,
+            "span_text": "$2.10",
+            "unit": null,
+            "value": 2.1
+          },
+          {
+            "currency": "USD",
+            "metric": "revenue",
+            "span_end": 532,
+            "span_start": 518,
+            "span_text": "$114.5 billion",
+            "unit": "billion",
+            "value": 114.5
+          }
+        ],
+        "passage_length": 600,
+        "passage_matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "record"
+          ]
+        },
+        "passage_negated_words": [],
+        "passage_range_figures": [],
+        "passage_score_figure": null,
+        "passage_score_lexicon_negation": 1.0,
+        "passage_unattributed_figures": [
+          {
+            "currency": "USD",
+            "span_end": 425,
+            "span_start": 420,
+            "span_text": "$0.05",
+            "unit": null,
+            "value": 0.05
+          }
+        ],
+        "quarter": "Q3 2026",
+        "reason": null,
+        "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+        "span_end": 246,
+        "span_reason": null,
+        "span_start": 68,
+        "span_verified": true,
+        "status": "scored",
+        "ticker": "AAPL",
+        "title": "Apple reports fourth quarter results September quarter records for total company revenue, iPhone revenue, and EPS Services revenue reaches new all-time high CUPERTINO, CALIFORNIA",
+        "title_combined_score": null,
+        "title_score_figure": null,
+        "title_score_lexicon_negation": null
+      },
+      {
+        "accession_number": "0001628280-26-065813",
+        "gained": false,
+        "passage": " - Today, ASML Holding NV (ASML) has published its 2026 third-quarter results. \u2022 Q3 total net sales of \u20ac11.7 billion, gross margin of 57.5%, net income of \u20ac5.0 billion \u2022 ASML expects Q4 2026 total net sales between \u20ac14.2 billion and \u20ac15.2 billion, and a gross margin around 57% \u2022 Full-year 2026 total net sales expected to be between \u20ac44 billion and \u20ac45 billion, with a gross margin around 56% (Figures in millions of euros unless otherwise indicated) Q2 2026 Q3 2026 Total net sales 9,326 11,662 ...of which Installed Base Management sales 1 2,762 3,289 New lithography systems sold (units) 86 113 U",
+        "passage_combined_reason": "both_none",
+        "passage_combined_score": null,
+        "passage_component_disagreement": false,
+        "passage_figure_channel": null,
+        "passage_figure_evidence": null,
+        "passage_figure_magnitude": null,
+        "passage_figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "passage_figure_relative_change_pct": null,
+        "passage_figures": [
+          {
+            "currency": "EUR",
+            "metric": "margin",
+            "span_end": 116,
+            "span_start": 103,
+            "span_text": "\u20ac11.7 billion",
+            "unit": "billion",
+            "value": 11.7
+          },
+          {
+            "currency": "EUR",
+            "metric": "income",
+            "span_end": 167,
+            "span_start": 155,
+            "span_text": "\u20ac5.0 billion",
+            "unit": "billion",
+            "value": 5.0
+          }
+        ],
+        "passage_length": 600,
+        "passage_matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "passage_negated_words": [],
+        "passage_range_figures": [
+          {
+            "currency": "EUR",
+            "span_end": 228,
+            "span_start": 215,
+            "span_text": "\u20ac14.2 billion",
+            "unit": "billion",
+            "value": 14.2
+          },
+          {
+            "currency": "EUR",
+            "span_end": 246,
+            "span_start": 233,
+            "span_text": "\u20ac15.2 billion",
+            "unit": "billion",
+            "value": 15.2
+          },
+          {
+            "currency": "EUR",
+            "span_end": 345,
+            "span_start": 334,
+            "span_text": "\u20ac44 billion",
+            "unit": "billion",
+            "value": 44.0
+          },
+          {
+            "currency": "EUR",
+            "span_end": 361,
+            "span_start": 350,
+            "span_text": "\u20ac45 billion",
+            "unit": "billion",
+            "value": 45.0
+          }
+        ],
+        "passage_score_figure": null,
+        "passage_score_lexicon_negation": null,
+        "passage_unattributed_figures": [],
+        "quarter": "Q3 2026",
+        "reason": null,
+        "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+        "span_end": 311,
+        "span_reason": null,
+        "span_start": 71,
+        "span_verified": true,
+        "status": "scored",
+        "ticker": "ASML",
+        "title": "ASML reports \u20ac11.7 billion total net sales and \u20ac5.0 billion net income in Q3 2026 Full-year 2026 total net sales expected to be between \u20ac44 billion and \u20ac45 billion, with a gross margin around 56% VELDHOVEN, the Netherlands, October 14, 2026",
+        "title_combined_score": 1.0,
+        "title_score_figure": 1.0,
+        "title_score_lexicon_negation": null
+      },
+      {
+        "accession_number": "0001104659-26-118617",
+        "gained": false,
+        "passage": " strategy is not just resonating, it is being adopted. Our customers are investing in the technology behind it - from the cloud and data foundation to our Business AI. They see that Joule Work makes the business case for their transformation more attractive than ever. Dominik Asam, CFO: For the first time, SAP crossed \u20ac10 billion in total quarterly revenue and \u20ac3 billion of non-IFRS operating profit, reflecting the strength and scalability of our business model. Our disciplined approach to cost management, paired with continued cloud momentum, demonstrates our ability to grow both the top and ",
+        "passage_combined_reason": "lexicon_only",
+        "passage_combined_score": 1.0,
+        "passage_component_disagreement": false,
+        "passage_figure_channel": null,
+        "passage_figure_evidence": null,
+        "passage_figure_magnitude": null,
+        "passage_figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "passage_figure_relative_change_pct": null,
+        "passage_figures": [
+          {
+            "currency": "EUR",
+            "metric": "revenue",
+            "span_end": 331,
+            "span_start": 320,
+            "span_text": "\u20ac10 billion",
+            "unit": "billion",
+            "value": 10.0
+          },
+          {
+            "currency": "EUR",
+            "metric": "revenue",
+            "span_end": 373,
+            "span_start": 363,
+            "span_text": "\u20ac3 billion",
+            "unit": "billion",
+            "value": 3.0
+          }
+        ],
+        "passage_length": 600,
+        "passage_matched_words_negation": {
+          "negative": [],
+          "positive": [
+            "momentum",
+            "profit"
+          ]
+        },
+        "passage_negated_words": [],
+        "passage_range_figures": [],
+        "passage_score_figure": null,
+        "passage_score_lexicon_negation": 1.0,
+        "passage_unattributed_figures": [],
+        "quarter": "Q3 2026",
+        "reason": null,
+        "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+        "span_end": 657,
+        "span_reason": null,
+        "span_start": 59,
+        "span_verified": true,
+        "status": "scored",
+        "ticker": "SAP",
+        "title": "Quarterly Statement Q3 2026 Current cloud backlog of \u20ac24.1 billion, up 28% and up 26% at constant currencies Cloud revenue up 26% and up 25% at constant currencies Cloud ERP Suite revenue up 29% and up 28% at constant currencies Total revenue up 13% and up 12% at constant currencies IFRS operating profit up 18%, non-IFRS operating profit up 18%, both at nominal and constant currencies SAP updates its 2026 cloud revenue and cloud and software revenue outlook Christian Klein, CEO: Q3 was an outstanding quarter, with current cloud backlog up 26% at constant currencies. Our Autonomous Enterprise",
+        "title_combined_score": 1.0,
+        "title_score_figure": 1.0,
+        "title_score_lexicon_negation": 1.0
+      },
+      {
+        "accession_number": "0001193125-26-448368",
+        "gained": false,
+        "passage": "ember 5, 2026 Company name : Toyota Motor Corporation Stock exchanges on which the shares are listed : Tokyo and Nagoya Stock Exchanges in Japan Code number : 7203 URL : https://global.toyota/jp/ Representative : Kenta Kon, President Contact person : Katsuhiro Mori, General Manager, Accounting Division Tel. (0565)28-2121 Filing date of semi-annual securities report : November 12, 2026 Payment date of cash dividends : November 26, 2026 Supplemental materials prepared for financial results : yes Earnings announcement for financial results : yes (Amounts are rounded to the nearest million yen) 1.",
+        "passage_combined_reason": "both_none",
+        "passage_combined_score": null,
+        "passage_component_disagreement": false,
+        "passage_figure_channel": null,
+        "passage_figure_evidence": null,
+        "passage_figure_magnitude": null,
+        "passage_figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+        "passage_figure_relative_change_pct": null,
+        "passage_figures": [],
+        "passage_length": 600,
+        "passage_matched_words_negation": {
+          "negative": [],
+          "positive": []
+        },
+        "passage_negated_words": [],
+        "passage_range_figures": [],
+        "passage_score_figure": null,
+        "passage_score_lexicon_negation": null,
+        "passage_unattributed_figures": [],
+        "quarter": "Q3 2026",
+        "reason": null,
+        "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+        "span_end": 607,
+        "span_reason": null,
+        "span_start": 8,
+        "span_verified": true,
+        "status": "scored",
+        "ticker": "TM",
+        "title": "3 d87505dex992.htm FY2027 SEMI-ANNUAL FINANCIAL SUMMARY FY2027 SEMI-ANNUAL FINANCIAL SUMMARY Table of Contents FINANCIAL SUMMARY (All financial information has been prepared in accordance with IFRS Accounting Standards) FY2027 Semi-Annual (April 1, 2026 through September 30, 2026) English translation from the original Japanese-language document TOYOTA MOTOR CORPORATION Table of Contents FY2027 Semi-Annual Consolidated Financial Results (All financial information has been prepared in accordance with IFRS Accounting Standards) English translation from the original Japanese-language document Nov",
+        "title_combined_score": null,
+        "title_score_figure": null,
+        "title_score_lexicon_negation": null
+      }
+    ],
+    "protocol": "docs/round-19-protocol.md \u00a719.3",
+    "reason": "1 previously-None title(s) gain(s) a combined score from the body passage: AAPL Q3 2026 (title None -> passage 1.0)",
+    "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+    "survey_order": [
+      "AAPL",
+      "ASML",
+      "SAP",
+      "TM"
+    ],
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {
