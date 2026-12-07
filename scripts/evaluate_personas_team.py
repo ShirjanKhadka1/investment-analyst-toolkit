@@ -254,6 +254,7 @@ from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
+from toolkit import passage_sentiment as passage_mod
 from toolkit import personas_team
 from toolkit import table_guidance as table_guidance_mod
 
@@ -2689,6 +2690,108 @@ def main(argv=None):
             "score, no edge claim, no trade call is made "
             "from it"),
     }
+    # --- Round 19.3: body-passage sentiment on the four frozen
+    # exhibits (protocol §19.3) ---
+    # 21 of 30 titles stay None under both live components —
+    # no honest reading rule reaches them from the title alone.
+    # But the four frozen exhibit texts carry the bodies
+    # behind four of the 30 titles. The passage is FIXED (the
+    # 600 characters immediately following the title span,
+    # matched by accession number, span verified FIRST) and
+    # the scorers are the SAME live ones — the negation-aware
+    # lexicon (16.2) and the unified figure rule (17.1) with
+    # previous_title=None, i.e. channel (a) only — combined
+    # via the SAME 18.1 combine_scores. The sequential
+    # comparison (channel (b)) is NOT attempted on passages:
+    # no previous-quarter passage exists in the frozen record,
+    # and a cross-filer comparison would be meaningless.
+    # The lexicon is UNCHANGED and the figure rule is
+    # UNCHANGED. Title scores stay the historical record (the
+    # 18.1 per-title rows are reused here, not recomputed);
+    # the passage score is reported ALONGSIDE the title
+    # score, never merged into it. Win when the re-score
+    # table is published for all four exhibits AND >=1
+    # previously-None title gains a combined score from its
+    # passage; a complete table with no gain is NO CHANGE,
+    # published with the passage evidence. Reported, not
+    # folded into the exit code, exactly as for 18.1/18.2/18.3.
+    exhibits_19_3 = [
+        {
+            "ticker": symbol,
+            "accession_number": guidance_records[symbol][
+                "filing"]["accession_number"],
+            "exhibit_text": guidance_records[symbol][
+                "exhibit_text"],
+        }
+        for symbol in ("AAPL", "ASML", "SAP")
+    ] + [{
+        "ticker": "TM",
+        "accession_number": ((toyota_record or {}).get("filing")
+                             or {}).get("accession_number"),
+        "exhibit_text": (toyota_record or {}).get("exhibit_text")
+                        or "",
+    }]
+    title_combined_19_3 = {
+        (t["ticker"], t["quarter"]): {
+            "score_lexicon_negation": t["score_lexicon_negation"],
+            "score_figure": t["score_figure"],
+            "combined_score": t["combined_score"],
+        }
+        for t in per_title_18_1
+    }
+    survey_result_19_3 = passage_mod.run_survey(
+        records_17_3, exhibits_19_3, lexicon, title_combined_19_3)
+    if survey_result_19_3["outcome"] == "gained":
+        verdict_19_3 = "win"
+    elif survey_result_19_3["outcome"] == "no_change":
+        verdict_19_3 = "no change"
+    else:
+        verdict_19_3 = "no edge"
+    aapl_19_3 = next(
+        (row for row in survey_result_19_3["per_exhibit"]
+         if row["ticker"] == "AAPL"), None)
+    asml_19_3 = next(
+        (row for row in survey_result_19_3["per_exhibit"]
+         if row["ticker"] == "ASML"), None)
+    notes_19_3 = []
+    if (aapl_19_3 is not None
+            and aapl_19_3["passage_score_figure"] is None
+            and "up 12 percent" in (aapl_19_3["passage"] or "")):
+        notes_19_3.append(
+            "AAPL's passage states 'up 12 percent' — spelled "
+            "out, not a '%' token — so the UNCHANGED 17.1 "
+            "figure rule finds no percentage + direction word "
+            "and scores None; the passage score comes from the "
+            "lexicon alone ('record')")
+    if (asml_19_3 is not None
+            and asml_19_3["passage_range_figures"]):
+        notes_19_3.append(
+            "ASML's passage carries its Q4 and full-year "
+            "outlooks as ranges ("
+            + ", ".join(
+                f"€{f['value']} {f['unit']}"
+                for f in asml_19_3["passage_range_figures"])
+            + "); the UNCHANGED 17.1 range guard excludes "
+            "them, so the passage figure score is None")
+    round_19_3 = {
+        "verdict": verdict_19_3,
+        "reason": survey_result_19_3["reason"],
+        "protocol": survey_result_19_3["protocol"],
+        "passage_length": survey_result_19_3["passage_length"],
+        "survey_order": survey_result_19_3["survey_order"],
+        "sequential_note": survey_result_19_3["sequential_note"],
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "figure_rule": "UNCHANGED (toolkit.figure_sentiment, unified rule 17.1)",
+        "per_exhibit": survey_result_19_3["per_exhibit"],
+        "n_exhibits": survey_result_19_3["n_exhibits"],
+        "n_span_verified": survey_result_19_3["n_span_verified"],
+        "n_scored": survey_result_19_3["n_scored"],
+        "n_gained": survey_result_19_3["n_gained"],
+        "gained": survey_result_19_3["gained"],
+        "complete": survey_result_19_3["complete"],
+        "outcome": survey_result_19_3["outcome"],
+        "notes": notes_19_3,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2713,6 +2816,7 @@ def main(argv=None):
         "round_18_3": round_18_3,
         "round_19_1": round_19_1,
         "round_19_2": round_19_2,
+        "round_19_3": round_19_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -3023,6 +3127,26 @@ def main(argv=None):
               f"{row['magnitude_band']})"
               + (f" — {row['reason']}" if row["reason"] else ""))
     print(f"  cross-checks: {round_19_2['prior_cross_checks']}")
+    print(f"\nRound 19.3 body-passage sentiment: "
+          f"{round_19_3['verdict'].upper()} — "
+          f"{round_19_3['reason']}")
+    print(f"  passage: {round_19_3['passage_length']} chars after "
+          f"the title span; spans verified "
+          f"{round_19_3['n_span_verified']}/"
+          f"{round_19_3['n_exhibits']}")
+    for row in round_19_3["per_exhibit"]:
+        print(f"  {row['ticker']} {row['quarter']}: title "
+              f"combined={row['title_combined_score']} "
+              f"(lexicon={row['title_score_lexicon_negation']} "
+              f"figure={row['title_score_figure']}) -> passage "
+              f"combined={row['passage_combined_score']} "
+              f"(lexicon={row['passage_score_lexicon_negation']} "
+              f"figure={row['passage_score_figure']}, "
+              f"{row['passage_combined_reason']}) "
+              f"gained={row['gained']}")
+    for note in round_19_3["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_19_3['outcome'].upper()}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

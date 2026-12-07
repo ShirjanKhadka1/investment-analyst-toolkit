@@ -2414,27 +2414,6 @@ back: the range guard (17.1) means ASML Q3 shows sales +
 income only — that is the 17.1 consequence, not a
 regression.
 
-### What still keeps this from being the most advanced, and why
-
-The disagreement is now resolved structurally instead of
-standing unresolved, but the read is no deeper: 20 of 30
-titles still stay None under both components (AAPL, TM and
-MSFT unread on six quarters, not four), and the abstention
-is honest, not a signal — the feed still carries exactly
-one title where the components disagree, so the tie-break
-has been exercised once, on one title, in one direction.
-Supplemental 2 is now read, but Supplemental 3 is a
-trailing marker with no table content and the reader still
-has no revision history and no comparison against the prior
-forecast. Guidance is still Toyota-only: the survey proves
-rather than assumes that no second filer has a forecast
-table in the frozen fixtures — the three frozen non-Toyota
-exhibits state their outlooks as prose (ASML, SAP) or carry
-no guidance at all (AAPL). A second table needs a new
-exhibit (a later filing, or a filer whose earnings release
-actually tabulates its outlook), which is outside the
-frozen-fixture discipline of this round.
-
 ## Round 19.1: fresh-exhibit second-filer survey: MSFT — WIN (the survey is complete; the negative is published)
 
 Protocol §19.1 (pre-registered in
@@ -2709,6 +2688,138 @@ The 19.2 entry (+20) is appended to the chain and the
 header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
+
+## Round 19.3: body-passage sentiment on the four frozen exhibits — WIN (one previously-None title gains a score from its passage)
+
+Protocol §19.3 (pre-registered in
+`docs/round-19-protocol.md` before any implementation).
+21 of 30 titles stay None under both live components — no
+honest reading rule reaches them from the title alone. But
+the title is not the whole record: the four frozen exhibit
+texts (AAPL, ASML, SAP Q3 2026 in
+`examples/earnings-guidance-2026-11-27.json`; TM Nov 2026
+in `examples/earnings-guidance-toyota-2026-12-01.json`)
+carry the bodies behind four of the 30 titles. This PR
+reads a FIXED passage behind each title — the 600
+characters immediately following the title span
+(`exhibit_text[span_end : span_end+600]`, the established
+600-char sweep width from 15.2), matched to its exhibit by
+accession number, span verified FIRST (4/4 verify) — with
+the SAME live scorers: the negation-aware lexicon (16.2)
+and the unified figure rule (17.1) with
+`previous_title=None`, i.e. channel (a) only, combined via
+the SAME 18.1 `combine_scores`. The new module is
+`toolkit/passage_sentiment.py` (pure, frozen text only —
+no network); the scorers are proven on synthetic passages
+first in `tests/test_passage_sentiment_19_3.py` (the six
+pre-registered cases: percentage + direction word, negated
+direction word flipping, bare figure with no percentage,
+range construction excluded, no direction evidence, and
+lexicon/figure disagreement abstaining). Full results in
+`docs/personas-team-eval-results.json` under `round_19_3`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win
+rule — the 19.3 verdict does not change the exit code.
+The 15.3/16.1/16.2/17.1/17.3/18.1 sections stay as the
+historical record; all fixtures stay frozen.
+
+### The re-score table — title combined vs passage combined
+
+| Filer | Quarter | Title combined (lexicon / figure) | Passage combined (lexicon / figure) | Gained? |
+|---|---|---|---|---|
+| AAPL | Q3 2026 | None (None / None) | +1.0, lexicon_only (+1.0 / None) | Yes |
+| ASML | Q3 2026 | +1.0 (None / +1.0 sequential) | None (None / None) | No |
+| SAP | Q3 2026 | +1.0 (+1.0 / +1.0) | +1.0, lexicon_only (+1.0 / None) | No — title already scored |
+| TM | Q3 2026 | None (None / None) | None (None / None) | No |
+
+The verdict is the table: one previously-None title gains
+a combined score from its passage, so this is a WIN under
+the pre-registered rule — not a target count, the table
+itself.
+
+AAPL's passage is the one gain. It opens " - Apple ®
+today announced financial results for its fiscal 2026
+fourth quarter ended September 26, 2026. The Company
+posted quarterly revenue of $114.5 billion, up 12 percent
+year over year" and the lexicon matches "record" ("a
+September quarter revenue record") for +1.0. The figure
+score is None — and the reason is the UNCHANGED rule, not
+a miss in the passage: "up 12 percent" is spelled out,
+not a "%" token, and the 17.1 channel (a) only recognises
+percentage tokens ending in "%". The passage score comes
+from the lexicon alone; widening the figure rule to read
+spelled-out "percent" is out of scope this round, and the
+pinned test records the rule as-is.
+
+ASML's passage carries its outlook as ranges — "ASML
+expects Q4 2026 total net sales between €14.2 billion
+and €15.2 billion" and "Full-year 2026 total net sales
+expected to be between €44 billion and €45 billion" —
+and the UNCHANGED 17.1 range guard excludes all four
+range figures; "gross margin of 57.5%" carries no
+direction word and the lexicon matches nothing. Its title
+already scores +1.0 (the sequential figure read against
+Q2 2026), so the passage adds nothing either way.
+
+SAP's passage matches two lexicon words ("profit",
+"momentum") for +1.0, lexicon_only — its figures are
+bare ("crossed €10 billion in total quarterly revenue
+and €3 billion of non-IFRS operating profit", no
+percentage + direction word) so the figure score is
+None. Its title already scores +1.0 (lexicon +1.0,
+figure +1.0 via "up 28%"), so this is not a gain.
+
+TM's passage is the filing header blob — company name,
+stock exchanges, code number 7203, filing and dividend
+dates — with no direction evidence under either component.
+Its title stays None, and so does its passage.
+
+The sequential comparison (channel (b)) is NOT attempted
+on passages: no previous-quarter passage exists in the
+frozen record, and a cross-filer comparison would be
+meaningless — recorded in the eval's
+`round_19_3.sequential_note`, not hidden. No passage
+carries a sequential channel.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — the passage read never feeds a stance — and
+the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2 and 18.3 verdicts are
+unchanged. The only changes in the eval output are the new
+`round_19_3` section and the run date. The title combined
+counts are unchanged (9/30 non-None): the passage score
+is reported ALONGSIDE the title score, never merged into
+it. The 30-title fixture is byte-unchanged; both guidance
+fixtures are byte-unchanged; the lexicon is UNCHANGED; the
+figure rule is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The disagreement is now resolved structurally instead of
+standing unresolved, and the body behind the title has now
+been read — but the read is still shallow: 21 of 30 titles
+stay None under both title components (AAPL, TM and MSFT
+unread on six quarters), and the fixed 600-char passage
+recovers exactly one of them — AAPL Q3 2026, via the
+lexicon word "record" — so 20 titles stay unread even
+after reading the bodies, and 17 of the 21 None titles
+have no frozen exhibit body to read at all (only four
+exhibits are frozen; MSFT has none). The abstention is
+honest, not a signal — the feed still carries exactly one
+title where the components disagree, so the tie-break has
+been exercised once, on one title, in one direction.
+Supplemental 2 is now read, but Supplemental 3 is a
+trailing marker with no table content and the reader still
+has no revision history and no comparison against the prior
+forecast. Guidance is still Toyota-only: the survey proves
+rather than assumes that no second filer has a forecast
+table in the frozen fixtures — the three frozen non-Toyota
+exhibits state their outlooks as prose (ASML, SAP) or carry
+no guidance at all (AAPL). A second table needs a new
+exhibit (a later filing, or a filer whose earnings release
+actually tabulates its outlook), which is outside the
+frozen-fixture discipline of this round.
 
 ## Verdict: WIN (Round 11.1 rule)
 
