@@ -2272,6 +2272,137 @@ def main(argv=None):
         "per_filer": per_filer_18_1,
         "per_title": per_title_18_1,
     }
+    # --- Round 18.2: Supplemental 2 — R&D, depreciation,
+    # capex, balance-sheet rows (protocol §18.2) ---
+    # The same frozen Toyota exhibit's second supplementary
+    # table (Supplemental 2) carries three flow rows with a
+    # Forecast column (R&D Expenses, Depreciation Expenses,
+    # Capital Expenditures), three balance-sheet rows with NO
+    # forecast column (Total Liquid Assets, Total Assets,
+    # Toyota Motor Corporation Shareholders' Equity), and
+    # geographic sub-rows under Depreciation and under
+    # Capital Expenditures — parsed by
+    # toolkit.table_guidance.parse_table with shape
+    # "table_b_supplemental_2", with source spans. Win when
+    # all three flow parent rows parse with spans and
+    # forecasts AND all three balance-sheet parent rows parse
+    # with forecast UNKNOWN AND all geo sub-rows parse AND
+    # both pre-registered sum cross-checks pass ((a)
+    # Depreciation geographic sub-rows sum to the parent
+    # total within ±1.0 billion yen per period column; (b)
+    # the same for Capital Expenditures — five regions sum
+    # directly, no Elimination row). The three flow parents
+    # have no Table A counterpart (Table A carries no R&D,
+    # depreciation or capex row) and are reported without a
+    # Table A cross-check. Reported, not folded into the
+    # exit code, exactly as for 15.1/16.3/17.2.
+    table_b_18_2_parsed = table_guidance_mod.parse_table(
+        toyota_text_b, "table_b_supplemental_2")
+    table_b_18_2_figures = table_b_18_2_parsed.get("figures") or []
+    sum_checks_18_2 = \
+        table_guidance_mod.check_supplemental_2_subrow_sums(
+            table_b_18_2_parsed)
+    sum_bools_18_2 = {
+        key: bool(check.get("passed"))
+        for key, check in sum_checks_18_2.items()}
+    sub_rows_18_2 = table_b_18_2_parsed.get("sub_rows") or []
+    balance_18_2 = table_b_18_2_parsed.get("metrics") or {}
+    balance_18_2_ok = all(
+        balance_18_2.get(stem, {}).get("status") == "grounded"
+        and balance_18_2.get(stem, {}).get("value") is None
+        and balance_18_2.get(stem, {}).get("n_numbers") == 9
+        for stem in ("Total Liquid Assets", "Total Assets",
+                     ("Toyota Motor Corporation Shareholders' "
+                      "Equity")))
+    table_b_18_2_win = (
+        table_b_18_2_parsed["status"] == "grounded"
+        and len(table_b_18_2_figures) == 3
+        and balance_18_2_ok
+        and len(sub_rows_18_2) == 10
+        and all(row["status"] == "grounded"
+                for row in sub_rows_18_2)
+        and all(row["value"] is None for row in sub_rows_18_2)
+        and len(sum_bools_18_2) == 2
+        and all(sum_bools_18_2.values()))
+    if table_b_18_2_win:
+        table_b_18_2_reason = (
+            f"Supplemental 2 parse grounded via the "
+            f"supplementary-table reader "
+            f"({len(table_b_18_2_figures)} flow parent figure(s) "
+            f"with forecasts, 3 balance-sheet parent(s) with "
+            f"forecast UNKNOWN, "
+            f"{len(sub_rows_18_2)} geo sub-row(s), "
+            f"source: table); sum cross-checks (a)/(b) pass; "
+            f"the three flow parents have no Table A counterpart")
+    else:
+        failures = []
+        if table_b_18_2_parsed["status"] != "grounded":
+            failures.append(
+                f"Supplemental 2 parse "
+                f"{table_b_18_2_parsed['status']} — "
+                f"{table_b_18_2_parsed.get('reason', '')}")
+        if len(table_b_18_2_figures) != 3:
+            failures.append(
+                f"Supplemental 2 parsed "
+                f"{len(table_b_18_2_figures)} flow parent "
+                f"figure(s), expected 3")
+        if not balance_18_2_ok:
+            failures.append(
+                "balance-sheet parents: not all three parsed "
+                "with 9 numbers and forecast UNKNOWN")
+        if len(sub_rows_18_2) != 10 or not all(
+                row["status"] == "grounded"
+                for row in sub_rows_18_2):
+            failures.append(
+                f"Supplemental 2 parsed "
+                f"{len(sub_rows_18_2)} sub-row(s), "
+                f"{sum(1 for row in sub_rows_18_2 if row['status'] == 'grounded')} "
+                f"grounded, expected 10 grounded")
+        for key, passed in sorted(sum_bools_18_2.items()):
+            if not passed:
+                failures.append(
+                    f"sum cross-check {key} failed: "
+                    f"{sum_checks_18_2[key].get('reason')}")
+        table_b_18_2_reason = "; ".join(failures)
+    round_18_2 = {
+        "verdict": "win" if table_b_18_2_win else "no edge",
+        "reason": table_b_18_2_reason,
+        "table_b": {
+            "status": table_b_18_2_parsed["status"],
+            "horizon": table_b_18_2_parsed["horizon"],
+            "region": table_b_18_2_parsed.get("region"),
+            "n_figures": len(table_b_18_2_figures),
+            "figures": [{
+                "metric": f["metric"], "horizon": f["horizon"],
+                "value": f["value"], "unit": f["unit"],
+                "currency": f["currency"],
+                "qualifier": f.get("qualifier"),
+                "span_start": f["span_start"],
+                "span_end": f["span_end"],
+                "span_text": f["span_text"],
+                "source": f["source"], "table": f["table"],
+                "region": f["region"],
+            } for f in table_b_18_2_figures],
+            "metrics": table_b_18_2_parsed.get("metrics"),
+            "sub_rows": sub_rows_18_2,
+            "reason": table_b_18_2_parsed.get("reason"),
+        },
+        "table_a_note": (
+            "The three flow parents (R&D Expenses, "
+            "Depreciation Expenses, Capital Expenditures) have "
+            "no Table A counterpart (Table A carries no R&D, "
+            "depreciation or capex row) and are reported "
+            "without a Table A cross-check"),
+        "cross_checks": {
+            "a_geographic_depreciation_expenses":
+                sum_bools_18_2.get(
+                    "a_geographic_depreciation_expenses", False),
+            "b_geographic_capital_expenditures":
+                sum_bools_18_2.get(
+                    "b_geographic_capital_expenditures", False),
+        },
+        "sum_checks": sum_checks_18_2,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2292,6 +2423,7 @@ def main(argv=None):
         "round_17_2": round_17_2,
         "round_17_3": round_17_3,
         "round_18_1": round_18_1,
+        "round_18_2": round_18_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -2541,6 +2673,23 @@ def main(argv=None):
                   f"new={t['combined_score']} "
                   f"reason={t['combined_reason']} "
                   f"title={t['title']!r}")
+    print(f"\nRound 18.2 Supplemental 2 (R&D, depreciation, capex, "
+          f"balance-sheet rows): "
+          f"{round_18_2['verdict'].upper()} — "
+          f"{round_18_2['reason']}")
+    for f in round_18_2["table_b"]["figures"]:
+        print(f"  {f['metric']}: {f['value']} {f['unit']} "
+              f"(span {f['span_start']}-{f['span_end']})")
+    for stem in ("Total Liquid Assets", "Total Assets",
+                 "Toyota Motor Corporation Shareholders' Equity"):
+        metric = round_18_2["table_b"]["metrics"][stem]
+        print(f"  {stem}: {metric['n_numbers']} numbers, forecast "
+              f"UNKNOWN ({metric['status']})")
+    print(f"  sub-rows: {len(round_18_2['table_b']['sub_rows'])} "
+          f"parsed, "
+          f"{sum(1 for row in round_18_2['table_b']['sub_rows'] if row['status'] == 'grounded')} "
+          f"grounded")
+    print(f"  cross-checks: {round_18_2['cross_checks']}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 
