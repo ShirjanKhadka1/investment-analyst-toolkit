@@ -1865,6 +1865,153 @@ failure. Share of Profit has no Table A counterpart and is
 reported without a cross-check. The 16.3 two-row result is
 unchanged, and the Table A reader still grounds the same 5
 figures with the same values and units.
+## Round 17.3: wider headline feed — two more quarters, five filers — WIN
+
+Protocol §17.3 (pre-registered in
+`docs/round-17-protocol.md` before any implementation). 12
+of 20 titles stay None under both sentiment components —
+AAPL's titles carry no currency figure and no percentage
+change, Toyota's are header blobs, Microsoft's one-line
+headlines carry neither — and no new reading rule can
+honestly reach them: the 17.1 rule reads figures where
+direction evidence exists, and these titles carry none. The
+feed itself is the gap: four quarters per filer is a thin
+sample for a sentiment read. This PR widens the feed
+STRUCTURALLY — two earlier quarters, same five filers,
+same extraction rule — and re-scores all 30 titles under
+every component. The new script is
+`scripts/fetch_exhibit_titles_17_3.py` (same selection and
+earnings test as `scripts/fetch_exhibit_titles_multi.py`,
+§15.2, from the COMMITTED submissions recordings, never a
+fresh list); the new fixture is
+`examples/exhibit-titles-2026-12-07.json` (30 titles); the
+20-title fixture stays FROZEN and is copied verbatim into
+the new fixture. Full results in
+`docs/personas-team-eval-results.json` under `round_17_3`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win rule
+— the 17.3 verdict does not change the exit code.
+
+### The fetch — 10 of 10 new cells extracted
+
+All 10 new (filer, quarter) cells extracted, meeting the
+protocol win condition (at least 8 of 10):
+
+| Filer | Q3 2025 | Q2 2025 |
+|---|---|---|
+| AAPL | 2025-10-30 | 2025-07-31 |
+| ASML | 2025-10-15 | 2025-07-16 |
+| SAP | 2025-10-27 | 2025-07-25 |
+| TM | 2025-11-05 | 2025-08-07 |
+| MSFT | 2025-10-29 | 2025-07-30 |
+
+No quarter is UNKNOWN, so no substitution was needed and
+none was made. The EDGAR contact email went into the SEC
+User-Agent only and appears in no file (the test
+`test_no_email_addresses_in_new_fixture` pins this).
+
+### A bug the wider feed exposed — and the correction
+
+The first 17.3 run extracted only 8/10: both SAP cells came
+back UNKNOWN for the reason "no 6-K with a press-release
+exhibit found". That reason was false. The 15.2 script as
+committed cannot select ANY SAP filing: its `_fetch_quarter`
+pre-check calls the SAP filing_text earnings test with no
+filing text, which always fails, so every SAP candidate is
+skipped before discovery. Proved live 2026-12-07: the 15.2
+script returns UNKNOWN for SAP Q3 2026, although the frozen
+20-title fixture carries an extracted SAP Q3 2026 title,
+and the 2025-10-27 6-K furnishes a Quarterly Statement
+with exhibit 99.1 `tm2529346d1_ex99-1.htm`. The 17.3 script
+reuses the 15.2 helpers unchanged but applies the
+recording-only pre-check only to the primary_document kind
+(ASML); the SAP filing-text test runs in `_discover_exhibit`,
+where its input exists. After the correction the run
+extracted 10/10. The 15.2 script itself is left untouched
+(frozen round); the bug, the proof and the fix are recorded
+in the fetch script's docstring, in the eval's `round_17_3`
+section (`fetch_correction_15_2_sap`), and in
+`tests/test_wider_feed_17_3.py` (mocked-network tests pin
+both the correction and the UNKNOWN recording). The
+selection and earnings test themselves are unchanged — the
+SAP test still requires the filing to furnish a Quarterly
+Statement; only its call site was corrected, so it now runs
+where its input exists.
+
+### The re-score — combined non-None 6/20 -> 10/30
+
+Every title in the 30-title fixture is scored under all
+three components — lexicon word-boundary (15.3), lexicon +
+negation (16.2), figure (unified rule 17.1). The unified
+re-score happened at rebase time, after 17.1 landed: the
+figure scores in this section ARE the 17.1 unified rule,
+and the eval's `round_17_3.unified_rule_17_1` record
+carries the per-filer old (16.1, frozen branch record)
+vs new (17.1, this run) counts — 0 sign changes. The
+protocol states no expected new rate; the feed produces
+what it produces:
+
+| Filer | Combined old (20-title) | Combined new (30-title) |
+|---|---|---|
+| AAPL | 0/4 | 0/6 |
+| ASML | 2/4 | 4/6 |
+| SAP | 4/4 | 6/6 |
+| TM | 0/4 | 0/6 |
+| MSFT | 0/4 | 0/6 |
+| **Total** | **6/20** | **10/30** |
+
+Unified re-score of the figure component (16.1 vs 17.1,
+same 30 titles):
+
+| Filer | Figure old (16.1) | Figure new (17.1 unified) |
+|---|---|---|
+| AAPL | 0/6 | 0/6 |
+| ASML | 3/6 | 3/6 |
+| SAP | 6/6 | 6/6 |
+| TM | 0/6 | 0/6 |
+| MSFT | 0/6 | 0/6 |
+| **Total** | **9/30** | **9/30** |
+
+Component totals on the 30 titles: lexicon word-boundary
+8/30 non-None (SAP 6, ASML Q3/Q2 2025 2 — "growth of
+around 15%"); lexicon + negation 8/30, 0 titles affected
+(no title contains a negation token — the same NO CHANGE
+story as 16.2); figure unified 17.1 9/30 (ASML 3, SAP 6 — all six
+SAP titles read via the same-title percentage channel).
+The two new ASML quarters are the only movement: Q3 2025
+reads on both components and Q2 2025 on the lexicon. One
+title where the components disagree, published plainly:
+ASML Q3 2025 reads +1.0 on the lexicon ("growth of around
+15%") but −1.0 on the figure rule (sequential: €7.5bn total
+net sales vs €7.7bn in Q2 2025); combined counts it as
+read, and neither component is tuned to agree. AAPL, TM
+and MSFT stay unread on all six quarters: the wider feed
+adds titles, not direction evidence, for them.
+
+### README delta-chain reconciliation (17.3)
+
+The cumulative "+ N new" chain in the README summed 40 tests
+short of the header (1,579 vs 1,619 collected at the 16.3
+merge; pre-existing since 13.2). Reconciled from git-counted
+test numbers 2026-12-07: for every merge from Round 10.2
+through 16.3, the number of `def test_` functions added in
+the merge diff (minus any removed) equals the chain entry
+exactly — 10.2: 16, 10.3: 12, 11.1: 15, 11.2: 18, 11.3: 25
+(chain: 23 for 11.3 plus 2 for the CRLF fix inside the same
+PR #73 merge), 12.1: 23, 12.2: 18 net (19 added, 1 removed),
+12.3: 13, 13.1: 17, 13.2: 19, 13.3: 26, 14.1: 8, 14.2: 17,
+14.3: 17, 15.1: 18 net (21 added, 3 removed), 15.2: 20,
+15.3: 9, 16.1: 24, 16.2: 16, 16.3: 17. The collected totals
+confirm the same story once two stale READMEs are accounted
+for: the tree at the PR #67 merge collects 1,271 tests
+(README said 1,270) and at the 10.3 merge's parent 1,299
+(README said 1,298). So NO entry from 10.2 onward was
+changed — the whole 40-test gap sits before PR #67, where
+this repo has no git history at all (the PR #67 merge commit
+`add11dc` is a root commit), so no earlier entry can be
+verified from git and none was corrected. The gap is recorded
+here, not hidden: chain 1,579 + 40 unverifiable pre-10.2 =
+1,619 header. The 17.3 entry (+17) is appended to the chain
+and the header is regenerated from the live run.
 
 ### What did not change
 
@@ -1891,6 +2038,31 @@ unchanged — the lexicon still cannot see numbers (16.1) and
 has no negation handling (16.2) — those are the parallel
 Round 16 PRs, and the unified sentiment rule is the
 parallel Round 17 PR 17.1, not this one.
+
+### What did not change
+
+four filers, and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+16.1, 16.2 and 16.3 verdicts are unchanged. The only
+changes in the eval output are the new `round_17_3` section
+and the run date. The 20-title fixture is byte-unchanged;
+the lexicon is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The feed is wider but the read is no deeper: 20 of 30
+titles still stay None under both components, and the
+three filers that were unread (AAPL, TM, MSFT) are unread
+on six quarters, not four — width alone cannot manufacture
+direction evidence where a title carries no figure and no
+percentage change. The figure scores here are now the
+unified rule (17.1), re-scored at merge time: figure 9/30
+under both the old 16.1 record and the new unified rule
+(0 sign changes), combined 10/30 — and the components can
+now contradict each other with no tie-break rule (ASML Q3
+2025: lexicon +1.0 vs figure −1.0). And the 15.2 script still carries the SAP
+call-site bug in the tree — corrected only in the 17.3
+script — so any future re-run of the 15.2 script would
+still return UNKNOWN for every SAP quarter.
 
 ## Verdict: WIN (Round 11.1 rule)
 
