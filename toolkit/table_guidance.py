@@ -184,6 +184,30 @@ the five geographic sub-rows sum to the parent total within
 Capital Expenditures (no Elimination row — the five regions
 sum directly). The three flow parents have no Table A
 counterpart and are reported without a Table A cross-check.
+
+Round 20, PR 20.2 (protocol §20.2) generalises two gates
+and nothing else. The sum cross-checks
+(``check_table_b_subrow_sums`` (c)/(d) and
+``check_supplemental_2_subrow_sums`` (a)/(b)) run over
+whatever number of period columns the parent row carries
+(N >= 2, N = len(parent values) - 1, the last token being
+the forecast column) within the SAME +/-1.0 billion yen
+tolerance; a parent row carrying fewer than 2 period-column
+values is still UNKNOWN (no columns to check). The current
+9-column exhibit still passes with IDENTICAL values under
+the generalised rule (see the regression recorded by
+``scripts/revision_toyota_20_2.py``). The FX premise
+pattern tolerates optional whitespace between the colon
+and the number (see ``_TABLE_B_PREMISE_RE``). Both
+functions take an explicit override for the historical
+record: ``period_columns`` pins a fixed column count (9
+reproduces the 19.2-fixed checks) and ``premise_re`` pins
+a fixed premise pattern — the 19.2 module passes both, so
+the published 19.2 table recomputes identically and the
+19.2 section stays the historical record. The comparison
+rule, the sub-row forecast rule (``_TABLE_B_SUBROW_PERIOD_
+COLUMNS`` still governs only whether a sub-row carries a
+forecast column) and every other reader are unchanged.
 """
 
 from __future__ import annotations
@@ -290,8 +314,17 @@ _TABLE_B_FX_LABELS = (
     "Yen to US Dollar Rate",
     "Yen to Euro Rate",
 )
+# Round 20, PR 20.2 (protocol §20.2 rule 2): the premise
+# pattern tolerates optional whitespace between the colon
+# and the number — "as premise:160" and "as premise: 160"
+# both match. The single diff is the ``\s*`` after the
+# colon; nothing else widens (no new label variants, no
+# unit changes, no other whitespace positions). The
+# 19.2-fixed pattern (no whitespace tolerated) is pinned in
+# ``scripts/revision_toyota_19_2.py`` as ``PREMISE_RE_19_2``
+# so the 19.2 section stays the historical record.
 _TABLE_B_PREMISE_RE = re.compile(
-    r"as premise:(-?[\d,]+(?:\.\d+)?)")
+    r"as premise:\s*(-?[\d,]+(?:\.\d+)?)")
 # A sub-row carries one value per period column (9) plus,
 # when present, a forecast column (10th token). Fewer than
 # 9 numbers still parses its values; only the forecast is
@@ -786,7 +819,8 @@ def _table_b_17_2_scan_group(text, group_start, group_end,
     return occurrences
 
 
-def _table_b_17_2_fx(text, region, region_start, bound_end):
+def _table_b_17_2_fx(text, region, region_start, bound_end,
+                     premise_re=None):
     """Parse the two fixed FX rows in the table region.
 
     Each label must occur exactly once in the region; the
@@ -798,7 +832,13 @@ def _table_b_17_2_fx(text, region, region_start, bound_end):
     end), else the forecast is UNKNOWN. Units: none — a
     rate, not a currency amount — recorded as
     ``"unit": "rate"``. Returns ``{label: record}``.
+    ``premise_re`` pins the premise pattern: ``None`` uses
+    the module's spacing-tolerant ``_TABLE_B_PREMISE_RE``
+    (protocol §20.2 rule 2); the 19.2 module passes its
+    fixed pattern so the 19.2 table recomputes identically.
     """
+    premise_pattern = (_TABLE_B_PREMISE_RE if premise_re is None
+                       else premise_re)
     fx = {}
     parent_starts = [
         m.start() for stem in TABLE_B_PARENT_STEMS_17_2
@@ -847,7 +887,7 @@ def _table_b_17_2_fx(text, region, region_start, bound_end):
                   if region_start + p > label_end]
         premise_end = min(later) if later else \
             region_start + bound_end
-        premise = _TABLE_B_PREMISE_RE.search(
+        premise = premise_pattern.search(
             text, label_end, premise_end)
         if premise is None:
             record["status"] = "grounded"
@@ -864,7 +904,7 @@ def _table_b_17_2_fx(text, region, region_start, bound_end):
     return fx
 
 
-def parse_supplementary_table_extended(text):
+def parse_supplementary_table_extended(text, premise_re=None):
     """Parse the supplementary table (Table B) with the
     Round 17, PR 17.2 extension (protocol §17.2).
 
@@ -897,6 +937,9 @@ def parse_supplementary_table_extended(text):
     cross-checks. ``"figures"`` is the five parent figures
     (or fewer, when a parent is UNKNOWN); the 16.3 two-row
     result is untouched — see ``parse_supplementary_table``.
+    ``premise_re`` pins the FX premise pattern (``None`` uses
+    the module's spacing-tolerant pattern, protocol §20.2
+    rule 2; the 19.2 module passes its fixed pattern).
     """
     text = _normalize(text)
     match, region_start, region_end = _table_b_locate(
@@ -1105,7 +1148,8 @@ def parse_supplementary_table_extended(text):
                 sub_rows.append(record)
 
     fx = _table_b_17_2_fx(
-        text, region, region_start, region_end - region_start)
+        text, region, region_start, region_end - region_start,
+        premise_re=premise_re)
 
     if not figures:
         reasons = "; ".join(
@@ -1124,17 +1168,27 @@ def parse_supplementary_table_extended(text):
             "sub_rows": sub_rows, "fx": fx}
 
 
-def check_table_b_subrow_sums(parsed):
+def check_table_b_subrow_sums(parsed, period_columns=None):
     """Pre-registered cross-checks (c)/(d) over an extended
-    Table B parse (protocol §17.2): for each of the 9 period
-    columns (the forecast column has no sub-row values and
-    is excluded), the geographic sub-rows plus Elimination
-    must sum to the parent total within ±1.0 billion yen,
-    for both the Sales Revenues and Operating Income
-    parents (c); the same for the business-segment sub-rows
-    plus Elimination, for both parents (d). Returns
-    ``{check: {"passed": bool, "max_abs_diff": float or
-    None, "diffs": [float, ...], "missing": [label, ...],
+    Table B parse (protocol §17.2, generalised §20.2 rule
+    1): for each period column the parent row carries (the
+    forecast column has no sub-row values and is excluded),
+    the geographic sub-rows plus Elimination must sum to
+    the parent total within ±1.0 billion yen, for both the
+    Sales Revenues and Operating Income parents (c); the
+    same for the business-segment sub-rows plus Elimination,
+    for both parents (d). ``period_columns=None`` (the
+    §20.2 rule) derives N per parent row as len(parent
+    values) - 1 — the last token is the forecast column —
+    requiring N >= 2; a parent carrying fewer than 2
+    period-column values is UNKNOWN. An explicit
+    ``period_columns`` pins a fixed column count (9
+    reproduces the 19.2-fixed checks — the 19.2 module
+    passes it so the 19.2 section stays the historical
+    record). The tolerance is unchanged; only the fixed
+    column count is removed. Returns ``{check: {"passed":
+    bool, "max_abs_diff": float or None, "diffs": [float,
+    ...], "missing": [label, ...], "n_period_columns": int,
     "reason": str or None}}``. A check fails — it is never
     tuned — when a sub-row is missing/UNKNOWN, a parent
     total is missing, or any column differs by more than
@@ -1156,22 +1210,36 @@ def check_table_b_subrow_sums(parsed):
                 row["label"]: row for row in sub_rows
                 if row.get("parent_stem") == stem
                 and row.get("group") == group}
+            if period_columns is None:
+                n_period = len(parent_values) - 1
+            else:
+                n_period = period_columns
             missing = [
                 lab for lab in group_labels
                 if by_label.get(lab, {}).get("status") != "grounded"
                 or len(by_label.get(lab, {}).get("values") or [])
-                < _TABLE_B_SUBROW_PERIOD_COLUMNS]
-            if len(parent_values) < _TABLE_B_SUBROW_PERIOD_COLUMNS:
+                < n_period]
+            if period_columns is None and n_period < 2:
                 checks[key] = {
                     "passed": False, "max_abs_diff": None,
                     "diffs": [], "missing": missing,
-                    "reason": "parent row carries fewer than 9 "
+                    "n_period_columns": n_period,
+                    "reason": "parent row carries fewer than 2 "
                               "period-column values"}
+                continue
+            if len(parent_values) < n_period:
+                checks[key] = {
+                    "passed": False, "max_abs_diff": None,
+                    "diffs": [], "missing": missing,
+                    "n_period_columns": n_period,
+                    "reason": "parent row carries fewer than "
+                              f"{n_period} period-column values"}
                 continue
             if missing:
                 checks[key] = {
                     "passed": False, "max_abs_diff": None,
                     "diffs": [], "missing": missing,
+                    "n_period_columns": n_period,
                     "reason": "sub-row(s) missing or UNKNOWN in "
                               f"the {group} sub-group: "
                               + ", ".join(missing)}
@@ -1180,13 +1248,14 @@ def check_table_b_subrow_sums(parsed):
                 round(sum(by_label[lab]["values"][col]
                           for lab in group_labels)
                       - parent_values[col], 4)
-                for col in range(_TABLE_B_SUBROW_PERIOD_COLUMNS)]
+                for col in range(n_period)]
             max_abs = max(abs(diff) for diff in diffs)
             checks[key] = {
                 "passed": max_abs <= _TABLE_B_SUM_TOLERANCE,
                 "max_abs_diff": max_abs,
                 "diffs": diffs,
                 "missing": [],
+                "n_period_columns": n_period,
                 "reason": None if max_abs <= _TABLE_B_SUM_TOLERANCE
                 else f"largest column sum mismatch {max_abs} "
                      "exceeds ±1.0 billion yen"}
@@ -1501,21 +1570,27 @@ def parse_supplemental_2_table(text):
             "metrics": metrics, "sub_rows": sub_rows}
 
 
-def check_supplemental_2_subrow_sums(parsed):
+def check_supplemental_2_subrow_sums(parsed, period_columns=None):
     """Pre-registered cross-checks (a)/(b) over a
-    Supplemental 2 parse (protocol §18.2): for each of the 9
-    period columns (the forecast column has no sub-row
-    values and is excluded), the five geographic sub-rows
-    must sum to the parent total within ±1.0 billion yen —
+    Supplemental 2 parse (protocol §18.2, generalised
+    §20.2 rule 1): for each period column the parent row
+    carries (the forecast column has no sub-row values and
+    is excluded), the five geographic sub-rows must sum to
+    the parent total within ±1.0 billion yen —
     (a) Depreciation Expenses, (b) Capital Expenditures.
     There is no Elimination row in Supplemental 2 — the
-    five regions sum directly to the parent. Returns
-    ``{check: {"passed": bool, "max_abs_diff": float or
-    None, "diffs": [float, ...], "missing": [label, ...],
-    "reason": str or None}}``. A check fails — it is never
-    tuned — when a sub-row is missing/UNKNOWN, a parent
-    total is missing, or any column differs by more than
-    the tolerance.
+    five regions sum directly to the parent.
+    ``period_columns=None`` (the §20.2 rule) derives N per
+    parent row as len(parent values) - 1, requiring N >= 2;
+    an explicit ``period_columns`` pins a fixed column count
+    (9 reproduces the 19.2-fixed checks). The tolerance is
+    unchanged; only the fixed column count is removed.
+    Returns ``{check: {"passed": bool, "max_abs_diff": float
+    or None, "diffs": [float, ...], "missing": [label, ...],
+    "n_period_columns": int, "reason": str or None}}``. A
+    check fails — it is never tuned — when a sub-row is
+    missing/UNKNOWN, a parent total is missing, or any
+    column differs by more than the tolerance.
     """
     metrics = parsed.get("metrics") or {}
     sub_rows = parsed.get("sub_rows") or []
@@ -1530,22 +1605,36 @@ def check_supplemental_2_subrow_sums(parsed):
             row["label"]: row for row in sub_rows
             if row.get("parent_stem") == stem
             and row.get("group") == "geographic"}
+        if period_columns is None:
+            n_period = len(parent_values) - 1
+        else:
+            n_period = period_columns
         missing = [
             lab for lab in _TABLE_B_GEO_LABELS_18_2
             if by_label.get(lab, {}).get("status") != "grounded"
             or len(by_label.get(lab, {}).get("values") or [])
-            < _TABLE_B_SUBROW_PERIOD_COLUMNS]
-        if len(parent_values) < _TABLE_B_SUBROW_PERIOD_COLUMNS:
+            < n_period]
+        if period_columns is None and n_period < 2:
             checks[key] = {
                 "passed": False, "max_abs_diff": None,
                 "diffs": [], "missing": missing,
-                "reason": "parent row carries fewer than 9 "
+                "n_period_columns": n_period,
+                "reason": "parent row carries fewer than 2 "
                           "period-column values"}
+            continue
+        if len(parent_values) < n_period:
+            checks[key] = {
+                "passed": False, "max_abs_diff": None,
+                "diffs": [], "missing": missing,
+                "n_period_columns": n_period,
+                "reason": "parent row carries fewer than "
+                          f"{n_period} period-column values"}
             continue
         if missing:
             checks[key] = {
                 "passed": False, "max_abs_diff": None,
                 "diffs": [], "missing": missing,
+                "n_period_columns": n_period,
                 "reason": "sub-row(s) missing or UNKNOWN in the "
                           "geographic sub-group: "
                           + ", ".join(missing)}
@@ -1554,20 +1643,21 @@ def check_supplemental_2_subrow_sums(parsed):
             round(sum(by_label[lab]["values"][col]
                       for lab in _TABLE_B_GEO_LABELS_18_2)
                   - parent_values[col], 4)
-            for col in range(_TABLE_B_SUBROW_PERIOD_COLUMNS)]
+            for col in range(n_period)]
         max_abs = max(abs(diff) for diff in diffs)
         checks[key] = {
             "passed": max_abs <= _TABLE_B_SUM_TOLERANCE,
             "max_abs_diff": max_abs,
             "diffs": diffs,
             "missing": [],
+            "n_period_columns": n_period,
             "reason": None if max_abs <= _TABLE_B_SUM_TOLERANCE
             else f"largest column sum mismatch {max_abs} "
                  "exceeds ±1.0 billion yen"}
     return checks
 
 
-def parse_table(text, shape):
+def parse_table(text, shape, premise_re=None):
     """Parameterised entry point (protocol §16.3, extended
     §17.2 and §18.2): ``shape`` is ``"table_a"`` (the row-wise forecast
     table, 15.1), ``"table_b"`` (the column-oriented
@@ -1575,14 +1665,19 @@ def parse_table(text, shape):
     17.2 extension: five parent rows, sub-rows, FX rows) or
     ``"table_b_supplemental_2"`` (the 18.2 extension:
     Supplemental 2 — R&D, depreciation, capex, balance-sheet
-    rows, geographic sub-rows). Anything else raises
+    rows, geographic sub-rows). ``premise_re`` pins the FX
+    premise pattern for ``"table_b_subrows"`` only (``None``
+    uses the module's spacing-tolerant pattern, protocol
+    §20.2 rule 2; the 19.2 module passes its fixed pattern
+    so the 19.2 table recomputes identically). Anything else raises
     ``ValueError``."""
     if shape == "table_a":
         return parse_forecast_table(text)
     if shape == "table_b":
         return parse_supplementary_table(text)
     if shape == "table_b_subrows":
-        return parse_supplementary_table_extended(text)
+        return parse_supplementary_table_extended(
+            text, premise_re=premise_re)
     if shape == "table_b_supplemental_2":
         return parse_supplemental_2_table(text)
     raise ValueError(

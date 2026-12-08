@@ -63,9 +63,23 @@ Cross-checks (pre-registered, validation not targets):
 
 Pure, frozen text only — NO network; the EDGAR contact
 email goes nowhere in this module.
+
+Round 20, PR 20.2 (protocol §20.2) generalises the two
+gates in ``toolkit.table_guidance`` (column-count-agnostic
+sum checks, spacing-tolerant FX premise pattern). This
+module's gate rules are pinned to the 19.2-fixed ones
+(``SUM_PERIOD_COLUMNS_19_2`` / ``PREMISE_RE_19_2``,
+defaults of ``_read_exhibit`` / ``build_revision`` /
+``run_revision``) so the published 19.2 table recomputes
+identically and the 19.2 section stays the historical
+record — the pin is a preservation of the published
+record, not a change to the 19.2 comparison or verdict.
+The recomputed table lives in
+``scripts/revision_toyota_20_2.py``.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -87,6 +101,21 @@ UNIT_SCALE = {
     "JPY": 1,
     "rate": 1,
 }
+
+# The 19.2-fixed gate rules, pinned as explicit parameters
+# so the published 19.2 table recomputes identically after
+# Round 20 generalises the toolkit defaults (protocol
+# §20.2): the sum checks run over exactly 9 period columns
+# (``SUM_PERIOD_COLUMNS_19_2``), and the FX premise pattern
+# needs the number immediately after "as premise:" — no
+# whitespace tolerated (``PREMISE_RE_19_2``). These are the
+# defaults of ``_read_exhibit`` / ``build_revision`` /
+# ``run_revision`` below; ``scripts/revision_toyota_20_2.py``
+# passes the generalised rules instead
+# (``period_columns=None``, ``premise_re=None``). Nothing
+# about the 19.2 comparison or the 19.2 verdict changes.
+SUM_PERIOD_COLUMNS_19_2 = 9
+PREMISE_RE_19_2 = re.compile(r"as premise:(-?[\d,]+(?:\.\d+)?)")
 
 # Rows in scope (fixed, 15 total). Table A labels are the
 # reader's fixed vocabulary (``METRIC_LABELS``); the
@@ -240,14 +269,19 @@ def _fx_record(fx_detail):
             "span_text": fx_detail.get("forecast_span_text")}
 
 
-def _read_exhibit(text):
+def _read_exhibit(text,
+                  period_columns=SUM_PERIOD_COLUMNS_19_2,
+                  premise_re=PREMISE_RE_19_2):
     """Run the EXISTING readers on one frozen exhibit text.
     Returns the parses plus the Table A cross-check inputs.
     No reader is modified; a failing reader reports UNKNOWN
-    with its reason."""
+    with its reason. The gate rules are the 19.2-fixed ones
+    by default (9-column sum checks, fixed premise pattern)
+    so the published 19.2 table recomputes identically;
+    callers pass the generalised rules explicitly."""
     table_a = table_guidance_mod.parse_table(text, "table_a")
     supp_1 = table_guidance_mod.parse_table(
-        text, "table_b_subrows")
+        text, "table_b_subrows", premise_re=premise_re)
     supp_2 = table_guidance_mod.parse_table(
         text, "table_b_supplemental_2")
     return {
@@ -262,13 +296,14 @@ def _read_exhibit(text):
             f["metric"]: f for f in supp_1.get("figures") or []},
         "supplemental_1_fx": supp_1.get("fx") or {},
         "supplemental_1_sum_checks":
-            table_guidance_mod.check_table_b_subrow_sums(supp_1),
+            table_guidance_mod.check_table_b_subrow_sums(
+                supp_1, period_columns=period_columns),
         "supplemental_2": supp_2,
         "supplemental_2_by_metric": {
             f["metric"]: f for f in supp_2.get("figures") or []},
         "supplemental_2_sum_checks":
             table_guidance_mod.check_supplemental_2_subrow_sums(
-                supp_2),
+                supp_2, period_columns=period_columns),
     }
 
 
@@ -389,16 +424,22 @@ def _six_column_sum_diagnostic(prior):
     return diagnostic
 
 
-def build_revision(prior_text, current_text):
+def build_revision(prior_text, current_text,
+                   period_columns=SUM_PERIOD_COLUMNS_19_2,
+                   premise_re=PREMISE_RE_19_2):
     """Build the 15-row revision table from the two frozen
     exhibit texts. Returns the rows (each with old/new
     values, direction, magnitude, status and reason), the
     per-region parses and cross-checks, and the outcome:
     "complete" when all 15 rows are measured, else
     "partial" (measured rows plus UNKNOWN rows with
-    reasons — no row is ever silently dropped)."""
-    prior = _read_exhibit(prior_text)
-    current = _read_exhibit(current_text)
+    reasons — no row is ever silently dropped). The gate
+    rules default to the 19.2-fixed ones (9-column sum
+    checks, fixed premise pattern); the generalised rules
+    are passed explicitly by ``revision_toyota_20_2``."""
+    prior = _read_exhibit(prior_text, period_columns, premise_re)
+    current = _read_exhibit(current_text, period_columns,
+                            premise_re)
     cross_a = _table_a_cross_checks(prior)
     table_a_gate = bool(
         cross_a["a_structural_sales_operating_income_x1000"]
@@ -614,10 +655,14 @@ def build_revision(prior_text, current_text):
 
 
 def run_revision(prior_path=PRIOR_FIXTURE,
-                 current_path=CURRENT_FIXTURE):
+                 current_path=CURRENT_FIXTURE,
+                 period_columns=SUM_PERIOD_COLUMNS_19_2,
+                 premise_re=PREMISE_RE_19_2):
     """Build the revision table from the two frozen fixtures.
     Returns the ``build_revision`` result plus the filing
-    provenance of both exhibits."""
+    provenance of both exhibits. The gate rules default to
+    the 19.2-fixed ones; pass ``period_columns=None`` and
+    ``premise_re=None`` for the generalised §20.2 rules."""
     prior_data = json.loads(Path(prior_path).read_text(
         encoding="utf-8"))
     current_data = json.loads(Path(current_path).read_text(
@@ -625,7 +670,8 @@ def run_revision(prior_path=PRIOR_FIXTURE,
     prior_record = prior_data["filers"][0]
     current_record = current_data["filers"][0]
     result = build_revision(prior_record["exhibit_text"],
-                            current_record["exhibit_text"])
+                            current_record["exhibit_text"],
+                            period_columns, premise_re)
     result["prior_filing"] = prior_record["filing"]
     result["current_filing"] = current_record["filing"]
     result["prior_discovery"] = prior_data.get("discovery")
