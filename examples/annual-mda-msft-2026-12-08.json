@@ -1,0 +1,93 @@
+{
+  "as_of": "2026-12-08",
+  "filers": [
+    {
+      "as_of": "2026-12-08",
+      "filing": {
+        "accession_number": "0001193125-26-323660",
+        "document": "msft-20260630.htm",
+        "filed": "2026-07-29",
+        "form": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 38837,
+            "span_start": 38779
+          },
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by '\u201d' (cross-reference mention)",
+            "span_end": 41198,
+            "span_start": 41140
+          }
+        ],
+        "end_span": null,
+        "mda_chars": 0,
+        "reason": "end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 2 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text",
+        "start_marker": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_marker_matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 38766,
+            "span_start": 38681
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '\u201d' (cross-reference mention)",
+            "span_end": 40413,
+            "span_start": 40328
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by ',' (cross-reference mention)",
+            "span_end": 41132,
+            "span_start": 41047
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 175797,
+            "span_start": 175712
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '(' (cross-reference mention)",
+            "span_end": 175897,
+            "span_start": 175812
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '\u201d' (cross-reference mention)",
+            "span_end": 176576,
+            "span_start": 176491
+          }
+        ],
+        "start_span": [
+          175712,
+          175797
+        ],
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "MSFT"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-07; most recent 10-K per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

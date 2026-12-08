@@ -221,6 +221,34 @@ win, not a failure. ``guidance_for_record`` is untouched. The
 exit-code rule is unchanged: the 19.1 verdict does not change
 it.
 
+Round 20, PR 20.1 surveys the MD&A sections of the most recent
+annual filings for a tabular forecast (protocol §20.1):
+``scripts/fetch_annual_mda_20_1.py`` fetches the most recent
+10-K (AAPL, MSFT) / 20-F (ASML, SAP) live from EDGAR — most
+recent per the submissions index — and freezes each MD&A section
+as ``examples/annual-mda-{ticker}-2026-12-08.json`` (same 13.3
+flattening), and ``scripts/survey_forecast_tables_20_1.py`` runs
+the 18.3 detector — imported, not rewritten — on each frozen
+MD&A section in the fixed order AAPL, MSFT, ASML, SAP, with the
+Toyota exhibit as the control that proves the detector works
+(Table A carries a "Forecast" column with five rows). Two
+filers are UNKNOWN at build time, with the exact reasons in
+their fixtures: MSFT's fixed end marker never matches the
+Item 7A section heading in the flattened text, and ASML's
+fixed start marker occurs exactly once in the whole filing, in
+the back index. The survey also records an "outlook-header
+tables" column: any table with an "Outlook" column header that
+the detector does not count, as evidence, not as a pass. The
+20.1 verdict is reported in the output JSON under ``round_20_1``
+and printed at the end: win when the survey is complete over at
+least one filer with the Toyota control passing AND either a
+second filer's table is parsed with spans and all cross-checks
+passing, OR the negative is published with evidence — the
+protocol's win condition names the published negative as meeting
+it, so a complete negative survey is a win, not a failure.
+``guidance_for_record`` is untouched. The exit-code rule is
+unchanged: the 20.1 verdict does not change it.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -250,6 +278,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts import revision_toyota_19_2 as revision_19_2
 from scripts import survey_forecast_tables_18_3 as survey_18_3
 from scripts import survey_forecast_tables_19_1 as survey_19_1
+from scripts import survey_forecast_tables_20_1 as survey_20_1
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -2792,6 +2821,106 @@ def main(argv=None):
         "outcome": survey_result_19_3["outcome"],
         "notes": notes_19_3,
     }
+    # --- Round 20.1: annual-filing outlook survey: MD&A of the
+    # most recent 10-K / 20-F (protocol §20.1) ---
+    # The 18.3 detector (imported, not rewritten) runs on the
+    # MD&A sections frozen by fetch_annual_mda_20_1.py (most
+    # recent 10-K / 20-F per filer as of the build date), in the
+    # fixed order AAPL, MSFT, ASML, SAP, with the Toyota exhibit
+    # as the control. Two filers are UNKNOWN with the exact
+    # reasons in their fixtures (MSFT: the fixed end marker
+    # never matches the Item 7A section heading; ASML: the
+    # fixed start marker occurs exactly once, in the back
+    # index), and the survey continues over the rest — the
+    # survey is complete over the two frozen MD&A sections
+    # (AAPL, SAP). The survey is the deliverable: the win
+    # condition is a COMPLETE survey with the control passing
+    # AND either a parsed second table with passing
+    # cross-checks, OR the negative published with evidence. A
+    # complete negative is therefore a win, not a failure —
+    # the 14.3/16.2/18.3/19.1 precedent for publishing
+    # negatives, with the protocol's win condition naming the
+    # published negative as meeting it. No filer passes the
+    # detector, so there is no second-stage shape-rules commit
+    # and no parse commit this round. The outlook-header
+    # tables are evidence, not passes. ``guidance_for_record``
+    # is untouched; the 13.3/14.3/15.1/16.3/17.2/18.2/18.3/
+    # 19.1 sections stay as the historical record; all
+    # guidance fixtures stay frozen.
+    survey_result_20_1 = survey_20_1.run_survey(ROOT)
+    win_20_1 = (
+        survey_result_20_1["control_passes"]
+        and bool(survey_result_20_1["surveyed"])
+        and survey_result_20_1["outcome"] in ("second_filer",
+                                              "negative")
+    )
+    if win_20_1:
+        reason_20_1 = (
+            f"survey complete over "
+            f"{len(survey_result_20_1['surveyed'])} MD&A "
+            f"section(s) "
+            f"({', '.join(survey_result_20_1['surveyed'])}) with "
+            f"the Toyota control passing "
+            f"({survey_result_20_1['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_20_1['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_20_1['outcome'].upper()} — "
+            f"{survey_result_20_1['reason']}")
+    else:
+        reason_20_1 = (
+            "survey incomplete or control failed: "
+            f"{survey_result_20_1['reason']}")
+    notes_20_1 = []
+    sap_20_1 = survey_result_20_1["per_filer"].get("SAP")
+    if sap_20_1 is not None:
+        outlook_20_1 = sap_20_1["outlook_header"]
+        notes_20_1.append(
+            f"SAP's MD&A carries {outlook_20_1['n_tables']} "
+            f"outlook-header table(s) (of "
+            f"{outlook_20_1['n_outlook_header_tokens']} 'Outlook' "
+            f"tokens) that the detector does not count — "
+            f"evidence, not a pass: the 'Performance Against "
+            f"Our Outlook for 2025' comparison table (outlook "
+            f"vs actuals for 2025) and the forward 'Outlook "
+            f"for 2026' table under 'Financial Targets and "
+            f"Prospects' — both headed 'Outlook', never "
+            f"'Forecast', so the fixed detector does not pass "
+            f"on either")
+    notes_20_1.append(
+        "Extraction (build-time finding, recorded in the "
+        "fixtures): the protocol's 'first occurrence' is not "
+        "the section — each marker occurs 1-8 times (table of "
+        "contents, cross-references, back index) — so the "
+        "frozen section runs from the first SECTION-HEADING "
+        "occurrence of the start marker to the first "
+        "section-heading occurrence of the end marker after "
+        "it (an occurrence counts as a heading when the text "
+        "after it begins with body prose, not a page number, "
+        "a cross-reference continuation, or an index "
+        "subsection label); the literal first occurrence is "
+        "the table of contents for both 10-Ks and SAP, and "
+        "the back index for ASML. Also: normalize_text does "
+        "NOT map curly apostrophes to straight (verified at "
+        "build time), so the matcher maps U+2019/U+2018 at "
+        "search time only; the frozen text is the unmodified "
+        "13.3 flattening")
+    round_20_1 = {
+        "verdict": "win" if win_20_1 else "no edge",
+        "reason": reason_20_1,
+        "protocol": survey_result_20_1["protocol"],
+        "fixtures": survey_result_20_1["fixtures"],
+        "toyota_fixture": survey_result_20_1["toyota_fixture"],
+        "survey_order": survey_result_20_1["survey_order"],
+        "control": survey_result_20_1["control"],
+        "control_passes": survey_result_20_1["control_passes"],
+        "per_filer": survey_result_20_1["per_filer"],
+        "unknown": survey_result_20_1["unknown"],
+        "surveyed": survey_result_20_1["surveyed"],
+        "second_filer": survey_result_20_1["second_filer"],
+        "outcome": survey_result_20_1["outcome"],
+        "notes": notes_20_1,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -2817,6 +2946,7 @@ def main(argv=None):
         "round_19_1": round_19_1,
         "round_19_2": round_19_2,
         "round_19_3": round_19_3,
+        "round_20_1": round_20_1,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -3147,6 +3277,30 @@ def main(argv=None):
     for note in round_19_3["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_19_3['outcome'].upper()}")
+    print(f"\nRound 20.1 annual-filing outlook survey (MD&A of the "
+          f"most recent 10-K / 20-F): "
+          f"{round_20_1['verdict'].upper()} — "
+          f"{round_20_1['reason']}")
+    print(f"  control (Toyota): "
+          f"{'PASS' if round_20_1['control_passes'] else 'FAIL'} — "
+          f"{round_20_1['control']['finding']}")
+    for symbol in round_20_1["survey_order"]:
+        s = round_20_1["per_filer"].get(symbol)
+        if s is None:
+            print(f"  {symbol}: UNKNOWN — "
+                  f"{round_20_1['unknown'].get(symbol)}")
+            continue
+        print(f"  {symbol}: {'PASS' if s['passes'] else 'FAIL'} — "
+              f"{s['finding']}")
+        print(f"    MD&A chars: {s['mda_chars']}; 'Forecast': "
+              f"{s['n_forecast_tokens']}; 'forecast' any case: "
+              f"{s['n_forecast_any_case']}; 'outlook': "
+              f"{s['n_outlook_tokens']}; outlook-header tables: "
+              f"{s['outlook_header']['n_tables']}; prose figures: "
+              f"{s['n_prose_guidance_figures']}")
+    for note in round_20_1["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_20_1['outcome'].upper()}")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

@@ -1,0 +1,48 @@
+{
+  "as_of": "2026-12-08",
+  "filers": [
+    {
+      "as_of": "2026-12-08",
+      "filing": {
+        "accession_number": "0001628280-26-011378",
+        "document": "asml-20251231.htm",
+        "filed": "2026-02-25",
+        "form": "20-F",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "DIRECTORS, SENIOR MANAGEMENT AND EMPLOYEES",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1339247,
+            "span_start": 1339205
+          }
+        ],
+        "end_span": null,
+        "mda_chars": 0,
+        "reason": "start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text",
+        "start_marker": "OPERATING AND FINANCIAL REVIEW AND PROSPECTS",
+        "start_marker_matched": null,
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1338246,
+            "span_start": 1338202
+          }
+        ],
+        "start_span": null,
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "ASML"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-07; most recent 20-F per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

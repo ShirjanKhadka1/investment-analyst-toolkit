@@ -281,7 +281,7 @@
     "verdict": "win"
   },
   "asml_verdict": "win",
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "earnings_reason": "stance constructive (PRIOR-YEAR)",
   "estimates_doc_published": true,
   "filer": "Apple Inc.",
@@ -10278,6 +10278,398 @@
       "SAP",
       "TM"
     ],
+    "verdict": "win"
+  },
+  "round_20_1": {
+    "control": {
+      "detection": {
+        "labels_found": [
+          "earnings per share attributable to toyota motor corporation - basic",
+          "income before income taxes",
+          "net income attributable to toyota motor corporation",
+          "operating income",
+          "sales revenues"
+        ],
+        "n_forecast_tokens": 4,
+        "passes": true,
+        "passing_region": 0,
+        "reason": "region 0 carries 5 distinct row labels with numeric values",
+        "regions": [
+          {
+            "labels": [
+              "earnings per share attributable to toyota motor corporation - basic",
+              "income before income taxes",
+              "net income attributable to toyota motor corporation",
+              "operating income",
+              "sales revenues"
+            ],
+            "n_labels": 5,
+            "region_chars": 516,
+            "region_end": 3218,
+            "region_start": 2702,
+            "token_span_end": 2710,
+            "token_span_start": 2702
+          },
+          {
+            "labels": [],
+            "n_labels": 0,
+            "region_chars": 1692,
+            "region_end": 36577,
+            "region_start": 34885,
+            "token_span_end": 34893,
+            "token_span_start": 34885
+          },
+          {
+            "labels": [
+              "income before income taxes (billions of yen)",
+              "net income attributable to toyota motor corporation (billions of yen)",
+              "operating income (billions of yen)",
+              "sales revenues (billions of yen)",
+              "share of profit (loss) of investments accounted for using the equity method (billions of yen)",
+              "yen to euro rate",
+              "yen to us dollar rate"
+            ],
+            "n_labels": 7,
+            "region_chars": 3390,
+            "region_end": 40283,
+            "region_start": 36893,
+            "token_span_end": 36901,
+            "token_span_start": 36893
+          },
+          {
+            "labels": [
+              "capital expenditures (billions of yen)",
+              "depreciation expenses (billions of yen)",
+              "r&d expenses (billions of yen)",
+              "total assets (billions of yen)",
+              "total liquid assets (billions of yen)"
+            ],
+            "n_labels": 5,
+            "region_chars": 6525,
+            "region_end": 47124,
+            "region_start": 40599,
+            "token_span_end": 40607,
+            "token_span_start": 40599
+          }
+        ]
+      },
+      "finding": "TABULAR FORECAST: region 0 carries 5 distinct row labels with numeric values",
+      "forecast_contexts": [
+        "ond quarter End of third quarter Year-end Total Yen Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of C",
+        "en Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 thr",
+        "027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 through March 31, 2027) (% of change from FY2026) Sales revenues Oper"
+      ],
+      "n_consolidated_statements": 0,
+      "n_forecast_any_case": 8,
+      "n_forecast_tokens": 4,
+      "n_outlook_tokens": 0,
+      "n_prose_guidance_figures": 0,
+      "passes": true,
+      "prose_guidance_status": "UNKNOWN",
+      "ticker": "TM"
+    },
+    "control_passes": true,
+    "fixtures": {
+      "AAPL": "annual-mda-aapl-2026-12-08.json",
+      "ASML": "annual-mda-asml-2026-12-08.json",
+      "MSFT": "annual-mda-msft-2026-12-08.json",
+      "SAP": "annual-mda-sap-2026-12-08.json"
+    },
+    "notes": [
+      "SAP's MD&A carries 5 outlook-header table(s) (of 9 'Outlook' tokens) that the detector does not count \u2014 evidence, not a pass: the 'Performance Against Our Outlook for 2025' comparison table (outlook vs actuals for 2025) and the forward 'Outlook for 2026' table under 'Financial Targets and Prospects' \u2014 both headed 'Outlook', never 'Forecast', so the fixed detector does not pass on either",
+      "Extraction (build-time finding, recorded in the fixtures): the protocol's 'first occurrence' is not the section \u2014 each marker occurs 1-8 times (table of contents, cross-references, back index) \u2014 so the frozen section runs from the first SECTION-HEADING occurrence of the start marker to the first section-heading occurrence of the end marker after it (an occurrence counts as a heading when the text after it begins with body prose, not a page number, a cross-reference continuation, or an index subsection label); the literal first occurrence is the table of contents for both 10-Ks and SAP, and the back index for ASML. Also: normalize_text does NOT map curly apostrophes to straight (verified at build time), so the matcher maps U+2019/U+2018 at search time only; the frozen text is the unmodified 13.3 flattening"
+    ],
+    "outcome": "negative",
+    "per_filer": {
+      "AAPL": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0000320193-26-000026",
+          "document": "aapl-20260926.htm",
+          "filed": "2026-11-03",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+        },
+        "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [],
+        "mda_chars": 17631,
+        "n_consolidated_statements": 1,
+        "n_forecast_any_case": 0,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "AAPL"
+      },
+      "SAP": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 1,
+          "passes": false,
+          "passing_region": null,
+          "reason": "'Forecast' token(s) present but no region carries two distinct row labels with a numeric value after the label",
+          "regions": [
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 296,
+              "region_end": 9113,
+              "region_start": 8817,
+              "token_span_end": 8825,
+              "token_span_start": 8817
+            }
+          ]
+        },
+        "filing": {
+          "accession_number": "0001104659-26-020058",
+          "document": "sap-20251231x20f.htm",
+          "filed": "2026-02-26",
+          "form": "20-F",
+          "url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+        },
+        "finding": "NO tabular forecast \u2014 'Forecast' token(s) present but no region carries two distinct row labels with a numeric value after the label (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          "nlock new value through embedded intelligence. \u200b \u200b \u200b 1 IDC Worldwide Enterprise Resource Planning Applications Software Forecast, 2025-2029: AI Empowers the Future, September 2025, IDC #US53742525. 2 IDC MarketScape: Worldwide AI-Enabled Large Ente",
+          "the Performance Management System section) increased to \u20ac8,239 million (2024: \u20ac4,222 million). Since December 2024, our forecasted exposure hedging strategy has been aimed at reducing volatility from foreign currency fluctuations on the forecasted ",
+          "ur forecasted exposure hedging strategy has been aimed at reducing volatility from foreign currency fluctuations on the forecasted Free Cash Flow (FCF) of a calendar year. For more information, see the Notes to the Consolidated Financial Statements"
+        ],
+        "mda_chars": 86338,
+        "n_consolidated_statements": 4,
+        "n_forecast_any_case": 6,
+        "n_forecast_tokens": 1,
+        "n_outlook_tokens": 23,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 9,
+          "n_tables": 5,
+          "regions": [
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4588,
+              "region_end": 13743,
+              "region_start": 9155,
+              "token_span_end": 9162,
+              "token_span_start": 9155
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4043,
+              "region_end": 13743,
+              "region_start": 9700,
+              "token_span_end": 9707,
+              "token_span_start": 9700
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4016,
+              "region_end": 13743,
+              "region_start": 9727,
+              "token_span_end": 9734,
+              "token_span_start": 9727
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 3543,
+              "region_end": 73390,
+              "region_start": 69847,
+              "token_span_end": 69854,
+              "token_span_start": 69847
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 480,
+              "region_end": 73390,
+              "region_start": 72910,
+              "token_span_end": 72917,
+              "token_span_start": 72910
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 169,
+              "region_end": 73390,
+              "region_start": 73221,
+              "token_span_end": 73228,
+              "token_span_start": 73221
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 6596,
+              "region_end": 80019,
+              "region_start": 73423,
+              "token_span_end": 73430,
+              "token_span_start": 73423
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 4006,
+              "region_end": 84708,
+              "region_start": 80702,
+              "token_span_end": 80709,
+              "token_span_start": 80702
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 3606,
+              "region_end": 84708,
+              "region_start": 81102,
+              "token_span_end": 81109,
+              "token_span_start": 81102
+            }
+          ],
+          "tables": [
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4588,
+              "region_end": 13743,
+              "region_start": 9155,
+              "token_span_end": 9162,
+              "token_span_start": 9155
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4043,
+              "region_end": 13743,
+              "region_start": 9700,
+              "token_span_end": 9707,
+              "token_span_start": 9700
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4016,
+              "region_end": 13743,
+              "region_start": 9727,
+              "token_span_end": 9734,
+              "token_span_start": 9727
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 4006,
+              "region_end": 84708,
+              "region_start": 80702,
+              "token_span_end": 80709,
+              "token_span_start": 80702
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 3606,
+              "region_end": 84708,
+              "region_start": 81102,
+              "token_span_end": 81109,
+              "token_span_start": 81102
+            }
+          ]
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "SAP"
+      }
+    },
+    "protocol": "docs/round-20-protocol.md \u00a720.1",
+    "reason": "survey complete over 2 MD&A section(s) (AAPL, SAP) with the Toyota control passing (4 'Forecast' tokens, 5 Table A rows); outcome NEGATIVE \u2014 no surveyed MD&A carries a tabular forecast: AAPL no tabular forecast (0 'Forecast' tokens, 0 'forecast' any case, 0 'outlook', 0 outlook-header table(s)); SAP no tabular forecast (1 'Forecast' tokens, 6 'forecast' any case, 23 'outlook', 5 outlook-header table(s)); ASML UNKNOWN (start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text); MSFT UNKNOWN (end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 2 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text)",
+    "second_filer": null,
+    "survey_order": [
+      "AAPL",
+      "MSFT",
+      "ASML",
+      "SAP"
+    ],
+    "surveyed": [
+      "AAPL",
+      "SAP"
+    ],
+    "toyota_fixture": "earnings-guidance-toyota-2026-12-01.json",
+    "unknown": {
+      "ASML": "start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text",
+      "MSFT": "end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 2 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text"
+    },
     "verdict": "win"
   },
   "run_id": "personas-team-aapl-2026-11-27",
