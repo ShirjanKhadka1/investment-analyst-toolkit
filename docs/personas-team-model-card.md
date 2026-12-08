@@ -2821,6 +2821,260 @@ exhibit (a later filing, or a filer whose earnings release
 actually tabulates its outlook), which is outside the
 frozen-fixture discipline of this round.
 
+## Round 20.1: annual-filing outlook survey: MD&A of the most recent 10-K / 20-F — WIN (the survey is complete; the negative is published)
+
+Protocol §20.1 (pre-registered in
+`docs/round-20-protocol.md` before any implementation).
+Guidance is still Toyota-only, and the quarterly-exhibit
+well is dry: 18.3 proved none of the three frozen
+non-Toyota exhibits carries a tabular forecast, and 19.1
+proved the same for Microsoft's fresh Q3 2026 exhibit —
+MSFT's guidance lives on the earnings call, not in the
+filing. The next different exhibit type is the annual
+filing. This PR fetches the most recent 10-K (AAPL, MSFT)
+or 20-F (ASML, SAP) live from EDGAR — most recent per the
+submissions index — freezes each filer's MD&A section, and
+surveys it with the 18.3 detector. The new fetch script is
+`scripts/fetch_annual_mda_20_1.py` (live EDGAR fetch,
+contact email in the User-Agent only, same 13.3
+flattening, mechanical discovery from the submissions
+index) and the survey script is
+`scripts/survey_forecast_tables_20_1.py` (pure, frozen
+text only — NO network; the detector is imported from
+`scripts/survey_forecast_tables_18_3.py`, not rewritten;
+the EDGAR contact email goes nowhere in it, pinned by
+`test_no_email_address_in_survey_result_20_1`). Full
+results in `docs/personas-team-eval-results.json` under
+`round_20_1`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 20.1 verdict does not
+change the exit code. `guidance_for_record` is untouched;
+the 13.3/14.3/15.1/16.3/17.2/18.2/18.3/19.1 sections stay
+as the historical record; all guidance fixtures stay
+frozen.
+
+### The filings — fetched live, MD&A frozen, provenance pinned
+
+| Filer | Form | Filed | Accession | Document | MD&A |
+|---|---|---|---|---|---|
+| AAPL | 10-K | 2026-11-03 | 0000320193-26-000026 | aapl-20260926.htm | frozen, 17,631 chars |
+| MSFT | 10-K | 2026-07-29 | 0001193125-26-323660 | msft-20260630.htm | UNKNOWN — end marker never a section heading |
+| ASML | 20-F | 2026-02-25 | 0001628280-26-011378 | asml-20251231.htm | UNKNOWN — start marker once, in the back index |
+| SAP | 20-F | 2026-02-26 | 0001104659-26-020058 | sap-20251231x20f.htm | frozen, 86,338 chars |
+
+Each fixture is `examples/annual-mda-{ticker}-2026-12-08.json`
+with filing provenance (form, accession, document, filed,
+url), the MD&A marker strings used, and the 13.3 prose
+guidance parse on the MD&A text (UNKNOWN with 0 figures
+for both frozen sections — neither MD&A states a forward
+guidance figure in an "expect" context parseable by
+`toolkit.guidance`). The surveyed text is the MD&A section
+only — never the whole annual filing.
+
+### The extraction — two build-time findings about the protocol's wording
+
+The protocol says the markers are matched "first
+occurrence", written as if each marker were unique in the
+filing. It is not. In the real filings each marker occurs
+1–8 times — table-of-contents entries, in-text
+cross-references ("see Part II, Item 7, \u201cManagement\u2019s
+Discussion ...\u201d"), and for ASML a back-of-document
+index — and the literal first occurrence is the table of
+contents for both 10-Ks and for SAP, and the back index
+for ASML. A table-of-contents slice is not the MD&A
+section, which the protocol's governing rule requires
+("the surveyed text is the MD&A section ONLY"), so the
+extraction takes the SECTION-HEADING occurrence: the
+marker occurrence whose following text begins with body
+prose — not a page number (table of contents), not a
+closing quote, comma, period or dash (cross-reference),
+not a single capital letter followed by "." (index
+subsection label, e.g. "A. Operating Results"). The end
+is the first heading occurrence of the end marker after
+the chosen start. Every occurrence and its classification
+is recorded in the fixture, so the choice is auditable,
+and the rule looks only at the text around the marker,
+never at the survey outcome.
+
+| Filer | Start-marker occurrences (headings) | End-marker occurrences (headings) |
+|---|---|---|
+| AAPL | 5 (1) | 2 (1) |
+| MSFT | 6 (1) | 2 (0) |
+| ASML | 1 (0) | 1 (0) |
+| SAP | 8 (1) | 7 (1) |
+
+The protocol also says the markers are matched "after
+that normalisation", parenthetically claiming
+`normalize_text` "maps curly apostrophes to straight".
+It does not — verified at build time,
+`normalize_text("MANAGEMENT\u2019S")` keeps the curly
+apostrophe, and the flattened 10-K text carries the Item 7
+heading as "MANAGEMENT\u2019S". So the matcher maps
+U+2019/U+2018 to a straight apostrophe on both the marker
+and the text for SEARCH ONLY. The frozen text is the
+unmodified 13.3 flattening, spans are offsets into that
+stored text, and the recorded matched strings are exact
+substrings of it (AAPL's is "Management\u2019s Discussion
+and Analysis of Financial Condition and Results of
+Operations", curly apostrophe kept).
+
+The two UNKNOWNs follow from the same mechanics, with
+the exact reasons in their fixtures. MSFT's Item 7
+heading exists (all caps, at offset 175712) but its Item
+7A heading is letter-spaced in the flattened text —
+"ITEM 7A. QUANTITATIVE AND QUALITAT IVE DISCLOSURES ABOUT
+MARKET RISK" — so the fixed end marker matches only the
+table-of-contents line and a cross-reference, never the
+heading, and no end exists after the section start.
+ASML's Item 5 title occurs exactly once in the whole
+1.37M-character filing, in the back index ("5 Operating
+and Financial Review and Prospects A. Operating Results
+..."), so no section-heading occurrence exists at all —
+the body section is organised under sub-headings
+("Operating results of 2025 compared to 2024") without
+repeating the Item 5 title. Neither filer is hand-filled,
+widened, or replaced with another filing.
+
+### The survey — NEGATIVE, with evidence
+
+The control PASSES: the Toyota exhibit carries 4
+"Forecast" tokens, and the Table A region counts exactly
+its five rows — Sales revenues, Operating income, Income
+before income taxes, Net income attributable to Toyota
+Motor Corporation, Earnings per share attributable to
+Toyota Motor Corporation - Basic — each with a numeric
+value. Had the control failed, the detector would have
+been broken and the survey would have stopped with no
+verdict.
+
+Neither frozen MD&A passes. The evidence, with the same
+columns as 18.3/19.1 plus the new "outlook-header
+tables" column:
+
+| Filer | MD&A chars | "Forecast" tokens | "forecast" any case | "outlook" | Outlook-header tables | Historical tables | Prose guidance figures | Finding |
+|---|---|---|---|---|---|---|---|---|
+| AAPL | 17,631 | 0 | 0 | 0 | 0 | Consolidated Statements ×1 | 0 | no guidance at all; historical tables only |
+| MSFT | — | — | — | — | — | — | — | UNKNOWN — end marker never a section heading |
+| ASML | — | — | — | — | — | — | — | UNKNOWN — start marker once, in the back index |
+| SAP | 86,338 | 1 | 6 | 23 | 5 | Consolidated Statements ×4 | 0 | 1 "Forecast" token is an IDC report title; 5 outlook-header tables (evidence, not passes) |
+
+AAPL's MD&A carries no outlook section at all — 0
+"Forecast", 0 "forecast", 0 "outlook" — and its only
+tables are historical Consolidated Statements with period
+columns. SAP's single "Forecast" token is a footnote
+citation ("IDC Worldwide Enterprise Resource Planning
+Applications Software Forecast, 2025-2029"), whose region
+carries 0 row labels; its other 5 case-insensitive
+"forecast" hits are "forecasted" hedging prose ("our
+forecasted exposure hedging strategy ... on the
+forecasted Free Cash Flow (FCF) of a calendar year").
+
+### The SAP outlook tables — evidence, not passes
+
+SAP's MD&A carries two genuine outlook tables, both
+headed "Outlook", never "Forecast" — so the fixed
+detector does not count either, and the outcome stays
+NEGATIVE. They are recorded here as evidence, because
+they are the closest thing to a second table the survey
+has found anywhere.
+
+The forward "Outlook for 2026" table, under "Financial
+Targets and Prospects" (MD&A offsets ~80700–82600),
+columns "Results for 2025" | "Outlook for 2026":
+
+| KPI | Results for 2025 | Outlook for 2026 |
+|---|---|---|
+| Cloud revenue | €21.02 billion | €25.8 billion to €26.2 billion |
+| Cloud and software revenue | €32.54 billion | €36.3 billion to €36.8 billion |
+| Operating profit (non-IFRS) | €10.42 billion | €11.9 billion to €12.3 billion |
+| Free cash flow | €8.24 billion | Approximately €10 billion |
+| Cloud CSAT | 75% | 75% to 76% |
+| Business Health Culture Index | 81% | 80% to 82% |
+| Employee Engagement Index | 76% | 74% to 78% |
+
+(Total revenue growth "To accelerate through 2027",
+current cloud backlog growth "To slightly decelerate",
+and gross greenhouse gas emissions "To steadily decrease
+..." are forward rows with no numeric target. The MD&A
+adds prose: an effective tax rate (non-IFRS) of
+approximately 29% for 2026, against 30.5% in 2025.)
+
+The backward "Performance Against Our Outlook for 2025"
+table (MD&A offsets ~9600–10900) compares the published
+outlook against actuals — cloud revenue outlook €21.6–21.9
+billion against €21.66 billion actual; cloud and software
+revenue outlook €33.1–33.6 billion against €33.44 billion;
+operating profit (non-IFRS) outlook €10.3–10.6 billion
+against €10.66 billion; free cash flow outlook €8.0–8.2
+billion against €8.24 billion. The survey's five
+outlook-header regions (token offsets 9155, 9700, 9727
+over the 2025 table; 80702, 81102 over the 2026 table)
+are the mechanical trace of these two tables.
+
+No second filer is selected, so there is no second-stage
+shape-rules commit and no parse commit this round — the
+selection rule is fixed (first passing filer in AAPL,
+MSFT, ASML, SAP order), and there is no passing filer to
+shape. The win condition is the completed survey: control
+passing, two MD&A sections surveyed, two UNKNOWN with
+exact reasons, the negative published with evidence. That
+is the win recorded here — the survey, not a found table.
+Guidance stays Toyota-only under the fixed detector, but
+the survey has now shown exactly where the next second
+table lives in substance: SAP's "Outlook for 2026"
+table, under a header the detector does not count.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — the survey never feeds a stance — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2 and 19.3
+verdicts are unchanged. The only changes in the eval
+output are the new `round_20_1` section and the run date.
+The four annual-MD&A fixtures are new; both guidance
+fixtures are byte-unchanged; the lexicon is UNCHANGED;
+the detector is UNCHANGED (imported from 18.3, not
+rewritten); no rule was widened to make SAP's outlook
+tables pass — the "Outlook" header is recorded as
+evidence, and widening the detector to count it is a
+protocol decision for a future round, not a change made
+here.
+
+### What still keeps this from being the most advanced, and why
+
+Guidance is still Toyota-only under the fixed detector —
+but the survey has now proved the constraint is the
+detector's own "Forecast"-header requirement, not the
+absence of forward tables: SAP publishes a forward
+outlook table in its MD&A (cloud revenue €25.8–26.2
+billion, cloud and software revenue €36.3–36.8 billion,
+operating profit €11.9–12.3 billion for 2026) that the
+detector cannot see because its column is headed
+"Outlook", not "Forecast". Whether an "Outlook"-header
+table counts as a tabular forecast is a protocol
+decision, not a measurement — this round records the
+table as evidence and leaves the detector unchanged, so
+the next round must decide it explicitly instead of
+quietly widening the rule. Two of the four filers are
+still UNKNOWN on marker mechanics, not on substance:
+MSFT's Item 7A heading is letter-spaced in the flattened
+text ("QUALITAT IVE") and ASML's Item 5 title never
+appears as a section heading at all, so half the survey
+never reached the detector — the extraction rule, not the
+filings, is the binding constraint there, and any future
+annual-filing survey inherits the same heading-occurrence
+repair unless the protocol is rewritten to name it. The
+30-title combined read still stands at 9/30 with 21
+titles None, the revision history is still one quarter
+deep and Table A only (20.2's job), and the figure rule
+still cannot see "up 12 percent" spelled out (20.3's
+job). The quarterly-exhibit well is now dry in three
+surveys (18.3, 19.1, 20.1) and the annual-filings well
+has produced one table in substance and zero under the
+detector's letter — the next second table needs either a
+protocol decision on "Outlook" headers or a new exhibit
+type, not another re-read of these four filings.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
