@@ -28,6 +28,26 @@ thresholds. Channel (b) is unchanged from 16.1 except for
 the magnitude band; negation never applies to a numeric
 comparison. The lexicon is UNCHANGED.
 
+Round 20.3 widens ONLY the channel-(a) percentage-token
+matcher (protocol §20.3, pre-registered): a percentage is a
+number followed by "%" OR by the whole-word token "percent"
+OR by the whole-word token sequence "per cent"
+(case-insensitive). ONLY digits count as the number —
+spelled-out number words ("twelve percent") are NOT in
+scope. Everything else is the unchanged 17.1 machinery: the
+SAME direction-word list (plus "rose", which §20.3's own
+synthetic case requires — see the DIRECTION_WORDS comment,
+the 17.1 "fell" precedent), the SAME magnitude bands, the SAME
+range guard, the SAME negation handling of figure-direction,
+the SAME nearest-noun figure attachment. No other token, no
+other channel, no other rule changes. The lexicon is
+UNCHANGED. The tie-break is UNCHANGED. "percentage" does
+not match ("percent" must be a whole word); a number token
+followed by "percent" is one percentage token, never a
+separate number token (so "€12 percent" is no longer a
+currency figure — a nonsense construction that occurs in no
+frozen fixture).
+
 Rule (fixed in the protocol, mechanical, no outcome tuning):
 
 1. Figure extraction. A figure is a currency token (currency
@@ -188,10 +208,19 @@ METRIC_NOUNS = frozenset(
 # repeats "sales never fell 3%" → +1.0) — and "fall" alone
 # cannot read it. No fixture title contains "fell", so this
 # is not fixture tuning; it makes the printed list match the
-# protocol's stated semantics.
+# protocol's stated semantics. Round 20.3 adds "rose" on
+# the same precedent: the §20.3 synthetic case "rose 8 per
+# cent" is pre-registered at +1.0, medium, and "rise" alone
+# cannot read it. No frozen title or passage contains
+# "rose" (verified by whole-word grep over both title
+# fixtures and all frozen exhibit texts), so it moves no
+# frozen score; it makes the printed list match the
+# protocol's stated semantics. The list is otherwise
+# unchanged from 17.1.
 DIRECTION_WORDS = {
     "up": 1,
     "rise": 1,
+    "rose": 1,
     "increase": 1,
     "grew": 1,
     "higher": 1,
@@ -240,7 +269,26 @@ MAGNITUDE_MEDIUM_MIN = 5.0
 MAGNITUDE_LARGE_MIN = 15.0
 MAGNITUDE_UNDEFINED = "undefined"
 
-_TOKEN_RE = re.compile(r"€|\$|¥|\d[\d,]*(?:\.\d+)?%|\d[\d,]*(?:\.\d+)?|[A-Za-z]+")
+_TOKEN_RE = re.compile(
+    r"€|\$|¥|\d[\d,]*(?:\.\d+)?%|"
+    r"\d[\d,]*(?:\.\d+)?(?:\s+percent\b|\s+per\s+cent\b)|"
+    r"\d[\d,]*(?:\.\d+)?|[A-Za-z]+",
+    re.IGNORECASE,
+)
+# A spelled-out percentage token ("12 percent", "8 per cent"):
+# digits followed by the whole-word token "percent" or the
+# whole-word token sequence "per cent" (case-insensitive).
+# The trailing \b keeps "percentage" out: "12 percentage"
+# is a number token followed by a word token, not a
+# percentage token. The spelled-out alternative MUST precede
+# the plain-number alternative in _TOKEN_RE, or "12" would
+# match first and "percent" would tokenise as a word.
+_SPELLED_OUT_PERCENT_RE = re.compile(
+    r"^\d[\d,]*(?:\.\d+)?\s+(?:percent|per\s+cent)$", re.IGNORECASE
+)
+# The leading number of a percentage token ("28%" -> "28",
+# "12 percent" -> "12", "8 per cent" -> "8").
+_PERCENT_VALUE_RE = re.compile(r"^(\d[\d,]*(?:\.\d+)?)")
 _QUARTER_RE = re.compile(r"\bQ[1-4]\s+\d{4}\b")
 _FULL_YEAR_RE = re.compile(r"\bin\s+\d{4}\b")
 _QUARTER_LABEL_RE = re.compile(r"^Q([1-4])\s+(\d{4})$")
@@ -263,26 +311,38 @@ class _Token:
 def _tokenize(title):
     """Split a title into tokens with char spans.
 
-    A token is a currency symbol, a percentage (``28%``), a
-    number (commas and decimals allowed), or a word. Punctuation
-    and whitespace are separators, never tokens — so "€11.7"
+    A token is a currency symbol, a percentage (``28%``,
+    ``12 percent``, ``8 per cent``), a number (commas and
+    decimals allowed), or a word. Punctuation and whitespace
+    are separators, never tokens — so "€11.7"
     tokenises as ["€", "11.7"] and "Full-year" as
-    ["Full", "year"]."""
+    ["Full", "year"]. A spelled-out percentage is ONE token
+    ("12 percent", span covering both words)."""
     return [
         _Token(m.group(0), m.start(), m.end()) for m in _TOKEN_RE.finditer(title or "")
     ]
 
 
 def _token_kind(token):
-    """Classify a token: currency / percent / number / word."""
+    """Classify a token: currency / percent / number / word.
+
+    A spelled-out percentage token ("12 percent", "8 per
+    cent") is a percent token, exactly like "28%"."""
     text = token.text
     if text in ("€", "$", "¥") or text.upper() in ("EUR", "USD", "JPY"):
         return "currency"
-    if text.endswith("%"):
+    if text.endswith("%") or _SPELLED_OUT_PERCENT_RE.match(text):
         return "percent"
     if text[0].isdigit():
         return "number"
     return "word"
+
+
+def _percent_value(text):
+    """A percentage token's value: the leading number
+    ("28%" -> 28.0, "12 percent" -> 12.0, "8 per cent" ->
+    8.0). Commas stripped, decimals kept."""
+    return float(_PERCENT_VALUE_RE.match(text).group(1).replace(",", ""))
 
 
 def _parse_number(text):
@@ -586,7 +646,7 @@ def _same_title_change(tokens, kinds, title):
         negated, negation_tokens = direction_word_negated(title, tokens[j].start)
         if negated:
             sign = -sign
-        percent_value = _parse_number(token.text[:-1])
+        percent_value = _percent_value(token.text)
         band = magnitude_band(percent_value)
         evidence = {
             "percent_token": token.text,
