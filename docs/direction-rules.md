@@ -47,6 +47,28 @@ This assignment is a registration choice, not a fitted result. It
 is enforced in code (`toolkit/direction_rules.py`, `TICKER_RULES`)
 and mirrored here; the two must agree.
 
+## Model rule — knn15_5d (Round 21, PR 21.3)
+
+The price rules above are not the only calls the daily runner can
+log. Round 21 adds a MODEL rule, registered separately because it
+is not a price rule and its code hash pins a different module:
+
+| rule_id | version | Definition | Needs |
+|---|---|---|---|
+| `knn15_5d` | 1.1.0 | UP when the raw knn15 (k = 15) probability P(up) over 5 days exceeds 0.5; DOWN when below 0.5; abstain at exactly 0.5. P(up) is the fraction of the 15 nearest neighbours that are up, on the F8 feature set (mom5, mom20, dist200, rsi14, vol30, mom60, dist50, vol_ratio), trained point-in-time on the trailing 1008 bars up to and including the entry bar. | ≥ 1008 closes + a positive traded volume for the entry bar |
+
+The model is tried FIRST for a due slot; when it abstains (too
+few bars, no usable volumes, or P(up) == 0.5) the price rule for
+that ticker decides the slot exactly as before. EURUSD=X never
+gets a model call (Yahoo reports 0.0 volume for every FX bar —
+no traded volume is supplied). Full definition, backtest numbers,
+volumes-gate findings and the forward win condition (no edge
+claimed until 100 settled knn15_5d calls):
+`docs/direction-models-5d-forward-model-card.md`. Implementation:
+`toolkit/knn15_5d_call.py` (`rule_code_hash` is the blob hash of
+that module). The scoreboard reports each rule separately
+(`toolkit/track_record.py`, "Per rule" section).
+
 ## What every logged call records
 
 - `rule_id` — e.g. `sma50_trend`.
