@@ -3335,6 +3335,120 @@ either a protocol decision on "Outlook" headers, a new
 exhibit type, or a rewritten extraction rule, not another
 re-read of these twelve filings.
 
+## Round 21.2: sentiment figure rule on wave-2 MD&A passages + EDGAR item-title diagnostic — WIN (the measurement is published; the diagnostic reads 0/16)
+
+Protocol §21.2 (pre-registered in
+`docs/round-21-protocol.md`): the UNCHANGED 17.1 figure
+rule (+20.3 spelled-out rule) is measured on the 8 frozen
+wave-2 MD&A passages from 21.1, alongside the 4-exhibit
+19.3 baseline, and — as a pre-registered diagnostic — on
+frozen EDGAR item titles from the 11.1 headline feed. The
+rule is frozen: no widening, no lexicon change, no
+threshold change. The scorers are the SAME live ones as
+19.3 (negation-aware lexicon 16.2 + unified figure rule
+17.1, channel (a) only, combined via 18.1); the lexicon is
+UNCHANGED; the figure rule is UNCHANGED.
+
+### The passages — 4 scored, 4 UNKNOWN, none gains a score
+
+The passage is the first 600 characters of the frozen
+MD&A section. The protocol names the passages but not
+their anchor: the 19.3 passage is 600 characters after
+the title span, and the MD&A exhibits carry no title span,
+so the fixed anchor is the start of the frozen section
+and the width is unchanged. A whole-section scan was NOT
+used: channel (a) returns the FIRST percentage-plus
+direction-word in the text, so over a 34,000–60,000
+character section the result would be whichever mention
+comes first in document order, not a passage read.
+
+| Filer | Passage figure | Passage combined | Reason |
+|---|---|---|---|
+| NVDA | None | None | both_none |
+| AMZN | None | None | both_none |
+| GOOGL | None | None | both_none |
+| META | None | None | both_none |
+| JPM | — | — | UNKNOWN (no frozen MD&A passage) |
+| JNJ | — | — | UNKNOWN (no frozen MD&A passage) |
+| XOM | — | — | UNKNOWN (no frozen MD&A passage) |
+| PG | — | — | UNKNOWN (no frozen MD&A passage) |
+
+All four scored passages read None on both components:
+their openings are the section heading plus the standard
+"read in conjunction with" preamble — no figure, no
+direction word, no lexicon word. The passage read goes
+4 -> 8 scored exhibits, not 12: only 4 of the 8 wave-2
+filers have a frozen passage, and the other four are
+UNKNOWN with 21.1's exact reasons. The 19.3 baseline
+sits alongside, recomputed with the live scorers: 4
+exhibits, 4 scored, 1 gained (AAPL Q3 2026, whose
+passage gained a figure score in 20.3).
+
+### The diagnostic — 0/16 on figure, combined and lexicon alike
+
+The diagnostic freezes the 11.1 feed's in-window 8-K/6-K
+headlines for every filer the programme tracks (13
+filers, 30-day window, as_of 2026-12-09) and runs the
+same unchanged rule over them. The read rate is 0/16 on
+figure, combined and lexicon alike: every frozen title is
+a filed-form item title ("Form 8-K - Item 8.01 Other
+Events; Item 9.01 Financial Statements and Exhibits",
+"Form 6-K - Report of foreign private issuer") carrying
+no figure, no direction word and no lexicon word at all.
+That is the published finding, not a failure: the 11.1
+feed cannot feed the title read at any volume, because
+its titles are not news headlines.
+
+Two protocol defects are documented, never silently
+fixed. First, the pre-registered 60 frozen titles are
+not reachable: the feed yields 16 in-window headlines
+across all 13 tracked filers at the build-date as_of,
+and 24 even at the earnings-season as_of (2026-11-27, 41
+items) — no 30-day window over the tracked universe
+reaches 60, and the filer set was not widened to hit
+it. Second, only 4 of the 8 wave-2 filers have a frozen
+passage (defect 2 above).
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+passage scores are reported alongside the title read,
+never merged into it — and the 13.3, 14.2, 14.3, 15.1,
+15.2, 15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1,
+18.2, 18.3, 19.1, 19.2, 19.3, 20.1, 20.2, 20.3 and 21.1
+verdicts are unchanged. The only changes in the eval
+output are the new `round_21_2` section and the run date.
+The eight wave-2 MD&A fixtures are byte-unchanged; the
+new item-titles fixture carries 16 frozen headlines; the
+lexicon is UNCHANGED; the figure rule is UNCHANGED. The
+19.3 baseline is recomputed, not re-typed, and its
+numbers move only as the live rule already moved them
+in 20.3.
+
+### What still keeps this from being the most advanced, and why
+
+The passage read now reaches 8 exhibits, but all four
+new ones are boilerplate openings — the MD&A body
+behind the heading was never read, because the fixed
+600-char window at the section start lands on the
+preamble every time. The title read still stands at
+9/30 on the frozen fixture, and the diagnostic has now
+closed the one feed that might have fed it: the 11.1
+headlines are filed-form item titles, not news
+headlines, and there is no other title source in the
+programme. The next title gain needs either a real
+headline source (none exists in the programme) or a
+passage anchor inside the MD&A body (a protocol
+decision, not a re-read) — not another run of the same
+rule over the same openings.
+
+### README delta-chain reconciliation (21.2)
+
+The 21.2 entry (+12) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
