@@ -22,9 +22,14 @@ One run (one ``--as-of`` date) does, per watchlist ticker:
 3. Log one new call when one is due (one call per ticker per 5
    trading days, non-overlapping), from a point-in-time slice only:
    the direction rule sees bars up to and including the decision
-   date, never later ones. Each call is logged BEFORE its outcome
-   is known. The entry bar is the last COMPLETE bar: it records
-   ``bar_date`` (the entry bar's date) and ``bar_complete``
+   date, never later ones. Round 21, PR 21.3: the knn15_5d model
+   is tried first — when per-bar volumes are supplied and at
+   least 1008 bars are visible it takes the slot when it issues
+   a direction (confidence = its measured P(up)); otherwise the
+   pre-registered price rule decides the slot exactly as before.
+   Each call is logged BEFORE its outcome is known. The entry bar
+   is the last COMPLETE bar: it records ``bar_date`` (the entry
+   bar's date) and ``bar_complete``
    (whether that bar was complete at fetch time). A bar is complete
    when its exchange session had closed (equities/ETFs, per the
    market profile) or when it is dated before the current UTC day
@@ -85,8 +90,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from toolkit import knn15_5d_call as knn15_rule
 from toolkit import track_record as track_record_mod
-from toolkit.connectors import fetch_prices
+from toolkit.connectors import fetch_prices_with_volumes
 from toolkit.decision_log import (
     load_calls,
     load_rows,
@@ -563,19 +569,28 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
 
 def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
                  source="unknown", now=None, provisional=False,
-                 missed_path=None):
+                 missed_path=None, volumes=None):
     """Log one new call for ``symbol`` when due. Returns True if logged.
 
     The direction comes from the registered rule evaluated on the
-    point-in-time close slice only. Idempotent: a call for the same
-    date/symbol/rule already in the log is skipped — provisional and
-    excluded calls do not count for this check, so they never block
-    a replacement call. ``source`` is the fetch result's actual
-    source (e.g. "yahoo", "coingecko") — never assumed. The call
-    records ``bar_date`` (the entry bar's date) and ``bar_complete``
-    (whether that bar was complete at ``now``); a call logged from
-    an incomplete bar is possible only with ``provisional=True``,
-    and is labelled provisional.
+    point-in-time close slice only — with the model tried FIRST
+    (Round 21, PR 21.3): when ``volumes`` supplies a positive traded
+    volume for the entry bar and at least 1008 bars are visible,
+    the knn15_5d model call takes the slot when it issues a
+    direction (``confidence`` = its measured P(up)); when the model
+    abstains — too few bars, no usable volumes, or P(up) == 0.5 —
+    the pre-registered price rule decides the slot exactly as
+    before, with its 0.5 neutral prior. Either way one call per
+    ticker per 5 trading days, non-overlapping, and never while a
+    counting call for the ticker is open. Idempotent: a call for
+    the same date/symbol/rule already in the log is skipped —
+    provisional and excluded calls do not count for this check, so
+    they never block a replacement call. ``source`` is the fetch
+    result's actual source (e.g. "yahoo", "coingecko") — never
+    assumed. The call records ``bar_date`` (the entry bar's date)
+    and ``bar_complete`` (whether that bar was complete at ``now``);
+    a call logged from an incomplete bar is possible only with
+    ``provisional=True``, and is labelled provisional.
 
     Staleness gate (incident 2 (c)): a call may be logged only when
     its entry bar is the latest completed trading bar for the
@@ -660,9 +675,39 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
         return False
     rule_id, direction = direction_for(
         symbol, [c for _, c in entry_bars])
+    prev_ret = _prev_5d_return(entry_bars)
+    # Round 21, PR 21.3 — model first. The model call takes the
+    # slot when it issues a direction; otherwise the price rule
+    # decides exactly as before. The model sees the same
+    # point-in-time entry bars (never a partial bar — the entry
+    # bars were cut above) and the PIT volumes for those bars.
+    model = knn15_rule.knn15_5d_call(entry_bars, volumes)
+    if model is not None:
+        call = {
+            "date": as_of.isoformat(),
+            "symbol": symbol,
+            "exchange": EXCHANGE_LABELS[symbol],
+            "profile": profile_key,
+            "persona": PERSONAS[symbol],
+            "rule_id": knn15_rule.RULE_ID,
+            "rule_version": knn15_rule.RULE_VERSION,
+            "rule_code_hash": knn15_rule.model_code_hash(),
+            "expected": model["direction"],
+            "horizon_days": HORIZON_TRADING_DAYS,
+            "entry_close": entry_close,
+            "bar_date": entry_date,
+            "bar_complete": bar_complete,
+            "provisional": is_provisional,
+            "confidence": model["p_up"],
+            "confidence_basis": knn15_rule.CONFIDENCE_BASIS,
+            "sources": [source],
+            "thesis": model["thesis"],
+            "prev_5d_return": prev_ret,
+        }
+        write_call(calls_path, call)
+        return True
     if direction is None:
         return False
-    prev_ret = _prev_5d_return(entry_bars)
     rule = RULES[rule_id]
     window = rule["params"]["window"]
     if rule_id == "sma50_trend":
@@ -701,15 +746,35 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
     return True
 
 
+def _fetch_with_volumes_5y(symbol, kind="stock"):
+    """The runner's default fetch: closes + per-bar volumes, 5y.
+
+    Round 21, PR 21.3: the knn15_5d forward rule needs BOTH halves —
+    per-bar volumes via the BarsConnector path (the protocol's
+    supply gate: no volumes for a symbol means no model call for
+    it) AND 1008 trailing bars for training. The historical 1y
+    fetch returns only ~250 bars, so the model would abstain for
+    every symbol, always; a 5y fetch returns ~1250 bars per symbol
+    (live probe 2026-12-09). The model is the standard fetch model
+    plus an additive ``volumes`` key — settlement and the price
+    rule read the same ``pairs`` as before, point-in-time sliced
+    identically, so a longer history changes no existing outcome.
+    """
+    return fetch_prices_with_volumes(symbol, kind=kind, range_="5y")
+
+
 def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
-            fetch=fetch_prices, now=None, provisional=False,
+            fetch=_fetch_with_volumes_5y, now=None, provisional=False,
             excluded_call_ids=None):
     """Run one daily step. Returns a summary dict.
 
     ``fetch`` is injectable ``(symbol, kind) -> result dict`` with a
-    ``pairs`` list of (date, close); the default is the real Yahoo
-    chain. ``now`` is the run instant (UTC, default: this moment) —
-    it is what the bar-completeness check reads, not ``as_of``.
+    ``pairs`` list of (date, close) and, when the serving source
+    carries bars, a ``volumes`` mapping {date: shares traded}; the
+    default is the real Yahoo chain with volumes at 5y
+    (``_fetch_with_volumes_5y``). ``now`` is the run instant (UTC,
+    default: this moment) — it is what the bar-completeness check
+    reads, not ``as_of``.
     ``provisional`` permits logging calls from incomplete bars as
     provisional calls (never scored); without it, such a run is
     refused before anything is logged. ``excluded_call_ids``
@@ -762,8 +827,22 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
             cached["bars"] if cached else [], result["pairs"])
         store = _pit_store(bars)
         pit_bars = store.bars_as_of(as_of)
+        # Round 21, PR 21.3: carry the fetched per-bar volumes
+        # alongside the closes, cut to the same point-in-time
+        # slice — a volume dated after the decision date must
+        # never reach the model, exactly as a price bar after it
+        # never does. A fetch result with no "volumes" key (a
+        # volume-less source, or a failed bars fetch degrading to
+        # pairs-only) carries None: the model abstains for that
+        # symbol and the price rule takes the slot.
+        volumes = result.get("volumes")
+        pit_dates = {b["date"] for b in pit_bars}
+        pit_volumes = ({d: float(v) for d, v in volumes.items()
+                        if d in pit_dates}
+                       if isinstance(volumes, dict) else None)
         fetched[symbol] = (bars, pit_bars,
-                           str(result.get("source", "unknown")), profile_key)
+                           str(result.get("source", "unknown")), profile_key,
+                           pit_volumes)
 
     # Refusal check — a call due from an incomplete bar refuses the
     # whole run unless --provisional, and a call whose session
@@ -775,7 +854,8 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     refused = []
     unknown = []
     provisional_for = {}
-    for symbol, (_bars, pit_bars, _source, profile_key) in fetched.items():
+    for symbol, (_bars, pit_bars, _source, profile_key,
+                 _volumes) in fetched.items():
         if not pit_bars:
             continue
         # Observed dates for the special-session rule come from the
@@ -820,7 +900,8 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     # settler, so an excluded call is never attempted at all.
     if excluded_call_ids is None:
         excluded_call_ids = track_record_mod.load_excluded_call_ids()
-    for symbol, (bars, pit_bars, source, profile_key) in fetched.items():
+    for symbol, (bars, pit_bars, source, profile_key,
+                 pit_volumes) in fetched.items():
         cache_path = bars_dir / f"{symbol}.json"
         _save_json(cache_path, {"symbol": symbol, "bars": bars})
         observed = frozenset(b["date"] for b in pit_bars)
@@ -833,7 +914,8 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
         if _decide_call(calls_path, calls, symbol, profile_key,
                         pit_bars, as_of, source=source, now=now,
                         provisional=is_provisional,
-                        missed_path=missed_path):
+                        missed_path=missed_path,
+                        volumes=pit_volumes):
             logged += 1
             if is_provisional:
                 provisional_logged += 1

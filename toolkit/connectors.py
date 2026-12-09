@@ -774,6 +774,14 @@ def _yahoo_crypto_pairs(symbol):
     return fetch_yahoo_prices(sym)
 
 
+def _yahoo_crypto_pairs_range(symbol, range_):
+    """``_yahoo_crypto_pairs`` at a non-default Yahoo range."""
+    sym = str(symbol).upper()
+    if "-" not in sym:
+        sym = sym + "-USD"
+    return fetch_yahoo_prices(sym, range_=range_)
+
+
 def default_price_chain(kind="stock", csv_path=None, csv_source=None):
     """Ordered connectors for a series kind. kind='stock' -> CSV (if
     given), Yahoo. kind='crypto' -> CSV (if given), CoinGecko,
@@ -825,7 +833,7 @@ def fetch_prices(symbol, kind="stock", csv_path=None, csv_source=None,
 
 
 def default_price_chain_with_bars(kind="stock", csv_path=None, csv_source=None,
-                                  include_stooq=False):
+                                  include_stooq=False, range_="1y"):
     """Ordered connectors for a series kind, with per-bar volumes.
 
     Same order as :func:`default_price_chain`, but the Yahoo connector
@@ -834,17 +842,41 @@ def default_price_chain_with_bars(kind="stock", csv_path=None, csv_source=None,
     live chain: pass ``include_stooq=True`` to append it after Yahoo
     — opt-in only, pending the runner probe (Round 7.1). The plain
     :func:`default_price_chain` stays Yahoo-only and volume-less.
+
+    ``range_`` is the Yahoo chart range (default ``"1y"`` — the
+    historical default, unchanged). Round 21.3 passes ``"5y"``:
+    the knn15_5d forward rule trains on trailing 1008 bars, and a
+    1y fetch returns only ~250 bars — the model would abstain for
+    every symbol, always. A 5y fetch returns ~1250 bars per symbol.
+    Stooq carries no range (its CSV is the full history), so it is
+    unaffected by ``range_``.
     """
     chain = []
     if csv_path is not None:
         chain.append(CsvConnector(csv_path, csv_source or "caller-supplied CSV"))
+    if range_ == "1y":
+        # The historical callables, unchanged — a default call
+        # builds byte-identical behaviour to before this parameter
+        # existed.
+        yahoo_pairs, yahoo_bars = _yahoo_pairs, _yahoo_bars
+        yahoo_crypto_pairs = _yahoo_crypto_pairs
+    else:
+        # A non-default range closes over the value: each vendor
+        # call fetches that range for both the pairs and the bars,
+        # so the two halves of a BarsConnector stay in step.
+        yahoo_pairs = (lambda symbol, _range=range_:
+                       fetch_yahoo_prices(symbol, range_=_range))
+        yahoo_bars = (lambda symbol, _range=range_:
+                      fetch_yahoo_bars(symbol, range_=_range))
+        yahoo_crypto_pairs = (lambda symbol, _range=range_: (
+            _yahoo_crypto_pairs_range(symbol, _range)))
     if kind == "stock":
-        chain += [BarsConnector("yahoo", _yahoo_pairs, _yahoo_bars)]
+        chain += [BarsConnector("yahoo", yahoo_pairs, yahoo_bars)]
         if include_stooq:
             chain += [BarsConnector("stooq", _stooq_pairs, _stooq_bars)]
     elif kind == "crypto":
         chain += [Connector("coingecko", _coingecko_pairs),
-                  BarsConnector("yahoo", _yahoo_crypto_pairs, _yahoo_bars)]
+                  BarsConnector("yahoo", yahoo_crypto_pairs, yahoo_bars)]
     else:
         raise ValueError(f"unknown price kind {kind!r} (use 'stock' or 'crypto')")
     return chain
@@ -852,7 +884,8 @@ def default_price_chain_with_bars(kind="stock", csv_path=None, csv_source=None,
 
 def fetch_prices_with_volumes(symbol, kind="stock", csv_path=None, csv_source=None,
                               cache=None, today=None, max_age_days=7,
-                              sleep=time.sleep, chain=None, include_stooq=False):
+                              sleep=time.sleep, chain=None, include_stooq=False,
+                              range_="1y"):
     """Try the volume-carrying connector chain in order; return the first FRESH series.
 
     Same fallback semantics as :func:`fetch_prices` (stale/failed
@@ -863,11 +896,15 @@ def fetch_prices_with_volumes(symbol, kind="stock", csv_path=None, csv_source=No
     model plus an additive ``volumes`` key when the serving source
     carries bars; a model from a volume-less source (CSV, CoinGecko)
     has no such key. ``include_stooq=True`` appends Stooq after Yahoo
-    — opt-in only, pending the runner probe.
+    — opt-in only, pending the runner probe. ``range_`` is the Yahoo
+    chart range (default ``"1y"``); the daily track-record runner
+    passes ``"5y"`` (Round 21.3: the knn15_5d rule needs 1008 bars).
+    A caller-supplied ``chain`` takes precedence over ``range_`` —
+    the range only shapes the default chain.
     """
     connectors = chain if chain is not None else default_price_chain_with_bars(
         kind, csv_path=csv_path, csv_source=csv_source,
-        include_stooq=include_stooq)
+        include_stooq=include_stooq, range_=range_)
     return fetch_prices(symbol, kind=kind, csv_path=csv_path,
                         csv_source=csv_source, cache=cache, today=today,
                         max_age_days=max_age_days, sleep=sleep,

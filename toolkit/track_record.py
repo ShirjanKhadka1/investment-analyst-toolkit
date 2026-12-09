@@ -129,11 +129,17 @@ def score_settled(calls, excluded_call_ids=None):
     ``calls`` are settled call records (as written by
     ``toolkit/decision_log.py`` plus the baseline fields the daily
     script adds at settlement: ``naive_hit`` and ``bnh_hit``).
-    Returns ``{"pooled": {...}, "per_ticker": {symbol: {...}}}``,
-    each entry carrying model / naive / buy-and-hold ``_entry``
-    dicts. Baseline n may be smaller than model n when a settled
-    call has no baseline fields (legacy) — the two ns are reported
-    separately, never silently equalised.
+    Returns ``{"pooled": {...}, "per_ticker": {symbol: {...}},
+    "per_rule": {rule_id: {...}}}``, each entry carrying model /
+    naive / buy-and-hold ``_entry`` dicts. Baseline n may be smaller
+    than model n when a settled call has no baseline fields (legacy)
+    — the two ns are reported separately, never silently equalised.
+
+    The per-rule breakdown (Round 21, PR 21.3) scores each rule's
+    settled calls separately, so the knn15_5d forward test is read
+    on its own calls, never blended into the price rules'. Pooled
+    numbers are unchanged by it. A call with no ``rule_id``
+    (legacy, pre-registration) scores under ``"unknown"``.
 
     Excluded calls (``docs/track-record-exclusions.json``) are
     skipped: they contribute nothing to any rate, even if a
@@ -156,7 +162,16 @@ def score_settled(calls, excluded_call_ids=None):
         per_ticker[symbol] = {"model": _entry(mine, "hit"),
                               "naive": _entry(mine, "naive_hit"),
                               "buy_and_hold": _entry(mine, "bnh_hit")}
-    return {"pooled": pooled, "per_ticker": per_ticker}
+    per_rule = {}
+    for rule_id in sorted({c.get("rule_id") or "unknown"
+                           for c in settled}):
+        mine = [c for c in settled
+                if (c.get("rule_id") or "unknown") == rule_id]
+        per_rule[rule_id] = {"model": _entry(mine, "hit"),
+                             "naive": _entry(mine, "naive_hit"),
+                             "buy_and_hold": _entry(mine, "bnh_hit")}
+    return {"pooled": pooled, "per_ticker": per_ticker,
+            "per_rule": per_rule}
 
 
 def headline_allowed(n, threshold=HEADLINE_MIN_N):
@@ -187,9 +202,13 @@ def render_track_record_md(calls, headline_min_n=HEADLINE_MIN_N,
     ``headline_min_n`` settled calls; below that the page shows n
     and the Wilson intervals, with the headline explicitly withheld.
     The correlation caveat is printed with the pooled numbers.
-    Excluded calls are skipped by ``score_settled`` (see above);
-    pass ``excluded_call_ids`` through to score against a different
-    exclusion set.
+    The per-rule breakdown (Round 21, PR 21.3) applies the SAME
+    headline rule per rule: a rule's point-estimate hit rate is
+    shown only once that rule has ``headline_min_n`` settled
+    calls — the headline stays withheld below 100 settled calls,
+    per rule AND pooled. Excluded calls are skipped by
+    ``score_settled`` (see above); pass ``excluded_call_ids``
+    through to score against a different exclusion set.
     """
     scores = score_settled(calls, excluded_call_ids=excluded_call_ids)
     pooled = scores["pooled"]["model"]
@@ -244,6 +263,39 @@ def render_track_record_md(calls, headline_min_n=HEADLINE_MIN_N,
         ("Per-ticker rates are reported with n and Wilson intervals; "
          "a point-estimate percentage appears only in the pooled "
          "headline, once the 100-call minimum is met."),
+        "",
+        "## Per rule",
+        "",
+        ("Each rule is scored on its own settled calls only — the "
+         "knn15_5d forward test is read on knn15_5d calls, never "
+         "blended into the price rules'. A rule's point-estimate "
+         "hit rate is shown only once that rule has 100 settled "
+         "calls; below that the headline stays withheld for that "
+         "rule, exactly as for the pooled headline."),
+        "",
+        "| Rule | Model | Naive | Buy-and-hold |",
+        "|---|---|---|---|",
+    ]
+    for rule_id, entry in scores["per_rule"].items():
+        lines.append(f"| {rule_id} | {_fmt_rate(entry['model'])} | "
+                     f"{_fmt_rate(entry['naive'])} | "
+                     f"{_fmt_rate(entry['buy_and_hold'])} |")
+    for rule_id, entry in scores["per_rule"].items():
+        model = entry["model"]
+        if headline_allowed(model["n"], headline_min_n):
+            lines.append(
+                f"- {rule_id} hit rate (headline): "
+                f"**{model['hit_rate'] * 100:.1f}%** "
+                f"(95% Wilson interval "
+                f"[{model['wilson_low'] * 100:.1f}%, "
+                f"{model['wilson_high'] * 100:.1f}%], "
+                f"n={model['n']})")
+        elif model["n"]:
+            lines.append(
+                f"- {rule_id} hit rate: **withheld until "
+                f"{headline_min_n} settled calls for this rule** "
+                f"(currently n={model['n']}).")
+    lines += [
         "",
         ("Scored from the decision log on the data branch "
          "(`data/track-record`) — never edited by hand."),

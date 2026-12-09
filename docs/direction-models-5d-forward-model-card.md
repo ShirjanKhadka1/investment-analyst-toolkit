@@ -1,0 +1,197 @@
+# Direction-models (5-day) forward model card — knn15_5d (Round 21, PR 21.3)
+
+Research only. Never a buy/sell/hold recommendation. A past
+out-of-sample Brier score is not a guarantee of future accuracy.
+
+## Protocol
+
+Pre-registered in `docs/round-21-protocol.md` §21.3 **before** any
+21.3 implementation was written, and this card was written before
+the first forward call exists: the rule, the training window, the
+decision rule, the volumes gate and the win condition below were
+fixed first. Nothing is tuned after seeing forward results. The
+first forward call is logged by the next daily run after M3
+merges — this PR logs NO live calls itself (code + tests + this
+card only).
+
+## The rule
+
+- **Rule:** `rule_id` `"knn15_5d"`, `rule_version` `"1.1.0"`.
+  Implementation: `toolkit/knn15_5d_call.py` (reusing
+  `feature_rows_5d` / `direction_features_5d` / `fit_knn` /
+  `knn_proba` from `toolkit/direction_models_5d.py` — the v2
+  machinery, not a reimplementation). `rule_code_hash` is the
+  git blob hash of the model module.
+- **Model:** knn15 (k = 15, standardised Euclidean distance on
+  the F8 features, probability = fraction of the 15 neighbours
+  that are up; distance ties break by training-row order).
+- **Features (F8, exactly):** mom5, mom20, dist200, rsi14,
+  vol30, mom60, dist50, vol_ratio — the set as defined in
+  `docs/direction-models-5d-v2-model-card.md`. All closes-only.
+  No traded volume is a feature (vol30 / vol_ratio are return
+  volatility, computed from closes). The feature set is never
+  reduced: a symbol that cannot supply what the rule needs gets
+  no model call.
+- **Training:** point-in-time on the trailing 1008 bars up to
+  and including the entry bar (the same length as the v2 4-year
+  fixture). Training rows are the F8 rows inside that window
+  whose 5-day-ahead label is known at the entry bar. Fewer than
+  1008 bars visible → the model abstains.
+- **Decision:** P(up) > 0.5 → up; P(up) < 0.5 → down; P(up) ==
+  0.5 → abstain (the daily runner falls back to the price rule
+  for that slot). With k = 15 (odd) P(up) is a multiple of 1/15,
+  so 0.5 cannot occur in practice; the branch is kept because
+  the protocol fixes it.
+- **Probability — raw, not calibrated.** P(up) is the raw
+  neighbour fraction. This is deliberate, not tuned after the
+  fact: the v2 card defines knn15's probability that way, and
+  shows the edge is in the RAW probabilities (calibration did
+  not clear its own bar for knn15 — see below). The Platt layer
+  would also need an expanding fold history the daily runner
+  does not maintain. The forward test measures exactly this
+  rule; if it fails, it fails as the raw rule.
+- **Slot discipline (unchanged):** one call per ticker per 5
+  trading days, non-overlapping. The model call takes the slot
+  when it issues a direction, else the price rule does. Never
+  log while a counting call for the ticker is open (Incident 2).
+  Excluded calls (`docs/track-record-exclusions.json`) stay
+  excluded. `horizon_days` 5.
+- **Call row:** `confidence` = P(up), with `confidence_basis`
+  stating it is a measured probability — never the 0.5 neutral
+  prior. Thesis names the model, the features, P(up) and the
+  training window.
+
+## The v2 backtest numbers (what is being tested forward)
+
+From `docs/direction-models-5d-v2-model-card.md` (Round 13, PR
+13.1; run 2026-12-03 on the committed 4-year fixture
+`examples/direction-5d-4y-2026-12-03.json` — 1001 closes per
+symbol, 2022-12-05 to 2026-12-01; 744 out-of-sample folds per
+symbol, 2232 pooled; expanding walk-forward from 252 closes,
+5-day horizon, Brier primary). Only knn15 is carried forward —
+adaboost_stumps also cleared the bar in v2 but the protocol
+fixes knn15 as the forward rule, so adaboost's numbers are
+context, not a second forward test.
+
+| Model | Calibrated Brier | Raw Brier | Mean log (cal / raw) | Diff vs raw + 95% CI | vs coin flip |
+| --- | --- | --- | --- | --- | --- |
+| knn15 | 0.2336 | 0.2364 | 0.6609 / 0.7008 | −0.0028 [−0.0071, +0.0014] | −0.0164 [−0.0221, −0.0105] |
+| adaboost_stumps (context only) | 0.2314 | 0.2297 | 0.6642 / 0.6642 | +0.0016 [−0.0017, +0.0048] | −0.0186 [−0.0248, −0.0123] |
+
+knn15 per symbol (mean Brier, calibrated / raw): SPY 0.2298 /
+0.2331, AAPL 0.2377 / 0.2388, VT 0.2335 / 0.2372. It beats the
+coin flip (0.2500) pooled with the CI excluding zero AND on
+every symbol. It does NOT beat its own raw probabilities on
+Brier (the calibration CI straddles zero) — the edge is in the
+raw kNN probabilities themselves. The 5-day up-rates in the
+test folds are high (SPY 0.598, AAPL 0.558, VT 0.600 — the
+window includes the 2023–2026 bull market); the pooled
+base-rate baseline is 0.2438 and the direction-rule baseline
+0.2935 — knn15 beats both pooled. Reliability bins for the
+calibrated probabilities sit close to the diagonal where most
+folds live (0.555 → 0.534, 0.648 → 0.648, 0.731 → 0.690);
+kNN never issues an extreme probability (nothing below 0.2,
+nothing above 0.94 in the eval).
+
+Caveats carried from v2, unchanged: consecutive 5-day windows
+overlap (4 of 5 days shared), so the bootstrap CIs are
+optimistic; the per-symbol check is the guard, and knn15 passes
+it on all three symbols. Rounds 11–13 evaluate overlapping
+folds of the same symbols — a win here is still a win on
+symbols the programme has already looked at three times, so
+the edge is provisional until it survives a forward test (this
+one) or a fresh symbol set.
+
+## Volumes gate — first check (before any call logic was written)
+
+Live probe 2026-12-09, `fetch_prices_with_volumes` on the
+default chain, from this VM:
+
+| Symbol | Serving source | Bars (1y) | Volumes | Model-eligible |
+| --- | --- | --- | --- | --- |
+| SPY | yahoo | 251 | 251, positive | yes |
+| AAPL | yahoo | 251 | 251, positive | yes |
+| VT | yahoo | 251 | 251, positive | yes |
+| NIFTYBEES.NS | yahoo | 247 | 247, positive | yes |
+| ISF.L | yahoo | 254 | 254, positive | yes |
+| EURUSD=X | yahoo | 260 | 260, all exactly 0.0 | **no — never** |
+| BTC-USD | yahoo (fallback) | 366 | 366, positive | yes, while Yahoo serves |
+
+- **EURUSD=X: no model call, ever, under this gate.** Yahoo
+  returns a volumes mapping, but all 1300 values over 5y are
+  exactly 0.0 — FX has no traded volume to report. A zero
+  volume is treated as "not supplied", never as a real zero.
+  The price rule (`mom20_sign`) keeps the slot for EURUSD=X.
+- **BTC-USD: eligible only while Yahoo serves.** CoinGecko
+  deterministically 404s for `"BTC-USD"` (its id map has
+  `"BTC"` → `"bitcoin"`, not `"BTC-USD"`), so the Yahoo
+  fallback serves with volumes. If CoinGecko ever served, its
+  series is volume-less (and only 90 bars) and the gate
+  abstains — fail-closed, no code change needed.
+- **Bar depth forced a runner change.** The default 1y fetch
+  returns only ~247–366 bars per symbol — far below the
+  1008-bar training window, so the model would abstain for
+  every symbol, always. The runner therefore fetches 5y
+  (`range="5y"`): 1235–1827 bars per symbol on the same probe
+  (SPY 1254, AAPL 1254, VT 1254, NIFTYBEES.NS 1235, ISF.L
+  1261, EURUSD=X 1300, BTC-USD 1827). That fetch change is
+  part of 21.3 (`toolkit/connectors.py` `range_` threading;
+  `scripts/track_record_daily.py` default fetch). The deployed
+  daily workflow needs NO change: it calls `run_day`, which
+  picks up the new rule from the registry. No new workflow file.
+- The gate is: the fetched volumes mapping must carry a
+  POSITIVE volume for the entry-bar date. A missing mapping, a
+  missing entry date, or a non-positive volume all abstain, and
+  the price rule takes the slot.
+
+## Scoring forward
+
+- `render_track_record_md` gains a per-rule breakdown
+  (`toolkit/track_record.py` `score_settled` gains `per_rule`).
+  Pooled numbers are unchanged. The per-rule section scores
+  each rule's settled calls separately, against the same naive
+  and buy-and-hold baselines on the same calls.
+- **No edge is claimed forward until 100 settled knn15_5d
+  calls.** The headline stays withheld below 100 settled
+  calls, per rule AND pooled — a knn15_5d point-estimate hit
+  rate appears only once knn15_5d itself has 100 settled
+  calls. Below that the page shows n and the Wilson interval
+  only.
+- **Forward win condition (fixed here, before any forward call
+  exists):** at 100 settled knn15_5d calls, the forward edge is
+  claimed only if the knn15_5d hit rate's 95% Wilson interval
+  lies entirely above 50% (the coin flip on the same calls).
+  Anything less — including a point estimate above 50% with an
+  interval touching or crossing it — is published as "no edge
+  forward", not as a win. The naive and buy-and-hold baselines
+  on the same 100 calls are reported alongside, never as a
+  substitute bar.
+
+## What this does NOT claim
+
+- No edge is claimed forward from the v2 backtest alone. The
+  backtest numbers above are the hypothesis; the forward log is
+  the test. Until 100 knn15_5d calls have settled, the only
+  honest statement is "backtest edge, forward test running".
+- The 1-day direction verdict ("no edge") is untouched, and
+  adaboost_stumps is not forward-tested by this PR — its v2
+  numbers are context only.
+- The old price rules (`sma50_trend`, `mom20_sign` v1.0.0)
+  are untouched. Their calls keep logging (including for
+  EURUSD=X, which never gets a model call) and keep scoring
+  under their own per-rule rows.
+
+## What still keeps this from being the most advanced, and why
+
+- The forward clock has not started: zero knn15_5d calls are
+  logged by this PR, and the first one arrives only with the
+  next daily run after M3 merges. At one call per ticker per 5
+  trading days across at most 6 eligible tickers, 100 settled
+  knn15_5d calls is months away — the verdict cannot be rushed.
+- EURUSD=X can never contribute a model call (no traded
+  volume), and BTC-USD contributes only while Yahoo serves, so
+  the forward test is effectively 5–6 tickers, not 7.
+- The backtest edge was found on the same three symbols the
+  programme has evaluated three times; the forward test runs on
+  the same watchlist. A fresh symbol set is still the cleaner
+  out-of-sample check, and it is not part of this round.
