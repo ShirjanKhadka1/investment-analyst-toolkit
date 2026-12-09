@@ -131,6 +131,20 @@ evaluation — it does NOT switch P(up).
   store holds (backfill if retained, else empty) and the verdict —
   including "insufficient history" — is published in the model card,
   whatever it is.
+- Amendment 2026-12-10 (22.2 build — clarification, the bar is
+  UNCHANGED): (a) Backfill finding — the v2 harness did NOT retain
+  per-fold records (verified from the harness and its committed
+  outputs: `scripts/evaluate_direction_models_5d_v2.py` writes only
+  aggregate stats; `docs/direction-models-5d-v2-eval-results.json`
+  holds no per-fold list; the fixture holds only (date, close)
+  pairs; folds existed only in memory during the run). The store
+  therefore starts empty, with forward rows only — no
+  reconstruction, no re-tuning. (b) CI scope — the bar's CI is the
+  store-wide expanding-Platt evaluation CI, and the forward-only
+  slice is reported alongside it; the two coincide while the store
+  holds forward rows only, which is the case by construction. The
+  bar itself (≥100 settled FORWARD rows AND the CI entirely below
+  zero) is unchanged.
 - Expected: +~20 tests (store append/chain tests, evaluation on
   synthetic data, runner-hook tests).
 

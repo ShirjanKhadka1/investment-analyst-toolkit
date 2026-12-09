@@ -167,6 +167,102 @@ default chain, from this VM:
   on the same 100 calls are reported alongside, never as a
   substitute bar.
 
+## Round 22, PR 22.2 — the calibration history (§22.2)
+
+P(up) stays raw v1.1.0. This PR builds the history and the
+evaluation that would ever justify changing that — it does NOT
+switch P(up).
+
+### The fold-history store
+
+- **File:** `fold-history.jsonl` on the data branch
+  (`data/track-record`), next to `calls-v2.jsonl` — data, never
+  a main-branch file. Append-only, hash-chained with the same
+  `prev_hash` discipline as the calls log
+  (`toolkit/fold_history.py`); `verify_fold_chain` fails loudly
+  on a broken link or a duplicate row.
+- **One row per settled knn15_5d prediction**, appended by the
+  daily runner when it SETTLES a knn15_5d call (the realised
+  outcome is known only at settlement) — reusing the existing
+  settlement path, not a new workflow. Fields:
+  `prediction_date`, `symbol`, `rule_id`, `rule_version`,
+  `p_up_raw` (the raw P(up) the call logged as `confidence`),
+  `realised_direction` (`"up"` iff the realised close is above
+  the entry close, else `"down"` — a zero realised return counts
+  as `"down"`, the same rule `settle_call` uses for its
+  `outcome_up`, so the fold outcome and the track-record Brier
+  agree on every settled call), `horizon_days` (5), `source`
+  (`forward` | `backtest`), `training_window_bars` (1008 for
+  knn15_5d v1.1.0, recorded on the call row at log time).
+  Price-rule settlements append nothing (their 0.5 is a neutral
+  prior, not a measured P(up)). This PR appends NO live rows
+  itself.
+- **Backfill: NOT retained — the store starts empty.** The
+  protocol allowed seeding from the v2 walk-forward's per-fold
+  (P(up), realised direction) pairs ONLY if the eval harness
+  verifiably retained them as out-of-fold, point-in-time
+  records. It did not. Verified 2026-12-10 from the harness
+  and its committed outputs:
+  - `scripts/evaluate_direction_models_5d_v2.py` writes only
+    aggregate stats to its output JSON (per-symbol, pooled,
+    reliability bins, 11.3-window subset) — no per-fold records
+    anywhere in the written `out` dict.
+  - The committed `docs/direction-models-5d-v2-eval-results.json`
+    has top-level keys `calibration`, `evaluated_entries`,
+    `feature_sets`, `fixture`, `fixture_as_of`,
+    `fixture_run_date`, `horizon_days`, `new_model_bars`,
+    `per_symbol`, `pooled`, `protocol`, `protocol_section`,
+    `range`, `reliability_bins`, `run_date`, `symbols`,
+    `train_size`, `verdict`, `window_11_3_subset` — no
+    per-fold list; the single occurrence of "origin" in the
+    file is inside a note string, not a record.
+  - The fixture `examples/direction-5d-4y-2026-12-03.json`
+    holds only (date, close) pairs per symbol — no fold pairs.
+  - The folds existed only in memory during the v2 run
+    (`walk_forward_direction_5d` returns them; nothing
+    persists them).
+  - So: no reconstruction, no re-tuning. The store starts
+    empty and holds forward rows only.
+
+### The evaluation
+
+- **Module:** `toolkit/calibration_eval.py` (stdlib only),
+  CLI `scripts/evaluate_fold_history.py`. Same method as v2:
+  expanding Platt (logistic on raw P(up), fitted only on past
+  fold-history rows, once ≥ 30 past rows exist — the evaluated
+  row's outcome is never in its own fit), Brier (calibrated vs
+  raw) on all rows in the evaluated set, 95% CI from a paired
+  bootstrap on the per-row Brier differences (2000 resamples,
+  seed 20261130, `toolkit.forecast_harness.paired_bootstrap_ci`).
+  The calibrated-only slice is reported alongside, as in v2.
+- **The bar (pre-registered in `docs/round-22-protocol.md`
+  §22.2, unchanged):** the switch to calibrated P(up) (rule
+  v1.2.0) requires ≥ 100 settled FORWARD rows in the store AND
+  the calibrated-vs-raw Brier difference 95% CI entirely below
+  zero. Until then P(up) stays raw v1.1.0. The switch itself is
+  a later PR, not this one. CI scope (clarification recorded as
+  a dated amendment in the protocol, 2026-12-10 — the bar
+  itself is unchanged): the bar's CI is the store-wide
+  evaluation CI, and the forward-only slice is reported
+  alongside it; the two coincide while the store holds forward
+  rows only, which is the case by construction today.
+
+### Current verdict at build time (2026-12-10)
+
+- **Verdict: insufficient history.** The store holds **0 rows
+  (0 forward, 0 backtest)** — no backfill was retained (above),
+  and no knn15_5d call has settled yet (the first forward call
+  is logged by the next daily run after M3, and settles 5
+  trading days after that). `scripts/evaluate_fold_history.py`
+  on the empty store: "only 0 settled forward rows in the
+  store; the switch bar needs >=100". No Brier numbers exist to
+  report — nothing is scored, nothing is claimed.
+- **P(up) stays raw v1.1.0.** At one call per ticker per 5
+  trading days across at most 6 eligible tickers, 100 settled
+  forward rows is months away — the verdict cannot be rushed,
+  and the bar cannot be met on backtest rows (they do not count
+  toward the 100).
+
 ## What this does NOT claim
 
 - No edge is claimed forward from the v2 backtest alone. The
