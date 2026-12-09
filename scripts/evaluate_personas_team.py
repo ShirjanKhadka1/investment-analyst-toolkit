@@ -249,6 +249,47 @@ it, so a complete negative survey is a win, not a failure.
 ``guidance_for_record`` is untouched. The exit-code rule is
 unchanged: the 20.1 verdict does not change it.
 
+Round 21, PR 21.1 surveys the MD&A sections of the most recent
+10-K for eight more large caps, wave 2 (protocol §21.1):
+``scripts/fetch_annual_mda_21_1.py`` fetches the most recent
+10-K (NVDA, AMZN, GOOGL, META, JPM, JNJ, XOM, PG) live from
+EDGAR — most recent per the submissions index — and freezes
+each MD&A section as
+``examples/annual-mda-{ticker}-2026-12-09.json`` (same 13.3
+flattening; the extraction is imported from 20.1, not
+rewritten, plus a mechanical frozen-span verification that
+rejects a span containing a second heading occurrence of the
+start marker), and ``scripts/survey_forecast_tables_21_1.py``
+runs the 18.3 detector — imported, not rewritten — on each
+frozen MD&A section in the fixed order NVDA, AMZN, GOOGL,
+META, JPM, JNJ, XOM, PG, with the Toyota exhibit as the
+control that proves the detector works (Table A carries a
+"Forecast" column with five rows). Four filers are UNKNOWN at
+build time, with the exact reasons in their fixtures: JPM's
+fixed end marker never matches the Item 7A section heading
+(the real heading is punctuated with a period); JNJ's fixed
+start marker is absent from the whole filing (JNJ words its
+Item 7 title differently); XOM's frozen span is rejected by
+the verification (its first "heading" is an Item 1
+cross-reference, and the real MD&A lives in the Financial
+Section after the frozen end); PG's fixed start marker never
+occurs as a section heading (the real heading is punctuated
+with a period). The survey also records a new
+"revision-table presence" column per filer: whether the MD&A
+contains a table comparing a prior forecast with the current
+forecast ("Prior/Previous Forecast" header token plus at least
+two labelled rows) — a survey field only, no revision is
+parsed. The 21.1 verdict is reported in the output JSON under
+``round_21_1`` and printed at the end: win when the survey is
+complete over at least one filer with the Toyota control
+passing AND either a second filer's table is parsed with spans
+and all cross-checks passing, OR the negative is published
+with evidence — the protocol's win condition names the
+published negative as meeting it, so a complete negative
+survey is a win, not a failure. ``guidance_for_record`` is
+untouched. The exit-code rule is unchanged: the 21.1 verdict
+does not change it.
+
 Round 20, PR 20.3 widens the channel-(a) percentage-token
 matcher (protocol §20.3): a percentage is a number followed
 by "%" OR by the whole-word token "percent" OR by the
@@ -309,6 +350,7 @@ from scripts import revision_toyota_20_2 as revision_20_2
 from scripts import survey_forecast_tables_18_3 as survey_18_3
 from scripts import survey_forecast_tables_19_1 as survey_19_1
 from scripts import survey_forecast_tables_20_1 as survey_20_1
+from scripts import survey_forecast_tables_21_1 as survey_21_1
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -3091,6 +3133,106 @@ def main(argv=None):
         "outcome": survey_result_20_1["outcome"],
         "notes": notes_20_1,
     }
+    # --- Round 21.1: annual-filing outlook survey, wave 2: MD&A
+    # of the most recent 10-K (protocol §21.1) ---
+    # The 18.3 detector (imported, not rewritten) runs on the
+    # MD&A sections frozen by fetch_annual_mda_21_1.py (most
+    # recent 10-K per filer as of the build date), in the fixed
+    # order NVDA, AMZN, GOOGL, META, JPM, JNJ, XOM, PG, with
+    # the Toyota exhibit as the control. Four filers are UNKNOWN
+    # with the exact reasons in their fixtures (JPM: the fixed
+    # end marker never matches the Item 7A section heading —
+    # the real heading is punctuated with a period; JNJ: the
+    # fixed start marker is absent from the whole filing — JNJ
+    # words its Item 7 title differently; XOM: the frozen span
+    # is rejected by the mechanical verification — its first
+    # "heading" is an Item 1 cross-reference and the real MD&A
+    # lives in the Financial Section after the frozen end; PG:
+    # the fixed start marker never occurs as a section heading
+    # — the real heading is punctuated with a period), and the
+    # survey continues over the rest — the survey is complete
+    # over the four frozen MD&A sections (NVDA, AMZN, GOOGL,
+    # META). The survey is the deliverable: the win condition
+    # is a COMPLETE survey with the control passing AND either
+    # a parsed second table with passing cross-checks, OR the
+    # negative published with evidence. A complete negative is
+    # therefore a win, not a failure — the 14.3/16.2/18.3/19.1/
+    # 20.1 precedent for publishing negatives, with the
+    # protocol's win condition naming the published negative as
+    # meeting it. No filer passes the detector, so there is no
+    # second-stage shape-rules commit and no parse commit this
+    # round. The outlook-header tables are evidence, not
+    # passes. The new revision-table field is a survey field
+    # only — no revision is parsed. ``guidance_for_record`` is
+    # untouched; the 13.3/14.3/15.1/16.3/17.2/18.2/18.3/19.1/
+    # 20.1 sections stay as the historical record; all guidance
+    # fixtures stay frozen.
+    survey_result_21_1 = survey_21_1.run_survey(ROOT)
+    win_21_1 = (
+        survey_result_21_1["control_passes"]
+        and bool(survey_result_21_1["surveyed"])
+        and survey_result_21_1["outcome"] in ("second_filer",
+                                              "negative")
+    )
+    if win_21_1:
+        reason_21_1 = (
+            f"survey complete over "
+            f"{len(survey_result_21_1['surveyed'])} MD&A "
+            f"section(s) "
+            f"({', '.join(survey_result_21_1['surveyed'])}) with "
+            f"the Toyota control passing "
+            f"({survey_result_21_1['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_21_1['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_21_1['outcome'].upper()} — "
+            f"{survey_result_21_1['reason']}")
+    else:
+        reason_21_1 = (
+            "survey incomplete or control failed: "
+            f"{survey_result_21_1['reason']}")
+    notes_21_1 = []
+    notes_21_1.append(
+        "Revision-table presence (new survey field, recorded "
+        "per filer, no revision parsed): no surveyed MD&A "
+        "contains a table comparing a prior forecast with the "
+        "current forecast — all four carry 0 'Prior/Previous "
+        "Forecast' tokens, because all four carry 0 'Forecast' "
+        "tokens at all, so the field is trivially 'no' "
+        "everywhere in wave 2")
+    notes_21_1.append(
+        "Extraction (build-time findings, recorded in the "
+        "fixtures): the SEC tickers table maps XOM to CIK "
+        "2115436, a holding company that files no 10-K — the "
+        "10-K filer is CIK 34088. JNJ words its Item 7 title "
+        "differently ('... of results of operations and "
+        "financial condition'), so the fixed start marker is "
+        "absent. A '.' after a marker marks a cross-reference "
+        "mention in the fixed classifier, but PG and JPM "
+        "punctuate the real section heading with a period, so "
+        "both land UNKNOWN. XOM's first 'heading' is an Item 1 "
+        "cross-reference (':' is not in the fixed non-heading "
+        "set), so the frozen span holds no MD&A at all and is "
+        "rejected by the mechanical verification — a frozen "
+        "span containing a second heading occurrence of the "
+        "start marker strictly inside it started at a "
+        "cross-reference, not the section heading")
+    round_21_1 = {
+        "verdict": "win" if win_21_1 else "no edge",
+        "reason": reason_21_1,
+        "protocol": survey_result_21_1["protocol"],
+        "fixtures": survey_result_21_1["fixtures"],
+        "toyota_fixture": survey_result_21_1["toyota_fixture"],
+        "survey_order": survey_result_21_1["survey_order"],
+        "control": survey_result_21_1["control"],
+        "control_passes": survey_result_21_1["control_passes"],
+        "per_filer": survey_result_21_1["per_filer"],
+        "unknown": survey_result_21_1["unknown"],
+        "surveyed": survey_result_21_1["surveyed"],
+        "second_filer": survey_result_21_1["second_filer"],
+        "outcome": survey_result_21_1["outcome"],
+        "notes": notes_21_1,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -3514,6 +3656,7 @@ def main(argv=None):
         "round_19_2": round_19_2,
         "round_19_3": round_19_3,
         "round_20_1": round_20_1,
+        "round_21_1": round_21_1,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -3909,6 +4052,31 @@ def main(argv=None):
     for note in round_20_1["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_20_1['outcome'].upper()}")
+    print(f"\nRound 21.1 annual-filing outlook survey, wave 2 (MD&A "
+          f"of the most recent 10-K): "
+          f"{round_21_1['verdict'].upper()} — "
+          f"{round_21_1['reason']}")
+    print(f"  control (Toyota): "
+          f"{'PASS' if round_21_1['control_passes'] else 'FAIL'} — "
+          f"{round_21_1['control']['finding']}")
+    for symbol in round_21_1["survey_order"]:
+        s = round_21_1["per_filer"].get(symbol)
+        if s is None:
+            print(f"  {symbol}: UNKNOWN — "
+                  f"{round_21_1['unknown'].get(symbol)}")
+            continue
+        print(f"  {symbol}: {'PASS' if s['passes'] else 'FAIL'} — "
+              f"{s['finding']}")
+        print(f"    MD&A chars: {s['mda_chars']}; 'Forecast': "
+              f"{s['n_forecast_tokens']}; 'forecast' any case: "
+              f"{s['n_forecast_any_case']}; 'outlook': "
+              f"{s['n_outlook_tokens']}; outlook-header tables: "
+              f"{s['outlook_header']['n_tables']}; revision table: "
+              f"{'yes' if s['revision_table']['present'] else 'no'}; "
+              f"prose figures: {s['n_prose_guidance_figures']}")
+    for note in round_21_1["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_21_1['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")

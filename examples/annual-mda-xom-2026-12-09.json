@@ -1,0 +1,320 @@
+{
+  "as_of": "2026-12-09",
+  "filers": [
+    {
+      "as_of": "2026-12-09",
+      "filing": {
+        "accession_number": "0000034088-26-000045",
+        "document": "xom-20251231.htm",
+        "filed": "2026-02-18",
+        "form": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_marker_matched": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 61928,
+            "span_start": 61870
+          },
+          {
+            "classification": "heading",
+            "matched": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+            "reason": "followed by body prose",
+            "span_end": 150798,
+            "span_start": 150740
+          }
+        ],
+        "end_span": [
+          150740,
+          150798
+        ],
+        "mda_chars": 0,
+        "reason": "frozen span rejected: it contains a second heading occurrence of the start marker strictly inside it (at offset 67943), so the frozen span (64769-150740) started at a cross-reference, not the MD&A section heading, and swallowed later document structure \u2014 the frozen text is not the MD&A section, so no MD&A is frozen for this filer",
+        "start_marker": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_marker_matched": "Management's Discussion and Analysis of Financial Condition and Results of Operations",
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 61857,
+            "span_start": 61772
+          },
+          {
+            "classification": "heading",
+            "matched": "Management's Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by body prose",
+            "span_end": 64854,
+            "span_start": 64769
+          },
+          {
+            "classification": "heading",
+            "matched": "Management's Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by body prose",
+            "span_end": 68028,
+            "span_start": 67943
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 150557,
+            "span_start": 150472
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '\u201d' (cross-reference mention)",
+            "span_end": 150687,
+            "span_start": 150602
+          },
+          {
+            "classification": "heading",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by body prose",
+            "span_end": 159585,
+            "span_start": 159500
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 180786,
+            "span_start": 180701
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 187848,
+            "span_start": 187763
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 194344,
+            "span_start": 194259
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 200243,
+            "span_start": 200158
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 204330,
+            "span_start": 204245
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 206946,
+            "span_start": 206861
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 210943,
+            "span_start": 210858
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 214828,
+            "span_start": 214743
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 218067,
+            "span_start": 217982
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 223437,
+            "span_start": 223352
+          },
+          {
+            "classification": "mention",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 225191,
+            "span_start": 225106
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 226898,
+            "span_start": 226813
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 229187,
+            "span_start": 229102
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 234239,
+            "span_start": 234154
+          },
+          {
+            "classification": "mention",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 235860,
+            "span_start": 235775
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 237188,
+            "span_start": 237103
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 240795,
+            "span_start": 240710
+          },
+          {
+            "classification": "mention",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 242183,
+            "span_start": 242098
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 243649,
+            "span_start": 243564
+          },
+          {
+            "classification": "mention",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 246991,
+            "span_start": 246906
+          },
+          {
+            "classification": "mention",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 247835,
+            "span_start": 247750
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 249215,
+            "span_start": 249130
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 250449,
+            "span_start": 250364
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 255945,
+            "span_start": 255860
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 260626,
+            "span_start": 260541
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 264734,
+            "span_start": 264649
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 268030,
+            "span_start": 267945
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 272775,
+            "span_start": 272690
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 278198,
+            "span_start": 278113
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 283959,
+            "span_start": 283874
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 290493,
+            "span_start": 290408
+          },
+          {
+            "classification": "heading",
+            "matched": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+            "reason": "followed by body prose",
+            "span_end": 295458,
+            "span_start": 295373
+          }
+        ],
+        "start_span": [
+          64769,
+          64854
+        ],
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "XOM"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-09; most recent 10-K per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

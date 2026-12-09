@@ -12507,6 +12507,312 @@
     "unexplained_changes": [],
     "verdict": "win"
   },
+  "round_21_1": {
+    "control": {
+      "detection": {
+        "labels_found": [
+          "earnings per share attributable to toyota motor corporation - basic",
+          "income before income taxes",
+          "net income attributable to toyota motor corporation",
+          "operating income",
+          "sales revenues"
+        ],
+        "n_forecast_tokens": 4,
+        "passes": true,
+        "passing_region": 0,
+        "reason": "region 0 carries 5 distinct row labels with numeric values",
+        "regions": [
+          {
+            "labels": [
+              "earnings per share attributable to toyota motor corporation - basic",
+              "income before income taxes",
+              "net income attributable to toyota motor corporation",
+              "operating income",
+              "sales revenues"
+            ],
+            "n_labels": 5,
+            "region_chars": 516,
+            "region_end": 3218,
+            "region_start": 2702,
+            "token_span_end": 2710,
+            "token_span_start": 2702
+          },
+          {
+            "labels": [],
+            "n_labels": 0,
+            "region_chars": 1692,
+            "region_end": 36577,
+            "region_start": 34885,
+            "token_span_end": 34893,
+            "token_span_start": 34885
+          },
+          {
+            "labels": [
+              "income before income taxes (billions of yen)",
+              "net income attributable to toyota motor corporation (billions of yen)",
+              "operating income (billions of yen)",
+              "sales revenues (billions of yen)",
+              "share of profit (loss) of investments accounted for using the equity method (billions of yen)",
+              "yen to euro rate",
+              "yen to us dollar rate"
+            ],
+            "n_labels": 7,
+            "region_chars": 3390,
+            "region_end": 40283,
+            "region_start": 36893,
+            "token_span_end": 36901,
+            "token_span_start": 36893
+          },
+          {
+            "labels": [
+              "capital expenditures (billions of yen)",
+              "depreciation expenses (billions of yen)",
+              "r&d expenses (billions of yen)",
+              "total assets (billions of yen)",
+              "total liquid assets (billions of yen)"
+            ],
+            "n_labels": 5,
+            "region_chars": 6525,
+            "region_end": 47124,
+            "region_start": 40599,
+            "token_span_end": 40607,
+            "token_span_start": 40599
+          }
+        ]
+      },
+      "finding": "TABULAR FORECAST: region 0 carries 5 distinct row labels with numeric values",
+      "forecast_contexts": [
+        "ond quarter End of third quarter Year-end Total Yen Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of C",
+        "en Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 thr",
+        "027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 through March 31, 2027) (% of change from FY2026) Sales revenues Oper"
+      ],
+      "n_consolidated_statements": 0,
+      "n_forecast_any_case": 8,
+      "n_forecast_tokens": 4,
+      "n_outlook_tokens": 0,
+      "n_prose_guidance_figures": 0,
+      "passes": true,
+      "prose_guidance_status": "UNKNOWN",
+      "ticker": "TM"
+    },
+    "control_passes": true,
+    "fixtures": {
+      "AMZN": "annual-mda-amzn-2026-12-09.json",
+      "GOOGL": "annual-mda-googl-2026-12-09.json",
+      "JNJ": "annual-mda-jnj-2026-12-09.json",
+      "JPM": "annual-mda-jpm-2026-12-09.json",
+      "META": "annual-mda-meta-2026-12-09.json",
+      "NVDA": "annual-mda-nvda-2026-12-09.json",
+      "PG": "annual-mda-pg-2026-12-09.json",
+      "XOM": "annual-mda-xom-2026-12-09.json"
+    },
+    "notes": [
+      "Revision-table presence (new survey field, recorded per filer, no revision parsed): no surveyed MD&A contains a table comparing a prior forecast with the current forecast \u2014 all four carry 0 'Prior/Previous Forecast' tokens, because all four carry 0 'Forecast' tokens at all, so the field is trivially 'no' everywhere in wave 2",
+      "Extraction (build-time findings, recorded in the fixtures): the SEC tickers table maps XOM to CIK 2115436, a holding company that files no 10-K \u2014 the 10-K filer is CIK 34088. JNJ words its Item 7 title differently ('... of results of operations and financial condition'), so the fixed start marker is absent. A '.' after a marker marks a cross-reference mention in the fixed classifier, but PG and JPM punctuate the real section heading with a period, so both land UNKNOWN. XOM's first 'heading' is an Item 1 cross-reference (':' is not in the fixed non-heading set), so the frozen span holds no MD&A at all and is rejected by the mechanical verification \u2014 a frozen span containing a second heading occurrence of the start marker strictly inside it started at a cross-reference, not the section heading"
+    ],
+    "outcome": "negative",
+    "per_filer": {
+      "AMZN": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0001018724-26-000004",
+          "document": "amzn-20251231.htm",
+          "filed": "2026-02-06",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+        },
+        "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          "into supplier commitments for certain electronic device components and certain products. These commitments are based on forecasted customer demand. If we reduce these commitments, we may incur additional costs. Income Taxes We are subject to income",
+          "ring the ordinary course of business for which the ultimate tax determination is uncertain. In addition, our actual and forecasted earnings are subject to change due to economic, political, and other conditions and significant judgment is required ",
+          "the applicability of special tax regimes, changes in foreign exchange rates, changes in our stock price, changes to our forecasts of income and loss and the mix of jurisdictions to which they relate, changes in our deferred tax assets and liabiliti"
+        ],
+        "mda_chars": 46350,
+        "n_consolidated_statements": 2,
+        "n_forecast_any_case": 4,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "revision_table": {
+          "n_prior_forecast_tokens": 0,
+          "n_tables": 0,
+          "present": false,
+          "regions": [],
+          "tables": []
+        },
+        "ticker": "AMZN"
+      },
+      "GOOGL": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0001652044-26-000018",
+          "document": "goog-20251231.htm",
+          "filed": "2026-02-05",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+        },
+        "finding": "NO tabular forecast \u2014 no guidance at all (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [],
+        "mda_chars": 17531,
+        "n_consolidated_statements": 0,
+        "n_forecast_any_case": 0,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "revision_table": {
+          "n_prior_forecast_tokens": 0,
+          "n_tables": 0,
+          "present": false,
+          "regions": [],
+          "tables": []
+        },
+        "ticker": "GOOGL"
+      },
+      "META": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0001628280-26-003942",
+          "document": "meta-20251231.htm",
+          "filed": "2026-01-29",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm"
+        },
+        "finding": "NO tabular forecast \u2014 prose outlook only; historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          "es, including evaluating uncertainties in the application of accounting principles and complex tax laws. Our actual and forecasted income (loss) before provision is subject to change due to economic, political and other conditions and significant j"
+        ],
+        "mda_chars": 60627,
+        "n_consolidated_statements": 3,
+        "n_forecast_any_case": 1,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 1,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "revision_table": {
+          "n_prior_forecast_tokens": 0,
+          "n_tables": 0,
+          "present": false,
+          "regions": [],
+          "tables": []
+        },
+        "ticker": "META"
+      },
+      "NVDA": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0001045810-26-000021",
+          "document": "nvda-20260125.htm",
+          "filed": "2026-02-25",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+        },
+        "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          " of 2.6% in fiscal year 2026 and 2.3% in fiscal year 2025. Our inventory and capacity purchase commitments are based on forecasts of future customer demand and consider our third-party manufacturers' lead times and constraints. Our manufacturing le"
+        ],
+        "mda_chars": 34156,
+        "n_consolidated_statements": 1,
+        "n_forecast_any_case": 1,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "revision_table": {
+          "n_prior_forecast_tokens": 0,
+          "n_tables": 0,
+          "present": false,
+          "regions": [],
+          "tables": []
+        },
+        "ticker": "NVDA"
+      }
+    },
+    "protocol": "docs/round-21-protocol.md \u00a721.1",
+    "reason": "survey complete over 4 MD&A section(s) (AMZN, GOOGL, META, NVDA) with the Toyota control passing (4 'Forecast' tokens, 5 Table A rows); outcome NEGATIVE \u2014 no surveyed MD&A carries a tabular forecast: AMZN no tabular forecast (0 'Forecast' tokens, 4 'forecast' any case, 0 'outlook', 0 outlook-header table(s), revision table: no); GOOGL no tabular forecast (0 'Forecast' tokens, 0 'forecast' any case, 0 'outlook', 0 outlook-header table(s), revision table: no); META no tabular forecast (0 'Forecast' tokens, 1 'forecast' any case, 1 'outlook', 0 outlook-header table(s), revision table: no); NVDA no tabular forecast (0 'Forecast' tokens, 1 'forecast' any case, 0 'outlook', 0 outlook-header table(s), revision table: no); JNJ UNKNOWN (start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" absent from the flattened filing text); JPM UNKNOWN (end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 3 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text); PG UNKNOWN (start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" occurs 2 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text); XOM UNKNOWN (frozen span rejected: it contains a second heading occurrence of the start marker strictly inside it (at offset 67943), so the frozen span (64769-150740) started at a cross-reference, not the MD&A section heading, and swallowed later document structure \u2014 the frozen text is not the MD&A section, so no MD&A is frozen for this filer)",
+    "second_filer": null,
+    "survey_order": [
+      "NVDA",
+      "AMZN",
+      "GOOGL",
+      "META",
+      "JPM",
+      "JNJ",
+      "XOM",
+      "PG"
+    ],
+    "surveyed": [
+      "AMZN",
+      "GOOGL",
+      "META",
+      "NVDA"
+    ],
+    "toyota_fixture": "earnings-guidance-toyota-2026-12-01.json",
+    "unknown": {
+      "JNJ": "start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" absent from the flattened filing text",
+      "JPM": "end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 3 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text",
+      "PG": "start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" occurs 2 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text",
+      "XOM": "frozen span rejected: it contains a second heading occurrence of the start marker strictly inside it (at offset 67943), so the frozen span (64769-150740) started at a cross-reference, not the MD&A section heading, and swallowed later document structure \u2014 the frozen text is not the MD&A section, so no MD&A is frozen for this filer"
+    },
+    "verdict": "win"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {

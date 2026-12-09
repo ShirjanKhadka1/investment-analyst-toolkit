@@ -3075,6 +3075,266 @@ detector's letter — the next second table needs either a
 protocol decision on "Outlook" headers or a new exhibit
 type, not another re-read of these four filings.
 
+## Round 21.1: annual-filing outlook survey, wave 2: MD&A of the most recent 10-K — WIN (the survey is complete; the negative is published)
+
+Protocol §21.1 (pre-registered in
+`docs/round-21-protocol.md` before any implementation).
+Guidance is still Toyota-only, and the quarterly-exhibit
+well is dry: 18.3 proved none of the three frozen
+non-Toyota exhibits carries a tabular forecast, 19.1 proved
+the same for Microsoft's fresh Q3 2026 exhibit, and 20.1
+proved the same for the most recent 10-K / 20-F MD&A of
+AAPL and SAP (MSFT and ASML UNKNOWN on marker mechanics).
+Wave 2 asks whether that holds across eight more large
+caps. This PR fetches the most recent 10-K (NVDA, AMZN,
+GOOGL, META, JPM, JNJ, XOM, PG) live from EDGAR — most
+recent per the submissions index — freezes each filer's
+MD&A section, and surveys it with the 18.3 detector. The
+new fetch script is
+`scripts/fetch_annual_mda_21_1.py` (live EDGAR fetch,
+contact email in the User-Agent only, same 13.3
+flattening, mechanical discovery from the submissions
+index; the extraction is imported from 20.1, not rewritten,
+plus a mechanical frozen-span verification) and the survey
+script is
+`scripts/survey_forecast_tables_21_1.py` (pure, frozen
+text only — NO network; the detector is imported from
+`scripts/survey_forecast_tables_18_3.py`, not rewritten;
+the outlook-header evidence is imported from 20.1, not
+rewritten; the EDGAR contact email goes nowhere in it,
+pinned by
+`test_no_email_address_in_survey_result_21_1`). Full
+results in `docs/personas-team-eval-results.json` under
+`round_21_1`; the eval script still exits 0 on the
+11.1/11.2/12.2 win rule — the 21.1 verdict does not
+change the exit code. `guidance_for_record` is untouched;
+the 13.3/14.3/15.1/16.3/17.2/18.2/18.3/19.1/20.1 sections
+stay as the historical record; all guidance fixtures stay
+frozen.
+
+### The filings — fetched live, MD&A frozen, provenance pinned
+
+| Filer | Form | Filed | Accession | Document | MD&A |
+|---|---|---|---|---|---|
+| NVDA | 10-K | 2026-02-25 | 0001045810-26-000021 | nvda-20260125.htm | frozen, 34,156 chars |
+| AMZN | 10-K | 2026-02-06 | 0001018724-26-000004 | amzn-20251231.htm | frozen, 46,350 chars |
+| GOOGL | 10-K | 2026-02-05 | 0001652044-26-000018 | goog-20251231.htm | frozen, 17,531 chars |
+| META | 10-K | 2026-01-29 | 0001628280-26-003942 | meta-20251231.htm | frozen, 60,627 chars |
+| JPM | 10-K | 2026-02-13 | 0001628280-26-008131 | jpm-20251231.htm | UNKNOWN — end marker never a section heading |
+| JNJ | 10-K | 2026-02-11 | 0000200406-26-000016 | jnj-20251228.htm | UNKNOWN — start marker absent from the whole filing |
+| XOM | 10-K | 2026-02-18 | 0000034088-26-000045 | xom-20251231.htm | UNKNOWN — frozen span rejected, holds no MD&A |
+| PG | 10-K | 2026-08-04 | 0000080424-26-000103 | pg-20260630.htm | UNKNOWN — start marker never a section heading |
+
+Each fixture is `examples/annual-mda-{ticker}-2026-12-09.json`
+with filing provenance (form, accession, document, filed,
+url), the MD&A marker strings used, and the 13.3 prose
+guidance parse on the MD&A text (UNKNOWN with 0 figures
+for all four frozen sections — no MD&A states a forward
+guidance figure in an "expect" context parseable by
+`toolkit.guidance`). The surveyed text is the MD&A section
+only — never the whole annual filing.
+
+### The extraction — four build-time findings about the protocol's wording
+
+The 20.1 findings carry over unchanged (curly apostrophes
+are mapped at search time only; "first occurrence" is not
+the section — each marker occurs 2-38 times here, table of
+contents and cross-references — so the frozen section runs
+from the first SECTION-HEADING occurrence of the start
+marker to the first section-heading occurrence of the end
+marker after it). Four new findings, all documented in the
+fetch script, the fixtures, the eval and here — never
+silently fixed:
+
+1. **The XOM CIK.** The SEC tickers table maps ticker XOM
+to CIK 2115436 ("ExxonMobil Holdings Corp"), but that CIK
+files NO 10-K at all — its submissions index holds only
+Form 4s, a 10-Q, 8-Ks and offering documents. The 10-K
+filer for XOM is CIK 34088 (EXXON MOBIL CORP; most recent
+10-K filed 2026-02-18, accession 0000034088-26-000045),
+verified live before the fetch. A mechanical
+`ticker_to_cik` lookup would have made XOM UNKNOWN on a
+filing that exists. (JNJ's tickers-table CIK is 200406,
+not the 200090 a stale memory would give — CIK 200090 has
+no submissions index at all.)
+2. **JNJ's Item 7 title.** JNJ does not use the standard
+Item 7 title at all. Its heading reads "Management's
+discussion and analysis of results of operations and
+financial condition" (different word order, sentence
+case) — so the fixed start marker is absent from the whole
+519,748-character filing (0 occurrences) and JNJ is
+UNKNOWN with that exact reason. The MD&A section exists
+under a title the fixed markers do not name; the protocol
+names the standard title, so the filer is not hand-filled
+under a rewritten marker.
+3. **The "." classifier vs punctuated headings.** The 20.1
+classifier reads a marker occurrence followed by "." as a
+cross-reference mention. PG and JPM both punctuate the
+real section heading with a period — PG's Item 7 heading
+is followed by ". Forward-Looking Statements" (the first
+subsection title) and JPM's Item 7A heading by ". Refer to
+the Market Risk Management section ..." — so the fixed
+rule reads both real headings as mentions and both filers
+land UNKNOWN. The rule is NOT widened: a "."-followed
+occurrence is genuinely a cross-reference in the TOC and
+in in-text mentions, and distinguishing a punctuated
+heading from a punctuated mention needs a rule the
+protocol does not fix.
+4. **XOM: the frozen span is not the MD&A.** The fixed
+rule's first "heading" occurrence for XOM is an Item 1
+cross-reference at offset 64769 — "Operating data ... are
+contained in the Financial Section ... under the
+following: 'Management's Discussion and Analysis of
+Financial Condition and Results of Operations: Business
+Results'" — classified as a heading because ":" is not in
+the fixed non-heading set, so the frozen span runs
+64769-150740 and ends at the Part II Item 7A heading. But
+XOM's real MD&A lives in the Financial Section, which
+starts at offset 159394 — AFTER the frozen end — and the
+whole filing carries only two occurrences of the end
+marker (the TOC line and the Part II Item 7A heading), so
+no end marker exists after the true MD&A start at all.
+The frozen span therefore contains no MD&A whatsoever:
+it is Item 1 (Business) through Item 7's
+incorporation-by-reference line, and surveying it would
+survey the wrong text. The freeze is REJECTED by the
+mechanical verification in
+`fetch_annual_mda_21_1.verify_frozen_span`: a frozen span
+that contains a second heading occurrence of the start
+marker strictly inside it has swallowed later document
+structure (the first such occurrence here is at 67943,
+another Item 1 cross-reference; the span also swallows
+the Part II Item 7 incorporation line at 150472), which
+proves the start was not the section heading. XOM is
+therefore UNKNOWN with that exact reason, not surveyed;
+widening the classifier (e.g. adding ":") would not
+rescue it either, since no end marker exists after the
+true start. The rejected spans stay in the fixture as the
+audit trail.
+
+### The survey — NEGATIVE, with evidence
+
+The control PASSES: the Toyota exhibit carries 4
+"Forecast" tokens, and the Table A region counts exactly
+its five rows — Sales revenues, Operating income, Income
+before income taxes, Net income attributable to Toyota
+Motor Corporation, Earnings per share attributable to
+Toyota Motor Corporation - Basic — each with a numeric
+value. Had the control failed, the detector would have
+been broken and the survey would have stopped with no
+verdict.
+
+No frozen MD&A passes. The evidence, with the same
+columns as 18.3/19.1/20.1 plus the new "revision-table
+presence" column:
+
+| Filer | MD&A chars | "Forecast" tokens | "forecast" any case | "outlook" | Outlook-header tables | Historical tables | Prose guidance figures | Revision table | Finding |
+|---|---|---|---|---|---|---|---|---|---|
+| NVDA | 34,156 | 0 | 1 | 0 | 0 | Consolidated Statements ×1 | 0 | no | no guidance at all; historical tables only |
+| AMZN | 46,350 | 0 | 4 | 0 | 0 | Consolidated Statements ×2 | 0 | no | no guidance at all; historical tables only |
+| GOOGL | 17,531 | 0 | 0 | 0 | 0 | 0 | 0 | no | no guidance at all |
+| META | 60,627 | 0 | 1 | 1 | 0 | Consolidated Statements ×3 | 0 | no | prose outlook only; historical tables only |
+| JPM | — | — | — | — | — | — | — | — | UNKNOWN — end marker never a section heading |
+| JNJ | — | — | — | — | — | — | — | — | UNKNOWN — start marker absent from the whole filing |
+| XOM | — | — | — | — | — | — | — | — | UNKNOWN — frozen span rejected, holds no MD&A |
+| PG | — | — | — | — | — | — | — | — | UNKNOWN — start marker never a section heading |
+
+All four surveyed MD&A sections carry ZERO "Forecast"
+tokens — not one token in 158,664 surveyed characters —
+so there is no region for the detector to pass on and no
+region for the revision-table field to anchor on. The
+case-insensitive "forecast" hits are demand and tax prose:
+NVDA's single hit is "forecasts of future customer
+demand" (inventory and capacity purchase commitments);
+AMZN's four are "forecasted customer demand", "forecasted
+earnings" and "forecasts of income and loss"; META's
+single hit is "forecasted income (loss) before
+provision". META's single "outlook" is "business outlook"
+in an impairment-assessment sentence ("the investee's
+financial condition and business outlook"), not a
+guidance outlook. GOOGL and XOM's non-surveyed sections
+aside, GOOGL carries no "forecast", no "outlook", no
+"Forecast" and no Consolidated Statements mention at all
+in its 17,531-character MD&A.
+
+### The revision-table field — measured, trivially "no" everywhere
+
+The new per-filer field asks whether the MD&A contains a
+table comparing a prior forecast with the current forecast
+(a "Prior/Previous Forecast" header token plus at least
+two distinct row labels with numeric values in the
+detector's region — survey field only, no revision is
+parsed). In wave 2 the answer is "no" for all four
+surveyed filers, trivially: with 0 "Forecast" tokens there
+are 0 "Prior/Previous Forecast" tokens and 0 regions to
+test. The field is proven on synthetic text instead
+(`test_revision_table_present_on_prior_forecast_header`,
+`test_revision_table_absent_without_prior_header_or_labels`):
+a "Prior Forecast" header with two labelled rows counts,
+a "Forecast" column without a prior header does not, and
+a prior header with fewer than two labelled rows does not.
+Its limitation is fixed in the survey script: only the
+literal "Prior/Previous Forecast" header shape counts — a
+"Forecast" column next to a "Prior year" actuals column,
+or a revision described in prose, is NOT counted.
+
+No second filer is selected, so there is no second-stage
+shape-rules commit and no parse commit this round — the
+selection rule is fixed (first passing filer in NVDA, AMZN,
+GOOGL, META, JPM, JNJ, XOM, PG order), and there is no
+passing filer to shape. The win condition is the completed
+survey: control passing, four MD&A sections surveyed, four
+UNKNOWN with exact reasons, the negative published with
+evidence. That is the win recorded here — the survey, not
+a found table. Guidance stays Toyota-only under the fixed
+detector, and the negative now stands across 12 filers: the
+4 from 20.1 (AAPL, SAP surveyed; MSFT, ASML UNKNOWN) and
+the 8 from wave 2 (NVDA, AMZN, GOOGL, META surveyed; JPM,
+JNJ, XOM, PG UNKNOWN) — 6 MD&A sections surveyed, 6
+UNKNOWN, 0 forecast tables.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+eight filers — the survey never feeds a stance — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3 and
+20.1 verdicts are unchanged. The only changes in the eval
+output are the new `round_21_1` section and the run date.
+The eight wave-2 annual-MD&A fixtures are new; both
+guidance fixtures are byte-unchanged; the lexicon is
+UNCHANGED; the detector is UNCHANGED (imported from 18.3,
+not rewritten); the extraction is UNCHANGED (imported from
+20.1, not rewritten) apart from the added frozen-span
+verification, which rejects a span rather than widening
+any rule; no rule was widened to make any filer pass.
+
+### What still keeps this from being the most advanced, and why
+
+Guidance is still Toyota-only under the fixed detector —
+and wave 2 makes the constraint sharper, not weaker: four
+more of the largest US filers carry no "Forecast" token at
+all in their MD&A, so the detector has nothing to read.
+But half the wave-2 survey never reached the detector:
+four of eight filers are UNKNOWN on marker mechanics, not
+on substance — JPM and PG on a punctuated heading the
+classifier reads as a mention, JNJ on a differently-worded
+Item 7 title, XOM on an incorporation-by-reference
+structure the fixed markers cannot express at all. The
+extraction rule, not the filings, is now the binding
+constraint on the annual-filing survey: the negative
+stands over 6 surveyed MD&A sections, but 6 of 12 filers
+were never surveyed, and any future wave inherits the same
+heading-occurrence repair unless the protocol is rewritten
+to name it. The 30-title combined read still stands at
+9/30 with 21 titles None, the revision history is still
+one quarter deep and Table A only (20.2's job, now done),
+and the figure rule now reads "up 12 percent" spelled out
+(20.3's job, now done) — the next second table needs
+either a protocol decision on "Outlook" headers, a new
+exhibit type, or a rewritten extraction rule, not another
+re-read of these twelve filings.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
