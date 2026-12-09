@@ -1,0 +1,86 @@
+{
+  "as_of": "2026-12-09",
+  "filers": [
+    {
+      "as_of": "2026-12-09",
+      "filing": {
+        "accession_number": "0001628280-26-008131",
+        "document": "jpm-20251231.htm",
+        "filed": "2026-02-13",
+        "form": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by '.' (cross-reference mention)",
+            "span_end": 239312,
+            "span_start": 239254
+          },
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by '.' (cross-reference mention)",
+            "span_end": 397311,
+            "span_start": 397253
+          },
+          {
+            "classification": "mention",
+            "matched": "quantitative and qualitative disclosures about market risk",
+            "reason": "followed by '.' (cross-reference mention)",
+            "span_end": 397492,
+            "span_start": 397434
+          }
+        ],
+        "end_span": null,
+        "mda_chars": 0,
+        "reason": "end marker 'QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK' occurs 3 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text",
+        "start_marker": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_marker_matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '.' (cross-reference mention)",
+            "span_end": 239240,
+            "span_start": 239155
+          },
+          {
+            "classification": "heading",
+            "matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+            "reason": "followed by body prose",
+            "span_end": 243195,
+            "span_start": 243110
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '.' (cross-reference mention)",
+            "span_end": 396941,
+            "span_start": 396856
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+            "reason": "followed by ',' (cross-reference mention)",
+            "span_end": 397028,
+            "span_start": 396943
+          }
+        ],
+        "start_span": [
+          243110,
+          243195
+        ],
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "JPM"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-09; most recent 10-K per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

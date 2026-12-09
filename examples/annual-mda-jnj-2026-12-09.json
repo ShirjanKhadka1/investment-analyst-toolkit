@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-12-09",
+  "filers": [
+    {
+      "as_of": "2026-12-09",
+      "filing": {
+        "accession_number": "0000200406-26-000016",
+        "document": "jnj-20251228.htm",
+        "filed": "2026-02-11",
+        "form": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Quantitative and qualitative disclosures about market risk",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 107198,
+            "span_start": 107140
+          },
+          {
+            "classification": "heading",
+            "matched": "Quantitative and qualitative disclosures about market risk",
+            "reason": "followed by body prose",
+            "span_end": 277937,
+            "span_start": 277879
+          }
+        ],
+        "end_span": null,
+        "mda_chars": 0,
+        "reason": "start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" absent from the flattened filing text",
+        "start_marker": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_marker_matched": null,
+        "start_occurrences": [],
+        "start_span": null,
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "JNJ"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-09; most recent 10-K per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}
