@@ -276,22 +276,27 @@ def test_two_runs_log_then_score_and_append(tmp_path):
     assert counts["threshold_met"] is False
 
 
-def test_incomplete_equity_bar_is_a_missed_day_not_a_forecast(tmp_path):
+def test_incomplete_equity_bar_falls_back_to_last_complete_bar(tmp_path):
     paths = _paths(tmp_path)
     series = _series("2026-11-13")
     # 12:00 UTC: the NYSE session has not closed — SPY/AAPL/VT
-    # bars are incomplete; NSE/LSE have closed; crypto/FX use the
-    # previous bar. Nothing is refused: the incomplete bars are
-    # missed days, never forecasts.
+    # bars are incomplete; NSE has closed; LSE has not; crypto/FX
+    # use the previous bar. Round 22.1: an incomplete last bar no
+    # longer means a missed day for equities — the entry bar is the
+    # previous bar, the last COMPLETE bar — so every symbol logs.
+    # Nothing is refused, and no forecast comes from a partial bar.
     summary = _run(paths, "2026-11-13", series, _at(12))
-    # NSE closed (10:00 UTC); NYSE (21:00 UTC) and LSE (16:30 UTC)
-    # have not: only NIFTYBEES.NS plus crypto/FX log forecasts.
-    assert summary["forecasts_logged"] == 9  # 3 symbols x 3 models
-    missed = [json.loads(line) for line in
-              paths["missed"].read_text(encoding="utf-8").splitlines()
-              if line.strip()]
-    missed_symbols = {r["symbol"] for r in missed}
-    assert missed_symbols == {"SPY", "AAPL", "VT", "ISF.L"}
+    # NSE closed (10:00 UTC), so NIFTYBEES.NS logs from 13 Nov;
+    # NYSE (21:00 UTC), LSE (16:30 UTC) and crypto/FX fall back
+    # to 12 Nov: all seven symbols log forecasts.
+    assert summary["forecasts_logged"] == 21  # 7 symbols x 3 models
+    assert summary["missed_days"] == 0
+    by_symbol = {}
+    for row in vl.load_forecasts(paths["ledger"]):
+        by_symbol.setdefault(row["symbol"], row)
+    assert by_symbol["NIFTYBEES.NS"]["origin_date"] == "2026-11-13"
+    for symbol in ("SPY", "AAPL", "VT", "ISF.L", "EURUSD=X", "BTC-USD"):
+        assert by_symbol[symbol]["origin_date"] == "2026-11-12"
     assert vl.verify_ledger(paths["ledger"]) == []
 
 
