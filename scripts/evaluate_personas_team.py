@@ -358,6 +358,7 @@ from toolkit import headlines as headlines_mod
 from toolkit import passage_sentiment as passage_mod
 from toolkit import personas_team
 from toolkit import table_guidance as table_guidance_mod
+from toolkit import wave2_passage_sentiment as wave2_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 AAPL_FIXTURE = ROOT / "examples" / "real-aapl-2026-11-27.json"
@@ -3233,6 +3234,138 @@ def main(argv=None):
         "outcome": survey_result_21_1["outcome"],
         "notes": notes_21_1,
     }
+    # --- Round 21.2: sentiment figure rule on wave-2 MD&A
+    # passages + EDGAR item-title diagnostic (protocol §21.2) ---
+    # The UNCHANGED 17.1 figure rule (+20.3 spelled-out rule)
+    # is measured on the 8 frozen wave-2 MD&A passages from
+    # 21.1 — the passage is the first 600 characters of the
+    # frozen MD&A section (the section start is the anchor;
+    # the MD&A exhibits carry no title span — see
+    # toolkit/wave2_passage_sentiment.py) — and, as a
+    # pre-registered diagnostic, on the frozen EDGAR item
+    # titles from the 11.1 headline feed (8-K/6-K, 30-day
+    # window). The scorers are the SAME live ones as 19.3
+    # (lexicon negation-aware + figure rule channel (a) only,
+    # combined via 18.1); the lexicon is UNCHANGED; the figure
+    # rule is UNCHANGED. The 19.3 baseline table is carried
+    # alongside, recomputed here with the live scorers (the
+    # same recomputation the round_19_3 section already does),
+    # so the wave-2 passages sit next to the 4-exhibit
+    # baseline. The win condition is the measurement itself,
+    # published with evidence — the 20.1/21.1 precedent for
+    # publishing measurements as wins: a complete table over
+    # all 8 filers (4 scored + 4 UNKNOWN with 21.1's reasons)
+    # AND a complete diagnostic over the frozen titles. There
+    # is no pass/fail on the diagnostic; a read rate near zero
+    # is a published finding, not a failure. Two protocol
+    # defects are documented in the notes, never silently
+    # fixed: the pre-registered 60 titles are not reachable
+    # (the feed yields 16), and only 4 of the 8 filers have a
+    # frozen passage.
+    survey_result_21_2 = wave2_mod.run_wave2_survey(ROOT, lexicon)
+    diagnostic_21_2 = wave2_mod.run_item_title_diagnostic(
+        wave2_mod.TITLES_FIXTURE, lexicon)
+    win_21_2 = (
+        survey_result_21_2["complete"]
+        and survey_result_21_2["outcome"] in ("gained", "no_change")
+        and diagnostic_21_2["complete"]
+    )
+    if win_21_2:
+        reason_21_2 = (
+            f"passage table complete over all "
+            f"{survey_result_21_2['n_filers']} wave-2 filers "
+            f"({survey_result_21_2['n_scored']} scored, "
+            f"{survey_result_21_2['n_unknown']} UNKNOWN with "
+            f"21.1's reasons); outcome "
+            f"{survey_result_21_2['outcome'].upper()} — "
+            f"{survey_result_21_2['reason']}; diagnostic "
+            f"complete over {diagnostic_21_2['n_titles']} frozen "
+            f"EDGAR item titles: figure "
+            f"{diagnostic_21_2['n_figure_non_none']}/"
+            f"{diagnostic_21_2['n_titles']}, combined "
+            f"{diagnostic_21_2['n_combined_non_none']}/"
+            f"{diagnostic_21_2['n_titles']}, lexicon "
+            f"{diagnostic_21_2['n_lexicon_non_none']}/"
+            f"{diagnostic_21_2['n_titles']}")
+    else:
+        reason_21_2 = (
+            "survey or diagnostic incomplete: "
+            f"{survey_result_21_2['reason']}; diagnostic "
+            f"{diagnostic_21_2['n_titles']} title(s)")
+    baseline_19_3 = {
+        "n_exhibits": survey_result_19_3["n_exhibits"],
+        "n_span_verified": survey_result_19_3["n_span_verified"],
+        "n_scored": survey_result_19_3["n_scored"],
+        "n_gained": survey_result_19_3["n_gained"],
+        "gained": survey_result_19_3["gained"],
+        "outcome": survey_result_19_3["outcome"],
+        "per_exhibit": survey_result_19_3["per_exhibit"],
+    }
+    notes_21_2 = []
+    notes_21_2.append(
+        "Passage anchor (build-time interpretation, recorded "
+        "in toolkit/wave2_passage_sentiment.py): the protocol "
+        "names the passages but not their anchor — the 19.3 "
+        "passage is 600 chars after the title span, and the "
+        "MD&A exhibits carry no title span, so the fixed "
+        "anchor is the start of the frozen section and the "
+        "width is unchanged at 600 chars. A whole-section "
+        "scan was NOT used: channel (a) returns the FIRST "
+        "percentage-plus-direction-word in the text, so over "
+        "a 34,000–60,000-character section the result would "
+        "be whichever mention comes first in document order, "
+        "not a passage read")
+    notes_21_2.append(
+        "Protocol defect 1 (recorded, not repaired): the "
+        "pre-registered 60 frozen EDGAR item titles are not "
+        "reachable — the 11.1 feed, run over every filer the "
+        "programme tracks (13 filers), yields 16 in-window "
+        "8-K/6-K headlines at the build-date as_of "
+        "(2026-12-09, 30-day window), and 24 even at the "
+        "earnings-season as_of (2026-11-27, 41 items). The "
+        "diagnostic freezes all 16 and reports the read rate "
+        "over them; the filer set was not widened to hit 60")
+    notes_21_2.append(
+        "Protocol defect 2 (recorded, not repaired): only 4 "
+        "of the 8 wave-2 filers have a frozen passage — JPM, "
+        "JNJ, XOM and PG are UNKNOWN in 21.1 with no frozen "
+        "MD&A text — so the passage read goes 4 -> 8 scored "
+        "exhibits, not 12. All four scored passages read "
+        "None on both components: their openings are the "
+        "heading plus the standard 'read in conjunction "
+        "with' preamble, with no figure, direction word or "
+        "lexicon word")
+    notes_21_2.append(
+        "Diagnostic finding (published, not a failure): the "
+        "read rate is 0/16 on figure, combined and lexicon "
+        "alike. The feed's titles are filed-form item titles "
+        "('Form 8-K - Item 8.01 Other Events; Item 9.01 "
+        "Financial Statements and Exhibits', 'Form 6-K - "
+        "Report of foreign private issuer') — they carry no "
+        "figure, no direction word and no lexicon word at "
+        "all, so the 11.1 feed cannot feed the title read at "
+        "any volume")
+    round_21_2 = {
+        "verdict": "win" if win_21_2 else "no edge",
+        "reason": reason_21_2,
+        "protocol": survey_result_21_2["protocol"],
+        "passage_length": survey_result_21_2["passage_length"],
+        "passage_definition": (
+            survey_result_21_2["passage_definition"]),
+        "survey_order": survey_result_21_2["survey_order"],
+        "sequential_note": survey_result_21_2["sequential_note"],
+        "per_filer": survey_result_21_2["per_filer"],
+        "n_filers": survey_result_21_2["n_filers"],
+        "n_scored": survey_result_21_2["n_scored"],
+        "n_unknown": survey_result_21_2["n_unknown"],
+        "n_gained": survey_result_21_2["n_gained"],
+        "gained": survey_result_21_2["gained"],
+        "complete": survey_result_21_2["complete"],
+        "outcome": survey_result_21_2["outcome"],
+        "diagnostic": diagnostic_21_2,
+        "baseline_19_3": baseline_19_3,
+        "notes": notes_21_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -3657,6 +3790,7 @@ def main(argv=None):
         "round_19_3": round_19_3,
         "round_20_1": round_20_1,
         "round_21_1": round_21_1,
+        "round_21_2": round_21_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -4077,6 +4211,30 @@ def main(argv=None):
     for note in round_21_1["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_21_1['outcome'].upper()}")
+    print(f"\nRound 21.2 sentiment figure rule on wave-2 MD&A "
+          f"passages + EDGAR item-title diagnostic: "
+          f"{round_21_2['verdict'].upper()} — "
+          f"{round_21_2['reason']}")
+    for row in round_21_2["per_filer"]:
+        if row["status"] == "scored":
+            print(f"  {row['ticker']}: passage figure "
+                  f"{row['passage_score_figure']}, combined "
+                  f"{row['passage_combined_score']} — "
+                  f"{row['passage_combined_reason']}")
+        else:
+            print(f"  {row['ticker']}: UNKNOWN — {row['reason']}")
+    print(f"  diagnostic: figure "
+          f"{round_21_2['diagnostic']['n_figure_non_none']}/"
+          f"{round_21_2['diagnostic']['n_titles']}, combined "
+          f"{round_21_2['diagnostic']['n_combined_non_none']}/"
+          f"{round_21_2['diagnostic']['n_titles']}, lexicon "
+          f"{round_21_2['diagnostic']['n_lexicon_non_none']}/"
+          f"{round_21_2['diagnostic']['n_titles']} "
+          f"(expected "
+          f"{round_21_2['diagnostic']['expected_titles']})")
+    for note in round_21_2["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_21_2['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")

@@ -1,0 +1,241 @@
+{
+  "as_of": "2026-12-09",
+  "derived_from": "live EDGAR submissions (data.sec.gov) fetched 2026-12-09 by scripts/fetch_item_titles_21_2.py; in-window 8-K/6-K headlines via toolkit.headlines.filings_to_headlines (30-day window); the submissions index for dates <= as_of is append-only, so this recording holds the identical in-window set a live re-fetch would",
+  "expected_titles": 60,
+  "fetch_failures": [],
+  "filers": [
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "JPM",
+    "JNJ",
+    "XOM",
+    "PG",
+    "AAPL",
+    "ASML",
+    "SAP",
+    "TM",
+    "MSFT"
+  ],
+  "forms": [
+    "8-K",
+    "6-K"
+  ],
+  "freshness_days": 30,
+  "headlines": [
+    {
+      "accession_number": "0001140361-26-042798",
+      "date": "2026-11-09",
+      "document": "ef20085077_8k.htm",
+      "form": "8-K",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "AAPL",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042798/ef20085077_8k.htm"
+    },
+    {
+      "accession_number": "0001193125-26-458525",
+      "date": "2026-11-12",
+      "document": "d177728d8k.htm",
+      "form": "8-K",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "META",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526458525/d177728d8k.htm"
+    },
+    {
+      "accession_number": "0001045810-26-000082",
+      "date": "2026-11-12",
+      "document": "nvda-20261111.htm",
+      "form": "8-K",
+      "items": [
+        "5.02",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"
+    },
+    {
+      "accession_number": "0000019617-26-000407",
+      "date": "2026-11-17",
+      "document": "jpm-20261117.htm",
+      "form": "8-K",
+      "items": [
+        "5.02"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers",
+      "ticker": "JPM",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000407/jpm-20261117.htm"
+    },
+    {
+      "accession_number": "0001045810-26-000088",
+      "date": "2026-11-17",
+      "document": "nvda-20261117.htm",
+      "form": "8-K",
+      "items": [
+        "2.02",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 2.02 Results of Operations and Financial Condition; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/nvda-20261117.htm"
+    },
+    {
+      "accession_number": "0001628280-26-075541",
+      "date": "2026-11-23",
+      "document": "meta-20261118.htm",
+      "form": "8-K",
+      "items": [
+        "8.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 8.01 Other Events",
+      "ticker": "META",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026075541/meta-20261118.htm"
+    },
+    {
+      "accession_number": "0001045810-26-000090",
+      "date": "2026-11-23",
+      "document": "nvda-20261122.htm",
+      "form": "8-K",
+      "items": [
+        "5.02",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm"
+    },
+    {
+      "accession_number": "0001193125-26-475973",
+      "date": "2026-11-24",
+      "document": "d91615d8k.htm",
+      "form": "8-K",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "GOOGL",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000119312526475973/d91615d8k.htm"
+    },
+    {
+      "accession_number": "0001193125-26-479077",
+      "date": "2026-11-27",
+      "document": "d85142d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "ticker": "TM",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526479077/d85142d6k.htm"
+    },
+    {
+      "accession_number": "0000200406-26-000201",
+      "date": "2026-12-01",
+      "document": "jnj-20261201.htm",
+      "form": "8-K",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 7.01 Regulation FD Disclosure; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "JNJ",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000201/jnj-20261201.htm"
+    },
+    {
+      "accession_number": "0001193125-26-485908",
+      "date": "2026-12-03",
+      "document": "d61385d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "ticker": "TM",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526485908/d61385d6k.htm"
+    },
+    {
+      "accession_number": "0001104659-26-134848",
+      "date": "2026-12-04",
+      "document": "tm2631152d1_8k.htm",
+      "form": "8-K",
+      "items": [
+        "8.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 8.01 Other Events; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "AMZN",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm"
+    },
+    {
+      "accession_number": "0000019617-26-000424",
+      "date": "2026-12-07",
+      "document": "jpm-20261207.htm",
+      "form": "8-K",
+      "items": [
+        "5.02"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers",
+      "ticker": "JPM",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm"
+    },
+    {
+      "accession_number": "0000200406-26-000207",
+      "date": "2026-12-08",
+      "document": "jnj-20261208.htm",
+      "form": "8-K",
+      "items": [
+        "7.01",
+        "9.01"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 7.01 Regulation FD Disclosure; Item 9.01 Financial Statements and Exhibits",
+      "ticker": "JNJ",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000207/jnj-20261208.htm"
+    },
+    {
+      "accession_number": "0001628280-26-077948",
+      "date": "2026-12-08",
+      "document": "meta-20261203.htm",
+      "form": "8-K",
+      "items": [
+        "5.02"
+      ],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 8-K - Item 5.02 Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers; Compensatory Arrangements of Certain Officers",
+      "ticker": "META",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
+    },
+    {
+      "accession_number": "0001193125-26-490197",
+      "date": "2026-12-08",
+      "document": "d182016d6k.htm",
+      "form": "6-K",
+      "items": [],
+      "source": "EDGAR submissions (data.sec.gov)",
+      "text": "Form 6-K - Report of foreign private issuer",
+      "ticker": "TM",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526490197/d182016d6k.htm"
+    }
+  ],
+  "notes": "yield: 16 in-window headlines (22 item titles) across all 13 tracked filers \u2014 not the pre-registered 60. The filer set was not widened to hit 60 (see toolkit/wave2_passage_sentiment.py defect 1); the shortfall is the diagnostic's finding about the feed's volume",
+  "source": "EDGAR submissions (data.sec.gov)"
+}
