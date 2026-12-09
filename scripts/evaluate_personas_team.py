@@ -355,6 +355,7 @@ from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
+from toolkit import mda_body_read as body_mod
 from toolkit import passage_sentiment as passage_mod
 from toolkit import personas_team
 from toolkit import table_guidance as table_guidance_mod
@@ -3366,6 +3367,113 @@ def main(argv=None):
         "baseline_19_3": baseline_19_3,
         "notes": notes_21_2,
     }
+    # --- Round 22.3: MD&A body read (protocol §22.3) ---
+    # The 21.2 passage read scored only the first 600
+    # characters of each frozen MD&A section — the MD&A body
+    # behind the heading was never read. This section reads
+    # it, with the rule frozen: fixed 2,000-character chunks
+    # 1-5 after the 600-char preamble (chars 600-10,600) for
+    # the 8 surveyed frozen MD&A exhibits (4 from 20.1, 4
+    # from 21.1), scored with the SAME live scorers as
+    # 19.3/21.2 (lexicon negation-aware + figure rule
+    # channel (a) only, combined via 18.1); the lexicon is
+    # UNCHANGED; the figure rule is UNCHANGED. Body scores
+    # are reported ALONGSIDE the passage read, never merged
+    # into it. The win condition is the measurement itself,
+    # published per chunk with the read rate — the 20.1/21.1
+    # precedent for publishing measurements as wins. There
+    # is no pass/fail on the rate. One build-time finding is
+    # recorded in the notes, never silently fixed: the
+    # protocol pre-registers 40 chunk reads (8 exhibits x 5
+    # chunks), but only 6 exhibits have frozen MD&A — MSFT
+    # and ASML are UNKNOWN in 20.1 — so the mechanical read
+    # is 30 chunks.
+    body_result_22_3 = body_mod.run_mda_body_read(ROOT, lexicon)
+    win_22_3 = (
+        body_result_22_3["complete"]
+        and body_result_22_3["outcome"] == "measured"
+    )
+    if win_22_3:
+        reason_22_3 = (
+            f"body read published for all "
+            f"{body_result_22_3['n_exhibits']} surveyed exhibits "
+            f"({body_result_22_3['n_scored']} scored, "
+            f"{body_result_22_3['n_unknown']} UNKNOWN with "
+            f"20.1/21.1 reasons; "
+            f"{body_result_22_3['n_chunks']} chunk reads): figure "
+            f"{body_result_22_3['n_figure_non_none']}/"
+            f"{body_result_22_3['n_chunks']}, combined "
+            f"{body_result_22_3['n_combined_non_none']}/"
+            f"{body_result_22_3['n_chunks']}, lexicon "
+            f"{body_result_22_3['n_lexicon_non_none']}/"
+            f"{body_result_22_3['n_chunks']}")
+    else:
+        reason_22_3 = (
+            "body read incomplete: "
+            f"{body_result_22_3['reason']}")
+    notes_22_3 = []
+    notes_22_3.append(
+        "Chunking is required, not a whole-section scan: the "
+        "figure rule's channel (a) returns the FIRST "
+        "percentage-plus-direction-word in the text, so a "
+        "whole-section scan over a 17,000-86,000-character "
+        "section would report whichever mention comes first "
+        "in document order, not a body read — the same reason "
+        "the 21.2 module documents for not scanning the whole "
+        "section")
+    notes_22_3.append(
+        "Build-time finding (recorded, not repaired): the "
+        "protocol pre-registers 40 chunk reads (8 exhibits x "
+        "5 chunks), but only 6 exhibits have frozen MD&A — "
+        "MSFT and ASML are UNKNOWN in 20.1 (no frozen "
+        "mda_text) — so the mechanical read is 30 chunks. "
+        "The shortfall is the protocol's own UNKNOWN rule "
+        "applied; no text was hand-filled. All 6 scored "
+        "exhibits carry more than 10,600 characters, so "
+        "every one of the 30 chunks is a full 2,000 "
+        "characters")
+    notes_22_3.append(
+        "Body finding (published, not a failure): the MD&A "
+        "body carries direction evidence the 600-char "
+        "preamble never did — figure 4/30 (NVDA chunks 4-5: "
+        "'up 65%' and 'up 41%', both large; META chunks 2-3: "
+        "'increase 22%', large, and 'increase 6%', medium), "
+        "combined 24/30, lexicon 26/30. Two of the four "
+        "figure reads abstain on the 18.1 tie-break (NVDA "
+        "chunk 5: lexicon 0.0 vs figure +1.0; META chunk 2: "
+        "lexicon -1.0 vs figure +1.0) — the disagreement is "
+        "preserved in the record, not hidden")
+    round_22_3 = {
+        "verdict": "win" if win_22_3 else "no edge",
+        "reason": reason_22_3,
+        "protocol": body_result_22_3["protocol"],
+        "preamble_length": body_result_22_3["preamble_length"],
+        "chunk_length": body_result_22_3["chunk_length"],
+        "n_chunks_per_exhibit": body_result_22_3[
+            "n_chunks_per_exhibit"],
+        "body_definition": body_result_22_3["body_definition"],
+        "survey_order": body_result_22_3["survey_order"],
+        "sequential_note": body_result_22_3["sequential_note"],
+        "per_exhibit": body_result_22_3["per_exhibit"],
+        "n_exhibits": body_result_22_3["n_exhibits"],
+        "n_scored": body_result_22_3["n_scored"],
+        "n_unknown": body_result_22_3["n_unknown"],
+        "n_chunks": body_result_22_3["n_chunks"],
+        "expected_chunks": body_result_22_3["expected_chunks"],
+        "chunks_shortfall": body_result_22_3["chunks_shortfall"],
+        "shortfall_reason": body_result_22_3["shortfall_reason"],
+        "n_figure_non_none": body_result_22_3["n_figure_non_none"],
+        "n_combined_non_none": body_result_22_3[
+            "n_combined_non_none"],
+        "n_lexicon_non_none": body_result_22_3["n_lexicon_non_none"],
+        "figure_read_rate": body_result_22_3["figure_read_rate"],
+        "combined_read_rate": body_result_22_3[
+            "combined_read_rate"],
+        "lexicon_read_rate": body_result_22_3["lexicon_read_rate"],
+        "complete": body_result_22_3["complete"],
+        "outcome": body_result_22_3["outcome"],
+        "notes": notes_22_3,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -3791,6 +3899,7 @@ def main(argv=None):
         "round_20_1": round_20_1,
         "round_21_1": round_21_1,
         "round_21_2": round_21_2,
+        "round_22_3": round_22_3,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -4235,6 +4344,39 @@ def main(argv=None):
     for note in round_21_2["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_21_2['outcome'].upper()}")
+    print(f"\nRound 22.3 MD&A body read (fixed 2,000-char chunks "
+          f"1-5 after the 600-char preamble): "
+          f"{round_22_3['verdict'].upper()} — "
+          f"{round_22_3['reason']}")
+    for row in round_22_3["per_exhibit"]:
+        if row["status"] == "scored":
+            print(f"  {row['ticker']}: figure "
+                  f"{row['n_figure_non_none']}/"
+                  f"{row['n_chunks']}, combined "
+                  f"{row['n_combined_non_none']}/"
+                  f"{row['n_chunks']}, lexicon "
+                  f"{row['n_lexicon_non_none']}/"
+                  f"{row['n_chunks']}")
+            for chunk in row["chunks"]:
+                print(f"    chunk {chunk['chunk']} "
+                      f"[{chunk['char_start']}:"
+                      f"{chunk['char_end']}]: figure "
+                      f"{chunk['score_figure']}, combined "
+                      f"{chunk['combined_score']} — "
+                      f"{chunk['combined_reason']}")
+        else:
+            print(f"  {row['ticker']}: UNKNOWN — {row['reason']}")
+    print(f"  read rate: figure "
+          f"{round_22_3['n_figure_non_none']}/"
+          f"{round_22_3['n_chunks']}, combined "
+          f"{round_22_3['n_combined_non_none']}/"
+          f"{round_22_3['n_chunks']}, lexicon "
+          f"{round_22_3['n_lexicon_non_none']}/"
+          f"{round_22_3['n_chunks']} "
+          f"(expected {round_22_3['expected_chunks']} chunks)")
+    for note in round_22_3["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_22_3['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
