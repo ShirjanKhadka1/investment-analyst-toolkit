@@ -249,6 +249,35 @@ it, so a complete negative survey is a win, not a failure.
 ``guidance_for_record`` is untouched. The exit-code rule is
 unchanged: the 20.1 verdict does not change it.
 
+Round 20, PR 20.3 widens the channel-(a) percentage-token
+matcher (protocol §20.3): a percentage is a number followed
+by "%" OR by the whole-word token "percent" OR by the
+whole-word token sequence "per cent" (case-insensitive);
+ONLY digits count as the number. Everything else is the
+unchanged 17.1 machinery (same direction-word list plus
+"rose", which §20.3's own synthetic case requires — the 17.1
+"fell" precedent — same magnitude bands, same range guard,
+same negation handling, same nearest-noun figure
+attachment). The lexicon is UNCHANGED. The tie-break is
+UNCHANGED. The 30 titles (17.3 combined read) AND the 4
+passages (19.3) are re-scored with the widened rule,
+combined by the SAME 18.1 tie-break, old-vs-new against the
+FROZEN baseline in
+``examples/round-20-3-baseline-2026-12-08.json`` (extracted
+by script from the committed eval-results JSON at main tip
+033f463 — never the live output, never typed), with every
+change explained by the rule and zero unexplained changes.
+The 20.3 verdict is reported in the output JSON under
+``round_20_3`` and printed at the end: win when the
+re-score table is published for all 30 titles and all 4
+passages with 0 unexplained changes AND >=1 previously-None
+title or passage gains a figure score; a complete table
+with no gain is NO CHANGE. The 16.1/17.1 sections'
+figure lists move as a consequence of the same
+recomputation — recorded in the ``round_20_3`` section
+with before/after counts, NOT fixed back. The exit-code
+rule is unchanged: the 20.3 verdict does not change it.
+
 Round 13, PR 13.3 adds the two UNKNOWNs (protocol §13.3): the
 earnings persona now carries company guidance from the earnings
 press-release exhibits (``examples/earnings-guidance-2026-11-27.json``,
@@ -312,6 +341,8 @@ MSFT_FIXTURE = ROOT / "examples" / "msft-exhibit-2026-12-07.json"
 TOYOTA_PRIOR_GUIDANCE_FIXTURE = (ROOT / "examples"
                                  / "earnings-guidance-toyota-prior-"
                                    "2026-12-07.json")
+BASELINE_20_3_FIXTURE = (ROOT / "examples"
+                         / "round-20-3-baseline-2026-12-08.json")
 ESTIMATES_DOC = ROOT / "docs" / "earnings-estimates-sources.md"
 DEFAULT_OUTPUT = ROOT / "docs" / "personas-team-eval-results.json"
 
@@ -3060,6 +3091,403 @@ def main(argv=None):
         "outcome": survey_result_20_1["outcome"],
         "notes": notes_20_1,
     }
+    # --- Round 20.3: spelled-out percentage figure rule
+    # (protocol §20.3) ---
+    # The 17.1 figure rule's channel (a) only recognises a
+    # percentage token ending in "%", so "up 12 percent"
+    # scores None. This round widens ONLY that matcher: a
+    # percentage is a number followed by "%" OR by the
+    # whole-word token "percent" OR by the whole-word token
+    # sequence "per cent" (case-insensitive); ONLY digits
+    # count as the number. Everything else is the unchanged
+    # 17.1 machinery (same direction-word list plus "rose",
+    # which §20.3's own synthetic case requires — the 17.1
+    # "fell" precedent — same magnitude bands, same range
+    # guard, same negation handling, same nearest-noun
+    # attachment). The lexicon is UNCHANGED. The tie-break
+    # is UNCHANGED. The 30 titles (17.3 combined read) AND
+    # the 4 passages (19.3) are re-scored with the widened
+    # rule, combined by the SAME 18.1 tie-break. The OLD
+    # side of the table is the FROZEN baseline
+    # (examples/round-20-3-baseline-2026-12-08.json,
+    # extracted by script from the committed eval-results
+    # JSON at main tip 033f463) — never the live output,
+    # which the widened scorer recomputes, and never typed:
+    # the file is the record, and re-running this eval
+    # never rewrites it. Every change must be explained by
+    # the rule (a spelled-out percentage now read); a change
+    # with any other cause is recorded as unexplained, and
+    # the verdict is "no edge" until it is explained. The
+    # 16.1/17.1 sections' figure lists move as a
+    # consequence of the same recomputation — that movement
+    # is recorded here with before/after counts and is NOT
+    # "fixed back". Reported, not folded into the exit
+    # code, exactly as for 18.1/18.2/18.3/19.3.
+    figure_evidence_17_3 = {
+        (t["ticker"], t["quarter"]): t["figure_evidence"]
+        for t in per_title_17_3
+    }
+    if BASELINE_20_3_FIXTURE.exists():
+        baseline_20_3 = json.loads(
+            BASELINE_20_3_FIXTURE.read_text(encoding="utf-8"))
+        baseline_missing_20_3 = None
+    else:
+        baseline_20_3 = None
+        baseline_missing_20_3 = (
+            f"baseline file {BASELINE_20_3_FIXTURE.name} "
+            "missing: the old side of the re-score table "
+            "cannot be read — it is never re-derived from "
+            "the live eval output")
+    per_title_20_3 = []
+    per_passage_20_3 = []
+    unexplained_20_3 = []
+    n_figure_gained_titles_20_3 = 0
+    n_figure_gained_passages_20_3 = 0
+    if baseline_20_3 is not None:
+        old_titles_20_3 = {
+            (t["ticker"], t["quarter"]): t
+            for t in baseline_20_3["per_title"]
+        }
+        old_passages_20_3 = {
+            row["ticker"]: row
+            for row in baseline_20_3["per_passage"]
+        }
+        new_passages_20_3 = {
+            row["ticker"]: row
+            for row in survey_result_19_3["per_exhibit"]
+        }
+
+        def _explained_change(old_figure, new_figure,
+                              new_evidence, old_lexicon,
+                              new_lexicon, old_combined,
+                              new_combined):
+            """Explain one re-score row, or return the reason
+            it is unexplained. A change is explained ONLY by
+            the widened rule: the figure score moved AND the
+            new figure evidence carries a spelled-out
+            percentage token (ending in "percent" or "cent",
+            not "%"). The lexicon is UNCHANGED, so any
+            lexicon movement is unexplained, and a combined
+            movement with no figure movement is unexplained
+            (the tie-break is UNCHANGED)."""
+            if old_lexicon != new_lexicon:
+                return None, (
+                    f"lexicon score moved {old_lexicon} -> "
+                    f"{new_lexicon} under an UNCHANGED lexicon")
+            if old_figure == new_figure:
+                if old_combined != new_combined:
+                    return None, (
+                        f"combined moved {old_combined} -> "
+                        f"{new_combined} with no figure "
+                        "movement under an UNCHANGED tie-break")
+                return None, None
+            evidence = new_evidence or {}
+            token = evidence.get("percent_token") or ""
+            lowered = token.lower()
+            if not lowered.endswith(("percent", "cent")):
+                return None, (
+                    f"figure moved {old_figure} -> "
+                    f"{new_figure} but the new evidence "
+                    f"carries no spelled-out percentage "
+                    f"token ({token!r})")
+            if token.endswith("%"):
+                return None, (
+                    f"figure moved {old_figure} -> "
+                    f"{new_figure} on a '%' token "
+                    f"({token!r}) — the widening adds "
+                    "matches, it does not move existing ones")
+            explanation = (
+                f"spelled-out percentage now read: "
+                f"{token!r} + direction "
+                f"{evidence.get('direction_word')!r} "
+                f"({evidence.get('magnitude')}, "
+                f"{evidence.get('relative_change_pct')}%)"
+            )
+            return explanation, None
+
+        for t in per_title_18_1:
+            key = (t["ticker"], t["quarter"])
+            old = old_titles_20_3.get(key)
+            if old is None:
+                unexplained_20_3.append(
+                    f"{t['ticker']} {t['quarter']}: no old "
+                    "record in the frozen baseline")
+                continue
+            new_evidence = figure_evidence_17_3.get(key)
+            explanation, unexplained = _explained_change(
+                old["score_figure"], t["score_figure"],
+                new_evidence,
+                old["score_lexicon_negation"],
+                t["score_lexicon_negation"],
+                old["combined_score"], t["combined_score"])
+            if unexplained is not None:
+                unexplained_20_3.append(
+                    f"{t['ticker']} {t['quarter']}: {unexplained}")
+            figure_gained = (
+                old["score_figure"] is None
+                and t["score_figure"] is not None)
+            if figure_gained:
+                n_figure_gained_titles_20_3 += 1
+            per_title_20_3.append({
+                "ticker": t["ticker"],
+                "quarter": t["quarter"],
+                "title": t["title"],
+                "score_lexicon_negation_old": old[
+                    "score_lexicon_negation"],
+                "score_lexicon_negation_new": t[
+                    "score_lexicon_negation"],
+                "score_figure_old": old["score_figure"],
+                "score_figure_new": t["score_figure"],
+                "figure_channel_old": old["figure_channel"],
+                "figure_channel_new": t["figure_channel"],
+                "figure_magnitude_old": old["figure_magnitude"],
+                "figure_magnitude_new": t["figure_magnitude"],
+                "figure_evidence_new": new_evidence,
+                "combined_score_old": old["combined_score"],
+                "combined_score_new": t["combined_score"],
+                "combined_reason_new": t["combined_reason"],
+                "component_disagreement_new": t[
+                    "component_disagreement"],
+                "changed": (
+                    old["score_figure"] != t["score_figure"]
+                    or old["combined_score"]
+                    != t["combined_score"]),
+                "figure_gained": figure_gained,
+                "change_explanation": explanation,
+            })
+        for ticker in ("AAPL", "ASML", "SAP", "TM"):
+            old = old_passages_20_3.get(ticker)
+            new = new_passages_20_3.get(ticker)
+            if old is None or new is None:
+                unexplained_20_3.append(
+                    f"{ticker} passage: "
+                    f"{'no old record in the frozen baseline' if old is None else 'no new record in the live survey'}")
+                continue
+            explanation, unexplained = _explained_change(
+                old["passage_score_figure"],
+                new["passage_score_figure"],
+                new["passage_figure_evidence"],
+                old["passage_score_lexicon_negation"],
+                new["passage_score_lexicon_negation"],
+                old["passage_combined_score"],
+                new["passage_combined_score"])
+            if unexplained is not None:
+                unexplained_20_3.append(
+                    f"{ticker} passage: {unexplained}")
+            figure_gained = (
+                old["passage_score_figure"] is None
+                and new["passage_score_figure"] is not None)
+            if figure_gained:
+                n_figure_gained_passages_20_3 += 1
+            per_passage_20_3.append({
+                "ticker": ticker,
+                "quarter": new["quarter"],
+                "title": new["title"],
+                "title_combined_score_old": old[
+                    "title_combined_score"],
+                "title_combined_score_new": new[
+                    "title_combined_score"],
+                "passage_score_lexicon_negation_old": old[
+                    "passage_score_lexicon_negation"],
+                "passage_score_lexicon_negation_new": new[
+                    "passage_score_lexicon_negation"],
+                "passage_score_figure_old": old[
+                    "passage_score_figure"],
+                "passage_score_figure_new": new[
+                    "passage_score_figure"],
+                "passage_figure_channel_old": old[
+                    "passage_figure_channel"],
+                "passage_figure_channel_new": new[
+                    "passage_figure_channel"],
+                "passage_figure_magnitude_old": old[
+                    "passage_figure_magnitude"],
+                "passage_figure_magnitude_new": new[
+                    "passage_figure_magnitude"],
+                "passage_figure_evidence_new": new[
+                    "passage_figure_evidence"],
+                "passage_combined_score_old": old[
+                    "passage_combined_score"],
+                "passage_combined_score_new": new[
+                    "passage_combined_score"],
+                "passage_combined_reason_new": new[
+                    "passage_combined_reason"],
+                "changed": (
+                    old["passage_score_figure"]
+                    != new["passage_score_figure"]
+                    or old["passage_combined_score"]
+                    != new["passage_combined_score"]),
+                "figure_gained": figure_gained,
+                "change_explanation": explanation,
+            })
+    n_changed_titles_20_3 = sum(
+        1 for t in per_title_20_3 if t["changed"])
+    n_changed_passages_20_3 = sum(
+        1 for row in per_passage_20_3 if row["changed"])
+    n_figure_gained_20_3 = (
+        n_figure_gained_titles_20_3
+        + n_figure_gained_passages_20_3)
+    n_combined_new_20_3 = sum(
+        1 for t in per_title_18_1
+        if t["combined_score"] is not None)
+    n_figure_new_20_3 = sum(
+        1 for t in per_title_18_1
+        if t["score_figure"] is not None)
+    if baseline_20_3 is not None:
+        counts_old_20_3 = baseline_20_3["counts"]
+        n_figure_old_20_3 = counts_old_20_3["round_17_3"][
+            "n_figure_non_none"]
+        n_combined_old_20_3 = counts_old_20_3["round_18_1"][
+            "n_combined_non_none"]
+    else:
+        counts_old_20_3 = None
+        n_figure_old_20_3 = None
+        n_combined_old_20_3 = None
+    # The 16.1/17.1 consequence, recorded not fixed: both
+    # sections are recomputed in this run from the same
+    # widened scorer, so their figure lists move with it.
+    # Before = the frozen baseline (main tip); after = the
+    # live sections above.
+    consequence_20_3 = {
+        "round_16_1": {
+            "n_figure_non_none_old": (
+                counts_old_20_3["round_16_1"]["n_figure_non_none"]
+                if counts_old_20_3 is not None else None),
+            "n_figure_non_none_new": round_16_1[
+                "n_figure_non_none"],
+            "n_combined_non_none_old": (
+                counts_old_20_3["round_16_1"][
+                    "n_combined_non_none"]
+                if counts_old_20_3 is not None else None),
+            "n_combined_non_none_new": round_16_1[
+                "n_combined_non_none"],
+        },
+        "round_17_1": {
+            "n_figure_non_none_old": (
+                counts_old_20_3["round_17_1"]["n_figure_non_none"]
+                if counts_old_20_3 is not None else None),
+            "n_figure_non_none_new": round_17_1[
+                "n_figure_non_none_17_1"],
+            "n_combined_non_none_old": (
+                counts_old_20_3["round_17_1"][
+                    "n_combined_non_none"]
+                if counts_old_20_3 is not None else None),
+            "n_combined_non_none_new": round_17_1[
+                "n_combined_non_none"],
+        },
+        "round_17_3": {
+            "n_figure_non_none_old": n_figure_old_20_3,
+            "n_figure_non_none_new": n_figure_new_20_3,
+        },
+        "round_18_1": {
+            "n_combined_non_none_old": n_combined_old_20_3,
+            "n_combined_non_none_new": n_combined_new_20_3,
+        },
+        "note": ("the 16.1/17.1 sections above are recomputed "
+                 "in this run from the same widened scorer; "
+                 "their figure lists move as a consequence of "
+                 "this pre-registered change and are recorded "
+                 "here with before/after counts, NOT fixed "
+                 "back — at rebase time or anywhere else"),
+    }
+    complete_20_3 = (
+        baseline_20_3 is not None
+        and len(per_title_20_3) == 30
+        and len(per_passage_20_3) == 4)
+    if baseline_missing_20_3 is not None:
+        verdict_20_3 = "no edge"
+        reason_20_3 = baseline_missing_20_3
+    elif not complete_20_3:
+        verdict_20_3 = "no edge"
+        reason_20_3 = (
+            f"re-score table incomplete: "
+            f"{len(per_title_20_3)}/30 titles, "
+            f"{len(per_passage_20_3)}/4 passages")
+    elif unexplained_20_3:
+        verdict_20_3 = "no edge"
+        reason_20_3 = (
+            f"{len(unexplained_20_3)} unexplained change(s): "
+            + "; ".join(unexplained_20_3))
+    elif n_figure_gained_20_3 >= 1:
+        verdict_20_3 = "win"
+        gained_titles = [
+            f"{t['ticker']} {t['quarter']} "
+            f"(figure {t['score_figure_old']} -> "
+            f"{t['score_figure_new']})"
+            for t in per_title_20_3 if t["figure_gained"]]
+        gained_passages = [
+            f"{row['ticker']} {row['quarter']} "
+            f"(figure {row['passage_score_figure_old']} -> "
+            f"{row['passage_score_figure_new']})"
+            for row in per_passage_20_3 if row["figure_gained"]]
+        reason_20_3 = (
+            f"widened matcher proven on synthetic titles, and "
+            f"the re-score table is published for all 30 titles "
+            f"and all 4 passages with 0 unexplained changes: "
+            f"{n_changed_titles_20_3} title(s) changed, "
+            f"{n_changed_passages_20_3} passage(s) changed; "
+            f"{n_figure_gained_20_3} previously-None "
+            f"figure score(s) gained ("
+            + "; ".join(gained_titles + gained_passages)
+            + "); figure non-None "
+            f"{n_figure_old_20_3}/30 -> "
+            f"{n_figure_new_20_3}/30, combined non-None "
+            f"{n_combined_old_20_3}/30 -> "
+            f"{n_combined_new_20_3}/30")
+    else:
+        verdict_20_3 = "no change"
+        reason_20_3 = (
+            f"widened matcher proven on synthetic titles, and "
+            f"the re-score table is published for all 30 titles "
+            f"and all 4 passages with 0 unexplained changes: "
+            f"{n_changed_titles_20_3} title(s) changed, "
+            f"{n_changed_passages_20_3} passage(s) changed; no "
+            f"previously-None title or passage gains a figure "
+            f"score; figure non-None "
+            f"{n_figure_old_20_3}/30 -> "
+            f"{n_figure_new_20_3}/30, combined non-None "
+            f"{n_combined_old_20_3}/30 -> "
+            f"{n_combined_new_20_3}/30")
+    round_20_3 = {
+        "verdict": verdict_20_3,
+        "reason": reason_20_3,
+        "protocol": "docs/round-20-protocol.md §20.3",
+        "lexicon": "UNCHANGED (examples/headline-sentiment-lexicon.json)",
+        "rule": ("channel-(a) percentage-token matcher gains "
+                 "ONE alternation: a percentage is a number "
+                 "followed by '%' OR by the whole-word token "
+                 "'percent' OR by the whole-word token sequence "
+                 "'per cent' (case-insensitive); ONLY digits "
+                 "count as the number — spelled-out number words "
+                 "are NOT in scope; same direction-word list "
+                 "(plus 'rose', which §20.3's own synthetic case "
+                 "requires — the 17.1 'fell' precedent), same "
+                 "magnitude bands, same range guard, same "
+                 "negation handling, same nearest-noun figure "
+                 "attachment; no other token, no other channel, "
+                 "no other rule changes"),
+        "baseline": BASELINE_20_3_FIXTURE.name,
+        "baseline_source_commit": (
+            baseline_20_3["provenance"]["source_commit"]
+            if baseline_20_3 is not None else None),
+        "fixture_titles": TITLES_17_3_FIXTURE.name,
+        "n_titles": len(per_title_20_3),
+        "n_passages": len(per_passage_20_3),
+        "n_changed_titles": n_changed_titles_20_3,
+        "n_changed_passages": n_changed_passages_20_3,
+        "n_figure_gained_titles": n_figure_gained_titles_20_3,
+        "n_figure_gained_passages": n_figure_gained_passages_20_3,
+        "n_figure_gained": n_figure_gained_20_3,
+        "n_figure_non_none_old": n_figure_old_20_3,
+        "n_figure_non_none_new": n_figure_new_20_3,
+        "n_combined_non_none_old": n_combined_old_20_3,
+        "n_combined_non_none_new": n_combined_new_20_3,
+        "n_unexplained_changes": len(unexplained_20_3),
+        "unexplained_changes": unexplained_20_3,
+        "complete": complete_20_3,
+        "consequence_16_1_17_1": consequence_20_3,
+        "per_title": per_title_20_3,
+        "per_passage": per_passage_20_3,
+    }
     summary = {
         "date": run_date,
         "verdict": "win" if overall_win else "no edge",
@@ -3087,6 +3515,7 @@ def main(argv=None):
         "round_19_3": round_19_3,
         "round_20_1": round_20_1,
         "round_20_2": round_20_2,
+        "round_20_3": round_20_3,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -3480,6 +3909,32 @@ def main(argv=None):
     for note in round_20_1["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_20_1['outcome'].upper()}")
+    print(f"\nRound 20.3 spelled-out percentage figure rule: "
+          f"{round_20_3['verdict'].upper()} — "
+          f"{round_20_3['reason']}")
+    for t in round_20_3["per_title"]:
+        if t["changed"]:
+            print(f"  {t['ticker']} {t['quarter']}: figure "
+                  f"{t['score_figure_old']} -> "
+                  f"{t['score_figure_new']}, combined "
+                  f"{t['combined_score_old']} -> "
+                  f"{t['combined_score_new']} — "
+                  f"{t['change_explanation']}")
+    for row in round_20_3["per_passage"]:
+        if row["changed"]:
+            print(f"  {row['ticker']} {row['quarter']} passage: "
+                  f"figure {row['passage_score_figure_old']} -> "
+                  f"{row['passage_score_figure_new']}, combined "
+                  f"{row['passage_combined_score_old']} -> "
+                  f"{row['passage_combined_score_new']} — "
+                  f"{row['change_explanation']}")
+    print(f"  consequence 16.1: figure non-None "
+          f"{round_20_3['consequence_16_1_17_1']['round_16_1']['n_figure_non_none_old']} -> "
+          f"{round_20_3['consequence_16_1_17_1']['round_16_1']['n_figure_non_none_new']}, "
+          f"17.1: figure non-None "
+          f"{round_20_3['consequence_16_1_17_1']['round_17_1']['n_figure_non_none_old']} -> "
+          f"{round_20_3['consequence_16_1_17_1']['round_17_1']['n_figure_non_none_new']} "
+          f"(recorded, not fixed back)")
     print(f"wrote {output}")
     return 0 if overall_win else 1
 

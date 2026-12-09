@@ -267,9 +267,17 @@ def test_frozen_rescore_table():
     assert aapl["passage_score_lexicon_negation"] == 1.0
     assert aapl["passage_matched_words_negation"] == {
         "positive": ["record"], "negative": []}
-    assert aapl["passage_score_figure"] is None
+    # Round 20.3 (§20.3): the widened figure rule reads the
+    # spelled-out "up 12 percent" — figure +1.0, medium —
+    # so the passage combined is now an agreement of the
+    # two components, not lexicon-only. The gain itself
+    # (title None -> passage +1.0) is unchanged.
+    assert aapl["passage_score_figure"] == 1.0
+    assert aapl["passage_figure_channel"] == "same_title_change"
+    assert aapl["passage_figure_magnitude"] == "medium"
+    assert aapl["passage_figure_relative_change_pct"] == 12.0
     assert aapl["passage_combined_score"] == 1.0
-    assert aapl["passage_combined_reason"] == "lexicon_only"
+    assert aapl["passage_combined_reason"] == "agreement"
     assert aapl["gained"] is True
     asml = by_ticker["ASML"]
     assert asml["title_combined_score"] == 1.0
@@ -291,21 +299,29 @@ def test_frozen_rescore_table():
     assert result["outcome"] == "gained"
 
 
-def test_frozen_aapl_figure_none_is_the_unchanged_rule():
-    # AAPL's passage states "up 12 percent" — spelled out,
-    # not a "%" token — so the UNCHANGED figure rule finds
-    # no percentage + direction word and scores None. The
-    # passage score comes from the lexicon alone. This pins
-    # the rule as-is; widening the rule to read spelled-out
-    # "percent" is out of scope this round.
+def test_frozen_aapl_spelled_out_percent_read_20_3():
+    # Round 20.3 (§20.3) replaces the pinned 19.3 test
+    # below: the widened figure rule reads the spelled-out
+    # "up 12 percent" in AAPL's passage — figure +1.0,
+    # medium — so the passage combined is an agreement of
+    # lexicon (+1.0, "record") and figure (+1.0), not
+    # lexicon-only. The 19.3 pinned expectation (figure
+    # None) was the UNCHANGED rule; this round's rule is
+    # the deliberate, pre-registered widening.
     records, title_combined = _frozen_title_combined()
     result = ps.run_survey(records, _frozen_exhibits(),
                            _lexicon(), title_combined)
     aapl = result["per_exhibit"][0]
     assert "up 12 percent" in aapl["passage"]
-    assert aapl["passage_score_figure"] is None
-    assert "no same-title percentage change" in (
-        aapl["passage_figure_reason"] or "")
+    assert aapl["passage_score_figure"] == 1.0
+    assert aapl["passage_figure_channel"] == "same_title_change"
+    assert aapl["passage_figure_magnitude"] == "medium"
+    assert aapl["passage_figure_relative_change_pct"] == 12.0
+    assert aapl["passage_figure_evidence"]["percent_token"] == (
+        "12 percent")
+    assert aapl["passage_figure_evidence"]["direction_word"] == "up"
+    assert aapl["passage_combined_score"] == 1.0
+    assert aapl["passage_combined_reason"] == "agreement"
 
 
 def test_frozen_asml_range_figures_excluded():

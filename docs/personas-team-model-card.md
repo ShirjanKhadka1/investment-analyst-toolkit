@@ -3235,6 +3235,179 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 20.3: spelled-out percentage figure rule — WIN (one previously-None passage gains a figure score)
+
+Protocol §20.3 (pre-registered in
+`docs/round-20-protocol.md` before any implementation).
+The 30-title combined read stands at 9/30 with 21 titles
+None, and the one passage gain (19.3) is lexicon-only:
+AAPL Q3 2026's passage figure is None because "up 12
+percent" is spelled out, not a "%" token. The 17.1 figure
+rule's channel (a) is defined on percentage + direction
+word — and its percentage matcher only recognises the "%"
+token. This PR widens ONLY that matcher, as a deliberate
+pre-registered rule with synthetic-first proof: in
+`toolkit/figure_sentiment.py`, a percentage is a number
+followed by "%" OR by the whole-word token "percent" OR by
+the whole-word token sequence "per cent"
+(case-insensitive). ONLY digits count as the number —
+spelled-out number words ("twelve percent") are NOT in
+scope. Everything else is the unchanged 17.1 machinery:
+the SAME direction-word list, the SAME magnitude bands,
+the SAME range guard, the SAME negation handling of
+figure-direction, the SAME nearest-noun figure attachment.
+No other token, no other channel, no other rule changes.
+The lexicon is UNCHANGED. The tie-break is UNCHANGED.
+The widened matcher is proven on synthetic titles first
+in `tests/test_spelled_out_percent_20_3.py` (the seven
+pre-registered cases — "up 12 percent" +1.0 medium,
+"down 3 percent" −1.0 small, "rose 8 per cent" +1.0
+medium, negated "did not rise 12 percent" flipping to
+−1.0, spelled-out range "12 to 14 percent" excluded,
+bare spelled-out percentage with no direction word None,
+and a "%" title scoring identically to before the change
+— plus the rule's boundaries: "percentage" does not
+match, "twelve percent" is out of scope,
+case-insensitivity, decimals and commas). Full results in
+`docs/personas-team-eval-results.json` under `round_20_3`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win
+rule — the 20.3 verdict does not change the exit code.
+The 15.3/16.1/16.2/17.1/17.3/18.1/19.3 sections stay as
+the historical record; all fixtures stay frozen. The old
+side of the re-score table is the frozen baseline in
+`examples/round-20-3-baseline-2026-12-08.json`,
+extracted by script from the committed eval-results JSON
+at main tip 033f463 — never the live output, never typed.
+
+### The re-score table — old vs new, all 30 titles and all 4 passages
+
+No title changes. Zero of the 30 frozen titles contains
+a spelled-out percentage — every percentage in the titles
+is a "%" token — so the title re-score is identical
+under the widened rule (figure non-None 9/30, combined
+non-None 9/30, before and after), which is itself the
+regression proof: the widening adds matches, it does not
+move existing ones. One passage changes:
+
+| Filer | Quarter | Passage figure old → new | Passage combined old → new | Gained? |
+|---|---|---|---|---|
+| AAPL | Q3 2026 | None → +1.0, medium ("12 percent" + "up") | +1.0, lexicon_only → +1.0, agreement | Yes — figure score gained |
+| ASML | Q3 2026 | None → None | None → None | No |
+| SAP | Q3 2026 | None → None | +1.0, lexicon_only → +1.0, lexicon_only | No |
+| TM | Q3 2026 | None → None | None → None | No |
+
+The verdict is the table: one previously-None passage
+gains a figure score, so this is a WIN under the
+pre-registered rule — not a target count, the table
+itself. Zero unexplained changes: the single change is
+explained by the rule (spelled-out percentage now read),
+and the eval records any other kind of change as
+unexplained (a lexicon movement under an UNCHANGED
+lexicon, a combined movement with no figure movement
+under an UNCHANGED tie-break, or a figure movement on a
+"%" token) — there are none.
+
+AAPL's passage now reads "up 12 percent" as a figure:
+the first percentage token in the passage is "12
+percent" with direction word "up" one token away, 12%
+is the medium band, and the lexicon's +1.0 ("record")
+agrees, so the passage combined stays +1.0 but is now
+an agreement of the two components rather than
+lexicon-only. (Its "up 14 percent" later in the passage
+is the same read on the second percentage; channel (a)
+takes the first.) The 19.3 gain itself is unchanged —
+AAPL's title is still None and its passage is still
++1.0 — so `round_19_3` still reports WIN with
+`n_gained` 1 and outcome "gained"; only the passage's
+figure component and combined reason moved, and the
+stale 19.3 note claiming the figure rule finds no
+percentage in the passage no longer applies (the note
+is conditional on the figure being None, so the live
+recomputation drops it).
+
+ASML's passage is unchanged: its outlooks are currency
+ranges ("between €14.2 billion and €15.2 billion",
+"between €44 billion and €45 billion"), excluded by
+the UNCHANGED range guard, and "gross margin of 57.5%"
+carries no direction word. SAP's passage is unchanged:
+"In percentage points" is not a match ("percent" must
+be a whole word), and its figures are bare. TM's
+passage is unchanged: the filing header blob carries no
+direction evidence under either component.
+
+### The 16.1/17.1 consequence — recorded, not fixed
+
+The 16.1 and 17.1 sections are recomputed in the same
+eval run from the same widened scorer, so their figure
+lists move with it — and here they do not move at all:
+16.1 figure non-None 6/20 → 6/20, combined 6/20 →
+6/20; 17.1 figure non-None 6/20 → 6/20, combined 6/20
+→ 6/20. The reason is the same as the title table's:
+no title in the 20-title fixture contains a spelled-out
+percentage. The before/after counts are recorded in the
+eval's `round_20_3.consequence_16_1_17_1`; nothing was
+fixed back, at rebase time or anywhere else. (The
+19.3 section's `figure_rule` field still reads
+"UNCHANGED (toolkit.figure_sentiment, unified rule
+17.1)" — that label is the historical record, as the
+16.1 section's rule field still describes the 16.1
+rule while the section recomputes under the unified
+scorer; the widening itself is recorded in
+`round_20_3`.)
+
+### One word the protocol's own example required
+
+The §20.3 synthetic case "rose 8 per cent" is
+pre-registered at +1.0, medium — but "rose" is not in
+the 17.1 direction-word list as printed, and "rise"
+alone cannot read it. This is the exact situation
+17.1 faced with "fell" ("sales never fell 5%" → +1.0),
+and it is resolved the same way: "rose" is added to
+`DIRECTION_WORDS` with the justification recorded in
+the code comment. "rose" occurs in no frozen title or
+passage (verified by whole-word grep over both title
+fixtures and all frozen exhibit texts), so it moves no
+frozen score; it makes the printed list match the
+protocol's stated semantics. The list is otherwise
+unchanged from 17.1.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on
+all four filers, and the 13.3, 14.2, 14.3, 15.1, 15.2,
+15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2,
+18.3, 19.1 and 19.2 verdicts are unchanged. The only
+changes in the eval output are the new `round_20_3`
+section, the AAPL passage's figure component and
+combined reason inside `round_19_3`, and the run date.
+The 30-title fixture is byte-unchanged; both guidance
+fixtures and the MSFT exhibit are byte-unchanged; the
+lexicon is UNCHANGED; the tie-break is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The spelled-out percentage is now read — and the read
+is still shallow: 21 of 30 titles stay None under both
+title components, and the passage gain is still a
+single exhibit (AAPL Q3 2026), now with both
+components agreeing instead of one. The widening found
+exactly one spelled-out percentage in the whole frozen
+record, because the frozen record barely contains any:
+no title spells a percentage out, and only one passage
+does. The measurement gap is no longer the matcher —
+it is the feed itself: 17 of the 21 None titles have
+no frozen exhibit body to read at all, and the four
+frozen bodies are 600 characters each. A deeper read
+needs a wider frozen record (more exhibits, longer
+passages), not a wider matcher — and the next matcher
+widening on the list, spelled-out number words
+("twelve percent"), is explicitly out of scope and
+would find nothing in this record either. Guidance is
+still Toyota-only, the revision history is still one
+quarter deep and Table A only, and the annual MD&A
+survey and the column-agnostic revision are the
+parallel Round 20 PRs, not this one.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
