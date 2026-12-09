@@ -276,6 +276,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts import revision_toyota_19_2 as revision_19_2
+from scripts import revision_toyota_20_2 as revision_20_2
 from scripts import survey_forecast_tables_18_3 as survey_18_3
 from scripts import survey_forecast_tables_19_1 as survey_19_1
 from scripts import survey_forecast_tables_20_1 as survey_20_1
@@ -2719,6 +2720,144 @@ def main(argv=None):
             "score, no edge claim, no trade call is made "
             "from it"),
     }
+    # --- Round 20.2: column-count-agnostic sum checks +
+    # spacing-tolerant FX premise (protocol §20.2) ---
+    # The 19.2 revision history was one quarter deep and
+    # Table A only because the pre-registered sum
+    # cross-checks were written for the half-year exhibit's
+    # 9-column tables and failed on shape against the prior
+    # Q1 exhibit's 6-column tables, and the FX premise
+    # pattern needed the number immediately after the colon.
+    # This section recomputes the 15-row revision table with
+    # the two gates generalised and nothing else changed:
+    # the sum checks run over whatever number of period
+    # columns the parent row carries (N >= 2) within the
+    # SAME +/-1.0bn yen tolerance, and the FX premise reader
+    # tolerates optional whitespace after the colon. The
+    # comparison rule (19.2 rule 3), the readers otherwise,
+    # and both frozen fixtures are unchanged; current values
+    # are RE-DERIVED by running the readers on the frozen
+    # current exhibit — never copied from the eval-results
+    # JSON. The 19.2 section above stays as the historical
+    # record (it is recomputed with the pinned 19.2-fixed
+    # rules: 9-column checks, fixed premise pattern); the
+    # before/after flips are derived by diffing that pinned
+    # re-derivation against this recomputation. The revision
+    # read stays a measurement, not a direction signal.
+    # Reported, not folded into the exit code, exactly as
+    # for 19.2. ``guidance_for_record`` is untouched.
+    revision_result_20_2 = revision_20_2.run_revision(
+        TOYOTA_PRIOR_GUIDANCE_FIXTURE, TOYOTA_GUIDANCE_FIXTURE)
+    n_measured_20_2 = revision_result_20_2["n_measured"]
+    n_unknown_20_2 = revision_result_20_2["n_unknown"]
+    table_a_20_2 = revision_result_20_2["table_a_gate_passes"]
+    win_20_2 = (len(revision_result_20_2["rows"]) == 15
+                and table_a_20_2)
+    if win_20_2:
+        reason_20_2 = (
+            f"recomputed revision table published for all 15 "
+            f"in-scope rows ({n_measured_20_2} measured, "
+            f"{n_unknown_20_2} UNKNOWN with reasons; outcome "
+            f"{revision_result_20_2['outcome'].upper()}): "
+            f"{revision_result_20_2['n_flipped']} rows flip "
+            f"from 19.2 (Supplemental 1 (5) and Supplemental 2 "
+            f"(3) now measured under the column-count-agnostic "
+            f"sum checks at N = 6, FX (2) now measured under "
+            f"the spacing-tolerant premise pattern); Table A "
+            f"unchanged")
+    else:
+        failures_20_2 = []
+        if len(revision_result_20_2["rows"]) != 15:
+            failures_20_2.append(
+                f"revision table covers "
+                f"{len(revision_result_20_2['rows'])} rows, "
+                f"expected 15")
+        if not table_a_20_2:
+            failures_20_2.append(
+                "prior Table A cross-checks failed; the prior "
+                "Table A read does not count")
+        reason_20_2 = "; ".join(failures_20_2)
+    round_20_2 = {
+        "verdict": "win" if win_20_2 else "no edge",
+        "reason": reason_20_2,
+        "protocol": revision_result_20_2["protocol"],
+        "prior_fixture": revision_result_20_2["prior_fixture"],
+        "current_fixture":
+            revision_result_20_2["current_fixture"],
+        "prior_filing": revision_result_20_2["prior_filing"],
+        "current_filing":
+            revision_result_20_2["current_filing"],
+        "prior_discovery":
+            revision_result_20_2["prior_discovery"],
+        "rows": revision_result_20_2["rows"],
+        "n_rows": revision_result_20_2["n_rows"],
+        "n_measured": n_measured_20_2,
+        "n_unknown": n_unknown_20_2,
+        "outcome": revision_result_20_2["outcome"],
+        "table_a_gate_passes":
+            revision_result_20_2["table_a_gate_passes"],
+        "supplemental_1_gate_passes":
+            revision_result_20_2["supplemental_1_gate_passes"],
+        "supplemental_2_gate_passes":
+            revision_result_20_2["supplemental_2_gate_passes"],
+        "prior_cross_checks":
+            revision_result_20_2["prior_cross_checks"],
+        "prior_six_column_sum_diagnostic":
+            revision_result_20_2[
+                "prior_six_column_sum_diagnostic"],
+        "prior_parse_status":
+            revision_result_20_2["prior_parse_status"],
+        "current_parse_status":
+            revision_result_20_2["current_parse_status"],
+        "prior_fx": revision_result_20_2["prior_fx"],
+        "current_fx": revision_result_20_2["current_fx"],
+        "generalisation":
+            revision_result_20_2["generalisation"],
+        "flipped_from_19_2":
+            revision_result_20_2["flipped_from_19_2"],
+        "n_flipped": revision_result_20_2["n_flipped"],
+        "before_19_2_n_measured":
+            revision_result_20_2["before_19_2"]["n_measured"],
+        "before_19_2_n_unknown":
+            revision_result_20_2["before_19_2"]["n_unknown"],
+        "before_19_2_outcome":
+            revision_result_20_2["before_19_2"]["outcome"],
+        "current_exhibit_regression":
+            revision_result_20_2["current_exhibit_regression"],
+        "table_a_note": (
+            "15.1 (a) as written names the CURRENT exhibit's "
+            "published anchors (53,500,000 / 3,900,000), which "
+            "cannot validate the prior exhibit; its structural "
+            "analogue is used instead (Table A sales / "
+            "operating income == Supplemental 1 sales / "
+            "operating income x 1000), recorded as "
+            "a_structural_sales_operating_income_x1000"),
+        "sum_gate_note": (
+            "The Supplemental 1/2 sum checks are run under "
+            "the generalised §20.2 rule (N derived per "
+            "parent row, N >= 2, tolerance +/-1.0 billion "
+            "yen unchanged). The prior Q1 exhibit's tables "
+            "carry 6 period columns, so the checks run at "
+            "N = 6 and pass (largest absolute column "
+            "mismatch 0.3 Supplemental 1, 0.4 Supplemental "
+            "2 — the same numbers the 19.2 diagnostic "
+            "reported as evidence only). The current "
+            "9-column exhibit still passes with IDENTICAL "
+            "values under the generalised rule — see "
+            "current_exhibit_regression"),
+        "fx_note": (
+            "The reader's premise pattern tolerates optional "
+            "whitespace after 'as premise:' (a single \\s* "
+            "added after the colon); the prior exhibit writes "
+            "'as premise: 160' / 'as premise: 181' with a "
+            "space, so the prior FX forecasts now read 160 "
+            "(USD) and 181 (EUR). Nothing else widens"),
+        "revision_is_measurement": (
+            "The revision read is a measurement of what "
+            "changed, not a direction signal — no sentiment "
+            "score, no edge claim, no trade call is made "
+            "from it"),
+    }
     # --- Round 19.3: body-passage sentiment on the four frozen
     # exhibits (protocol §19.3) ---
     # 21 of 30 titles stay None under both live components —
@@ -2947,6 +3086,7 @@ def main(argv=None):
         "round_19_2": round_19_2,
         "round_19_3": round_19_3,
         "round_20_1": round_20_1,
+        "round_20_2": round_20_2,
         "headline_reason": headline_reason,
         "earnings_reason": earnings_reason,
         "estimates_doc_published": doc_published,
@@ -3257,6 +3397,45 @@ def main(argv=None):
               f"{row['magnitude_band']})"
               + (f" — {row['reason']}" if row["reason"] else ""))
     print(f"  cross-checks: {round_19_2['prior_cross_checks']}")
+    print(f"\nRound 20.2 Toyota forecast revision, recomputed "
+          f"(column-count-agnostic sum checks + spacing-"
+          f"tolerant FX premise): "
+          f"{round_20_2['verdict'].upper()} — "
+          f"{round_20_2['reason']}")
+    print(f"  prior: {round_20_2['prior_filing']['form']} "
+          f"{round_20_2['prior_filing']['filed']} exhibit "
+          f"{round_20_2['prior_filing']['exhibit']} "
+          f"({round_20_2['prior_filing']['accession_number']}); "
+          f"current: {round_20_2['current_filing']['form']} "
+          f"{round_20_2['current_filing']['filed']} exhibit "
+          f"{round_20_2['current_filing']['exhibit']}")
+    for row in round_20_2["rows"]:
+        old = row["old"]
+        new = row["new"]
+        old_s = (f"{old['value']} {old['unit']}"
+                 if old is not None else "UNKNOWN")
+        new_s = (f"{new['value']} {new['unit']}"
+                 if new is not None else "UNKNOWN")
+        print(f"  [{row['table']}] {row['metric']}: "
+              f"{old_s} -> {new_s} {row['direction']} "
+              f"({row['magnitude_pct']}% "
+              f"{row['magnitude_band']})"
+              + (f" — {row['reason']}" if row["reason"] else ""))
+    print(f"  flipped from 19.2: {round_20_2['n_flipped']} rows "
+          f"(19.2: {round_20_2['before_19_2_n_measured']}/15 "
+          f"measured, "
+          f"{round_20_2['before_19_2_outcome'].upper()})")
+    for flip in round_20_2["flipped_from_19_2"]:
+        print(f"  flip [{flip['table']}] {flip['metric']}: "
+              f"{flip['before']['status']} "
+              f"({flip['before']['direction']}) -> "
+              f"{flip['after']['status']} "
+              f"({flip['after']['direction']})")
+    print(f"  current-exhibit regression: "
+          f"{'PASS' if round_20_2['current_exhibit_regression']['passed'] else 'FAIL'} "
+          f"(identical diffs: "
+          f"{round_20_2['current_exhibit_regression']['identical_diffs']})")
+    print(f"  outcome: {round_20_2['outcome'].upper()}")
     print(f"\nRound 19.3 body-passage sentiment: "
           f"{round_19_3['verdict'].upper()} — "
           f"{round_19_3['reason']}")

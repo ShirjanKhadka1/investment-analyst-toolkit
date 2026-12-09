@@ -3075,6 +3075,166 @@ detector's letter — the next second table needs either a
 protocol decision on "Outlook" headers or a new exhibit
 type, not another re-read of these four filings.
 
+## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
+
+Protocol §20.2 (pre-registered in
+`docs/round-20-protocol.md` before any implementation).
+The 19.2 revision history was one quarter deep and Table A
+only: Supplemental 1 (5 rows) and Supplemental 2 flow
+parents (3 rows) were UNKNOWN because the pre-registered
+sum cross-checks (17.2 (c)/(d), 18.2 (a)/(b)) were written
+for the half-year exhibit's 9-column tables and failed on
+shape against the prior Q1 exhibit's 6-column tables, and
+the FX premise rows (2) were UNKNOWN because the fixed
+reader pattern needed the number immediately after the
+colon while the prior exhibit writes "as premise: 160"
+with a space. This PR generalises those two gates —
+nothing else changes — and recomputes the revision table.
+The revision read stays a measurement, not a direction
+signal: no sentiment score, no edge claim, and no trade
+call is made from it. Full results in
+`docs/personas-team-eval-results.json` under `round_20_2`;
+the eval script still exits 0 on the 11.1/11.2/12.2 win
+rule — the 20.2 verdict does not change the exit code.
+
+### The two generalisations (recorded as the diffs they are)
+
+1. **Sum checks, generalised.** The Supplemental 1 sum
+   cross-checks (17.2 (c)/(d)) and Supplemental 2 sum
+   cross-checks (18.2 (a)/(b)) run over WHATEVER number of
+   period columns the parent row carries (N ≥ 2, N =
+   len(parent values) − 1, the last token being the forecast
+   column), comparing sub-row sums to parent totals on all
+   N columns within the SAME ±1.0 billion yen tolerance.
+   The tolerance is unchanged; only the fixed column count
+   is removed. A parent row carrying fewer than 2
+   period-column values is still UNKNOWN (no columns to
+   check). Each check now records the N it ran at
+   (`n_period_columns`).
+2. **FX premise pattern, spacing-tolerant.** The reader
+   tolerates optional whitespace between the colon and the
+   number — "as premise:160" and "as premise: 160" both
+   match. The single diff is a `\s*` added after the colon
+   in `toolkit/table_guidance.py` (`_TABLE_B_PREMISE_RE`):
+   `as premise:(-?[\d,]+(?:\.\d+)?)` →
+   `as premise:\s*(-?[\d,]+(?:\.\d+)?)`. NOTHING else
+   widens: no new label variants, no unit changes, no other
+   whitespace positions.
+
+The generalisation was proven on synthetic tables BEFORE
+the frozen run, in `tests/test_revision_toyota_20_2.py`:
+sum checks passing and failing on 6-column, 9-column,
+3-column and 12-column tables (including the ±1.0
+tolerance boundary: a 1.0 mismatch passes, a 1.0001
+mismatch fails), a parent row with fewer than 2 period
+values (UNKNOWN, with the N = 2 boundary passing), a
+missing sub-row (UNKNOWN with the label named); the FX
+pattern matching with zero, one and two spaces after the
+colon and NOT matching a space BEFORE the colon or a
+different label. The frozen exhibits were run only after
+the synthetic suite passed. The current 9-column exhibit
+still passes with IDENTICAL values under the generalised
+rule — a regression check, run before the prior exhibit
+and recorded in the eval JSON as
+`round_20_2.current_exhibit_regression` (identical diffs,
+generalised checks pass, N = 9 on every check).
+
+The 19.2 section stays as the historical record: the
+19.2 module pins its fixed rules explicitly
+(`SUM_PERIOD_COLUMNS_19_2 = 9`,
+`PREMISE_RE_19_2 = as premise:(-?[\d,]+(?:\.\d+)?)`),
+so the published 19.2 table recomputes identically — the
+eval's `round_19_2` section is byte-identical after this
+round — and the before/after flips below are derived by
+diffing that pinned re-derivation against this
+recomputation (re-derived from the frozen fixtures, never
+copied from the eval-results JSON). The comparison rule
+(19.2 rule 3), the sub-row forecast rule and every other
+reader are unchanged; both Toyota fixtures stay frozen.
+
+### The recomputed revision table — 15 measured, 0 UNKNOWN
+
+| Table | Metric | Old | New | Direction | Magnitude |
+|---|---|---|---|---|---|
+| Table A | Sales revenues | 54,000,000 JPY million | 53,500,000 JPY million | lowered | 0.93% small |
+| Table A | Operating income | 3,400,000 JPY million | 3,900,000 JPY million | raised | 14.71% medium |
+| Table A | Income before income taxes | 4,570,000 JPY million | 4,960,000 JPY million | raised | 8.53% medium |
+| Table A | Net income attributable to Toyota Motor Corporation | 3,250,000 JPY million | 3,570,000 JPY million | raised | 9.85% medium |
+| Table A | Earnings per share attributable to Toyota Motor Corporation — Basic | 272.17 JPY | 299.95 JPY | raised | 10.21% medium |
+| Supplemental 1 | Sales Revenues | 54,000 JPY billion | 53,500 JPY billion | lowered | 0.93% small |
+| Supplemental 1 | Operating Income | 3,400 JPY billion | 3,900 JPY billion | raised | 14.71% medium |
+| Supplemental 1 | Share of Profit (Loss) of Investments Accounted for Using the Equity Method | 580 JPY billion | 600 JPY billion | raised | 3.45% small |
+| Supplemental 1 | Income before Income Taxes | 4,570 JPY billion | 4,960 JPY billion | raised | 8.53% medium |
+| Supplemental 1 | Net Income Attributable to Toyota Motor Corporation | 3,250 JPY billion | 3,570 JPY billion | raised | 9.85% medium |
+| Supplemental 2 | R&D Expenses | 1,600 JPY billion | 1,600 JPY billion | unchanged | 0.00% small |
+| Supplemental 2 | Depreciation Expenses | 1,650 JPY billion | 1,650 JPY billion | unchanged | 0.00% small |
+| Supplemental 2 | Capital Expenditures | 2,300 JPY billion | 2,300 JPY billion | unchanged | 0.00% small |
+| FX | Yen to US Dollar Rate | 160 rate | 157 rate | lowered | 1.88% small |
+| FX | Yen to Euro Rate | 181 rate | 182 rate | raised | 0.55% small |
+
+10 rows flip from 19.2, all UNKNOWN → measured: the 5
+Supplemental 1 rows, the 3 Supplemental 2 flow parents,
+and both FX rows. Table A is unchanged — same values,
+same directions, same magnitudes as 19.2. The prior
+exhibit's generalised sum checks pass at N = 6 (largest
+absolute column mismatch 0.3 Supplemental 1, 0.4
+Supplemental 2 — the same numbers the 19.2 diagnostic
+reported as evidence only, now the gate itself). The prior
+FX forecasts now read 160 (USD) and 181 (EUR) from the
+spaced premise tokens; the current exhibit's unspaced
+tokens (157 / 182) read identically to before. Every
+measured row carries its old/new source spans. The
+outcome is COMPLETE — fuller than 19.2's 5/15 — and the
+verdict is the table, not a target count.
+
+### What did not change
+
+Scores, stances and agreement rates are identical on all
+four filers — a revision measurement never sources a
+section or sets a stance — and the 13.3, 14.2, 14.3, 15.1,
+15.2, 15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1,
+18.2, 18.3, 19.1 and 19.3 verdicts are unchanged. The
+19.2 section is byte-identical (pinned re-derivation,
+above). The only movement in any earlier section is
+additive evidence: the 17.2 and 18.2 sum checks each gain
+the `n_period_columns: 9` key recording the column count
+they ran at — no verdict, value, diff or pass/fail changed
+there. The only changes in the eval output are the new
+`round_20_2` section, those six added keys, and the run
+date. Both guidance fixtures are byte-unchanged; the
+lexicon is UNCHANGED; the figure rule is UNCHANGED. The
+16.1 section's figure lists are NOT "fixed" back: the
+range guard (17.1) means ASML Q3 shows sales + income
+only — that is the 17.1 consequence, not a regression.
+
+### What still keeps this from being the most advanced, and why
+
+The revision history is now complete for the one quarter
+it covers — 15/15 measured, Table A through FX — but it is
+still one quarter deep and Toyota-only: the sum checks and
+the premise reader are no longer the lag, the depth is.
+There is no chain of three forecasts to show a revision
+trend, no second filer has a forecast table to revise, and
+the 30-title combined read still stands at 9/30 with 21
+titles None — the passage gain is still lexicon-only
+because the figure rule cannot see "up 12 percent"
+spelled out. The generalisation is column-count-agnostic
+but shape-bound in the other direction: a parent row with
+fewer than 2 period values is still UNKNOWN, and a future
+exhibit whose sub-rows disagree with the parent by more
+than ±1.0 billion yen on any column will fail the gate by
+design — the tolerance was not tuned to the data, and
+must not be. The revision is a measurement, not a signal
+— nothing in this round says whether a raised forecast is
+good news, and no trade call is made from it.
+
+### README delta-chain reconciliation (20.2)
+
+The 20.2 entry (+34) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Verdict: WIN (Round 11.1 rule)
 
 Both halves win and `scripts/evaluate_personas_team.py` exits
