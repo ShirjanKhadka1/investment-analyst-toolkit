@@ -23,16 +23,21 @@ bar_complete is the track record's rule, not a copy of it: this
 script loads scripts/track_record_daily.py (the same importlib
 pattern tests/test_track_record_append_only.py uses) and calls
 its _bar_complete, so the two runners can never drift apart. A
-forecast is logged ONLY from a complete bar. An incomplete or
-missing bar is recorded as a missed day in missed_days.jsonl
-and never produces a forecast row. There is no provisional mode:
-a run before the close records missed days, it never logs a
-forecast from a partial bar. A session state of UNKNOWN (no
+forecast is logged ONLY from a complete bar. When the last
+fetched bar is still in progress, the entry bar is the previous
+bar — the last COMPLETE bar — so a run before the close still
+logs from the last closed session; only a series with no
+complete bar at all is recorded as a missed day in
+missed_days.jsonl. There is no provisional mode: a forecast is
+never logged from a partial bar. A session state of UNKNOWN (no
 time-zone database) refuses the whole run — never guessed.
 
 Stdlib only. Network is used ONLY for the price fetch, through
 the toolkit's own connector chain (toolkit.connectors.
-fetch_prices — Yahoo first, with the repo's fallbacks). A fetch
+fetch_prices_with_volumes at range ``2y`` — Yahoo first, with
+the repo's fallbacks; the protocol fixes the fetch range at 2y
+because a 1y fetch returns only ~251 closes for a 5-day market,
+two short of the 253-close window). A fetch
 failure is a missed day, not a crash. This script is NOT run by
 CI or by scripts/qa.py — it is the reproducibility record for
 docs/volatility-ledger.md, and its workflow is deployed by the
@@ -60,7 +65,7 @@ sys.path.insert(0, str(ROOT))
 
 from toolkit import volatility as vol
 from toolkit import volatility_ledger as vl
-from toolkit.connectors import fetch_prices
+from toolkit.connectors import fetch_prices_with_volumes
 from toolkit.decision_log import row_hash
 from toolkit.market_profiles import WATCHLIST_PROFILES
 
@@ -137,10 +142,12 @@ def _entry_bar(pairs, profile_key, bar_complete_fn, now):
     """The last COMPLETE bar of ``pairs`` [(date, close)], or None.
 
     Returns (bar_date, bar_close, reason) where reason is None on
-    success and a missed-day reason otherwise. Equities/ETFs: the
-    last bar must be complete, or there is no entry bar today.
-    Crypto/FX: the in-progress last bar is dropped and the previous
-    bar is the entry bar (the track record's rule). A session state
+    success and a missed-day reason otherwise. When the last bar
+    is still in progress, the entry bar is the previous bar — the
+    last COMPLETE bar — for every profile (equities/ETFs as well
+    as crypto/FX). One step back is sufficient: an incomplete last
+    bar can only be dated today, so the previous bar is a past
+    trading day whose session has already closed. A session state
     of UNKNOWN raises RefusedRunError — never guessed.
     """
     if not pairs:
@@ -155,14 +162,11 @@ def _entry_bar(pairs, profile_key, bar_complete_fn, now):
             "(`pip install -r requirements-tzdata.txt`) and re-run.")
     if complete:
         return last_date, last_close, None
-    if profile_key in ("crypto", "fx"):
-        if len(pairs) < 2:
-            return None, None, ("no complete bar exists — the only "
-                                "bar is in progress")
-        prev_date, prev_close = pairs[-2]
-        return prev_date, prev_close, None
-    return None, None, (f"bar {last_date} is incomplete at fetch "
-                        "time — the session has not closed")
+    if len(pairs) < 2:
+        return None, None, ("no complete bar exists — the only "
+                            "bar is in progress")
+    prev_date, prev_close = pairs[-2]
+    return prev_date, prev_close, None
 
 
 def _score_due(ledger_path, symbol, pairs, as_of):
@@ -200,13 +204,36 @@ def _score_due(ledger_path, symbol, pairs, as_of):
     return scored
 
 
-def run_day(ledger_path, missed_path, as_of, fetch=fetch_prices,
+def _fetch_2y(symbol, kind="stock"):
+    """The runner's default fetch: closes at 2y, per the protocol.
+
+    Round 22, PR 22.1: the protocol
+    (docs/volatility-ledger-protocol.md) fixes the fetch range at
+    2y — "only the last 253 closes are used" — but the runner
+    fetched the default 1y chain, which returns only ~251 closes
+    for a 5-day market (246-247 for NSE), two short of the
+    253-close window, so SPY/AAPL/VT/NIFTYBEES.NS never logged a
+    forecast (missed_days.jsonl, 28 Nov-9 Dec 2026: 41 of 47 rows
+    are "only N closes available, need 253"). A 2y fetch returns
+    ~500 closes per 5-day symbol, so the trailing-253 window
+    always fills. Only the trailing 253 closes are used, so a
+    longer history changes no model input — the three models read
+    exactly the same 252 returns as before. The model is the
+    standard fetch model plus an additive ``volumes`` key the
+    runner ignores; same shape as the track-record runner's
+    ``_fetch_with_volumes_5y`` (Round 21.3).
+    """
+    return fetch_prices_with_volumes(symbol, kind=kind, range_="2y")
+
+
+def run_day(ledger_path, missed_path, as_of, fetch=_fetch_2y,
             now=None):
     """Run one daily ledger step. Returns a summary dict.
 
     ``fetch`` is injectable ``(symbol, kind) -> result dict`` with
     a ``pairs`` list of (date, close) and a ``source``; the default
-    is the real connector chain. ``now`` is the run instant (UTC,
+    is the real Yahoo chain at 2y (``_fetch_2y`` — the protocol's
+    fetch range). ``now`` is the run instant (UTC,
     default: this moment) — it is what the bar-completeness check
     reads, not ``as_of``. Two phases, so a refusal is atomic:
     phase 1 fetches everything and writes nothing; phase 2 scores
