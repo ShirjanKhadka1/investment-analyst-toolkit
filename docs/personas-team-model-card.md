@@ -3787,6 +3787,152 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 23.3: figure-rule non-read diagnostic — WIN (the measurement is published; all 26 non-reading chunks classified)
+
+Protocol §23.3 (pre-registered in
+`docs/round-23-protocol.md`): the 22.3 body read measured
+figure 4/30, combined 24/30, lexicon 26/30 over 30 chunks
+(6 exhibits × 5). The figure rule is the strictest of the
+three, and this round answers, with evidence, why 26 of 30
+chunks do not read. It does NOT change the rule: the
+diagnostic re-chunks the frozen MD&A exactly as 22.3
+(chars 600–10,600, fixed 2,000-character chunks 1–5),
+re-runs the FROZEN scorers (negation-aware lexicon 16.2 +
+unified figure rule 17.1 + 20.3 spelled-out rule, channel
+(a) only, combined via 18.1), and classifies every
+non-reading chunk by cause. The sanity gate runs FIRST:
+the fresh body read must reproduce the published 22.3
+reads exactly — chunk text plus all three scores per
+chunk, the read-rate totals, the same four figure reads —
+before any classification is published. It does: 0
+per-chunk mismatches over the 30 published chunks.
+
+### The classification — 26 non-reading chunks, 4 causes
+
+| Exhibit | Chunk [chars] | Cause | Evidence |
+|---|---|---|---|
+| AAPL | 1 [600:2600] | (a) | no percentage token, no direction word |
+| AAPL | 2 [2600:4600] | (c) | direction: down |
+| AAPL | 3 [4600:6600] | (c) | direction: higher ×5 |
+| AAPL | 4 [6600:8600] | (c) | direction: higher ×7 |
+| AAPL | 5 [8600:10600] | (c) | direction: higher ×3, increase |
+| MSFT | — | — | UNKNOWN (no frozen MD&A body) |
+| SAP | 1 [600:2600] | (c) | direction: grew, higher |
+| SAP | 2 [2600:4600] | (d) window | 44%, 22%; direction: grew; nearest 176 tokens |
+| SAP | 3 [4600:6600] | (c) | direction: rise |
+| SAP | 4 [6600:8600] | (c) | direction: rise |
+| SAP | 5 [8600:10600] | (d) window | 10%, 11%, 29%, 25%; direction: lower; nearest 30 tokens |
+| ASML | — | — | UNKNOWN (no frozen MD&A body) |
+| NVDA | 1 [600:2600] | (a) | no percentage token, no direction word |
+| NVDA | 2 [2600:4600] | (d) window | 25%; direction: higher, rise; nearest 10 tokens |
+| NVDA | 3 [4600:6600] | (c) | direction: increase |
+| NVDA | 4 [6600:8600] | — (reads) | figure 1.0 ("up 65%", large) |
+| NVDA | 5 [8600:10600] | — (reads) | figure 1.0 ("up 41%", large) |
+| AMZN | 1 [600:2600] | (c) | direction: rise |
+| AMZN | 2 [2600:4600] | (c) | direction: increase ×2 |
+| AMZN | 3 [4600:6600] | (c) | direction: decrease, lower, increase ×2 |
+| AMZN | 4 [6600:8600] | (c) | direction: increase ×2 |
+| AMZN | 5 [8600:10600] | (c) | direction: higher, lower |
+| GOOGL | 1 [600:2600] | (a) | no percentage token, no direction word |
+| GOOGL | 2 [2600:4600] | (c) | direction: higher, lower, increase ×3 |
+| GOOGL | 3 [4600:6600] | (c) | direction: increase |
+| GOOGL | 4 [6600:8600] | (a) | no percentage token, no direction word |
+| GOOGL | 5 [8600:10600] | (a) | no percentage token, no direction word |
+| META | 1 [600:2600] | (a) | no percentage token, no direction word |
+| META | 2 [2600:4600] | — (reads) | figure 1.0 ("increase 22%", large) |
+| META | 3 [4600:6600] | — (reads) | figure 1.0 ("increase 6%", medium) |
+| META | 4 [6600:8600] | (a) | no percentage token, no direction word |
+| META | 5 [8600:10600] | (a) | no percentage token, no direction word |
+
+Cause counts over the 26 non-reading chunks: (a) 8 — no
+percentage token and no direction word; (b) 0 — no chunk
+carries a percentage token without a direction word
+anywhere in it; (c) 15 — direction word(s) present, no
+percentage token; (d) 3 — both present but the rule
+returns None. Cause (a) is the neither-present cell: the
+protocol's (c) names the direction-present / no-percentage
+cell, so (a) and (c) partition the no-percentage chunks
+between them.
+
+### Why the three (d) chunks do not read
+
+All three (d) chunks fail on the window, not the
+magnitude band: no direction word sits within 3 tokens
+of any percentage token. The miss is measured, not
+asserted — the nearest direction word is 10 tokens away
+in NVDA chunk 2 ("25%" vs "higher"/"rise"), 176 tokens
+away in SAP chunk 2 ("44%", "22%" vs "grew"), and 30
+tokens away in SAP chunk 5 ("10%", "11%", "29%", "25%"
+vs "lower"). No chunk fails on the magnitude band: no
+direction-carrying percentage in the 30 chunks is below
+the 1% noise band (the noise-band branch is proven on a
+synthetic chunk only, as is cause (b), which never occurs
+in the frozen run). The range guard cannot cause a
+channel-(a) non-read by construction: it excludes
+currency figures from metric attachment, and channel (a)
+is defined on the percentage + direction word alone and
+requires no figure at all — so it never appears as a
+sub-cause. The "other" sub-cause is a defensive branch
+only and counts 0 on the frozen run: the window and the
+noise band are the exhaustive None paths for channel (a)
+with no previous-quarter title.
+
+The finding that matters for any future widening: the
+figure rule's blindness is now a shape, not a suspicion.
+Fifteen chunks carry direction words with nothing to
+attach them to — the prose says "higher" or "increase"
+with no percentage in the same 2,000 characters — and
+three more carry percentages whose direction words sit
+10–176 tokens away, far outside the 3-token window.
+Eight chunks carry neither token kind at all. A widening
+would have to reach one of those three shapes (a wider
+window, a percentage-free direction read, or a
+direction-free percentage read), and each would move
+previously-published scores — which is why a widening,
+if the diagnostic justifies one, is a Round 24 PR with
+its own pre-registration and a frozen re-eval, not an
+edit here.
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+diagnostic classifies the 22.3 reads, it does not
+re-score them — and the 13.3, 14.2, 14.3, 15.1, 15.2,
+15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2,
+18.3, 19.1, 19.2, 19.3, 20.1, 20.2, 20.3, 21.1, 21.2
+and 22.3 verdicts are unchanged. The only change in the
+eval output is the new `round_23_3` section; the run date
+is unchanged (2026-12-10). The eight MD&A fixtures are
+byte-unchanged; the lexicon is UNCHANGED; the figure rule
+is UNCHANGED. The published 22.3 section is the
+reproduction target, not an input to edit — the eval
+output's `round_22_3` is identical to the published
+record.
+
+### What still keeps this from being the most advanced, and why
+
+The diagnostic names the blindness but does not cure
+it: 26 of 30 chunks still score on the lexicon alone or
+not at all, and the rule still reads the MD&A body
+through a single percentage-plus-direction-word per
+2,000 characters. The next gain is now a protocol
+decision with three named shapes and their costs — a
+wider window risks attaching a percentage to a direction
+word from a different sentence, a percentage-free
+direction read risks scoring prose that states no
+magnitude, and a direction-free percentage read risks
+scoring a bare number with no sign — and none of them
+can be taken without a pre-registered Round 24 re-eval
+proving no previously-published score moves except the
+intended conversions.
+
+### README delta-chain reconciliation (23.3)
+
+The 23.3 entry (+15) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
