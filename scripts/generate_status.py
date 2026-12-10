@@ -15,6 +15,17 @@ slow_tests_total, so tests_total + slow_tests_total is the whole
 collected suite. The nightly workflow runs the slow tests
 (ops/ready-for-browser/nightly-slow-tests.yml, staged, not
 deployed).
+
+`--only counts` runs only the plain pytest run (plus the slow count)
+and writes status.json with coverage_percent null and
+`"coverage_pending": true`; `--only coverage` runs only the coverage
+pytest run and fills the coverage fields into the status.json the
+counts step wrote, refusing loudly if that file is missing or was not
+produced by the counts step. The two halves exist because the
+readme-claim quality gate runs them as two separate gates (Round 24.1:
+one shared 600s hang guard around both runs failed on main itself —
+see scripts/qa.py STATUS_PART_TIMEOUT); the default (no --only) still
+runs both halves in one process, exactly as before.
 """
 import argparse
 import json
@@ -127,23 +138,15 @@ def slow_test_count(root, test_dir):
     return len(re.findall(r"::test_", out))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
-    ap.add_argument("--test-dir", default="tests")
-    ap.add_argument("--repo", required=True)
-    ap.add_argument("--extra", default="{}",
-                    help="JSON object of extra status fields computed by the caller (unused here)")
-    args = ap.parse_args()
-    root = Path(args.root)
+def _base_status(root, repo):
+    """The status dict before either run: identity + pyproject values."""
     status = {
-        "repo": args.repo,
+        "repo": repo,
         "generated_by": "scripts/generate_status.py (Round 3: pytest run + file reads)",
         "generated_at": date.today().isoformat(),
         "method": "tests counted from a live pytest run in this checkout; "
                   "version read from pyproject.toml when present",
     }
-    
     try:
         version, fail_under = _pyproject_values(root)
         status["version"] = version
@@ -151,9 +154,18 @@ def main():
     except (OSError, KeyError, ValueError) as exc:
         status["version"] = None
         status["version_note"] = f"TO VERIFY: could not read pyproject.toml ({exc})"
+    return status
 
+
+def _counts_part(root, args, status):
+    """First half: the plain pytest run plus the slow-test count.
+
+    Writes coverage_percent null with coverage_pending true: the
+    coverage half has not run yet, and no reader may mistake the
+    null for a measured 0%.
+    """
     passed, total = pytest_counts(root, args.test_dir,
-                                  extra_env={"PYTHONPATH": str(root)} if True else None)
+                                  extra_env={"PYTHONPATH": str(root)})
     status["tests_passed"] = passed
     status["tests_total"] = total
     status["slow_tests_total"] = slow_test_count(root, args.test_dir)
@@ -163,18 +175,79 @@ def main():
         "(ops/ready-for-browser/nightly-slow-tests.yml, staged, "
         "not deployed); tests_total + slow_tests_total = all "
         "collected tests")
-    if True:
-        run([sys.executable, "-m", "coverage", "run", "-m", "pytest", args.test_dir, "-q",
-             "-m", "not slow"],
-            cwd=root, env={"PYTHONPATH": str(root)})
-        rep = run([sys.executable, "-m", "coverage", "report"], cwd=root)
-        m = re.search(r"TOTAL\s+\d+\s+\d+\s+(\d+)%", rep.stdout)
-        if m:
-            status["coverage_percent"] = int(m.group(1))
-            status["coverage_note"] = "measured by coverage.py in this run"
-        else:
-            status["coverage_percent"] = None
-            status["coverage_note"] = "TO VERIFY: coverage.py not installed or report unparsable"
+    status["coverage_percent"] = None
+    status["coverage_note"] = (
+        "not measured by this step: run --only coverage, or run "
+        "without --only")
+    status["coverage_pending"] = True
+    return status
+
+
+def _coverage_part(root, args, status):
+    """Second half: the coverage pytest run plus the coverage report.
+
+    Only fills the coverage fields; the counts fields are carried over
+    untouched from the counts half.
+    """
+    run([sys.executable, "-m", "coverage", "run", "-m", "pytest", args.test_dir, "-q",
+         "-m", "not slow"],
+        cwd=root, env={"PYTHONPATH": str(root)})
+    rep = run([sys.executable, "-m", "coverage", "report"], cwd=root)
+    m = re.search(r"TOTAL\s+\d+\s+\d+\s+(\d+)%", rep.stdout)
+    if m:
+        status["coverage_percent"] = int(m.group(1))
+        status["coverage_note"] = "measured by coverage.py in this run"
+    else:
+        status["coverage_percent"] = None
+        status["coverage_note"] = "TO VERIFY: coverage.py not installed or report unparsable"
+    status["coverage_pending"] = False
+    return status
+
+
+def _load_status_for_coverage(root):
+    """Read the counts half's status.json, refusing a missing or stale
+    one loudly: a coverage half run over counts from an earlier,
+    different tree would publish a mixed status.json, so it fails
+    instead of silently merging."""
+    path = Path(root) / "status.json"
+    if not path.exists():
+        raise ValueError(
+            "status.json missing: run --only counts first, then "
+            "--only coverage in the same checkout")
+    status = json.loads(path.read_text(encoding="utf-8"))
+    if status.get("tests_passed") is None:
+        raise ValueError(
+            "status.json has no tests_passed: run --only counts first, "
+            "then --only coverage in the same checkout")
+    if status.get("coverage_pending") is not True:
+        raise ValueError(
+            "status.json coverage_pending is not true: it was not "
+            "produced by --only counts (a completed status.json must "
+            "not be re-covered, or the counts in it would be stale)")
+    return status
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    ap.add_argument("--test-dir", default="tests")
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--extra", default="{}",
+                    help="JSON object of extra status fields computed by the caller (unused here)")
+    ap.add_argument("--only", default=None, choices=["counts", "coverage"],
+                    help="run one half only: 'counts' (plain pytest run + "
+                    "slow count) or 'coverage' (coverage pytest run into "
+                    "the status.json the counts half wrote); default runs "
+                    "both halves, as before")
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    if args.only == "coverage":
+        status = _coverage_part(root, args,
+                                _load_status_for_coverage(root))
+    else:
+        status = _counts_part(root, args, _base_status(root, args.repo))
+        if args.only is None:
+            status = _coverage_part(root, args, status)
     (root / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(status, indent=2))
     return 0
