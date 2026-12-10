@@ -99,6 +99,19 @@ counted separately. On the frozen run it must be 0 — the
 two paths above are exhaustive for channel (a) — and the
 tests pin that.
 
+Round 26.3 extension (protocol §26.3):
+``check_reproduction_with_allowed_conversions`` runs the
+same gate as ``check_reproduction`` but with a
+pre-registered list of allowed conversions — the one
+intended combined move (AAPL chunk 3, None → the
+direction sign as computed) is recorded, not counted as
+a mismatch, and the published totals are adjusted by
+exactly that move. Any other mismatch, a missing
+allowed conversion, or a totals mismatch after the
+adjustment fails the gate. The 23.3 classification
+itself is UNCHANGED: it classifies the figure rule,
+which does not move.
+
 The matcher is the frozen rule's own: the percentage
 tokens and direction words are found with
 ``toolkit.figure_sentiment``'s tokenizer, token kinds and
@@ -427,6 +440,107 @@ def check_reproduction(rerun, published):
         "new_chunks": [
             {"ticker": ticker, "chunk": chunk_no}
             for ticker, chunk_no in new_chunks],
+    }
+
+
+def check_reproduction_with_allowed_conversions(
+        rerun, published, allowed_conversions):
+    """The frozen re-eval gate with pre-registered allowed
+    conversions (Round 26, PR 26.3, protocol §26.3).
+
+    ``allowed_conversions`` is a list of dicts, each naming
+    one intended move: ``ticker``, ``chunk``, ``field``
+    and the PUBLISHED value (``published``). A mismatch on
+    exactly that chunk/field whose published value matches
+    the entry is recorded as an allowed conversion — with
+    the rerun value taken from the run, never typed — not
+    a mismatch. Every other mismatch fails the gate, as
+    does a missing allowed conversion (the intended move
+    did not happen) or a totals mismatch after adjusting
+    the published totals by the allowed conversions (a
+    combined_score conversion from None to a score moves
+    the combined total by exactly +1). The figure reads
+    must still match exactly. Returns the gate dict;
+    ``passed`` is True only when every check holds.
+    """
+    base = check_reproduction(rerun, published)
+    allowed_by_key = {
+        (entry["ticker"], entry["chunk"], entry["field"]): entry
+        for entry in allowed_conversions}
+    allowed_matched = []
+    unexpected = []
+    for mismatch in base["mismatches"]:
+        key = (mismatch["ticker"], mismatch["chunk"],
+               mismatch["field"])
+        entry = allowed_by_key.get(key)
+        if (entry is not None
+                and mismatch["published"] == entry["published"]):
+            allowed_matched.append({
+                "ticker": mismatch["ticker"],
+                "chunk": mismatch["chunk"],
+                "field": mismatch["field"],
+                "published": mismatch["published"],
+                "rerun": mismatch["rerun"],
+            })
+        else:
+            unexpected.append(mismatch)
+    matched_keys = {
+        (row["ticker"], row["chunk"], row["field"])
+        for row in allowed_matched}
+    missing = [
+        {"ticker": entry["ticker"], "chunk": entry["chunk"],
+         "field": entry["field"],
+         "published": entry["published"]}
+        for entry in allowed_conversions
+        if (entry["ticker"], entry["chunk"], entry["field"])
+        not in matched_keys]
+    score_field = {
+        "n_figure_non_none": "score_figure",
+        "n_combined_non_none": "combined_score",
+        "n_lexicon_non_none": "score_lexicon_negation",
+    }
+    totals = []
+    totals_match = True
+    for total in base["totals"]:
+        field = score_field[total["field"]]
+        delta = 0
+        for row in allowed_matched:
+            if row["field"] != field:
+                continue
+            if (row["published"] is None
+                    and row["rerun"] is not None):
+                delta += 1
+            elif (row["published"] is not None
+                    and row["rerun"] is None):
+                delta -= 1
+        expected = total["published"] + delta
+        match = total["rerun"] == expected
+        totals.append({
+            "field": total["field"],
+            "published": total["published"],
+            "rerun": total["rerun"],
+            "expected": expected,
+            "match": match,
+        })
+        if not match:
+            totals_match = False
+    passed = (not unexpected and not missing and totals_match
+              and base["figure_reads_match"])
+    return {
+        "passed": passed,
+        "n_published_chunks": base["n_published_chunks"],
+        "n_checked": base["n_checked"],
+        "n_mismatches": len(unexpected),
+        "mismatches": unexpected,
+        "allowed_conversions": allowed_matched,
+        "n_allowed_conversions": len(allowed_matched),
+        "missing_conversions": missing,
+        "totals": totals,
+        "totals_match": totals_match,
+        "figure_reads": base["figure_reads"],
+        "figure_reads_match": base["figure_reads_match"],
+        "n_new_chunks": base["n_new_chunks"],
+        "new_chunks": base["new_chunks"],
     }
 
 

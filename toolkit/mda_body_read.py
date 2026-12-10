@@ -74,6 +74,29 @@ read is 45 chunks (9 scored), not 55 — the shortfall is
 ASML and JPM, recorded not repaired. The 22.3, 23.2 and
 24.2 scopes are unchanged by this extension.
 
+Round 26.3 extension (protocol §26.3): the sign-only
+direction channel. ``run_mda_body_read`` takes an
+optional ``direction_fallback`` (default False): when
+on, each chunk also carries the direction column —
+``direction_sign`` (+1.0 / -1.0 / None),
+``direction_words`` and ``direction_mixed``, computed
+by ``figure_sentiment.score_direction`` from the FIXED
+12-word list with the 16.2 negation check — and the
+chunk's combined score is extended by the direction
+fallback (18.1 first; the direction sign supplies the
+score only when both components are None and there is
+no component disagreement, reason ``"direction_only"``).
+The default (off) is the unchanged 18.1 body read: the
+chunk rows are byte-identical to the published 24.2
+record, so every earlier section's frozen re-eval still
+reproduces exactly. The figure rule is UNCHANGED —
+``DIRECTION_WINDOW`` stays 3, no magnitude is scored
+from direction words, no new words — and the 23.3
+diagnostic's (a)–(d) classification is untouched: it
+classifies the figure rule, which does not move. The
+direction column is recorded in the ``round_26_3`` eval
+section only.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -83,6 +106,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from toolkit import figure_sentiment as figure_mod
 from toolkit import passage_sentiment as passage_mod
 from toolkit import wave2_passage_sentiment as wave2_mod
 
@@ -233,7 +257,8 @@ def extract_body_chunks(mda_text, preamble=PREAMBLE_LENGTH,
 
 def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
                       exhibit_as_of=None, expected_chunks=None,
-                      protocol=None, shortfall_note=None):
+                      protocol=None, shortfall_note=None,
+                      direction_fallback=False):
     """Read the MD&A body of the surveyed frozen exhibits.
 
     ``lexicon`` is the loaded (UNCHANGED) lexicon. Per
@@ -251,6 +276,20 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
     scope; the Round 23.2 extension passes the 23.2 scope
     (10 exhibits incl. JPM/PG, 50 expected chunks). The
     defaults reproduce the published 22.3 result exactly.
+
+    ``direction_fallback`` (Round 26.3, protocol §26.3):
+    when True, each chunk also carries the sign-only
+    direction column (``direction_sign`` /
+    ``direction_words`` / ``direction_mixed`` /
+    ``direction_evidence``) and its combined score is
+    extended by the direction fallback — 18.1 first, the
+    direction sign only when both components are None and
+    there is no component disagreement. The result then
+    also carries ``n_direction_non_none`` and
+    ``direction_read_rate``. When False (the default) the
+    chunk rows are exactly the 18.1 body read and no
+    direction key appears anywhere, so every earlier
+    section reproduces its published record byte for byte.
 
     Returns the per-exhibit table (per chunk: figure,
     combined, reason) plus the read rates. The outcome is
@@ -295,10 +334,17 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
             continue
         chunks = []
         for chunk in extract_body_chunks(exhibit["mda_text"]):
+            direction = None
+            if direction_fallback:
+                direction = figure_mod.score_direction(
+                    chunk["chunk_text"])
             scored = passage_mod.score_passage(
                 chunk["chunk_text"], lexicon,
-                date=(exhibit["filed"] or "2026-01-01"))
-            chunks.append({
+                date=(exhibit["filed"] or "2026-01-01"),
+                direction_score=(
+                    direction["direction_sign"]
+                    if direction is not None else None))
+            row = {
                 **chunk,
                 "score_lexicon_negation": scored[
                     "score_lexicon_negation"],
@@ -320,7 +366,17 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
                 "component_disagreement": scored[
                     "component_disagreement"],
                 "combined_reason": scored["combined_reason"],
-            })
+            }
+            if direction is not None:
+                row["direction_sign"] = direction[
+                    "direction_sign"]
+                row["direction_words"] = direction[
+                    "direction_words"]
+                row["direction_mixed"] = direction[
+                    "direction_mixed"]
+                row["direction_evidence"] = direction[
+                    "direction_evidence"]
+            chunks.append(row)
         base["chunks"] = chunks
         base["n_chunks"] = len(chunks)
         base["n_figure_non_none"] = sum(
@@ -330,6 +386,10 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
         base["n_lexicon_non_none"] = sum(
             1 for row in chunks
             if row["score_lexicon_negation"] is not None)
+        if direction_fallback:
+            base["n_direction_non_none"] = sum(
+                1 for row in chunks
+                if row["direction_sign"] is not None)
         base["status"] = "scored"
         per_exhibit.append(base)
     n_scored = sum(1 for row in per_exhibit
@@ -342,6 +402,11 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
                      for row in per_exhibit)
     n_lexicon = sum(row["n_lexicon_non_none"]
                     for row in per_exhibit)
+    n_direction = None
+    if direction_fallback:
+        n_direction = sum(
+            row.get("n_direction_non_none", 0)
+            for row in per_exhibit)
     complete = (
         len(per_exhibit) == len(body_order)
         and {row["ticker"] for row in per_exhibit}
@@ -362,7 +427,9 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
             f"{n_figure}/{n_chunks}, combined "
             f"{n_combined}/{n_chunks}, lexicon "
             f"{n_lexicon}/{n_chunks}")
-    return {
+        if direction_fallback:
+            reason += (f", direction {n_direction}/{n_chunks}")
+    result = {
         "protocol": protocol,
         "preamble_length": PREAMBLE_LENGTH,
         "chunk_length": CHUNK_LENGTH,
@@ -411,3 +478,18 @@ def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
             f"preamble never did")
         if n_chunks else "no frozen MD&A body to read",
     }
+    if direction_fallback:
+        result["n_direction_non_none"] = n_direction
+        result["direction_read_rate"] = (
+            (n_direction / n_chunks) if n_chunks else None)
+        if n_chunks:
+            result["finding"] = (
+                f"body read over {n_chunks} chunks from "
+                f"{n_scored} scored exhibits: figure "
+                f"{n_figure}/{n_chunks}, combined "
+                f"{n_combined}/{n_chunks}, lexicon "
+                f"{n_lexicon}/{n_chunks}, direction "
+                f"{n_direction}/{n_chunks} — the MD&A body "
+                f"carries direction evidence the 600-char "
+                f"preamble never did")
+    return result
