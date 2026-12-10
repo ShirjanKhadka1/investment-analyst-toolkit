@@ -4296,6 +4296,404 @@ def main(argv=None):
         "reason": reason_25_1,
         "notes": notes_25_1,
     }
+    # --- Round 25.2: JPM's end-boundary idea, or documented
+    # acceptance (protocol §25.2) ---
+    # The proof is complete (§25 audit correction 3): JPM's
+    # MD&A heading IS located in HTML (flat 434084-434120)
+    # but no Item 7A end boundary exists after the true MD&A
+    # start in any representation. The ONE pre-registered
+    # candidate idea is to end the MD&A span at the MARKET
+    # RISK MANAGEMENT subsection heading (flat 715343) —
+    # the MD&A narrative proper ends where the
+    # risk-management subsection begins. The diagnosis
+    # (``scripts/diagnose_jpm_mrm_25_2.py``, recorded live
+    # 2026-12-10, before any freeze attempt) is that the
+    # subsection is INSIDE the MD&A, not a sibling section
+    # that ends it: the MD&A's own contents listing has 24
+    # subsections and Market Risk Management is the 18th
+    # (17 before, 6 after), and it is part of Item 7A's own
+    # scope — Item 7A's body cross-refers to it (``Refer to
+    # the Market Risk Management section of Management's
+    # discussion and analysis on pages 133-142 ...``), so
+    # Item 7A is satisfied BY the subsection inside the
+    # MD&A. The three freeze conditions: (1)
+    # ``verify_frozen_span`` PASSES mechanically on the
+    # candidate span 434084-715343 (281,259 chars) — no
+    # second start-marker heading inside, so the mechanical
+    # verifier alone does NOT catch this; (2) FAILS — the
+    # span contains 17 TOC-listed MD&A subsections (and 42
+    # all-caps blocks in total, including table labels);
+    # (3) FAILS — the text does not read as the MD&A
+    # narrative proper: it ends mid-MD&A at p. 133 of a
+    # pp. 45-160 MD&A, with 126,152 chars of MD&A narrative
+    # following it to the first financial-statement heading
+    # (flat 841495). So no span is frozen, JPM stays UNKNOWN,
+    # and the verdict is "accepted-unknown" — never "win".
+    # The acceptance is a real result, not a failed PR: the
+    # complete rejected-ideas list is in the notes. The
+    # 20.1/21.1 survey re-runs read the SAME fixtures as
+    # 24.2 (MSFT 2026-12-11, JPM 2026-12-11, PG
+    # 2026-12-10) and the body read reuses the 24.2 scope
+    # (40 chunks) — both reproduce the 24.2 rates exactly,
+    # chunk by chunk, which IS the no-regression
+    # verification: no previously-surveyed filer's span
+    # changes, the Toyota control passes in both surveys,
+    # and ASML/XOM/JNJ keep their UNKNOWN reasons. No
+    # frozen fixture is re-written (no new fixture is
+    # added — the idea does not freeze); the 18.3 detector,
+    # the figure/lexicon scorers, the flattened-text
+    # classifier and ``guidance_for_record`` are untouched.
+    survey_result_25_2 = survey_20_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_20_1.FIXTURE_AS_OF,
+                       "MSFT": "2026-12-11"},
+        protocol="docs/round-25-protocol.md §25.2")
+    survey_result_25_2b = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-11", "PG": "2026-12-10"},
+        protocol="docs/round-25-protocol.md §25.2")
+    body_result_25_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-25-protocol.md §25.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    jpm_unknown_25_2 = "JPM" in survey_result_25_2b["unknown"]
+    complete_25_2 = (
+        survey_result_25_2["control_passes"]
+        and survey_result_25_2["outcome"] == "negative"
+        and survey_result_25_2b["control_passes"]
+        and survey_result_25_2b["outcome"] == "negative"
+        and jpm_unknown_25_2
+        and body_result_25_2["complete"]
+        and body_result_25_2["outcome"] == "measured"
+        and body_result_25_2["n_chunks"] == 40
+        and body_result_25_2["n_figure_non_none"] == 4
+        and body_result_25_2["n_combined_non_none"] == 32
+        and body_result_25_2["n_lexicon_non_none"] == 34)
+    verdict_25_2 = ("accepted-unknown" if complete_25_2
+                    else "incomplete")
+    if complete_25_2:
+        reason_25_2 = (
+            "accepted-unknown — the §25.2 candidate idea "
+            "(end the MD&A at the MARKET RISK MANAGEMENT "
+            "subsection heading, flat 715343) is REJECTED by "
+            "the live diagnosis: the subsection is the 18th "
+            "of 24 TOC-listed MD&A subsections (17 before, 6 "
+            "after) and part of Item 7A's own scope, so the "
+            "candidate span 434084-715343 contains 17 section "
+            "headings and ends mid-MD&A with 126,152 chars of "
+            "MD&A narrative following it; no span is frozen "
+            "and JPM stays UNKNOWN. Survey re-runs reproduce "
+            "the 24.2 rates exactly (20.1: "
+            f"{', '.join(survey_result_25_2['surveyed'])} "
+            f"surveyed, outcome "
+            f"{survey_result_25_2['outcome'].upper()}; 21.1: "
+            f"{', '.join(survey_result_25_2b['surveyed'])} "
+            f"surveyed, outcome "
+            f"{survey_result_25_2b['outcome'].upper()}); "
+            f"body read over {body_result_25_2['n_chunks']} "
+            f"chunks: figure "
+            f"{body_result_25_2['n_figure_non_none']}/"
+            f"{body_result_25_2['n_chunks']}, combined "
+            f"{body_result_25_2['n_combined_non_none']}/"
+            f"{body_result_25_2['n_chunks']}, lexicon "
+            f"{body_result_25_2['n_lexicon_non_none']}/"
+            f"{body_result_25_2['n_chunks']}")
+    else:
+        reason_25_2 = (
+            "25.2 re-runs incomplete: "
+            f"{survey_result_25_2['reason']}; "
+            f"{survey_result_25_2b['reason']}; "
+            f"{body_result_25_2['reason']}")
+    notes_25_2 = []
+    notes_25_2.append(
+        "Diagnosis (recorded live 2026-12-10, before any "
+        "freeze attempt, by "
+        "scripts/diagnose_jpm_mrm_25_2.py against the live "
+        "filing, accession 0001628280-26-008131): the MARKET "
+        "RISK MANAGEMENT heading is the all-caps block "
+        "<td>MARKET RISK MANAGEMENT</td> (block 9347 of "
+        "26657, HTML offset 4789529), mapping by provenance "
+        "to flattened span (715343, 715365); the previous "
+        "block is the running header 'JPMorgan Chase & "
+        "Co./2025 Form 10-K' and the next block is body "
+        "prose ('Market risk is the risk associated with "
+        "the effect of changes in market factors ...'). The "
+        "Table of Contents entry is the title-case 'Market "
+        "Risk Management' inside an <a> (block 1542, page "
+        "133, flat 426479-426501) — a link, not the heading. "
+        "The MD&A title is the short-form bold title block "
+        "(block 1911, flat 434084-434120), as in 24.2.")
+    notes_25_2.append(
+        "What the subsection IS: a subsection of the MD&A, "
+        "not a sibling section that ends it. The MD&A's own "
+        "contents listing (Table of Contents entries pp. "
+        "46-160) lists 24 subsections; Market Risk "
+        "Management is the 18th — 17 before it "
+        "(Introduction p. 46, Executive Overview p. 47, "
+        "Consolidated Results of Operations p. 51, "
+        "Consolidated Balance Sheets and Cash Flows Analysis "
+        "p. 55, Explanation and Reconciliation of the "
+        "Firm's Use of Non-GAAP Financial Measures p. 59, "
+        "Business Segment & Corporate Results p. 62, "
+        "Firmwide Risk Management p. 83, Strategic Risk "
+        "Management p. 88, Capital Risk Management p. 89, "
+        "Liquidity Risk Management p. 100, Reputation Risk "
+        "Management p. 108, Credit and Investment Risk "
+        "Management p. 109, Credit Portfolio p. 111, "
+        "Consumer Credit Portfolio p. 112, Wholesale Credit "
+        "Portfolio p. 118, Allowance for Credit Losses "
+        "p. 129, Investment Portfolio Risk Management "
+        "p. 132) and 6 after it (Country Risk Management "
+        "p. 143, Climate Risk Management p. 145, "
+        "Operational Risk Management p. 146, Critical "
+        "Accounting Estimates Used by the Firm p. 154, "
+        "Accounting and Reporting Developments p. 158, "
+        "Forward-Looking Statements p. 160). The MD&A runs "
+        "pp. 45-160 (407,411 flattened chars, "
+        "434084-841495); the audited financial statements "
+        "begin p. 161. The subsection itself runs "
+        "715343-751082 (35,739 chars, to the Country Risk "
+        "Management heading).")
+    notes_25_2.append(
+        "Item 7A's own scope: Item 7A's body is a "
+        "cross-reference (block 1201, flat 397313-397493) — "
+        "'Refer to the Market Risk Management section of "
+        "Management's discussion and analysis on pages "
+        "133-142 for a discussion of quantitative and "
+        "qualitative disclosures about market risk.' — so "
+        "Item 7A is satisfied BY the MARKET RISK MANAGEMENT "
+        "subsection inside the MD&A. Ending the MD&A at "
+        "that subsection's heading would cut the MD&A off "
+        "before its own Item 7A disclosure, not after it.")
+    notes_25_2.append(
+        "Freeze conditions (protocol §25.2): (1) "
+        "verify_frozen_span PASSES mechanically on the "
+        "candidate span 434084-715343 (281,259 chars) — no "
+        "second start-marker heading occurs inside it, so "
+        "the mechanical verifier alone does NOT catch this; "
+        "(2) FAILS — the span contains a second heading: "
+        "17 TOC-listed MD&A subsections lie strictly "
+        "inside it (and 42 all-caps blocks in total, "
+        "including table labels such as 'ROE 32%' and "
+        "'U.S.'); (3) FAILS — the frozen text does not read "
+        "as the MD&A narrative proper: it ends mid-MD&A at "
+        "p. 133, its last text the tail of the Investment "
+        "Portfolio Risk Management subsection plus a page "
+        "footer ('... other risk events. 132 JPMorgan Chase "
+        "& Co./2025 Form 10-K '), and 126,152 chars of "
+        "MD&A narrative follow it (to the first "
+        "financial-statement heading, 'Consolidated "
+        "statements of income', flat 841495). No span is "
+        "frozen.")
+    notes_25_2.append(
+        "Rejected ideas (complete list): (1) the Item 7A "
+        "end marker via the flattened classifier (20.1/ "
+        "21.1) — no heading occurrence after the true MD&A "
+        "start; the only occurrences (239254, 397253, "
+        "397434) precede 434084 (proof complete, 24.2); "
+        "(2) the Item 7A end marker via HTML structure "
+        "(24.2) — the only heading occurrence is block 1200 "
+        "at flat 397253-397311, before the true MD&A start, "
+        "none after; (3) Item 8 substitution — not "
+        "pre-registered in 24.2 or 25.2, would be tuning "
+        "the extraction to force a conversion; (4) the "
+        "MARKET RISK MANAGEMENT subsection heading as the "
+        "end boundary (25.2, the only pre-registered "
+        "candidate) — REJECTED by the diagnosis above: the "
+        "subsection is inside the MD&A (18th of 24) and "
+        "part of Item 7A's own scope, and the candidate "
+        "span fails freeze conditions (2) and (3). No other "
+        "end-boundary idea was attempted — none was "
+        "pre-registered.")
+    notes_25_2.append(
+        "No-regression verification: the 20.1/21.1 survey "
+        "re-runs read the SAME fixtures as 24.2 and "
+        "reproduce the 24.2 per-filer spans and verdicts "
+        "exactly (MSFT 51,259 chars surveyed NEGATIVE; PG "
+        "91,880 chars surveyed NEGATIVE; ASML, JNJ, JPM, "
+        "XOM UNKNOWN with their 24.2 reasons — JPM's "
+        "reason is the corrected one, 'the MD&A heading IS "
+        "located in the HTML structure ... but no end "
+        "boundary exists'); the Toyota control passes in "
+        "both surveys (4 'Forecast' tokens, 5 Table A "
+        "rows). The body read reuses the 24.2 scope and "
+        "reproduces the 24.2 rates chunk by chunk (figure "
+        "4/40, combined 32/40, lexicon 34/40 over the same "
+        "40 chunks); the 22.3 rates over the same 30 chunks "
+        "are unchanged (4/30, 24/30, 26/30) and the 23.2 "
+        "rates over the same 35 unchanged (4/35, 28/35, "
+        "30/35). No previously-published score moves.")
+    diagnosis_25_2 = {
+        "ticker": "JPM",
+        "accession_number": "0001628280-26-008131",
+        "title": {
+            "block_tag": "div",
+            "block_index": 1911,
+            "html_offset": 2059314,
+            "block_text": ("Management\u2019s discussion and "
+                           "analysis"),
+            "flat_span": [434084, 434120],
+        },
+        "mrm_heading": {
+            "block_tag": "td",
+            "block_index": 9347,
+            "html_offset": 4789529,
+            "block_text": "MARKET RISK MANAGEMENT",
+            "flat_span": [715343, 715365],
+            "prev_block": "JPMorgan Chase & Co./2025 Form 10-K",
+            "next_block_start": (
+                "Market risk is the risk associated with the "
+                "effect of changes in market factors "),
+        },
+        "mrm_toc_entry": {
+            "block_index": 1542,
+            "page": "133",
+            "flat_span": [426479, 426501],
+        },
+        "contents_listing_length": 24,
+        "mrm_position": 18,
+        "n_before_mrm": 17,
+        "n_after_mrm": 6,
+        "contents_before_mrm": [
+            "Introduction", "Executive Overview",
+            "Consolidated Results of Operations",
+            "Consolidated Balance Sheets and Cash Flows Analysis",
+            ("Explanation and Reconciliation of the Firm\u2019s "
+             "Use of Non-GAAP Financial Measures"),
+            "Business Segment & Corporate Results",
+            "Firmwide Risk Management",
+            "Strategic Risk Management",
+            "Capital Risk Management",
+            "Liquidity Risk Management",
+            "Reputation Risk Management",
+            "Credit and Investment Risk Management",
+            "Credit Portfolio", "Consumer Credit Portfolio",
+            "Wholesale Credit Portfolio",
+            "Allowance for Credit Losses",
+            "Investment Portfolio Risk Management",
+        ],
+        "contents_after_mrm": [
+            "Country Risk Management",
+            "Climate Risk Management",
+            "Operational Risk Management",
+            "Critical Accounting Estimates Used by the Firm",
+            "Accounting and Reporting Developments",
+            "Forward-Looking Statements",
+        ],
+        "item_7a_cross_reference": {
+            "block_index": 1201,
+            "flat_span": [397313, 397493],
+            "text": (
+                "Refer to the Market Risk Management section "
+                "of Management\u2019s discussion and analysis "
+                "on pages 133-142 for a discussion of "
+                "quantitative and qualitative disclosures "
+                "about market risk."),
+        },
+        "financial_statements_start": {
+            "block_index": 10375,
+            "flat_span": [841495, 841528],
+        },
+        "mda_narrative_chars": 407411,
+        "candidate_span": [434084, 715343],
+        "candidate_chars": 281259,
+        "mrm_subsection_chars": 35739,
+        "chars_after_candidate_end": 126152,
+        "all_caps_inside_candidate_span": 42,
+        "freeze": {
+            "candidate_span": [434084, 715343],
+            "candidate_chars": 281259,
+            "conditions": [
+                {
+                    "name": "verify_frozen_span passes",
+                    "passed": True,
+                    "reason": ("no second start-marker heading "
+                               "inside the candidate span"),
+                },
+                {
+                    "name": "no second heading inside the span",
+                    "passed": False,
+                    "reason": ("17 TOC-listed MD&A subsection(s) "
+                               "lie strictly inside the candidate "
+                               "span (42 all-caps blocks in total, "
+                               "including table labels)"),
+                },
+                {
+                    "name": "reads as the MD&A narrative proper",
+                    "passed": False,
+                    "reason": ("the candidate end (715343) is not "
+                               "the MD&A's end (841495): 6 "
+                               "TOC-listed MD&A subsection(s) and "
+                               "126,152 chars of MD&A narrative "
+                               "follow it"),
+                },
+            ],
+            "freeze": False,
+        },
+    }
+    round_25_2 = {
+        "verdict": verdict_25_2,
+        "reason": reason_25_2,
+        "protocol": survey_result_25_2["protocol"],
+        "fixtures": survey_result_25_2["fixtures"],
+        "toyota_fixture": survey_result_25_2["toyota_fixture"],
+        "survey_order": survey_result_25_2["survey_order"],
+        "control": survey_result_25_2["control"],
+        "control_passes": survey_result_25_2["control_passes"],
+        "per_filer": survey_result_25_2["per_filer"],
+        "unknown": survey_result_25_2["unknown"],
+        "surveyed": survey_result_25_2["surveyed"],
+        "second_filer": survey_result_25_2["second_filer"],
+        "outcome": survey_result_25_2["outcome"],
+        "survey_21_1": {
+            "protocol": survey_result_25_2b["protocol"],
+            "fixtures": survey_result_25_2b["fixtures"],
+            "survey_order": survey_result_25_2b["survey_order"],
+            "control_passes": survey_result_25_2b[
+                "control_passes"],
+            "per_filer": survey_result_25_2b["per_filer"],
+            "unknown": survey_result_25_2b["unknown"],
+            "surveyed": survey_result_25_2b["surveyed"],
+            "second_filer": survey_result_25_2b["second_filer"],
+            "outcome": survey_result_25_2b["outcome"],
+        },
+        "body": {
+            "body_definition": body_result_25_2[
+                "body_definition"],
+            "survey_order": body_result_25_2["survey_order"],
+            "per_exhibit": body_result_25_2["per_exhibit"],
+            "n_exhibits": body_result_25_2["n_exhibits"],
+            "n_scored": body_result_25_2["n_scored"],
+            "n_unknown": body_result_25_2["n_unknown"],
+            "n_chunks": body_result_25_2["n_chunks"],
+            "expected_chunks": body_result_25_2[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_25_2[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_25_2[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_25_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_25_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_25_2[
+                "n_lexicon_non_none"],
+            "figure_read_rate": body_result_25_2[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_25_2[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_25_2[
+                "lexicon_read_rate"],
+            "complete": body_result_25_2["complete"],
+            "outcome": body_result_25_2["outcome"],
+            "reason": body_result_25_2["reason"],
+        },
+        "diagnosis": diagnosis_25_2,
+        "notes": notes_25_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -4726,6 +5124,7 @@ def main(argv=None):
         "round_23_3": round_23_3,
         "round_24_2": round_24_2,
         "round_25_1": round_25_1,
+        "round_25_2": round_25_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
