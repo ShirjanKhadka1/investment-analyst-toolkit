@@ -323,8 +323,78 @@ No guard value is changed in this round to force anything.
 
 ## Amendments
 
-None yet. Any amendment after the first 25.x implementation commit
-must be dated, written here, and must not rewrite a pre-registered
-win condition after the fact. The §25.1 M3 amendment (the exact
-widening, decided by measurement) is EXPECTED before the 25.1
-implementation commit and is recorded here when written.
+### 2026-12-10 — §25.1 M3: the figure-rule widening is NOT adopted (negative result, decided by measurement)
+
+M1 and M2 are complete, measured before this amendment
+was written. M1: the frozen re-eval over the 40-chunk
+post-HTML-fix baseline reproduces the published
+round_24_2 rates exactly — figure 4/40, combined 32/40,
+lexicon 34/40, 0 per-chunk mismatches over all 40
+published chunks, the same four figure reads. M2: the 36
+non-reading chunks classify (a) 15, (b) 1, (c) 17, (d) 3,
+all three (d) window (nearest direction word 10 / 30 /
+176 tokens away). PG's chunks are classified for the
+first time — all 5 are (a); MSFT's chunks are classified
+for the first time — (a) 2, (b) 1, (c) 2.
+
+Two candidate widenings were considered against that
+evidence, and both are REJECTED — no rule change is made
+in this round:
+
+1. **Window widening — rejected.** The distance
+   distribution is 10 / 30 / 176 tokens: no cluster, no
+   natural break, so any threshold (10 or 30) would be
+   chosen from the desired count, which §25.1 forbids.
+   Worse, the nearest case is a false pairing, not a
+   near-miss: NVDA chunk 2's "25%" is a tariff rate
+   ("subject to a 25% tariff upon importation into the
+   United States") and the "rise" 10 tokens away belongs
+   to a different sentence ("The recent rise in
+   high-quality open-source foundation models ..."). Widening
+   the window to 10 would score a tariff rate as a +25%
+   change — a wrong read, not a recovered one. SAP chunk
+   5 (30 tokens) pairs outlook-table growth figures
+   ("Total revenue growth 10%", "Current cloud backlog
+   growth 29%") with "Toward the lower end" of a
+   different range statement; SAP chunk 2 (176 tokens)
+   pairs a survey statistic ("44% of organizations plan
+   to invest in AI powered ERP applications") with
+   "grew" describing China's economic activity. In all
+   three chunks the percentage token and the direction
+   word describe different things. No window value is
+   adopted; `DIRECTION_WINDOW` stays 3.
+2. **Direction-without-figure channel — rejected.** The
+   rule scores sign × magnitude band of a percentage
+   change; a direction word with no percentage has no
+   magnitude, so any score (±1.0, ±0.5, first word,
+   majority) is invented. Four of the 17 (c) chunks carry
+   conflicting direction words — both +1 and −1 in the
+   same chunk (MSFT chunk 2: increase, decrease,
+   increase; AMZN chunk 3: decrease, lower, increase,
+   increase; AMZN chunk 5: higher, lower; GOOGL chunk
+   2: higher, lower, increase ×3) — so even the sign is
+   undefined without inventing an aggregation rule. And
+   16 of the 17 (c) chunks already read via the combined
+   (lexicon) channel; the channel would add exactly one
+   new combined read (AAPL chunk 3, "higher" ×5, no
+   magnitude) — an invented score. No direction-only
+   channel is added.
+3. **Direction-free percentage read — rejected** (the
+   third shape, for the single (b) chunk, MSFT chunk 1:
+   9 percentage tokens, no direction word anywhere in
+   the chunk). A percentage with no direction word has
+   no sign; any sign is invented.
+
+Decision: **no widening.** Intended conversions: none.
+Chunks expected NOT to move: all 40 — the M5 frozen
+re-eval must reproduce the 22.3 rates over the same 30
+chunks, the 23.2 rates over the same 35, and the 24.2
+rates over the same 40, chunk-by-chunk, with zero
+mismatches. The round_25_1 record publishes the
+40-chunk classification and this negative result. A
+documented negative result is a win per the §25.1 win
+conditions; an unjustified widening is not.
+
+Any further amendment after the first 25.x implementation
+commit must be dated, written here, and must not rewrite
+a pre-registered win condition after the fact.
