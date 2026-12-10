@@ -18914,6 +18914,2813 @@
     },
     "verdict": "win"
   },
+  "round_24_2": {
+    "body": {
+      "body_definition": "fixed 2000-character chunks 1-5 after the 600-char preamble (chars 600-10600) of the frozen MD&A section",
+      "chunks_shortfall": 10,
+      "combined_read_rate": 0.8,
+      "complete": true,
+      "expected_chunks": 50,
+      "figure_read_rate": 0.1,
+      "lexicon_read_rate": 0.85,
+      "n_chunks": 40,
+      "n_combined_non_none": 32,
+      "n_exhibits": 10,
+      "n_figure_non_none": 4,
+      "n_lexicon_non_none": 34,
+      "n_scored": 8,
+      "n_unknown": 2,
+      "outcome": "measured",
+      "per_exhibit": [
+        {
+          "accession_number": "0000320193-26-000026",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "l Report on Form 10-K for the fiscal year ended September 27, 2025. Product, Service and Software Announcements The Company announces new product, service and software offerings at various times during the year. Significant announcements during fiscal year 2026 included the following: First Quarter 2026: \u2022 14-inch MacBook Pro \u2022 iPad Pro \u2022 Apple Vision Pro Second Quarter 2026: \u2022 iPad Air \u2022 iPhone 17e \u2022 MacBook Neo, MacBook Air and MacBook Pro \u2022 AirPods Max 2 Third Quarter 2026: \u2022 iOS 27, macOS 27 Golden Gate, iPadOS 27, watchOS 27, visionOS 27 and tvOS 27 \u2022 Siri AI Fourth Quarter 2026: \u2022 Mac mini and Mac Studio \u2022 iPhone Duo, iPhone 18 Pro Max and iPhone 18 Pro \u2022 Apple Watch Series 12 and Apple Watch Ultra 4 \u2022 AirPods 5 Macroeconomic Conditions Macroeconomic conditions, including inflation, interest rates, component pricing, supply constraints and currency fluctuations, have directly and indirectly impacted, and could in the future materially impact, the Company\u2019s business, revenue, costs, gross margin, results of operations and financial condition. The Company is experiencing supply constraints and rising costs driven by industry-wide supply-demand imbalances for key components, including advanced semiconductors, memory and storage. The Company expects these trends to intensify for memory and storage components. Actions, such as price increases, that have been and may in the future be taken by the Company may not effectively mitigate these negative impacts, and may also reduce demand for the Company\u2019s products. Apple Inc. | 2026 Form 10-K | 24 Tariffs and Other Measures Beginning in the second quarter of 2025, new tariffs were announced on imports to the U.S., including additional tariffs on imports from China mainland, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others. In response, several countries have imposed, or threatened to impose, reciprocal tariffs on imports from the U.S. and other retaliatory measures. On January 14, 2026, initial results",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": " were published of the previously announced U.S. Department of Commerce investigation under Section 232 of the Trade Expansion Act of 1962, as amended, into imports of semiconductors, semiconductor manufacturing equipment, and their derivative products, including downstream products that contain semiconductors. The announcement of the initial results of the investigation did not impose any additional tariffs affecting the Company\u2019s products. Separately, on February 20, 2026, the Supreme Court issued a ruling striking down certain tariffs previously imposed under the International Emergency Economic Powers Act of 1977. The Company has applied for a refund of tariffs paid, following the processes established by U.S. Customs and Border Protection, and has recognized any refunds received as a reduction of products cost of sales. Various modifications to U.S. tariffs have been announced, including the recent imposition of tariffs under Section 301 of the Trade Act of 1974, and further changes could be made in the future, which may include additional measures under the Section 232 semiconductor sector investigation, additional sector-based tariffs, further actions under Section 301, or other measures. Tariffs and other measures that are applied to the Company\u2019s products or their components can have a material adverse impact on the Company\u2019s business, results of operations and financial condition, including impacting the Company\u2019s supply chain, the availability of rare earths and other raw materials and components, pricing and gross margin. The ultimate impact remains uncertain and will depend on several factors, including whether additional or incremental U.S. tariffs or other measures are announced or imposed, to what extent other countries implement tariffs or other retaliatory measures in response, and the overall magnitude and duration of these measures. Trade and other international disputes can have an adverse impact on the overall macroeconomic environment and resu",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "expansion"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "lt in shifts and reductions in consumer spending and negative consumer sentiment for the Company\u2019s products and services, all of which can further adversely affect the Company\u2019s business, results of operations and financial condition. Segment Operating Performance The following table shows net sales by reportable segment for 2026, 2025 and 2024 (dollars in millions): 2026 Change 2025 Change 2024 Americas $ 198,083 11 % $ 178,353 7 % $ 167,045 Europe 127,604 15 % 111,032 10 % 101,328 Greater China 82,378 28 % 64,377 (4) % 66,952 Japan 30,908 8 % 28,703 15 % 25,052 Rest of Asia Pacific 39,861 18 % 33,696 10 % 30,658 Total net sales $ 478,834 15 % $ 416,161 6 % $ 391,035 Americas Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac. Europe Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac. The strength in foreign currencies relative to the U.S. dollar had a net favorable year-over-year impact on Europe net sales during 2026. Greater China Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac. The strength in the renminbi relative to the U.S. dollar had a favorable year-over-year impact on Greater China net sales during 2026. Japan Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone. The weakness in the yen relative to the U.S. dollar had an unfavorable year-over-year impact on Japan net sales during 2026. Rest of Asia Pacific Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac. Apple Inc. | 2026 Form 10-K | 25 Products and Services Performance The following table shows net sales by category for 2026, 2025 and 2024 (dollars in millions): 2026 Change 2025 Change 2024 iPhone $ 254,098 21 % $ 209,586 4 % $ 201,183 Mac 37,929 13 % 33,708 12 % 29,984 iPad 27,929 - % 28,023 5 % ",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 647,
+                  "span_start": 638,
+                  "span_text": "$ 478,834",
+                  "unit": null,
+                  "value": 478834.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 662,
+                  "span_start": 653,
+                  "span_text": "$ 416,161",
+                  "unit": null,
+                  "value": 416161.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 676,
+                  "span_start": 667,
+                  "span_text": "$ 391,035",
+                  "unit": null,
+                  "value": 391035.0
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 417,
+                  "span_start": 408,
+                  "span_text": "$ 198,083",
+                  "unit": null,
+                  "value": 198083.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 432,
+                  "span_start": 423,
+                  "span_text": "$ 178,353",
+                  "unit": null,
+                  "value": 178353.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 446,
+                  "span_start": 437,
+                  "span_text": "$ 167,045",
+                  "unit": null,
+                  "value": 167045.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1908,
+                  "span_start": 1899,
+                  "span_text": "$ 254,098",
+                  "unit": null,
+                  "value": 254098.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1923,
+                  "span_start": 1914,
+                  "span_text": "$ 209,586",
+                  "unit": null,
+                  "value": 209586.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1937,
+                  "span_start": 1928,
+                  "span_text": "$ 201,183",
+                  "unit": null,
+                  "value": 201183.0
+                }
+              ]
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": "26,694 Wearables, Home and Accessories 35,577 - % 35,686 (4) % 37,005 Services (1) 123,301 13 % 109,158 14 % 96,169 Total net sales $ 478,834 15 % $ 416,161 6 % $ 391,035 (1) Services net sales include amortization of the deferred value of services bundled in the sales price of certain products. iPhone iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models. Mac Mac net sales increased during 2026 compared to 2025 due to higher net sales of laptops. iPad iPad net sales during 2026 compared to 2025 were relatively flat. Wearables, Home and Accessories Wearables, Home and Accessories net sales during 2026 compared to 2025 were relatively flat. Services Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services. Apple Inc. | 2026 Form 10-K | 26 Gross Margin Products and Services gross margin and gross margin percentage for 2026, 2025 and 2024 were as follows (dollars in millions): 2026 2025 2024 Gross margin: Products $ 139,659 $ 112,887 $ 109,633 Services 93,943 82,314 71,050 Total gross margin $ 233,602 $ 195,201 $ 180,683 Gross margin percentage: Products 39.3 % 36.8 % 37.2 % Services 76.2 % 75.4 % 73.9 % Total gross margin percentage 48.8 % 46.9 % 46.2 % Products Gross Margin Products gross margin and gross margin percentage increased during 2026 compared to 2025 primarily due to product mix and tariff refunds, partially offset by higher costs, including memory. Services Gross Margin Services gross margin increased during 2026 compared to 2025 primarily due to higher Services net sales and a different mix of services, partially offset by higher costs. Services gross margin percentage increased during 2026 compared to 2025 primarily due to a different mix of services, partially offset by higher costs. The Company\u2019s future gross margins can be impacted by a variety of factors, as discussed in Part I, Item 1A of this Form 10-K under the heading \u201cRisk Factors.\u201d As",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 141,
+                  "span_start": 132,
+                  "span_text": "$ 478,834",
+                  "unit": null,
+                  "value": 478834.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 156,
+                  "span_start": 147,
+                  "span_text": "$ 416,161",
+                  "unit": null,
+                  "value": 416161.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "sales",
+                  "span_end": 170,
+                  "span_start": 161,
+                  "span_text": "$ 391,035",
+                  "unit": null,
+                  "value": 391035.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1045,
+                  "span_start": 1036,
+                  "span_text": "$ 139,659",
+                  "unit": null,
+                  "value": 139659.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1055,
+                  "span_start": 1046,
+                  "span_text": "$ 112,887",
+                  "unit": null,
+                  "value": 112887.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1124,
+                  "span_start": 1115,
+                  "span_text": "$ 233,602",
+                  "unit": null,
+                  "value": 233602.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1134,
+                  "span_start": 1125,
+                  "span_text": "$ 195,201",
+                  "unit": null,
+                  "value": 195201.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1144,
+                  "span_start": 1135,
+                  "span_text": "$ 180,683",
+                  "unit": null,
+                  "value": 180683.0
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 1065,
+                  "span_start": 1056,
+                  "span_text": "$ 109,633",
+                  "unit": null,
+                  "value": 109633.0
+                }
+              ]
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": " a result, the Company believes, in general, gross margins will be subject to volatility and downward pressure. Operating Expenses Operating expenses for 2026, 2025 and 2024 were as follows (dollars in millions): 2026 Change 2025 Change 2024 Research and development $ 45,765 32 % $ 34,550 10 % $ 31,370 Percentage of total net sales 10 % 8 % 8 % Selling, general and administrative $ 29,774 8 % $ 27,601 6 % $ 26,097 Percentage of total net sales 6 % 7 % 7 % Total operating expenses $ 75,539 22 % $ 62,151 8 % $ 57,467 Percentage of total net sales 16 % 15 % 15 % Research and Development R&D expense increased during 2026 compared to 2025 primarily due to higher infrastructure-related costs, including investments in artificial intelligence, and headcount-related expenses. Selling, General and Administrative Selling, general and administrative expense increased during 2026 compared to 2025. The increase was driven by various factors, none of which were significant individually or in the aggregate. Apple Inc. | 2026 Form 10-K | 27 Provision for Income Taxes Provision for income taxes and effective tax rate for 2026, 2025 and 2024 were as follows (dollars in millions): 2026 2025 2024 Provision for income taxes $ 27,062 $ 20,719 $ 29,749 Effective tax rate 17.0 % 15.6 % 24.1 % The Company\u2019s effective tax rate for 2026 was higher compared to 2025 primarily due to a higher effective tax rate on foreign earnings, the impact of foreign currency loss regulations issued by the U.S. Department of the Treasury in December 2024, and the tax impact from foreign currency revaluations in the first quarter of 2025 related to the State Aid Decision (refer to Note 8, \u201cIncome Taxes\u201d in the Notes to Consolidated Financial Statements in Part II, Item 8 of this Form 10-K), partially offset by the impact of changes in valuation allowance. Liquidity and Capital Resources The Company believes its balances of cash, cash equivalents and marketable securities, which totaled $136.9 billion as of Sept",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 1230,
+                  "span_start": 1222,
+                  "span_text": "$ 27,062",
+                  "unit": null,
+                  "value": 27062.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 1239,
+                  "span_start": 1231,
+                  "span_text": "$ 20,719",
+                  "unit": null,
+                  "value": 20719.0
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs",
+                  "loss"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 275,
+                  "span_start": 267,
+                  "span_text": "$ 45,765",
+                  "unit": null,
+                  "value": 45765.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 289,
+                  "span_start": 281,
+                  "span_text": "$ 34,550",
+                  "unit": null,
+                  "value": 34550.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 303,
+                  "span_start": 295,
+                  "span_text": "$ 31,370",
+                  "unit": null,
+                  "value": 31370.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 391,
+                  "span_start": 383,
+                  "span_text": "$ 29,774",
+                  "unit": null,
+                  "value": 29774.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 404,
+                  "span_start": 396,
+                  "span_text": "$ 27,601",
+                  "unit": null,
+                  "value": 27601.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 417,
+                  "span_start": 409,
+                  "span_text": "$ 26,097",
+                  "unit": null,
+                  "value": 26097.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 493,
+                  "span_start": 485,
+                  "span_text": "$ 75,539",
+                  "unit": null,
+                  "value": 75539.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 507,
+                  "span_start": 499,
+                  "span_text": "$ 62,151",
+                  "unit": null,
+                  "value": 62151.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 520,
+                  "span_start": 512,
+                  "span_text": "$ 57,467",
+                  "unit": null,
+                  "value": 57467.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1248,
+                  "span_start": 1240,
+                  "span_text": "$ 29,749",
+                  "unit": null,
+                  "value": 29749.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1989,
+                  "span_start": 1975,
+                  "span_text": "$136.9 billion",
+                  "unit": "billion",
+                  "value": 136.9
+                }
+              ]
+            }
+          ],
+          "filed": "2026-11-03",
+          "form": "10-K",
+          "mda_chars": 17631,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 4,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 4,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "AAPL"
+        },
+        {
+          "accession_number": "0001193125-26-323660",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "ne 30, 2026 compared to the year ended June 30, 2025. For a discussion of the year ended June 30, 2025 compared to the year ended June 30, 2024, please refer to Part II, Item 7, \u201cManagement\u2019s Discussion and Analysis of Financial Condition and Results of Operations\u201d in our Annual Report on Form 10-K for the year ended June 30, 2025. OVERVIEW Microsoft is a technology company committed to making digital technology and artificial intelligence (\u201cAI\u201d) available broadly and doing so responsibly, with a mission to empower every person and every organization on the planet to achieve more. We create platforms and applications, powered by AI, that deliver innovative solutions that meet the evolving needs of our customers. We generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising to a global audience; and designing and selling devices. Our most significant expenses are related to compensating employees; supporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes. Highlights from fiscal year 2026 compared with fiscal year 2025 included: \u2022 Microsoft Cloud revenue increased 27% to $214.4 billion. \u2022 Commercial remaining performance obligation increased 84% to $678 billion. \u2022 Microsoft 365 Commercial cloud revenue increased 17%. \u2022 Microsoft 365 Consumer cloud revenue increased 28%. \u2022 LinkedIn revenue increased 11%. \u2022 Dynamics 365 revenue increased 18%. \u2022 Azure and other cloud services revenue increased 41%. \u2022 Windows OEM and Devices revenue decreased slightly. \u2022 XBOX content and services revenue decreased 5%. \u2022 Search advertising (formerly Search and news advertising) revenue excluding traffic acquisition costs increased 12%. Industry Trends and Opportunities Our industry is dynamic and highly compe",
+              "combined_reason": "lexicon_only",
+              "combined_score": 0.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 1386,
+                  "span_start": 1372,
+                  "span_text": "$214.4 billion",
+                  "unit": "billion",
+                  "value": 214.4
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "acquisition"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 1463,
+                  "span_start": 1451,
+                  "span_text": "$678 billion",
+                  "unit": "billion",
+                  "value": 678.0
+                }
+              ]
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "titive, with frequent changes in both technologies and business models. Each industry shift is an opportunity to conceive new products, new technologies, or new ideas that can further transform the industry and our business. At Microsoft, we push the boundaries of what is possible through a broad range of research and development activities that seek to identify and address the changing demands of customers and users, industry trends, and competitive forces. We have a long-term strategic partnership with OpenAI which was originally established in 2019. In October 2025 and April 2026, we extended this partnership and continue to build on our shared vision to advance artificial intelligence responsibly and make its benefits broadly accessible. Microsoft is a major investor in OpenAI and will continue to receive revenue-sharing payments. We hold rights to OpenAI\u2019s intellectual property, including models and infrastructure, for integration into our products. 34 PART II Item 7 Economic Conditions, Challenges, and Risks The markets for software, devices, and cloud-based services are dynamic and highly competitive. Our competitors are developing new software and devices, while also deploying competing cloud-based services for consumers and businesses. The devices and form factors customers prefer evolve rapidly, influencing how users access services in the cloud and, in some cases, the user\u2019s choice of which suite of cloud-based services to use. Aggregate demand for our software, services, and devices is also correlated to global macroeconomic and geopolitical factors, which remain dynamic. We must continue to evolve and adapt over an extended time in pace with this changing environment. The investments we are making in cloud and AI infrastructure and devices will continue to increase our operating costs and may decrease our operating margins. We continue to identify and evaluate opportunities to expand our datacenter locations and increase our server capacity to meet the ",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "evolving needs of our customers, particularly given the growing demand for AI services. Our datacenters depend on the availability of permitted and buildable land, predictable energy, networking supplies, and servers, including graphics processing units and other components. Our devices are primarily manufactured by third-party contract manufacturers. For the majority of our products, we have the ability to use other manufacturers if a current vendor becomes unavailable or unable to meet our requirements. However, some of our products contain certain components for which there are very few qualified suppliers. Extended or unforeseen disruptions, or limited availability of components from these suppliers could impact our ability to operate our datacenters and manufacture devices on time to meet consumer demand. Our success is highly dependent on our ability to attract and retain qualified employees. We hire a mix of university and industry talent worldwide. We compete for talented individuals globally by offering an exceptional working environment, broad customer reach, scale in resources, the ability to grow one\u2019s career across many different products and businesses, and competitive compensation and benefits. Our international operations provide a significant portion of our total revenue and expenses. Many of these revenue and expenses are denominated in currencies other than the U.S. dollar. As a result, changes in foreign exchange rates may significantly affect revenue and expenses. Fluctuations in the U.S. dollar relative to certain foreign currencies increased reported revenue and did not have a material impact on reported expenses from our international operations in fiscal year 2026. Further, global, regional, and local economic developments and changes in global trade policies such as restrictions on international trade, including tariffs and other controls on imports or exports, could result in increased supply chain challenges, cost volatility, and consumer",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": " and economic uncertainty which may adversely affect our results of operations. Refer to Risk Factors (Part I, Item 1A of this Form 10-K) for a discussion of these factors and other risks. Seasonality Our revenue fluctuates quarterly and is generally higher in the fourth quarter of our fiscal year. Fourth quarter revenue is driven by a higher volume of multi-year contracts executed during the period. Reportable Segments We report our financial performance based on the following three segments: Productivity and Business Processes, Intelligent Cloud, and More Personal Computing. The segment amounts included in MD&A are presented on a basis consistent with our internal management reporting. Additional information on our reportable segments is contained in Note 18 - Segment Information and Geographic Data of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K). 35 PART II Item 7 Metrics We use metrics in assessing the performance of our business and to make informed decisions regarding the allocation of resources. We disclose metrics to enable investors to evaluate progress against our ambitions, provide transparency into performance trends, and reflect the continued evolution of our products and services. Our commercial and other business metrics are fundamentally connected based on how customers use our products and services. The metrics are disclosed in the MD&A or the Notes to Financial Statements (Part II, Item 8 of this Form 10-K). Financial metrics are calculated based on financial results prepared in accordance with accounting principles generally accepted in the United States of America (\u201cGAAP\u201d), and growth comparisons relate to the corresponding period of last fiscal year. In the first quarter of fiscal year 2026, we made updates to our metrics to align with how we manage and monitor certain businesses. As part of these updates, Microsoft 365 Consumer subscribers was removed as a metric. Commercial Our commercial business primarily consists of",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": " Server products and cloud services, Microsoft 365 Commercial products and cloud services, the commercial portion of LinkedIn, Dynamics products and cloud services, and Enterprise and partner services. Our commercial metrics allow management and investors to assess the overall health of our commercial business and include leading indicators of future performance. Commercial remaining performance obligation Commercial portion of revenue allocated to remaining performance obligations, which includes unearned revenue and amounts that will be invoiced and recognized as revenue in future periods Microsoft Cloud revenue and revenue growth Revenue from Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365 Microsoft Cloud gross margin percentage Gross margin percentage for our Microsoft Cloud business Productivity and Business Processes and Intelligent Cloud Metrics related to our Productivity and Business Processes and Intelligent Cloud segments assess the health of our core businesses within these segments. The metrics primarily reflect growth across our cloud services. Microsoft 365 Commercial cloud revenue growth Revenue from Microsoft 365 Commercial subscriptions, comprising Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot Microsoft 365 Commercial seat growth The number of Microsoft 365 Commercial seats at end of period where seats are paid users covered by a Microsoft 365 Commercial subscription Microsoft 365 Consumer cloud revenue growth Revenue from Microsoft 365 Consumer subscriptions and other consumer services LinkedIn revenue growth Revenue from LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions Dynamics 365 revenue growth Revenue from Dynamics 365, including a set ",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-07-29",
+          "form": "10-K",
+          "mda_chars": 51259,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 4,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 4,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "MSFT"
+        },
+        {
+          "accession_number": "0001104659-26-020058",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": " our outlook for 2025 compared to our 2025 actual performance (non-IFRS); - a discussion of our operating results for 2025 compared to 2024 and for 2024 compared to 2023; - the factors that we believe will impact our performance in 2026; and - our financial targets and prospects. The preceding overview should be read in conjunction with the more detailed discussion and analysis of our financial condition and results of operations in this Item 5, \u201c Item 3. Key Information - Risk Factors \u201d, \u201c Item 18. Financial Statements \u201d,and Note (D.1) . Economy and the Market World Economy The global economy proved resilient in 2025, but remained subdued compared to its pre-pandemic average, reports the European Central Bank (ECB) in its most recent Economic Bulletin. 1 Geopolitical tensions, particularly Russia\u2019s war against Ukraine, and tariff negotiations remained major sources of uncertainty, weighing on the global economy. On the other hand, investments in artificial intelligence (AI), including semiconductors, strengthened global trade in technology products. Overall, economic growth was stronger in emerging market economies in 2025, with India standing out in particular. Concerning the EMEA region in 2025, the ECB found that the economy grew more strongly in the euro area than expected and was mostly services-led. This applied particularly to the information and communication sector, while activity in industry and construction remained flat. All in all, the first half of the year was volatile due to frontloading in response to higher U.S. tariffs and related uncertainty. Only the second half of the year showed stronger domestic consumption and investment in connection with additional public spending on infrastructure and defense, particularly in Germany. Overall, the euro area economy also benefited from a robust labor market, with unemployment close to its historical low towards the end of 2025. As for the Americas region and the United States, private consumption was more",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": " positive in 2025 than the ECB had previously expected. Investments in AI further supported U.S. economic growth. However, the federal government shutdown in the United States in the fourth quarter led to a decline mostly in services activity, but the manufacturing sector was also affected and could only partly offset the economic slowdown. For the APJ region, the ECB reports that China\u2019s economic activity grew moderately in both the services and the manufacturing sector in 2025. Domestic demand weakened yet export growth remained strong, with net exports contributing positively to economic progress. Toward the end of 2025, manufacturing activity contracted, whereas the services sector continued to expand, albeit more softly in the second half of the year. 1 European Central Bank, Economic Bulletin, Issue 8/2025, Publication Date: January 15, 2026. \u200b 43 Table of Contents The IT Market The global IT market sustained its growth momentum in 2025, underpinned by accelerating investments in AI-enabled transformation, modernization of ERP platforms, and widespread cloud adoption across industries. According to International Data Corporation (IDC), \u201cThe AI age is ushering a new ERP product that is using AI technology to enhance and augment the functionality,\u201d with intelligent automation, autonomous workflows, and embedded decision support now defining enterprise technology innovation. 1 Throughout 2025, the convergence of AI and enterprise applications matured rapidly, with AI-enabled ERP systems emerging as a key investment priority. According to IDC, \u201cIDC's May 2025 SaaS Path Survey finds 44% of organizations plan to invest in AI-powered ERP applications, while 22% plan to replace their current applications if generative AI (GenAI) is not included in the next release.\u201d 2 These shifts reflect growing demand for business systems that deliver real-time insights, reduce manual workloads, and support autonomous operations at scale. As AI reshaped competitive dynamics across t",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "decline"
+                ],
+                "positive": [
+                  "growth",
+                  "momentum",
+                  "strong"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.5,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "he software industry, enterprises increasingly distinguished between platforms that could integrate and scale intelligence effectively and those at risk of falling behind, particularly in environments requiring high reliability, security and regulatory compliance. At the same time, the global cloud market continued to evolve from a foundational utility into a dynamic ecosystem powering the next wave of enterprise innovation. \u201cThe convergence of AI and cloud will give rise to agentic platforms that autonomously manage everything from workload placement to security, enabling a new level of efficiency and strategic value,\u201d 3 predicts IDC. Demand for cloud-based ERP remained especially strong, driven by the need to deploy intelligent systems at scale while reducing infrastructure complexity and costs. In parallel, rising customer and regulatory demands for data sovereignty accelerated sovereign cloud discussions across Europe and other regulated markets, reflecting growing emphasis on data residency, compliance, and operational control as integral components of enterprise cloud strategies. These trends reinforced cloud ERP\u2019s role as the dominant deployment model in the digital enterprise landscape in 2025. As AI adoption accelerated across the IT stack, organizations increasingly pursued modular, composable systems anchored in the cloud, signaling a fundamental shift in how business software is designed, delivered, and operated. Impact on SAP The year 2025 was a pivotal one for SAP, as the Company strengthened its leadership position in enterprise application software during a time of accelerated change across the IT landscape. In the face of macroeconomic uncertainty, driven in part by fluctuating trade policies and tariff volatility, SAP remained a trusted partner to both the world\u2019s largest enterprises and smaller, fast-scaling businesses undergoing digital transformation. During the year, customers increasingly looked to SAP not only for modernization but for soluti",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "rise",
+                  "strong"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.3333333333333333,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": "ons that could deliver tangible business value from AI within mission-critical processes. This reinforced SAP\u2019s positioning as a leading AI-driven SaaS provider and reflected a broader shift in customer expectations toward scalable, outcome-oriented deployments. In particular, SAP\u2019s approach to Business AI resonated with customers because it embeds AI directly into core business workflows and is powered by rich enterprise data, enabling customers to move beyond isolated use cases toward integrated, AI-enabled operations at scale. At the same time, the broader IT market underwent a period of transition. Businesses continued to reassess their technology priorities in response to cost pressures, evolving architectural needs, and the rapid introduction of generative AI (gen AI) capabilities. This shift in focus from experimentation to value delivery favored vendors that could offer integrated platforms, operational flexibility, and enterprise-grade scale. SAP\u2019s end-to-end portfolio, including RISE with SAP, SAP GROW, SAP Business Technology Platform (BTP), SAP Business Data Cloud, and Joule, aligned well with these evolving needs. Geopolitical developments and increasing regulatory requirements also elevated data sovereignty from a compliance consideration to a strategic decision factor. Customers, particularly in regulated industries and the public sector, increasingly sought sovereign cloud solutions that deliver innovation while ensuring data residency, control, and regulatory compliance. These requirements are shaping customer cloud deployment decisions and operating models, reinforcing the importance of sovereign cloud capabilities as enterprises navigate a more fragmented global environment. SAP\u2019s sovereign cloud strategy directly addresses these needs and represents a meaningful opportunity to support customers operating under heightened regulatory and geopolitical complexity. As a result, SAP saw consistent momentum across its strategic product areas. Customers ",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "momentum",
+                  "rise"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": "turned to our platform not only for modernization but also as a path to simplify operations and unlock new value through embedded intelligence. \u200b \u200b \u200b 1 IDC Worldwide Enterprise Resource Planning Applications Software Forecast, 2025-2029: AI Empowers the Future, September 2025, IDC #US53742525. 2 IDC MarketScape: Worldwide AI-Enabled Large Enterprise ERP Applications 2025 Vendor Assessment, October 2025, IDC #US52976925. 3 IDC FutureScape: Worldwide Cloud 2026 Predictions, October 2025, IDC #US53859425. \u200b 44 Table of Contents Performance Against Our Outlook for 2025 As in previous years, our 2025 published financial outlook, except free cash flow and effective tax rate, is based on constant currencies. In this section, we therefore discuss performance against our outlook at constant currencies, unless otherwise stated. The results for 2024 are presented at actual currencies with the exception of growth rates, which are at constant currencies. For more information about our performance measures, see the Performance Management System section. \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b Strategic \u200b KPI \u200b \u200b \u200b Outlook for 2025 \u200b Revised Outlook \u200b \u200b Objective \u200b \u200b \u200b Results \u200b (Integrated \u200b for 2025 \u200b Results \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b for 2024 \u200b \u200b \u200b \u200b Report 2024) \u200b \u200b \u200b \u200b (Q3 Quarterly Statement) \u200b \u200b \u200b \u200b for 2025 \u200b \u200b Cloud revenue \u20ac17.14 billion \u20ac21.6 billion \u200b \u20ac21.6 billion \u20ac21.66 billion \u200b \u200b \u200b \u200b \u200b to \u20ac21.9 billion \u200b to \u20ac21.9 billion \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b (Toward the lower end) \u200b \u200b \u200b \u200b Cloud and software revenue \u20ac29.83 billion \u20ac33.1 billion \u20ac33.1 billion \u20ac33.44 billion Growth \u200b \u200b \u200b \u200b \u200b to \u20ac33.6 billion \u200b to \u20ac33.6 billion \u200b \u200b \u200b \u200b Total revenue growth 10% To slightly accelerate To slightly accelerate 11% \u200b \u200b Current cloud backlog growth \u200b 29% To slightly decelerate To slightly decelerate \u200b 25% Profitability \u200b Operating profit (non-IFRS) \u20ac8.15 billion \u20ac10.3 billion \u20ac10.3 billion \u20ac10.66 billion \u200b \u200b \u200b \u200b \u200b to \u20ac10.6 billion to \u20ac10.6 billion \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b \u200b (Toward the upper end) \u200b \u200b \u200b \u200b Free cash flow 1 \u20ac4",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "EUR",
+                  "metric": "revenue",
+                  "span_end": 1330,
+                  "span_start": 1316,
+                  "span_text": "\u20ac17.14 billion",
+                  "unit": "billion",
+                  "value": 17.14
+                },
+                {
+                  "currency": "EUR",
+                  "metric": "revenue",
+                  "span_end": 1344,
+                  "span_start": 1331,
+                  "span_text": "\u20ac21.6 billion",
+                  "unit": "billion",
+                  "value": 21.6
+                },
+                {
+                  "currency": "EUR",
+                  "metric": "revenue",
+                  "span_end": 1514,
+                  "span_start": 1500,
+                  "span_text": "\u20ac29.83 billion",
+                  "unit": "billion",
+                  "value": 29.83
+                },
+                {
+                  "currency": "EUR",
+                  "metric": "revenue",
+                  "span_end": 1528,
+                  "span_start": 1515,
+                  "span_text": "\u20ac33.1 billion",
+                  "unit": "billion",
+                  "value": 33.1
+                },
+                {
+                  "currency": "EUR",
+                  "metric": "revenue",
+                  "span_end": 1610,
+                  "span_start": 1597,
+                  "span_text": "\u20ac33.6 billion",
+                  "unit": "billion",
+                  "value": 33.6
+                },
+                {
+                  "currency": "EUR",
+                  "metric": "profit",
+                  "span_end": 1842,
+                  "span_start": 1829,
+                  "span_text": "\u20ac8.15 billion",
+                  "unit": "billion",
+                  "value": 8.15
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth",
+                  "profit"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "EUR",
+                  "span_end": 1360,
+                  "span_start": 1347,
+                  "span_text": "\u20ac21.6 billion",
+                  "unit": "billion",
+                  "value": 21.6
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1375,
+                  "span_start": 1361,
+                  "span_text": "\u20ac21.66 billion",
+                  "unit": "billion",
+                  "value": 21.66
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1402,
+                  "span_start": 1389,
+                  "span_text": "\u20ac21.9 billion",
+                  "unit": "billion",
+                  "value": 21.9
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1421,
+                  "span_start": 1408,
+                  "span_text": "\u20ac21.9 billion",
+                  "unit": "billion",
+                  "value": 21.9
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1542,
+                  "span_start": 1529,
+                  "span_text": "\u20ac33.1 billion",
+                  "unit": "billion",
+                  "value": 33.1
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1557,
+                  "span_start": 1543,
+                  "span_text": "\u20ac33.44 billion",
+                  "unit": "billion",
+                  "value": 33.44
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1591,
+                  "span_start": 1578,
+                  "span_text": "\u20ac33.6 billion",
+                  "unit": "billion",
+                  "value": 33.6
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1856,
+                  "span_start": 1843,
+                  "span_text": "\u20ac10.3 billion",
+                  "unit": "billion",
+                  "value": 10.3
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1870,
+                  "span_start": 1857,
+                  "span_text": "\u20ac10.3 billion",
+                  "unit": "billion",
+                  "value": 10.3
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1885,
+                  "span_start": 1871,
+                  "span_text": "\u20ac10.66 billion",
+                  "unit": "billion",
+                  "value": 10.66
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1912,
+                  "span_start": 1899,
+                  "span_text": "\u20ac10.6 billion",
+                  "unit": "billion",
+                  "value": 10.6
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 1929,
+                  "span_start": 1916,
+                  "span_text": "\u20ac10.6 billion",
+                  "unit": "billion",
+                  "value": 10.6
+                },
+                {
+                  "currency": "EUR",
+                  "span_end": 2000,
+                  "span_start": 1998,
+                  "span_text": "\u20ac4",
+                  "unit": null,
+                  "value": 4.0
+                }
+              ]
+            }
+          ],
+          "filed": "2026-02-26",
+          "form": "20-F",
+          "mda_chars": 86338,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 5,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 5,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "SAP"
+        },
+        {
+          "accession_number": "0001628280-26-011378",
+          "chunks": null,
+          "filed": "2026-02-25",
+          "form": "20-F",
+          "mda_chars": 0,
+          "mda_status": "unknown",
+          "n_chunks": 0,
+          "n_combined_non_none": 0,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 0,
+          "reason": "no frozen MD&A body: start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text",
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "unknown",
+          "ticker": "ASML"
+        },
+        {
+          "accession_number": "0001045810-26-000021",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "ional problems. Since our original focus on PC graphics, we have expanded to several other large and important computationally intensive fields. Fueled by the sustained demand for exceptional 3D graphics and the scale of the gaming market, NVIDIA has leveraged its GPU architecture to create platforms for scientific computing, AI, data science, autonomous vehicles, robotics, and digital twin applications. NVIDIA is now a data center scale AI infrastructure company reshaping all industries. Our two operating segments are \"Compute & Networking\" and \"Graphics.\" Refer to Note 16 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for additional information. Headquartered in Santa Clara, California, NVIDIA was incorporated in California in April 1993 and reincorporated in Delaware in April 1998. Recent Developments, Future Objectives and Challenges Revenue growth in fiscal year 2026 was driven by data center compute and networking platforms for accelerated computing and AI solutions. Our Blackwell architectures represented the majority of our Data Center revenue. The availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our customers and partners is crucial, and any shortage of these or other necessary resources could impact our future revenue and financial performance. Expanding energy capacity to meet demand is a complex, multi-year process that involves significant regulatory, technical, and construction challenges. In addition, access to capital can be particularly constrained for less-capitalized companies, which may face difficulties securing financing for large-scale infrastructure projects. These limitations could delay customer and partner deployments or reduce the scale of accelerated computing and AI adoption. We continue to execute Data Center compute product introductions, bringing new advanced architectures on a one-year product cadence, including our ",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "Rubin platform. We began shipping production units of our new Blackwell Ultra platforms including GB300 in the second quarter of fiscal year 2026. The complexity of our product transitions and sophisticated system configurations has and may in the future cause delays in production and create challenges in managing supply and demand. This could further result in revenue volatility, quality issues, increased inventory provisions, decreases in product yields and higher material costs, and/or increased warranty costs. Customers may postpone purchasing new architectures or may adopt new technologies more gradually than anticipated, affecting our revenue timing and supply chain expenses. In April 2025, the USG informed us that a license is required for exports of our H20 product into the China market. As a result of these requirements, we incurred a $4.5 billion charge in the first quarter of fiscal year 2026 associated with H20 for excess inventory and purchase obligations, as the demand for H20 diminished. In August 2025, the USG granted licenses that would allow us to ship certain H20 products to certain China-based customers. We generated approximately $60 million in H20 revenue under those licenses. In February 2026, the USG granted a license that would allow us to ship small amounts of H200 products to specific China-based customers. To date, we have not generated any revenue under the H200 licensing program, and do not yet know whether any imports will be allowed into China. The license requires that the H200s go through an inspection process in the United States prior to any shipment to the customer. As a result, any H200 shipped under the new licensing program will be subject to a 25% tariff upon importation into the United States. The recent rise in high-quality open-source foundation models is making advanced AI capabilities broadly accessible. Open-source AI is dependent on developer adoption and if deployed on our competitors\u2019 platforms, it could reduce deman",
+              "combined_reason": "lexicon_only",
+              "combined_score": 0.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 1180,
+                  "span_start": 1169,
+                  "span_text": "$60 million",
+                  "unit": "million",
+                  "value": 60.0
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "rise"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 868,
+                  "span_start": 856,
+                  "span_text": "$4.5 billion",
+                  "unit": "billion",
+                  "value": 4.5
+                }
+              ]
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "d for our products and services. While currently our supply chain is mainly concentrated in Asia, we are expanding into the U.S. and Latin America. These moves are expected to strengthen our supply chain, add resiliency and redundancy, and meet the growing demand for AI infrastructure. Our ability to increase manufacturing capabilities will depend on the local region's manufacturing ecosystem's capacity to ramp production supply to the required volume and on a timely basis. 36 Table of Contents We have made, and expect to continue making, investments that support our technology roadmap and the broader AI ecosystem. In fiscal year 2026, we made the following investments: \u2022 We invested $17.5 billion in private companies and infrastructure funds, primarily to support early\u2011stage startups. These investments include AI model makers that purchase our products directly or through CSPs. Many of these investments are illiquid and non\u2011marketable. The related early-stage startups may not become profitable in the near term, or at all, and there can be no assurance that we will realize a return on our investments. \u2022 We made investments in publicly-held equity securities where the value may fluctuate significantly due to changes in stock prices and could adversely affect our financial results. \u2022 To support the build-out of complex datacenter infrastructures, we enter into commercial arrangements, including guarantees with partners. We provided $3.5 billion in land, power, and shell guarantees to early\u2011stage companies, generally over multi\u2011year periods. If the escrow and the partners' operating activities are not sufficient to cover an event of default under these guarantees, we may elect to assume the underlying leases for internal use or sublease them to third parties. Macroeconomic factors, including tariffs, inflation, interest rate changes, capital market volatility, global supply chain constraints, and global economic and geopolitical developments, have direct and indirect i",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "default"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 706,
+                  "span_start": 693,
+                  "span_text": "$17.5 billion",
+                  "unit": "billion",
+                  "value": 17.5
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1466,
+                  "span_start": 1454,
+                  "span_text": "$3.5 billion",
+                  "unit": "billion",
+                  "value": 3.5
+                }
+              ]
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": "mpacts on our results of operations, particularly demand for our products. While difficult to isolate and quantify, these macroeconomic factors impact our supply chain and manufacturing costs, employee wages, costs for capital equipment, the value of our investments, revenue and competitive position. Our product and solution pricing generally does not fluctuate with short-term changes in our costs. Within our supply chain, we continuously manage product availability and costs with our vendors. Refer to \u201cItem 1A. Risk Factors - Risks Related to Regulatory, Legal, Our Stock and Other Matters\u201d for a further discussion of the potential impact of these factors on our business. Fiscal Year 2026 Summary Year Ended Jan 25, 2026 Jan 26, 2025 Change ($ in millions, except per share data) Revenue $ 215,938 $ 130,497 Up 65% Gross margin 71.1 % 75.0 % -3.9 pts Operating expenses $ 23,076 $ 16,405 Up 41% Operating income $ 130,387 $ 81,453 Up 60% Net income $ 120,067 $ 72,880 Up 65% Net income per diluted share $ 4.90 $ 2.94 Up 67% Revenue for fiscal year 2026 was $215.9 billion, up 65% from a year ago. Data Center revenue for fiscal year 2026 was up 68% from a year ago. The strong year-on-year growth was driven by the major platform shifts - accelerated computing and AI. Gaming revenue for fiscal year 2026 was up 41% from a year ago, driven by strong Blackwell demand. We expect supply constraints to be a headwind to Gaming in the first quarter of fiscal 2027 and beyond. Professional Visualization revenue for fiscal year 2026 was up 70% from a year ago, driven by exceptional demand for Blackwell as well as the launch of our new DGX Spark. Automotive revenue for fiscal year 2026 was up 39% from a year ago, driven by continued adoption of our self-driving platforms. Gross margin decreased in fiscal year 2026 as our business model transitioned from offering Hopper HGX systems to Blackwell full-scale datacenter solutions. The gross margin decrease was also impacted by a $4.5 billion ",
+              "combined_reason": "agreement",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": "same_title_change",
+              "figure_evidence": {
+                "direction_span_end": 819,
+                "direction_span_start": 817,
+                "direction_word": "up",
+                "magnitude": "large",
+                "negated": false,
+                "negation_tokens": [],
+                "percent_span_end": 823,
+                "percent_span_start": 820,
+                "percent_token": "65%",
+                "relative_change_pct": 65.0
+              },
+              "figure_magnitude": "large",
+              "figure_reason": null,
+              "figure_relative_change_pct": 65.0,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 806,
+                  "span_start": 797,
+                  "span_text": "$ 215,938",
+                  "unit": null,
+                  "value": 215938.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 816,
+                  "span_start": 807,
+                  "span_text": "$ 130,497",
+                  "unit": null,
+                  "value": 130497.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 896,
+                  "span_start": 888,
+                  "span_text": "$ 16,405",
+                  "unit": null,
+                  "value": 16405.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 930,
+                  "span_start": 921,
+                  "span_text": "$ 130,387",
+                  "unit": null,
+                  "value": 130387.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 939,
+                  "span_start": 931,
+                  "span_text": "$ 81,453",
+                  "unit": null,
+                  "value": 81453.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 967,
+                  "span_start": 958,
+                  "span_text": "$ 120,067",
+                  "unit": null,
+                  "value": 120067.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 976,
+                  "span_start": 968,
+                  "span_text": "$ 72,880",
+                  "unit": null,
+                  "value": 72880.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 1019,
+                  "span_start": 1013,
+                  "span_text": "$ 4.90",
+                  "unit": null,
+                  "value": 4.9
+                },
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 1026,
+                  "span_start": 1020,
+                  "span_text": "$ 2.94",
+                  "unit": null,
+                  "value": 2.94
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "growth",
+                  "strong"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": 1.0,
+              "score_lexicon_negation": 0.3333333333333333,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 887,
+                  "span_start": 879,
+                  "span_text": "$ 23,076",
+                  "unit": null,
+                  "value": 23076.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1081,
+                  "span_start": 1067,
+                  "span_text": "$215.9 billion",
+                  "unit": "billion",
+                  "value": 215.9
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1999,
+                  "span_start": 1987,
+                  "span_text": "$4.5 billion",
+                  "unit": "billion",
+                  "value": 4.5
+                }
+              ]
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": "charge associated with H20 excess inventory and purchase obligations. Operating expenses for fiscal year 2026 were up 41% from a year ago, driven by higher compensation and benefits expenses due to employee growth and compute and infrastructure costs. 37 Table of Contents Critical Accounting Estimates Our consolidated financial statements are prepared in accordance with accounting principles generally accepted in the United States, or U.S. GAAP. The preparation of these financial statements requires us to make estimates and judgments that affect the reported amounts of assets, liabilities, revenue, cost of revenue, expenses and related disclosure of contingencies. Critical accounting estimates are those estimates that involve a significant level of estimation uncertainty and could have a material impact on our financial condition or results of operations. We have critical accounting estimates in the areas of inventories, income taxes, non-marketable equity securities, and revenue recognition. Refer to Note 1 of the Notes to the Consolidated Financial Statements in Part IV, Item 15 of this Annual Report on Form 10-K for a summary of significant accounting policies. Inventories We charge cost of sales for inventory provisions to write-down our inventory to the lower of cost or net realizable value or for obsolete or excess inventory, and for excess product purchase commitments. Most of our inventory provisions relate to excess quantities of products or components, based on our inventory levels and future product purchase commitments compared to assumptions about future demand and market conditions, which requires management judgment. Situations that may result in excess or obsolete inventory or excess product purchase commitments include changes in business and economic conditions, changes in market conditions, sudden and significant decreases in demand for our products, including potential cancellation or deferral of customer purchase orders, inventory obsolescence b",
+              "combined_reason": "component_disagreement",
+              "combined_score": null,
+              "component_disagreement": true,
+              "figure_channel": "same_title_change",
+              "figure_evidence": {
+                "direction_span_end": 117,
+                "direction_span_start": 115,
+                "direction_word": "up",
+                "magnitude": "large",
+                "negated": false,
+                "negation_tokens": [],
+                "percent_span_end": 121,
+                "percent_span_start": 118,
+                "percent_token": "41%",
+                "relative_change_pct": 41.0
+              },
+              "figure_magnitude": "large",
+              "figure_reason": null,
+              "figure_relative_change_pct": 41.0,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": 1.0,
+              "score_lexicon_negation": 0.0,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-02-25",
+          "form": "10-K",
+          "mda_chars": 34156,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 4,
+          "n_figure_non_none": 2,
+          "n_lexicon_non_none": 5,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "NVDA"
+        },
+        {
+          "accession_number": "0001018724-26-000004",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "ward-looking statements. Forward-looking statements reflect management\u2019s current expectations and are inherently uncertain. Actual results and outcomes could differ materially for a variety of reasons, including, among others, fluctuations in foreign exchange rates and energy prices, changes in global economic conditions, tariff and trade policies, resource and supply volatility, including for memory chips, and customer demand and spending, inflation, interest rates, regional labor market constraints, world events, the rate of growth of the internet, online commerce, cloud services, and new and emerging technologies, the amount that Amazon.com invests in new business opportunities and the timing of those investments, the mix of products and services sold to customers, the mix of net sales derived from products as compared with services, the extent to which we owe income or other taxes, competition, management of growth, potential fluctuations in operating results, international growth and expansion, the outcomes of claims, litigation, government investigations, and other proceedings, fulfillment, sortation, delivery, and data center optimization, risks of inventory management, variability in demand, the degree to which we enter into, maintain, and develop commercial agreements, proposed and completed acquisitions and strategic transactions, payments risks, and risks of fulfillment throughput and productivity. In addition, global economic and geopolitical conditions and additional or unforeseen circumstances, developments, or events may give rise to or amplify many of these risks. These risks and uncertainties, as well as other risks and uncertainties that could cause our actual results or outcomes to differ significantly from management\u2019s expectations, are described in greater detail in Item 1A of Part I, \u201cRisk Factors.\u201d Overview Our primary source of revenue is the sale of a wide range of products and services to customers. The products offered through our stores i",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "expansion",
+                  "growth",
+                  "rise"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "nclude merchandise and content we have purchased for resale and products offered by third-party sellers, and we also manufacture and sell electronic devices and produce media content. Generally, we recognize gross revenue from items we sell from our inventory as product sales and recognize our net share of revenue of items sold by third-party sellers as service sales. We seek to increase unit sales across our stores, through increased product selection, across numerous product categories. We also offer other services such as compute, storage, and database offerings, fulfillment, advertising, publishing, and digital content subscriptions. Our financial focus is on long-term, sustainable growth in free cash flow. Free cash flow is driven primarily by increasing operating income and efficiently managing accounts receivable, inventory, accounts payable, and cash capital expenditures, including our decision to purchase or lease property and equipment. Increases in operating income primarily result from increases in sales of products and services and efficiently managing our operating costs, partially offset by investments we make in longer-term strategic initiatives, including capital expenditures focused on improving the customer experience. To increase sales of products and services, we focus on improving all aspects of the customer experience, including lowering prices, improving availability, offering faster delivery and performance times, increasing selection, producing original content, increasing product categories and service offerings, expanding product information, improving ease of use, improving reliability, and earning customer trust. See \u201cResults of Operations - Non-GAAP Financial Measures\u201d below for additional information on our non-GAAP free cash flow measure. We seek to reduce our variable costs per unit and work to leverage our fixed costs. Our variable costs include product and content costs, payment processing and related transaction costs, picking, p",
+              "combined_reason": "lexicon_only",
+              "combined_score": 0.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "ackaging, and preparing orders for shipment, transportation, customer service support, costs necessary to run AWS, and a portion of our marketing costs. Our fixed costs include the costs necessary to build and run our technology infrastructure; to build, enhance, and add features to our online stores, web services, electronic devices, and digital offerings; and to build and optimize our fulfillment network. Variable costs generally change directly with sales volume, while fixed costs generally are dependent on the timing of capacity needs, geographic expansion, category expansion, and other factors. To decrease our variable costs on a per unit basis and enable us to lower prices for customers, we seek to increase our direct sourcing, increase discounts from suppliers, and reduce defects in our processes. To minimize unnecessary growth in fixed costs, we seek to improve process efficiencies and maintain a lean culture. We seek to turn inventory quickly and collect from consumers before our payments to vendors and sellers become due. Because consumers primarily use credit cards in our stores, our receivables from consumers settle quickly. We expect variability in inventory turnover over time since it is affected by numerous factors, including our product mix, the mix of sales by us and by third-party sellers, our continuing focus on in-stock inventory availability and selection of product offerings, supply chain disruptions and resulting vendor lead times, our investment in new geographies and product lines, and the extent to which we choose to utilize third-party fulfillment providers. We also expect some variability in accounts payable days over 20 Table of Contents time since they are affected by several factors, including the mix of product sales, the mix of sales by third-party sellers, the mix of suppliers, seasonality, and changes in payment and other terms over time, including the effect of balancing pricing and timing of payment terms with suppliers. We expec",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "expansion",
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.3333333333333333,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": "t spending in technology and infrastructure will increase over time, which can negatively impact short-term free cash flow, as we add infrastructure and employees, including to support our artificial intelligence and machine learning initiatives, to support long-term growth. Our technology and infrastructure investment and capital spending projects often support a variety of product and service offerings due to geographic expansion and the cross-functionality of our systems and operations. We seek to invest efficiently in several areas of technology and infrastructure, including AWS, and expansion of new and existing product categories and service offerings, as well as in infrastructure to enhance the customer experience and improve our process efficiencies. We believe that advances in technology, specifically the speed and reduced cost of processing power, data storage and analytics, improved wireless connectivity, and the practical applications of artificial intelligence and machine learning, will continue to improve users\u2019 experience on the internet and increase its ubiquity in people\u2019s lives. To best take advantage of these continued advances in technology, we are investing in AWS, which offers a broad set of on-demand technology services, including compute, storage, database, analytics, and machine learning, and other services to developers and enterprises of all sizes. We are also investing in initiatives to build and deploy innovative and efficient software and electronic devices as well as other initiatives including the development of a satellite network for global broadband service and autonomous vehicles for ride-hailing services. We seek to efficiently manage shareholder dilution while maintaining the flexibility to issue shares for strategic purposes, such as financings, acquisitions, and aligning employee compensation with shareholders\u2019 interests. We utilize restricted stock units as our primary vehicle for equity compensation because we believe this c",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "best",
+                  "expansion",
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": "ompensation model aligns the long-term interests of our shareholders and employees. In measuring shareholder dilution, we include all vested and unvested stock awards outstanding, without regard to estimated forfeitures. Total shares outstanding plus outstanding stock awards were 10.9 billion and 11.0 billion as of December 31, 2024 and 2025. Our financial reporting currency is the U.S. Dollar and changes in foreign exchange rates significantly affect our reported results and consolidated trends. For example, if the U.S. Dollar weakens year-over-year relative to currencies in our international locations, our consolidated net sales and operating expenses will be higher than if currencies had remained constant. Likewise, if the U.S. Dollar strengthens year-over-year relative to currencies in our international locations, our consolidated net sales and operating expenses will be lower than if currencies had remained constant. We believe that our increasing diversification beyond the U.S. economy through our growing international businesses benefits our shareholders over the long-term. We also believe it is useful to evaluate our operating results and growth rates before and after the effect of currency changes. In addition, the remeasurement of our intercompany balances can result in significant gains and losses associated with the effect of movements in foreign exchange rates. Currency volatilities may continue, which may significantly impact (either positively or negatively) our reported results and consolidated trends and comparisons. For additional information about each line item addressed above, refer to Item 8 of Part II, \u201cFinancial Statements and Supplementary Data - Note 1 - Description of Business, Accounting Policies, and Supplemental Disclosures.\u201d Our Annual Report on Form 10-K for the year ended December 31, 2024 includes a discussion and analysis of our financial condition and results of operations for the year ended December 31, 2023 in Item 7 of Part II,",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth",
+                  "outstanding"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-02-06",
+          "form": "10-K",
+          "mda_chars": 46350,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 5,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 5,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "AMZN"
+        },
+        {
+          "accession_number": "0001652044-26-000018",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "be found in Item 7 of our 2024 Annual Report on Form 10-K. Understanding Alphabet\u2019s Financial Results Alphabet is a collection of businesses - the largest of which is Google. We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets. Supporting these businesses, we have centralized certain AI-related research and development focused on advanced research in AI and developing the frontier models that serve our businesses, which is reported in Alphabet-level activities. For further details on our segments, see Part I, Item 1 Business and Note 15 of the Notes to Consolidated Financial Statements included in Item 8 of this Annual Report on Form 10-K. Trends in Our Business and Financial Effect The following long-term trends have contributed to the results of our consolidated operations, and we anticipate that they will continue to affect our future results: \u2022 As we continue to grow our business and meet the evolving behaviors and needs of our users and customers, our revenue growth and mix along with our cost and margin profiles are being influenced by a number of factors, including: Expanded AI Offerings in our Products and Services: The continuing evolution of the online world has contributed to the growth of our business. We expect that this evolution, including user engagement with AI products and services, will continue to benefit our business and our revenues. As we continue to incorporate AI into our products and services, such as with AI Overviews and AI Mode in Search, and with enterprise AI solutions on our Google Cloud Platform, we may monetize differently than our historical consumer and enterprise offerings which could affect revenue growth rates and margin trends. When developing new products and services we generally focus first on user experience and then on monetization. At the same time, we face increasing competition, including from other developers and providers of AI products and serv",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "ices, which may affect our revenues. Increasing Revenues Beyond Advertising: Revenues from cloud, consumer subscriptions, platforms, and devices, which may have differing characteristics than our advertising revenues, have grown over time. Certain of these revenues have been growing at a rate higher than our advertising revenues, becoming a larger percentage of our consolidated revenues, and we expect this trend to continue. The margins on these revenues vary significantly and are generally lower than the margins on our advertising revenues. Increased Investment in Technical Infrastructure: We continue to invest in capital expenditures as we scale our technical infrastructure, in particular for AI, to meet the demand of our users and enterprise customers and to support research internally. We invested heavily in capital expenditures in 2025 and in 2026, we expect to significantly increase , relative to 2025, our i nvestment in our technical infrastructure, including servers and network equipment, and data centers. The costs associated with operating our technical infrastructure - depreciation, energy, equipment, and network capacity - are expected to significantly increase as developing and serving AI offerings require more compute power than our historical consumer and enterprise offerings. While our technical infrastructure costs increase, we expect to continue to drive efficiencies in our data centers, for example, through the design of our AI models and our TPU and GPU-based technical infrastructure. Continued Investment in Intellectual Property through R&D and Acquisitions: We continue to make significant research and development investments in areas of strategic focus as we seek to develop new, innovative offerings, and improve our existing offerings across our businesse s. A cquisitions and strategic investments remain important elements in our use of capital and contribute to the breadth and depth of our offerings, expand our expertise in engineering and oth",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "er functional areas, and build strong partnerships around strategic initiatives. Traffic Acquisition Costs Growth and Rate Changes: We expect traffic acquisition costs (\"TAC\") paid to our distribution partners and Google Network partners to increase as our advertising revenues grow. Our overall TAC as a percentage of our advertising revenues (\"TAC rate\") has been decreasing primarily due to a revenue mix 28. Table of Contents Alphabet Inc. shift from Google Network properties to Google Search & other properties. Our TAC rate will continue to be affected by changes in device mix; geographic mix; partner agreement terms; partner mix; the percentage of queries channeled through paid access points; product mix; the relative revenue growth rates of advertising revenues from different channels; and revenue share terms. \u2022 We have raised capital through external financing in the form of debt and we may continue to seek debt or other forms of financing in the future to support our capital and operating needs. In 2025, we raised capital through the issuance of debt and we expect to continue to assess the use of debt and other forms of financing in the future. We expect to continue to enter into finance leases, primarily for data centers. Additionally, in 2025, we provided credit support, such as through backstops and guarantees, to certain infrastructure related counterparties and may continue to provide additional credit support in the future. \u2022 We face an evolving regulatory environment, and we are subject to claims, lawsuits, investigations, and other forms of potential legal liability, which could affect our business practices and financial results. Changes in social, political, economic, tax, and regulatory conditions or in laws and policies governing a wide range of topics and related legal matters, including investigations, lawsuits, and regulatory actions, have resulted in fines and caused us to change our business practices. As the regulatory environment continues to",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": [
+                  "acquisition",
+                  "growth",
+                  "strong"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 0.5,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": " evolve, we may continue to incur fines and we expect increased costs associated with compliance, modifications to our products and services, and limitations on our ability to pursue certain business practices. For additional information, see Part I, Item 1A Risk Factors and Legal Matters in Note 10 of the Notes to Consolidated Financial Statements included in Item 8 of this Annual Report on Form 10-K. Revenues and Monetization Metrics We generate revenues by delivering relevant, cost-effective online advertising; cloud-based solutions that provide enterprise customers of all sizes with infrastructure, platform services, and applications; and sales of other products and services, such as fees received for subscription-based products, apps and in-app purchases, and devices. For additional information on how we recognize revenue, see Note 1 of the Notes to Consolidated Financial Statements included in Item 8 of this Annual Report on Form 10-K. In addition to the long-term trends and their financial effect on our business discussed above, fluctuations in our revenues have been and may continue to be affected by a combination of factors, including: \u2022 changes in foreign currency exchange rates; \u2022 changes in pricing, such as those resulting from changes in fee structures, discounts, and customer incentives; \u2022 general economic conditions and various external dynamics, including geopolitical events, regulations, and other measures and their effect on advertiser, consumer, and enterprise spending; \u2022 new product, service, and market launches; and \u2022 seasonality. Additionally, fluctuations in our revenues generated from advertising (\"Google advertising\"), other sources (\"Google subscriptions, platforms, and devices\"), Google Cloud, and Other Bets have been, and may continue to be, affected by other factors unique to each set of revenues, as described below. Google Services Google Services revenues consist of Google advertising as well as Google subscriptions, platforms, and dev",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": "ices revenues. Google Advertising Google advertising revenues are comprised of the following: \u2022 Google Search & other, which includes revenues generated on Google search properties (including revenues from traffic generated by search distribution partners who use Google.com as their default search in browsers, toolbars, etc.), and other Google owned and operated properties like Gmail, Google Maps, and Google Play; \u2022 YouTube ads, which includes revenues generated on YouTube properties; and \u2022 Google Network, which includes revenues generated on Google Network properties participating in AdMob, AdSense, and Google Ad Manager. 29. Table of Contents Alphabet Inc. We use certain metrics to track how well traffic across various properties is monetized as it relates to our advertising revenues: paid clicks and cost-per-click pertain to traffic on Google Search & other properties, while impressions and cost-per-impression pertain to traffic on our Google Network properties. Paid clicks represent engagement by users and include clicks on advertisements by end-users on Google search properties and other Google owned and operated properties including Gmail, Google Maps, and Google Play. Cost-per-click is defined as click-driven revenues divided by our total number of paid clicks and represents the average amount we charge advertisers for each engagement by users. Impressions include impressions displayed to users on Google Network properties participating primarily in AdMob, AdSense, and Google Ad Manager. Cost-per-impression is defined as impression-based and click-based revenues divided by our total number of impressions, and represents the average amount we charge advertisers for each impression displayed to users. As our business evolves, we periodically review, refine, and update our methodologies for monitoring, gathering, and counting the number of paid clicks and the number of impressions, and for identifying the revenues generated by the corresponding click and impress",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "default"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-02-05",
+          "form": "10-K",
+          "mda_chars": 17531,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 5,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 5,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "GOOGL"
+        },
+        {
+          "accession_number": "0001628280-26-003942",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "discussed in the forward-looking statements. Factors that could cause or contribute to these differences include those discussed below and elsewhere in this Annual Report on Form 10-K, particularly in Part I, Item 1A, \"Risk Factors.\" For a discussion of limitations in the measurement of our Family metrics, see the section entitled \"Limitations of Key Metrics and Other Data\" in this Annual Report on Form 10-K. To supplement our consolidated financial statements, which are prepared and presented in accordance with generally accepted accounting principles in the United States (GAAP), we present revenue on a constant currency basis and free cash flow, which are non-GAAP financial measures. Revenue on a constant currency basis is presented in the section entitled \" - Revenue - Foreign Exchange Impact on Revenue.\" To calculate revenue on a constant currency basis, we translated revenue for the full year 2025 using 2024 monthly exchange rates for our settlement or billing currencies other than the U.S. dollar. For a full description of our free cash flow non-GAAP measure, see the section entitled \" - Liquidity and Capital Resources-Free Cash Flow.\" These non-GAAP financial measures are not intended to be considered in isolation or as a substitute for, or superior to, financial information prepared and presented in accordance with GAAP. These measures may be different from non\u2011GAAP financial measures used by other companies, limiting their usefulness for comparison purposes. Moreover, presentation of revenue on a constant currency basis is provided for year-over-year comparison purposes, and investors should be cautioned that the effect of changing foreign currency exchange rates has an actual effect on our operating results. We believe these non-GAAP financial measures provide investors with useful supplemental information about the financial performance of our business, enable comparison of financial results between periods where certain items may vary independent of busi",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "ness performance, and allow for greater transparency with respect to key metrics used by management in operating our business. Executive Overview of Full Year 2025 Results Our mission is to build the future of human connection and the technology that makes it possible. Our financial results and key Family metrics for 2025 are set forth below. Total revenue for 2025 was $200.97 billion, an increase of 22% compared to 2024, due to an increase in advertising revenue. Ad impressions delivered across our Family of Apps in 2025 increased 12% year-over-year, and our average price per ad increased 9% year-over-year. Income from operations for 2025 was $83.28 billion, an increase of $13.90 billion, or 20%, compared to 2024, driven by an increase in advertising revenue, partially offset by an increase in costs and expenses. The increase in costs and expenses was mainly due to increases in employee compensation and infrastructure costs. 60 Table of Contents Consolidated and Segment Results We report our financial results for our two reportable segments: Family of Apps (FoA) and Reality Labs (RL). FoA includes Facebook, Instagram, Messenger, WhatsApp, and other services. RL includes our virtual and augmented reality related consumer hardware, software, and content. Family of Apps Reality Labs Total Year Ended December 31, Year Ended December 31, Year Ended December 31, 2025 2024 % change 2025 2024 % change 2025 2024 % change (in millions, except percentages) Revenue $ 198,759 $ 162,355 22% $ 2,207 $ 2,146 3% $ 200,966 $ 164,501 22% Costs and expenses 96,290 75,246 28% 21,400 19,875 8% 117,690 95,121 24% Income (loss) from operations $ 102,469 $ 87,109 18% $ (19,193) $ (17,729) (8)% $ 83,276 $ 69,380 20% Operating margin 52 % 54 % (870) % (826) % 41 % 42 % \u2022 Net income was $60.46 billion, with diluted earnings per share (EPS) of $23.49 for the year ended December 31, 2025. \u2022 Capital expenditures, including principal payments on finance leases, were $72.22 billion for the year en",
+              "combined_reason": "component_disagreement",
+              "combined_score": null,
+              "component_disagreement": true,
+              "figure_channel": "same_title_change",
+              "figure_evidence": {
+                "direction_span_end": 400,
+                "direction_span_start": 392,
+                "direction_word": "increase",
+                "magnitude": "large",
+                "negated": false,
+                "negation_tokens": [],
+                "percent_span_end": 407,
+                "percent_span_start": 404,
+                "percent_token": "22%",
+                "relative_change_pct": 22.0
+              },
+              "figure_magnitude": "large",
+              "figure_reason": null,
+              "figure_relative_change_pct": 22.0,
+              "figures": [
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 387,
+                  "span_start": 372,
+                  "span_text": "$200.97 billion",
+                  "unit": "billion",
+                  "value": 200.97
+                },
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 1488,
+                  "span_start": 1479,
+                  "span_text": "$ 198,759",
+                  "unit": null,
+                  "value": 198759.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "revenue",
+                  "span_end": 1498,
+                  "span_start": 1489,
+                  "span_text": "$ 162,355",
+                  "unit": null,
+                  "value": 162355.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 1658,
+                  "span_start": 1649,
+                  "span_text": "$ 102,469",
+                  "unit": null,
+                  "value": 102469.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "margin",
+                  "span_end": 1716,
+                  "span_start": 1708,
+                  "span_text": "$ 69,380",
+                  "unit": null,
+                  "value": 69380.0
+                },
+                {
+                  "currency": "USD",
+                  "metric": "income",
+                  "span_end": 1805,
+                  "span_start": 1791,
+                  "span_text": "$60.46 billion",
+                  "unit": "billion",
+                  "value": 60.46
+                },
+                {
+                  "currency": "USD",
+                  "metric": "eps",
+                  "span_end": 1854,
+                  "span_start": 1848,
+                  "span_text": "$23.49",
+                  "unit": null,
+                  "value": 23.49
+                }
+              ],
+              "matched_words_negation": {
+                "negative": [
+                  "costs",
+                  "loss"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": 1.0,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 666,
+                  "span_start": 652,
+                  "span_text": "$83.28 billion",
+                  "unit": "billion",
+                  "value": 83.28
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 697,
+                  "span_start": 683,
+                  "span_text": "$13.90 billion",
+                  "unit": "billion",
+                  "value": 13.9
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1510,
+                  "span_start": 1503,
+                  "span_text": "$ 2,207",
+                  "unit": null,
+                  "value": 2207.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1518,
+                  "span_start": 1511,
+                  "span_text": "$ 2,146",
+                  "unit": null,
+                  "value": 2146.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1531,
+                  "span_start": 1522,
+                  "span_text": "$ 200,966",
+                  "unit": null,
+                  "value": 200966.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1541,
+                  "span_start": 1532,
+                  "span_text": "$ 164,501",
+                  "unit": null,
+                  "value": 164501.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1667,
+                  "span_start": 1659,
+                  "span_text": "$ 87,109",
+                  "unit": null,
+                  "value": 87109.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1681,
+                  "span_start": 1672,
+                  "span_text": "$ (19,193",
+                  "unit": null,
+                  "value": 19193.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1692,
+                  "span_start": 1683,
+                  "span_text": "$ (17,729",
+                  "unit": null,
+                  "value": 17729.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1707,
+                  "span_start": 1699,
+                  "span_text": "$ 83,276",
+                  "unit": null,
+                  "value": 83276.0
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 1984,
+                  "span_start": 1970,
+                  "span_text": "$72.22 billion",
+                  "unit": "billion",
+                  "value": 72.22
+                }
+              ]
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "ded December 31, 2025. \u2022 Share repurchases of our Class A common stock were $26.26 billion and total dividend and dividend equivalent payments were $5.32 billion for the year ended December 31, 2025. \u2022 Cash, cash equivalents, and marketable securities were $81.59 billion as of December 31, 2025. \u2022 Long-term debt was $58.74 billion as of December 31, 2025. \u2022 Effective tax rate was 30% for the year ended December 31, 2025. This includes the effects of the implementation of the One Big Beautiful Bill Act during the third quarter of 2025. Absent the valuation allowance charge as of the enactment date, our 2025 effective tax rate would have decreased by 17 percentage points to 13%. \u2022 Headcount was 78,865 as of December 31, 2025, an increase of 6% year-over-year. Family of Apps Metrics \u2022 Family daily active people (DAP) was 3.58 billion on average for December 2025, an increase of 7% year-over-year. \u2022 Ad impressions delivered across our Family of Apps increased by 12% year-over-year in 2025. \u2022 Average price per ad increased by 9% year-over-year in 2025. Developments in Advertising Substantially all of our revenue is currently generated from advertising on Facebook and Instagram. We rely on targeting and measurement tools that incorporate data signals from user activity on websites and services that we do not control, as well as signals generated within our products, in order to deliver relevant and effective ads to our users. Our advertising revenue has been, and we expect will continue to be, adversely affected by reduced marketer spending as a result of limitations on our ad targeting and measurement tools arising from changes to the regulatory environment and third-party mobile operating systems and browsers. In particular, legislative and regulatory developments such as the General Data Protection Regulation, including its evolving interpretation through decisions of the Court of Justice of the European Union, ePrivacy Directive, European Digital Services Act, Digital",
+              "combined_reason": "agreement",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": "same_title_change",
+              "figure_evidence": {
+                "direction_span_end": 745,
+                "direction_span_start": 737,
+                "direction_word": "increase",
+                "magnitude": "medium",
+                "negated": false,
+                "negation_tokens": [],
+                "percent_span_end": 751,
+                "percent_span_start": 749,
+                "percent_token": "6%",
+                "relative_change_pct": 6.0
+              },
+              "figure_magnitude": "medium",
+              "figure_reason": null,
+              "figure_relative_change_pct": 6.0,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "dividend"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": 1.0,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": [
+                {
+                  "currency": "USD",
+                  "span_end": 90,
+                  "span_start": 76,
+                  "span_text": "$26.26 billion",
+                  "unit": "billion",
+                  "value": 26.26
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 161,
+                  "span_start": 148,
+                  "span_text": "$5.32 billion",
+                  "unit": "billion",
+                  "value": 5.32
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 271,
+                  "span_start": 257,
+                  "span_text": "$81.59 billion",
+                  "unit": "billion",
+                  "value": 81.59
+                },
+                {
+                  "currency": "USD",
+                  "span_end": 332,
+                  "span_start": 318,
+                  "span_text": "$58.74 billion",
+                  "unit": "billion",
+                  "value": 58.74
+                }
+              ]
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": " Markets Act, and U.S. state privacy laws have impacted our ability to use data signals in our ad products, and an increasing number of laws have been introduced limiting or prohibiting the provision of our services to younger users. We expect these and other developments will have further impact in the future. As a result, we have implemented, and we will continue to implement, whether voluntarily or otherwise, changes to our products and user data practices, which reduce our ability to effectively target and measure ads and may negatively impact our advertising revenue and user engagement. For example, in response to regulatory developments in Europe, we announced our plans to change the legal basis for behavioral advertising on Facebook and Instagram in the European Union, European Economic Area, and 61 Table of Contents Switzerland from \"legitimate interests\" to \"consent,\" and began offering users in the region a \"subscription for no ads\" alternative. We subsequently began offering users in the region who elect to continue using our services free-of-charge, supported by ads, an option to see less personalized ads, which are less relevant and effective than our premium ad offerings. We are engaging with regulators on our consent model. In addition, mobile operating system and browser providers, such as Apple and Google, have implemented product changes and/or announced plans to limit the ability of websites and application developers to collect and use these signals to target and measure advertising. For example, in 2021, Apple made certain changes to its products and data use policies in connection with changes to its iOS operating system that reduce our and other iOS developers' ability to target and measure advertising, which has negatively impacted, and we expect will continue to negatively impact, the size of the budgets marketers are willing to commit to us and other advertising platforms. To mitigate these developments, we are continually working to evolve",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": " our advertising systems to improve the performance of our ad products. We are developing privacy enhancing technologies to deliver relevant ads and measurement capabilities while reducing the amount of personal information we process, including by relying more on anonymized or aggregated third-party data. In addition, we are developing tools that enable marketers to share their data into our systems, as well as ad products that generate more valuable signals within our apps. More broadly, we also continue to innovate our advertising tools to help marketers prepare campaigns and connect with consumers, including developing growing formats such as Reels ads and our business messaging ad products. Across all of these efforts, we are making significant investments in artificial intelligence (AI), including generative AI, to improve our delivery, targeting, and measurement capabilities. Further, we are focused on driving onsite conversions in our business messaging ad products by developing new features and scaling existing features. We are also engaging with others across our industry to explore the possibility of new open standards for the private and secure processing of data for advertising purposes. We believe our ongoing improvements to ad targeting and measurement are continuing to drive improved results for advertisers. However, we expect that some of these efforts will be long-term initiatives, and that the legislative, regulatory and platform developments described above will continue to adversely impact our advertising revenue for the foreseeable future. In addition, we maintain advertising policies to protect the security and integrity of our platform and comply with global content, security, and integrity obligations. Our ongoing efforts to enhance enforcement against ads and marketers which violate our advertising policies adversely affect our revenue, and we expect that the continued enhancement of such efforts will have an impact on our revenue in the fu",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-01-29",
+          "form": "10-K",
+          "mda_chars": 60627,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 1,
+          "n_figure_non_none": 2,
+          "n_lexicon_non_none": 2,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "META"
+        },
+        {
+          "accession_number": "0001628280-26-008131",
+          "chunks": null,
+          "filed": "2026-02-13",
+          "form": "10-K",
+          "mda_chars": 0,
+          "mda_status": "unknown",
+          "n_chunks": 0,
+          "n_combined_non_none": 0,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 0,
+          "reason": "no frozen MD&A body: HTML structure: the MD&A heading IS located in the HTML structure \u2014 the short-form bold title block (flat 434084-434120) \u2014 but the full Item 7 marker never occurs as a body heading; the Item 7A end marker has no section-heading occurrence after the true MD&A start in any representation (every whitespace-insensitive occurrence precedes it; Item 7A is satisfied by the Market Risk Management subsection inside the MD&A), so no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "unknown",
+          "ticker": "JPM"
+        },
+        {
+          "accession_number": "0000080424-26-000103",
+          "chunks": [
+            {
+              "char_end": 2600,
+              "char_start": 600,
+              "chunk": 1,
+              "chunk_length": 2000,
+              "chunk_text": "nts may appear throughout this report, including without limitation, in the following sections: \u201cManagement's Discussion and Analysis,\u201d \u201cRisk Factors\u201d and \"Notes 4, 8 and 13 to the Consolidated Financial Statements.\" These forward-looking statements generally are identified by the words \u201cbelieve,\u201d \u201cproject,\u201d \u201cexpect,\u201d \u201canticipate,\u201d \u201cestimate,\u201d \u201cintend,\u201d \u201cstrategy,\u201d \u201cfuture,\u201d \u201copportunity,\u201d \u201cplan,\u201d \u201cmay,\u201d \u201cshould,\u201d \u201cwill,\u201d \u201cwould,\u201d \u201cwill be,\u201d \u201cwill continue,\u201d \u201cwill likely result\u201d and similar expressions. Forward-looking statements are based on current expectations and assumptions, which are subject to risks and uncertainties that may cause results to differ materially from those expressed or implied in the forward-looking statements. We undertake no obligation to update or revise publicly any forward-looking statements, whether because of new information, future events or otherwise, except to the extent required by law. 14 The Procter & Gamble Company Risks and uncertainties to which our forward-looking statements are subject include, without limitation: (1) the ability to successfully manage global financial risks, including foreign currency fluctuations, changes in global interest rates and rate differentials, currency exchange or pricing controls and tariffs; (2) the ability to successfully manage local, regional or global economic volatility, including reduced market growth rates, and to generate sufficient income and cash flow to allow the Company to effect the expected share repurchases and dividend payments; (3) the ability to successfully manage uncertainties related to changing political and geopolitical conditions and potential implications such as exchange rate fluctuations, market contraction, boycotts, variability and unpredictability in trade relations, sanctions, tariffs or other trade controls; (4) the ability to manage disruptions in credit markets or to our banking partners or changes to our credit rating; (5) the ability to maintain key manufacturi",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "dividend",
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 4600,
+              "char_start": 2600,
+              "chunk": 2,
+              "chunk_length": 2000,
+              "chunk_text": "ng and supply arrangements (including execution of supply chain optimizations and sole supplier and sole manufacturing plant arrangements) and to manage disruption of business due to various factors, including ones outside of our control, such as natural disasters, conflicts or acts of war, terrorism or disease outbreaks; (6) the ability to successfully manage cost fluctuations and pressures, including prices of commodities and raw materials and costs of labor, transportation, energy, pensions and healthcare; (7) the ability to compete with our local and global competitors in new and existing sales channels, including by successfully responding to competitive factors such as prices, promotional incentives and trade terms for products; (8) the ability to manage and maintain key customer relationships; (9) the ability to protect our reputation and brand equity by successfully managing real or perceived issues, including concerns about safety, quality, ingredients, efficacy, packaging content, cyber incidents, supply chain practices, social or environmental practices or similar matters that may arise; (10) the ability to successfully manage the financial, legal, reputational and operational risk associated with third-party relationships, such as our suppliers, contract manufacturers, distributors, contractors and external business partners; (11) the ability to rely on and maintain key company and third-party information and operational technology systems, networks and services and maintain the security and functionality of such systems, networks and services and the data contained therein; (12) the ability to successfully manage demand, supply and operational challenges; (13) the ability to stay on the leading edge of innovation, obtain necessary intellectual property protections and successfully respond to changing consumer habits, evolving and more fragmented digital marketing and selling platform requirements and technological advances attained by, and patents grant",
+              "combined_reason": "lexicon_only",
+              "combined_score": -1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [
+                  "costs"
+                ],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": -1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 6600,
+              "char_start": 4600,
+              "chunk": 3,
+              "chunk_length": 2000,
+              "chunk_text": "ed to, competitors; (14) the ability to successfully manage our ongoing acquisition, divestiture and joint venture activities, in each case to achieve the Company\u2019s overall business strategy and financial objectives, without impacting the delivery of base business objectives; (15) the ability to successfully achieve productivity improvements and cost savings and manage ongoing organizational changes while successfully identifying, developing and retaining key employees, including in key growth markets where the availability of skilled or experienced employees may be limited; (16) the ability to successfully manage current and expanding regulatory and legal requirements and matters (including, without limitation, those laws, regulations, policies and related interpretations involving product liability, product and packaging composition, manufacturing processes, intellectual property, labor and employment, antitrust, privacy, cybersecurity, data protection and data transfers, artificial intelligence, tax, the environment, due diligence, risk oversight, accounting and financial reporting) and to resolve new and pending matters within current estimates; (17) the ability to manage changes in applicable tax laws and regulations; and (18) the ability to continue delivering progress towards our environmental sustainability ambitions. A detailed discussion of risks and uncertainties that could cause actual results and events to differ materially from those projected herein is included in the section titled \"Economic Conditions and Uncertainties\" and the section titled \"Risk Factors\" (Part I, Item 1A) of this Form 10-K. Purpose, Approach and Non-GAAP Measures The purpose of Management's Discussion and Analysis (MD&A) is to provide an understanding of Procter & Gamble's financial condition, results of operations and cash flows by focusing on changes in certain key measures from year to year. The MD&A is provided as a supplement to, and should be read in conjunction with, our C",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "acquisition",
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 8600,
+              "char_start": 6600,
+              "chunk": 4,
+              "chunk_length": 2000,
+              "chunk_text": "onsolidated Financial Statements and accompanying Notes. The MD&A is organized in the following sections: \u2022 Overview \u2022 Summary of 2026 Results \u2022 Economic Conditions and Uncertainties \u2022 Results of Operations \u2022 Segment Results \u2022 Cash Flow, Financial Condition and Liquidity \u2022 Critical Accounting Policies and Estimates \u2022 Other Information Throughout the MD&A we refer to measures used by management to evaluate performance, including unit volume growth, net sales, net earnings, diluted net earnings per common share (diluted EPS) and operating cash flow. We also refer to a number of financial measures that are not defined under U.S. GAAP, including organic sales growth, Core earnings per share (Core EPS), adjusted free cash flow and adjusted free cash flow productivity. The explanation at the end of the MD&A provides the definition of these non-GAAP measures, details on the use and the derivation of these measures, as well as reconciliations to the most directly comparable U.S. GAAP measure. The Procter & Gamble Company 15 Management also uses certain market share and market consumption estimates to evaluate performance relative to competition despite some limitations on the availability and comparability of share and consumption information. References to market share and consumption in the MD&A are based on a combination of vendor-purchased traditional brick-and-mortar and online data in key markets as well as internal estimates. All market share references represent the percentage of sales of our products in dollar terms on a constant currency basis relative to all product sales in the category. The Company measures market shares through the most recent period for which market share data is available, which typically reflects a lag time of one or two months as compared to the end of the reporting period. Management also uses unit volume growth to evaluate drivers of changes in net sales. Organic volume growth reflects year-over-year changes in unit volume excluding the ",
+              "combined_reason": "lexicon_only",
+              "combined_score": 1.0,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": [
+                  "growth"
+                ]
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": 1.0,
+              "unattributed_figures": []
+            },
+            {
+              "char_end": 10600,
+              "char_start": 8600,
+              "chunk": 5,
+              "chunk_length": 2000,
+              "chunk_text": "impacts of acquisitions and divestitures and certain one-time items, if applicable, and is used to explain changes in organic sales. In our presentation of data in tables or other charts, certain columns and rows may not add due to rounding. OVERVIEW P&G is a global leader in the fast-moving consumer goods industry, focused on providing branded consumer packaged goods of superior quality and value to our consumers around the world. Our products are sold in about 180 countries and territories primarily through mass merchandisers, digital commerce (including social commerce) channels, grocery stores, membership club stores, drug stores, department stores, distributors, wholesalers, specialty beauty stores (including airport duty-free stores), high-frequency stores, pharmacies, electronics stores and professional channels. We also sell direct to consumers. We have on-the-ground operations in approximately 65 countries. Our market environment is highly competitive with global, regional and local competitors. In many of the markets and industry segments in which we sell our products, we compete against other branded products as well as retailers' private-label brands. Additionally, many of the product segments in which we compete are differentiated by price tiers (referred to as super-premium, premium, mid-tier and value-tier products). We believe we are well positioned in the industry segments and markets in which we operate, often holding a leadership or significant market share position. Organizational Structure Our organizational structure is comprised of Sector Business Units (SBUs), Enterprise Markets (EMs), Corporate Functions (CF) and Global Business Services (GBS). Sector Business Units The Company's product categories are organized into five SBUs and five reportable segments (under U.S. GAAP): Beauty; Grooming; Health Care; Fabric & Home Care; and Baby, Feminine & Family Care. The SBUs are responsible for global brand strategy, product upgrades and innovation, ",
+              "combined_reason": "both_none",
+              "combined_score": null,
+              "component_disagreement": false,
+              "figure_channel": null,
+              "figure_evidence": null,
+              "figure_magnitude": null,
+              "figure_reason": "no direction evidence: no same-title percentage change and no previous quarter title to compare with",
+              "figure_relative_change_pct": null,
+              "figures": [],
+              "matched_words_negation": {
+                "negative": [],
+                "positive": []
+              },
+              "negated_words": [],
+              "range_figures": [],
+              "score_figure": null,
+              "score_lexicon_negation": null,
+              "unattributed_figures": []
+            }
+          ],
+          "filed": "2026-08-04",
+          "form": "10-K",
+          "mda_chars": 91880,
+          "mda_status": "frozen",
+          "n_chunks": 5,
+          "n_combined_non_none": 4,
+          "n_figure_non_none": 0,
+          "n_lexicon_non_none": 4,
+          "reason": null,
+          "sequential_note": "channel (b) NOT attempted on passages: no previous-quarter passage exists in the frozen record, and a cross-filer comparison would be meaningless",
+          "status": "scored",
+          "ticker": "PG"
+        }
+      ],
+      "reason": "body read published for all 10 surveyed exhibits (8 scored, 2 UNKNOWN with 20.1/21.1 reasons; 40 chunk reads): figure 4/40, combined 32/40, lexicon 34/40",
+      "shortfall_reason": "the protocol pre-registers 50 chunk reads (10 exhibits x 5 chunks), but only 8 exhibits have frozen MD&A \u2014 ASML and JPM are UNKNOWN (ASML in 20.1, JPM in 21.1 as re-frozen in 24.2 \u2014 no frozen mda_text) \u2014 so the mechanical read is 40 chunks; the shortfall is the protocol's own UNKNOWN rule applied, not a repair",
+      "survey_order": [
+        "AAPL",
+        "MSFT",
+        "SAP",
+        "ASML",
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "JPM",
+        "PG"
+      ]
+    },
+    "control": {
+      "detection": {
+        "labels_found": [
+          "earnings per share attributable to toyota motor corporation - basic",
+          "income before income taxes",
+          "net income attributable to toyota motor corporation",
+          "operating income",
+          "sales revenues"
+        ],
+        "n_forecast_tokens": 4,
+        "passes": true,
+        "passing_region": 0,
+        "reason": "region 0 carries 5 distinct row labels with numeric values",
+        "regions": [
+          {
+            "labels": [
+              "earnings per share attributable to toyota motor corporation - basic",
+              "income before income taxes",
+              "net income attributable to toyota motor corporation",
+              "operating income",
+              "sales revenues"
+            ],
+            "n_labels": 5,
+            "region_chars": 516,
+            "region_end": 3218,
+            "region_start": 2702,
+            "token_span_end": 2710,
+            "token_span_start": 2702
+          },
+          {
+            "labels": [],
+            "n_labels": 0,
+            "region_chars": 1692,
+            "region_end": 36577,
+            "region_start": 34885,
+            "token_span_end": 34893,
+            "token_span_start": 34885
+          },
+          {
+            "labels": [
+              "income before income taxes (billions of yen)",
+              "net income attributable to toyota motor corporation (billions of yen)",
+              "operating income (billions of yen)",
+              "sales revenues (billions of yen)",
+              "share of profit (loss) of investments accounted for using the equity method (billions of yen)",
+              "yen to euro rate",
+              "yen to us dollar rate"
+            ],
+            "n_labels": 7,
+            "region_chars": 3390,
+            "region_end": 40283,
+            "region_start": 36893,
+            "token_span_end": 36901,
+            "token_span_start": 36893
+          },
+          {
+            "labels": [
+              "capital expenditures (billions of yen)",
+              "depreciation expenses (billions of yen)",
+              "r&d expenses (billions of yen)",
+              "total assets (billions of yen)",
+              "total liquid assets (billions of yen)"
+            ],
+            "n_labels": 5,
+            "region_chars": 6525,
+            "region_end": 47124,
+            "region_start": 40599,
+            "token_span_end": 40607,
+            "token_span_start": 40599
+          }
+        ]
+      },
+      "finding": "TABULAR FORECAST: region 0 carries 5 distinct row labels with numeric values",
+      "forecast_contexts": [
+        "ond quarter End of third quarter Year-end Total Yen Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of C",
+        "en Yen Yen Yen Yen FY2026 - 45.00 - 50.00 95.00 FY2027 - 50.00 FY2027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 thr",
+        "027 (forecast) - 50.00 100.00 (Note) Revisions to the forecast of cash dividends since the latest announcement: none 3. Forecast of Consolidated Results for FY2027 (April 1, 2026 through March 31, 2027) (% of change from FY2026) Sales revenues Oper"
+      ],
+      "n_consolidated_statements": 0,
+      "n_forecast_any_case": 8,
+      "n_forecast_tokens": 4,
+      "n_outlook_tokens": 0,
+      "n_prose_guidance_figures": 0,
+      "passes": true,
+      "prose_guidance_status": "UNKNOWN",
+      "ticker": "TM"
+    },
+    "control_passes": true,
+    "fixtures": {
+      "AAPL": "annual-mda-aapl-2026-12-08.json",
+      "ASML": "annual-mda-asml-2026-12-08.json",
+      "MSFT": "annual-mda-msft-2026-12-11.json",
+      "SAP": "annual-mda-sap-2026-12-08.json"
+    },
+    "notes": [
+      "Diagnosis (recorded live 2026-12-10, before the fix was written): the flattened text destroys exactly the structure that carries the two headings. MSFT's Item 7A heading is <p id=\"item_7a_quantitative_qualitative_disclos\"> at HTML offset 1661456 (block 1301 of 5420), two child <span> elements \u2014 \"ITEM 7A. QUANTITATIVE AND QUALITAT\" + \"IVE DISCLOSURES ABOUT MARKET RISK\" \u2014 joined without a separator the end marker is recovered whole, mapping to flattened span (226962, 227030); the marker proper is (226971, 227030). The Table of Contents occurrence is <a href=\"#item_7a_quantitative_qualitative_disclos\"> \u2014 the link points at this element. JPM's MD&A heading is the short-form bold title block <div><div><span style=\"... font-size:12pt; font-weight:700 ...\">Management's discussion and analysis</span></div></div> at HTML offset 2059314 (block 1911 of 26657), previous block the page number \"45\", next block the intro paragraph, mapping to flattened span (434084, 434120). Text alone locates neither: MSFT's block text also matches the Table of Contents entry, and JPM's title text recurs as the running header on every MD&A page (50 flattened occurrences) \u2014 so the mapping is by HTML position (provenance), verified against the block text, and the provenance flattening is byte-identical to the standard pipeline on all 12 live filings",
+      "JPM stays UNKNOWN with the corrected reason: the MD&A heading IS located in the HTML structure \u2014 the short-form bold title block (flat 434084-434120) \u2014 but the full Item 7 marker never occurs as a body heading, and the Item 7A end marker has no section-heading occurrence after the true MD&A start in any representation (a whitespace-insensitive search over the whole flattened filing finds it only at 239254, 397253, 397434, all before 434084; the only raw-HTML \"Quantitative\" occurrences after the title block are body prose and an XBRL tag name). Item 7A is satisfied by the MARKET RISK MANAGEMENT subsection inside the MD&A (flattened 715343), so no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered). Forcing JPM would survey non-MD&A text \u2014 the 21.1 finding-6 failure mode \u2014 so it is not forced",
+      "No-regression verification (live over all 12 filings, before the fix was committed): the HTML reader agrees with every previously-surveyed filer's frozen span \u2014 AAPL, SAP, NVDA, AMZN, GOOGL, META and PG freeze with identical start/end spans (PG's punctuated headings are found in HTML structure too: the heading block ends \"... Operations.\" and the next block is the subsection title, which the flattened rule reads as body prose) \u2014 and MSFT, ASML, JNJ and XOM keep their verdicts except for the intended MSFT conversion. ASML's back-index entries read as mentions (the next block is the index subsection label); JNJ's start marker is absent (0 occurrences); XOM carries 33 heading-shaped start blocks (running headers) with no unique true start; GOOGL carries a second Item 7A title block at flat 221271, after its frozen MD&A end, which does not move its span. The live flattened runs reproduce the latest fixture per filer exactly, 12/12",
+      "Body read (protocol \u00a724.2): the protocol pre-registers 40 chunk reads 'if both land' \u2014 the expected SCORED count (8 scored exhibits x 5). Only MSFT landed, so the mechanical read is 40 chunks (8 scored x 5), not 50; the shortfall is ASML and JPM, recorded not repaired. MSFT's 5 chunks read figure 0/5, combined 4/5, lexicon 4/5 (chunks 1-2 and 4-5 lexicon-only, chunk 3 both None) \u2014 MSFT's MD&A body carries no percentage-plus-direction-word in the 600-10,600 window. The 22.3 rates over the same 30 chunks are unchanged (figure 4/30, combined 24/30, lexicon 26/30); the 23.2 rates over the same 35 chunks are unchanged (figure 4/35, combined 28/35, lexicon 30/35); the 24.2 rates over 40 chunks are figure 4/40, combined 32/40, lexicon 34/40"
+    ],
+    "outcome": "negative",
+    "per_filer": {
+      "AAPL": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0000320193-26-000026",
+          "document": "aapl-20260926.htm",
+          "filed": "2026-11-03",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+        },
+        "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [],
+        "mda_chars": 17631,
+        "n_consolidated_statements": 1,
+        "n_forecast_any_case": 0,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 0,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "AAPL"
+      },
+      "MSFT": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 0,
+          "passes": false,
+          "passing_region": null,
+          "reason": "no 'Forecast' column-header token in the exhibit text",
+          "regions": []
+        },
+        "filing": {
+          "accession_number": "0001193125-26-323660",
+          "document": "msft-20260630.htm",
+          "filed": "2026-07-29",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+        },
+        "finding": "NO tabular forecast \u2014 prose outlook only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          "This analysis requires significant judgments, including estimation of future cash flows, which is dependent on internal forecasts, estimation of the long-term rate of growth for our business, the period over which cash flows are expected to be gene"
+        ],
+        "mda_chars": 51259,
+        "n_consolidated_statements": 0,
+        "n_forecast_any_case": 1,
+        "n_forecast_tokens": 0,
+        "n_outlook_tokens": 1,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 0,
+          "n_tables": 0,
+          "regions": [],
+          "tables": []
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "MSFT"
+      },
+      "SAP": {
+        "detection": {
+          "labels_found": [],
+          "n_forecast_tokens": 1,
+          "passes": false,
+          "passing_region": null,
+          "reason": "'Forecast' token(s) present but no region carries two distinct row labels with a numeric value after the label",
+          "regions": [
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 296,
+              "region_end": 9113,
+              "region_start": 8817,
+              "token_span_end": 8825,
+              "token_span_start": 8817
+            }
+          ]
+        },
+        "filing": {
+          "accession_number": "0001104659-26-020058",
+          "document": "sap-20251231x20f.htm",
+          "filed": "2026-02-26",
+          "form": "20-F",
+          "url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+        },
+        "finding": "NO tabular forecast \u2014 'Forecast' token(s) present but no region carries two distinct row labels with a numeric value after the label (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+        "forecast_contexts": [
+          "nlock new value through embedded intelligence. \u200b \u200b \u200b 1 IDC Worldwide Enterprise Resource Planning Applications Software Forecast, 2025-2029: AI Empowers the Future, September 2025, IDC #US53742525. 2 IDC MarketScape: Worldwide AI-Enabled Large Ente",
+          "the Performance Management System section) increased to \u20ac8,239 million (2024: \u20ac4,222 million). Since December 2024, our forecasted exposure hedging strategy has been aimed at reducing volatility from foreign currency fluctuations on the forecasted ",
+          "ur forecasted exposure hedging strategy has been aimed at reducing volatility from foreign currency fluctuations on the forecasted Free Cash Flow (FCF) of a calendar year. For more information, see the Notes to the Consolidated Financial Statements"
+        ],
+        "mda_chars": 86338,
+        "n_consolidated_statements": 4,
+        "n_forecast_any_case": 6,
+        "n_forecast_tokens": 1,
+        "n_outlook_tokens": 23,
+        "n_prose_guidance_figures": 0,
+        "outlook_header": {
+          "n_outlook_header_tokens": 9,
+          "n_tables": 5,
+          "regions": [
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4588,
+              "region_end": 13743,
+              "region_start": 9155,
+              "token_span_end": 9162,
+              "token_span_start": 9155
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4043,
+              "region_end": 13743,
+              "region_start": 9700,
+              "token_span_end": 9707,
+              "token_span_start": 9700
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4016,
+              "region_end": 13743,
+              "region_start": 9727,
+              "token_span_end": 9734,
+              "token_span_start": 9727
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 3543,
+              "region_end": 73390,
+              "region_start": 69847,
+              "token_span_end": 69854,
+              "token_span_start": 69847
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 480,
+              "region_end": 73390,
+              "region_start": 72910,
+              "token_span_end": 72917,
+              "token_span_start": 72910
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 169,
+              "region_end": 73390,
+              "region_start": 73221,
+              "token_span_end": 73228,
+              "token_span_start": 73221
+            },
+            {
+              "labels": [],
+              "n_labels": 0,
+              "region_chars": 6596,
+              "region_end": 80019,
+              "region_start": 73423,
+              "token_span_end": 73430,
+              "token_span_start": 73423
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 4006,
+              "region_end": 84708,
+              "region_start": 80702,
+              "token_span_end": 80709,
+              "token_span_start": 80702
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 3606,
+              "region_end": 84708,
+              "region_start": 81102,
+              "token_span_end": 81109,
+              "token_span_start": 81102
+            }
+          ],
+          "tables": [
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4588,
+              "region_end": 13743,
+              "region_start": 9155,
+              "token_span_end": 9162,
+              "token_span_start": 9155
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4043,
+              "region_end": 13743,
+              "region_start": 9700,
+              "token_span_end": 9707,
+              "token_span_start": 9700
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating margin",
+                "operating profit"
+              ],
+              "n_labels": 5,
+              "region_chars": 4016,
+              "region_end": 13743,
+              "region_start": 9727,
+              "token_span_end": 9734,
+              "token_span_start": 9727
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 4006,
+              "region_end": 84708,
+              "region_start": 80702,
+              "token_span_end": 80709,
+              "token_span_start": 80702
+            },
+            {
+              "labels": [
+                "cloud and software revenue",
+                "cloud revenue",
+                "free cash flow",
+                "operating profit",
+                "research and development"
+              ],
+              "n_labels": 5,
+              "region_chars": 3606,
+              "region_end": 84708,
+              "region_start": 81102,
+              "token_span_end": 81109,
+              "token_span_start": 81102
+            }
+          ]
+        },
+        "passes": false,
+        "prose_guidance_status": "UNKNOWN",
+        "ticker": "SAP"
+      }
+    },
+    "protocol": "docs/round-24-protocol.md \u00a724.2",
+    "reason": "survey re-runs complete over 3 MD&A section(s) (AAPL, MSFT, SAP) in 20.1 and 5 MD&A section(s) (AMZN, GOOGL, META, NVDA, PG) in 21.1 with the Toyota control passing (4 'Forecast' tokens, 5 Table A rows); outcome NEGATIVE in both \u2014 no surveyed MD&A carries a tabular forecast: AAPL no tabular forecast (0 'Forecast' tokens, 0 'forecast' any case, 0 'outlook', 0 outlook-header table(s)); MSFT no tabular forecast (0 'Forecast' tokens, 1 'forecast' any case, 1 'outlook', 0 outlook-header table(s)); SAP no tabular forecast (1 'Forecast' tokens, 6 'forecast' any case, 23 'outlook', 5 outlook-header table(s)); ASML UNKNOWN (start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text); MSFT converted (51259 chars, 0 'Forecast' tokens); JPM NOT surveyed \u2014 the Item 7A end marker has no section-heading occurrence after the true MD&A start in any representation, so the \u00a724.2 win condition (JPM and MSFT surveyed) is met for MSFT only; body read over 40 chunks: figure 4/40, combined 32/40, lexicon 34/40",
+    "second_filer": null,
+    "survey_21_1": {
+      "control_passes": true,
+      "fixtures": {
+        "AMZN": "annual-mda-amzn-2026-12-09.json",
+        "GOOGL": "annual-mda-googl-2026-12-09.json",
+        "JNJ": "annual-mda-jnj-2026-12-09.json",
+        "JPM": "annual-mda-jpm-2026-12-11.json",
+        "META": "annual-mda-meta-2026-12-09.json",
+        "NVDA": "annual-mda-nvda-2026-12-09.json",
+        "PG": "annual-mda-pg-2026-12-10.json",
+        "XOM": "annual-mda-xom-2026-12-09.json"
+      },
+      "outcome": "negative",
+      "per_filer": {
+        "AMZN": {
+          "detection": {
+            "labels_found": [],
+            "n_forecast_tokens": 0,
+            "passes": false,
+            "passing_region": null,
+            "reason": "no 'Forecast' column-header token in the exhibit text",
+            "regions": []
+          },
+          "filing": {
+            "accession_number": "0001018724-26-000004",
+            "document": "amzn-20251231.htm",
+            "filed": "2026-02-06",
+            "form": "10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+          },
+          "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+          "forecast_contexts": [
+            "into supplier commitments for certain electronic device components and certain products. These commitments are based on forecasted customer demand. If we reduce these commitments, we may incur additional costs. Income Taxes We are subject to income",
+            "ring the ordinary course of business for which the ultimate tax determination is uncertain. In addition, our actual and forecasted earnings are subject to change due to economic, political, and other conditions and significant judgment is required ",
+            "the applicability of special tax regimes, changes in foreign exchange rates, changes in our stock price, changes to our forecasts of income and loss and the mix of jurisdictions to which they relate, changes in our deferred tax assets and liabiliti"
+          ],
+          "mda_chars": 46350,
+          "n_consolidated_statements": 2,
+          "n_forecast_any_case": 4,
+          "n_forecast_tokens": 0,
+          "n_outlook_tokens": 0,
+          "n_prose_guidance_figures": 0,
+          "outlook_header": {
+            "n_outlook_header_tokens": 0,
+            "n_tables": 0,
+            "regions": [],
+            "tables": []
+          },
+          "passes": false,
+          "prose_guidance_status": "UNKNOWN",
+          "revision_table": {
+            "n_prior_forecast_tokens": 0,
+            "n_tables": 0,
+            "present": false,
+            "regions": [],
+            "tables": []
+          },
+          "ticker": "AMZN"
+        },
+        "GOOGL": {
+          "detection": {
+            "labels_found": [],
+            "n_forecast_tokens": 0,
+            "passes": false,
+            "passing_region": null,
+            "reason": "no 'Forecast' column-header token in the exhibit text",
+            "regions": []
+          },
+          "filing": {
+            "accession_number": "0001652044-26-000018",
+            "document": "goog-20251231.htm",
+            "filed": "2026-02-05",
+            "form": "10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+          },
+          "finding": "NO tabular forecast \u2014 no guidance at all (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+          "forecast_contexts": [],
+          "mda_chars": 17531,
+          "n_consolidated_statements": 0,
+          "n_forecast_any_case": 0,
+          "n_forecast_tokens": 0,
+          "n_outlook_tokens": 0,
+          "n_prose_guidance_figures": 0,
+          "outlook_header": {
+            "n_outlook_header_tokens": 0,
+            "n_tables": 0,
+            "regions": [],
+            "tables": []
+          },
+          "passes": false,
+          "prose_guidance_status": "UNKNOWN",
+          "revision_table": {
+            "n_prior_forecast_tokens": 0,
+            "n_tables": 0,
+            "present": false,
+            "regions": [],
+            "tables": []
+          },
+          "ticker": "GOOGL"
+        },
+        "META": {
+          "detection": {
+            "labels_found": [],
+            "n_forecast_tokens": 0,
+            "passes": false,
+            "passing_region": null,
+            "reason": "no 'Forecast' column-header token in the exhibit text",
+            "regions": []
+          },
+          "filing": {
+            "accession_number": "0001628280-26-003942",
+            "document": "meta-20251231.htm",
+            "filed": "2026-01-29",
+            "form": "10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm"
+          },
+          "finding": "NO tabular forecast \u2014 prose outlook only; historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+          "forecast_contexts": [
+            "es, including evaluating uncertainties in the application of accounting principles and complex tax laws. Our actual and forecasted income (loss) before provision is subject to change due to economic, political and other conditions and significant j"
+          ],
+          "mda_chars": 60627,
+          "n_consolidated_statements": 3,
+          "n_forecast_any_case": 1,
+          "n_forecast_tokens": 0,
+          "n_outlook_tokens": 1,
+          "n_prose_guidance_figures": 0,
+          "outlook_header": {
+            "n_outlook_header_tokens": 0,
+            "n_tables": 0,
+            "regions": [],
+            "tables": []
+          },
+          "passes": false,
+          "prose_guidance_status": "UNKNOWN",
+          "revision_table": {
+            "n_prior_forecast_tokens": 0,
+            "n_tables": 0,
+            "present": false,
+            "regions": [],
+            "tables": []
+          },
+          "ticker": "META"
+        },
+        "NVDA": {
+          "detection": {
+            "labels_found": [],
+            "n_forecast_tokens": 0,
+            "passes": false,
+            "passing_region": null,
+            "reason": "no 'Forecast' column-header token in the exhibit text",
+            "regions": []
+          },
+          "filing": {
+            "accession_number": "0001045810-26-000021",
+            "document": "nvda-20260125.htm",
+            "filed": "2026-02-25",
+            "form": "10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+          },
+          "finding": "NO tabular forecast \u2014 historical Consolidated Statements tables with period columns only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+          "forecast_contexts": [
+            " of 2.6% in fiscal year 2026 and 2.3% in fiscal year 2025. Our inventory and capacity purchase commitments are based on forecasts of future customer demand and consider our third-party manufacturers' lead times and constraints. Our manufacturing le"
+          ],
+          "mda_chars": 34156,
+          "n_consolidated_statements": 1,
+          "n_forecast_any_case": 1,
+          "n_forecast_tokens": 0,
+          "n_outlook_tokens": 0,
+          "n_prose_guidance_figures": 0,
+          "outlook_header": {
+            "n_outlook_header_tokens": 0,
+            "n_tables": 0,
+            "regions": [],
+            "tables": []
+          },
+          "passes": false,
+          "prose_guidance_status": "UNKNOWN",
+          "revision_table": {
+            "n_prior_forecast_tokens": 0,
+            "n_tables": 0,
+            "present": false,
+            "regions": [],
+            "tables": []
+          },
+          "ticker": "NVDA"
+        },
+        "PG": {
+          "detection": {
+            "labels_found": [],
+            "n_forecast_tokens": 0,
+            "passes": false,
+            "passing_region": null,
+            "reason": "no 'Forecast' column-header token in the exhibit text",
+            "regions": []
+          },
+          "filing": {
+            "accession_number": "0000080424-26-000103",
+            "document": "pg-20260630.htm",
+            "filed": "2026-08-04",
+            "form": "10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/pg-20260630.htm"
+          },
+          "finding": "NO tabular forecast \u2014 prose outlook only (no prose guidance figure (the earnings press-release exhibit carries no forward guidance figure parseable ...))",
+          "forecast_contexts": [],
+          "mda_chars": 91880,
+          "n_consolidated_statements": 0,
+          "n_forecast_any_case": 0,
+          "n_forecast_tokens": 0,
+          "n_outlook_tokens": 1,
+          "n_prose_guidance_figures": 0,
+          "outlook_header": {
+            "n_outlook_header_tokens": 0,
+            "n_tables": 0,
+            "regions": [],
+            "tables": []
+          },
+          "passes": false,
+          "prose_guidance_status": "UNKNOWN",
+          "revision_table": {
+            "n_prior_forecast_tokens": 0,
+            "n_tables": 0,
+            "present": false,
+            "regions": [],
+            "tables": []
+          },
+          "ticker": "PG"
+        }
+      },
+      "protocol": "docs/round-24-protocol.md \u00a724.2",
+      "second_filer": null,
+      "survey_order": [
+        "NVDA",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "JPM",
+        "JNJ",
+        "XOM",
+        "PG"
+      ],
+      "surveyed": [
+        "AMZN",
+        "GOOGL",
+        "META",
+        "NVDA",
+        "PG"
+      ],
+      "unknown": {
+        "JNJ": "start marker \"MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\" absent from the flattened filing text",
+        "JPM": "HTML structure: the MD&A heading IS located in the HTML structure \u2014 the short-form bold title block (flat 434084-434120) \u2014 but the full Item 7 marker never occurs as a body heading; the Item 7A end marker has no section-heading occurrence after the true MD&A start in any representation (every whitespace-insensitive occurrence precedes it; Item 7A is satisfied by the Market Risk Management subsection inside the MD&A), so no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+        "XOM": "frozen span rejected: it contains a second heading occurrence of the start marker strictly inside it (at offset 67943), so the frozen span (64769-150740) started at a cross-reference, not the MD&A section heading, and swallowed later document structure \u2014 the frozen text is not the MD&A section, so no MD&A is frozen for this filer"
+      }
+    },
+    "survey_order": [
+      "AAPL",
+      "MSFT",
+      "ASML",
+      "SAP"
+    ],
+    "surveyed": [
+      "AAPL",
+      "MSFT",
+      "SAP"
+    ],
+    "toyota_fixture": "earnings-guidance-toyota-2026-12-01.json",
+    "unknown": {
+      "ASML": "start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text"
+    },
+    "verdict": "partial"
+  },
   "run_id": "personas-team-aapl-2026-11-27",
   "sap": {
     "agreement": {

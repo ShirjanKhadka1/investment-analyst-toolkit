@@ -1,0 +1,197 @@
+{
+  "as_of": "2026-12-11",
+  "filers": [
+    {
+      "as_of": "2026-12-11",
+      "filing": {
+        "accession_number": "0001628280-26-008131",
+        "document": "jpm-20251231.htm",
+        "filed": "2026-02-13",
+        "form": "10-K",
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+        "end_marker_matched": "Quantitative and Qualitative Disclosures About Market Risk",
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by '.' and a page number (table-of-contents entry)",
+            "span_end": 239312,
+            "span_start": 239254
+          },
+          {
+            "classification": "heading",
+            "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+            "reason": "followed by '.' and body prose",
+            "span_end": 397311,
+            "span_start": 397253
+          },
+          {
+            "classification": "mention",
+            "matched": "quantitative and qualitative disclosures about market risk",
+            "reason": "followed by '.' and a page number (table-of-contents entry)",
+            "span_end": 397492,
+            "span_start": 397434
+          }
+        ],
+        "end_span": [
+          397253,
+          397311
+        ],
+        "html": {
+          "end": {
+            "headings": [
+              {
+                "block_flat_span": [
+                  397244,
+                  397312
+                ],
+                "block_id": null,
+                "block_index": 1200,
+                "block_tag": "div",
+                "block_text": "Item 7A. Quantitative and Qualitative Disclosures About Market Risk.",
+                "flat_span": [
+                  397253,
+                  397311
+                ],
+                "html_offset": 1740738,
+                "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+                "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+              }
+            ],
+            "n_blocks": 26657,
+            "n_occurrences": 3,
+            "occurrences": [
+              {
+                "block_id": null,
+                "block_index": 130,
+                "block_tag": "div",
+                "classification": "mention",
+                "html_offset": 1267986,
+                "in_anchor": true,
+                "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+                "reason": "inside an <a> element (table-of-contents link / cross-reference link)"
+              },
+              {
+                "block_flat_span": [
+                  397244,
+                  397312
+                ],
+                "block_id": null,
+                "block_index": 1200,
+                "block_tag": "div",
+                "classification": "heading",
+                "flat_error": null,
+                "flat_span": [
+                  397253,
+                  397311
+                ],
+                "html_offset": 1740738,
+                "in_anchor": false,
+                "matched": "Quantitative and Qualitative Disclosures About Market Risk",
+                "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+              },
+              {
+                "block_id": null,
+                "block_index": 1201,
+                "block_tag": "div",
+                "classification": "mention",
+                "html_offset": 1740956,
+                "in_anchor": false,
+                "matched": "quantitative and qualitative disclosures about market risk",
+                "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by '.' and a page number (table-of-contents entry))"
+              }
+            ],
+            "provenance_matches_pipeline": true
+          },
+          "end_headings_after_true_start": [],
+          "start": {
+            "source": "html_structure",
+            "title": {
+              "block_index": 1911,
+              "block_tag": "div",
+              "block_text": "Management\u2019s discussion and analysis",
+              "flat_span": [
+                434084,
+                434120
+              ],
+              "html_offset": 2059314
+            },
+            "title_diagnosis": {
+              "candidates": [
+                {
+                  "block_index": 1911,
+                  "html_offset": 2059314,
+                  "next_block": "The following is Management\u2019s discussion and analysis of the financial condition and results of operations (\u201cMD&A\u201d) of J",
+                  "next_is_intro": true,
+                  "title_flat_error": null,
+                  "title_flat_span": [
+                    434084,
+                    434120
+                  ]
+                }
+              ],
+              "n_blocks": 26657,
+              "provenance_matches_pipeline": true,
+              "title": {
+                "block_index": 1911,
+                "block_tag": "div",
+                "block_text": "Management\u2019s discussion and analysis",
+                "flat_span": [
+                  434084,
+                  434120
+                ],
+                "html_offset": 2059314
+              }
+            }
+          }
+        },
+        "mda_chars": 0,
+        "reason": "HTML structure: the MD&A heading IS located in the HTML structure \u2014 the short-form bold title block (flat 434084-434120) \u2014 but the full Item 7 marker never occurs as a body heading; the Item 7A end marker has no section-heading occurrence after the true MD&A start in any representation (every whitespace-insensitive occurrence precedes it; Item 7A is satisfied by the Market Risk Management subsection inside the MD&A), so no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+        "start_marker": "MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "start_marker_matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '.' and a page number (table-of-contents entry)",
+            "span_end": 239240,
+            "span_start": 239155
+          },
+          {
+            "classification": "heading",
+            "matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+            "reason": "followed by body prose",
+            "span_end": 243195,
+            "span_start": 243110
+          },
+          {
+            "classification": "heading",
+            "matched": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations",
+            "reason": "followed by '.' and body prose",
+            "span_end": 396941,
+            "span_start": 396856
+          },
+          {
+            "classification": "mention",
+            "matched": "Management\u2019s discussion and analysis of financial condition and results of operations",
+            "reason": "followed by ',' (cross-reference mention)",
+            "span_end": 397028,
+            "span_start": 396943
+          }
+        ],
+        "start_span": [
+          243110,
+          243195
+        ],
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "JPM"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-10; most recent 10-K per the submissions index; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; headings located in HTML structure via toolkit.html_headings (stdlib html.parser; inline tags joined without separator) and mapped to flattened-text offsets by whitespace-insensitive search; contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}
