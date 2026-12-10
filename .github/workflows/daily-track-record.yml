@@ -6,6 +6,7 @@
 # Watchlist approved by the owner 13 Nov 2026 (SPY, AAPL, VT, NIFTYBEES.NS, ISF.L, EURUSD=X, BTC-USD); workflow deployment approved the same day.
 # Purpose: once a day, fetch the seven watchlist tickers, run the pre-registered direction rules, log one directional call per ticker (5-trading-day horizon, non-overlapping), settle calls whose horizon has passed, and commit results to the DATA branch (data/track-record) — NEVER to main.
 # Safety (PR 7.0): the log is append-only with a hash chain (calls-v2.jsonl, the clean restart). The workflow seeds the local calls file from the data branch before running, so prior calls load; publish() refuses to push unless the remote rows are byte-identical and the diff has only additions; verify_track_record.py walks the branch history after publishing. A manual dispatch before the close is refused unless --provisional (provisional calls are labelled and never scored).
+# Round 22, PR 22.2: the fold-history store (fold-history.jsonl, one row per settled knn15_5d prediction) is seeded and published the same way as the calls log — the runner appends to what it can see, and publish() refuses unless the local store extends the remote one. Its history is verified only once the file exists on the branch (the first knn15_5d settlement is months after merge); before that the step is skipped, not failed.
 name: Daily track record
 
 on:
@@ -52,7 +53,7 @@ jobs:
           if git ls-remote --exit-code --heads origin data/track-record >/dev/null 2>&1; then
             git fetch origin data/track-record
             mkdir -p data/track-record
-            for f in calls-v2.jsonl missed_days.jsonl; do
+            for f in calls-v2.jsonl missed_days.jsonl fold-history.jsonl; do
               if git cat-file -e "origin/data/track-record:$f" 2>/dev/null; then
                 git show "origin/data/track-record:$f" > "data/track-record/$f"
               fi
@@ -71,3 +72,15 @@ jobs:
           # The verifier fetches the branch itself, so it reads the
           # post-publish tip even though this checkout is main.
           python3 scripts/verify_track_record.py --repo . --branch data/track-record --file calls-v2.jsonl
+      - name: Verify the fold-history branch history is append-only
+        run: |
+          # Round 22, PR 22.2: same check for fold-history.jsonl —
+          # but only once the file exists on the branch. The first
+          # knn15_5d call settles months after merge, so before
+          # that there is no history to walk and the step skips.
+          git fetch origin data/track-record
+          if git cat-file -e "origin/data/track-record:fold-history.jsonl" 2>/dev/null; then
+            python3 scripts/verify_track_record.py --repo . --branch data/track-record --file fold-history.jsonl
+          else
+            echo "fold-history.jsonl not on the data branch yet — nothing to verify"
+          fi

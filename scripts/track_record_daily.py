@@ -18,7 +18,11 @@ One run (one ``--as-of`` date) does, per watchlist ticker:
    (``settlement_roll``: computed vs realised date). A missing bar
    on a day the calendar says traded is still a missed day and the
    call waits — a fetch failure is never confused with a holiday.
-   Provisional and excluded calls are never settled.
+   Provisional and excluded calls are never settled. Round 22,
+   PR 22.2: settling a knn15_5d call also appends one row to the
+   fold-history store (``fold-history.jsonl``) — raw P(up) plus
+   realised direction — the history the calibration evaluation
+   reads. Price-rule settlements append no fold row.
 3. Log one new call when one is due (one call per ticker per 5
    trading days, non-overlapping), from a point-in-time slice only:
    the direction rule sees bars up to and including the decision
@@ -102,6 +106,12 @@ from toolkit.decision_log import (
     write_call,
 )
 from toolkit.direction_rules import RULES, direction_for, rule_code_hash
+from toolkit.fold_history import (
+    FOLD_HISTORY_FILE,
+    append_fold_row,
+    fold_row_from_settled_call,
+    verify_fold_chain,
+)
 from toolkit.market_profiles import WATCHLIST_PROFILES, get_profile
 from toolkit.pit_store import PointInTimeStore
 from toolkit.trading_calendar import (
@@ -118,6 +128,10 @@ HORIZON_TRADING_DAYS = 5
 # commissioning log, never appended to again.
 CALLS_FILE = "calls-v2.jsonl"
 CALLS_FILE_LEGACY = "calls.jsonl"
+# The fold-history store (Round 22, PR 22.2): one row per settled
+# knn15_5d prediction, on the same data branch as the calls log.
+# The runner appends a row when it settles a knn15_5d call (see
+# _settle_due_calls); this PR appends no live rows itself.
 
 
 class RefusedRunError(ValueError):
@@ -458,7 +472,7 @@ def _latest_completed_bar_date(symbol, profile_key, bars, as_of, now):
 
 def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
                       observed_dates, as_of, fetch_index, missed_path,
-                      excluded_call_ids=None):
+                      excluded_call_ids=None, fold_history_path=None):
     """Settle this ticker's open calls whose horizon has passed.
 
     Returns the number settled. A call whose settlement-date bar is
@@ -482,6 +496,17 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
     on 24 Nov, and all three are excluded).
     ``excluded_call_ids`` defaults to the file's contents; pass an
     explicit set to override it (tests).
+
+    Round 22, PR 22.2 — fold history: when a settled call is a
+    knn15_5d call and ``fold_history_path`` is given, one fold row
+    is appended to that store (``toolkit/fold_history.py``) with
+    the raw P(up) the call logged and the realised direction —
+    the realised outcome is known only at settlement, so this is
+    the only place a forward fold row can be written. Price-rule
+    calls append nothing (their 0.5 is a neutral prior, not a
+    measured P(up)). The append happens only after ``settle_call``
+    succeeds, and ``append_fold_row`` refuses a duplicate, so a
+    re-run can never double-append a row for the same call.
     """
     if excluded_call_ids is None:
         excluded_call_ids = track_record_mod.load_excluded_call_ids()
@@ -547,7 +572,7 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
         # Baselines ride on the settlement row: one append, not a
         # settle-then-update rewrite (see toolkit/decision_log.py).
         try:
-            settle_call(
+            settled_call = settle_call(
                 calls_path, call["call_id"], realised_close, entry_close,
                 index_return, index_source, as_of.isoformat(),
                 naive_expected=naive_expected, naive_hit=naive_hit,
@@ -563,6 +588,21 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
                     "cannot settle before the horizon ends"):
                 continue
             raise
+        # Round 22, PR 22.2: a settled knn15_5d call writes one
+        # fold-history row (raw P(up) + realised direction). The
+        # realised direction is direction-agnostic — up iff the
+        # realised close is above the entry close — and a zero
+        # realised return counts as down, the settle_call
+        # outcome_up rule, so the fold outcome and the
+        # track-record Brier agree on every settled call.
+        if (fold_history_path is not None
+                and settled_call.get("rule_id") == knn15_rule.RULE_ID):
+            realised_direction = (
+                "up" if float(realised_close) > entry_close else "down")
+            append_fold_row(
+                fold_history_path,
+                fold_row_from_settled_call(settled_call,
+                                           realised_direction))
         settled += 1
     return settled
 
@@ -700,6 +740,14 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
             "provisional": is_provisional,
             "confidence": model["p_up"],
             "confidence_basis": knn15_rule.CONFIDENCE_BASIS,
+            # Round 22, PR 22.2: record the training window on the
+            # call row, point-in-time, so the fold-history row
+            # written at settlement carries the window the call
+            # actually trained on — never derived from the current
+            # code. (Calls logged under 21.3 have no such field;
+            # the fold builder resolves those from the window
+            # their rule version fixes.)
+            "training_window_bars": model["n_training_bars"],
             "sources": [source],
             "thesis": model["thesis"],
             "prev_5d_return": prev_ret,
@@ -765,7 +813,7 @@ def _fetch_with_volumes_5y(symbol, kind="stock"):
 
 def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
             fetch=_fetch_with_volumes_5y, now=None, provisional=False,
-            excluded_call_ids=None):
+            excluded_call_ids=None, fold_history_path=None):
     """Run one daily step. Returns a summary dict.
 
     ``fetch`` is injectable ``(symbol, kind) -> result dict`` with a
@@ -780,8 +828,11 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     refused before anything is logged. ``excluded_call_ids``
     defaults to ``docs/track-record-exclusions.json`` (loaded once
     here, passed to the settler); pass an explicit set to override
-    it (tests). All file writes stay under the given paths — this
-    function never touches git or main.
+    it (tests). ``fold_history_path`` is the fold-history store
+    (Round 22, PR 22.2): the settler appends one row per settled
+    knn15_5d call; it defaults to ``fold-history.jsonl`` next to
+    the calls file. All file writes stay under the given paths —
+    this function never touches git or main.
 
     The summary reports the run start time (UTC) and, per symbol,
     the last bar date the fetch returned (incident 2 (d)).
@@ -801,6 +852,11 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     out_path = Path(out_path)
     bars_dir = Path(bars_dir)
     bars_dir.mkdir(parents=True, exist_ok=True)
+    # Round 22, PR 22.2: the fold-history store lives next to the
+    # calls file unless the caller names it explicitly.
+    if fold_history_path is None:
+        fold_history_path = calls_path.parent / FOLD_HISTORY_FILE
+    fold_history_path = Path(fold_history_path)
     calls = load_calls(calls_path)
     logged = settled = missed = 0
     provisional_logged = 0
@@ -908,7 +964,8 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
         settled += _settle_due_calls(
             calls_path, load_calls(calls_path), symbol, profile_key,
             pit_bars, observed, as_of, fetch_index, missed_path,
-            excluded_call_ids=excluded_call_ids)
+            excluded_call_ids=excluded_call_ids,
+            fold_history_path=fold_history_path)
         calls = load_calls(calls_path)
         is_provisional = provisional_for.get(symbol, False)
         if _decide_call(calls_path, calls, symbol, profile_key,
@@ -932,6 +989,14 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     if not missed_path.exists():
         missed_path.parent.mkdir(parents=True, exist_ok=True)
         missed_path.touch()
+    # Round 22, PR 22.2: the same guarantee for the fold-history
+    # store — a run that settles no knn15_5d call writes no fold
+    # row, so the file would not exist, and publish() copies it
+    # with the other outputs. An empty store is the normal
+    # pre-first-settlement state.
+    if not fold_history_path.exists():
+        fold_history_path.parent.mkdir(parents=True, exist_ok=True)
+        fold_history_path.touch()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     # newline="\n" (as for the JSONL logs): the published file must
     # read identically on every OS.
@@ -988,6 +1053,15 @@ def _check_publish_invariant(outputs, worktree):
                 raise RuntimeError(
                     f"publish refused: hash chain broken in "
                     f"{src.name}: {problems[0]}")
+        if src.name == FOLD_HISTORY_FILE:
+            # Round 22, PR 22.2: the fold-history store chains
+            # like the calls log (same prev_hash discipline) and
+            # is checked the same way before any push.
+            problems = verify_fold_chain(src)
+            if problems:
+                raise RuntimeError(
+                    f"publish refused: hash chain broken in "
+                    f"{src.name}: {problems[0]}")
 
 
 def publish(outputs, branch, repo_root=None):
@@ -997,9 +1071,10 @@ def publish(outputs, branch, repo_root=None):
     Commits only when the worktree differs; pushes to origin.
     Returns the commit message, or None when nothing changed.
 
-    Only ``missed_days.jsonl`` may legitimately be absent (a run
-    produced before the file was guaranteed, or a first run with
-    zero missed days): it is published as an empty log. Any other
+    Only ``missed_days.jsonl`` and ``fold-history.jsonl`` may
+    legitimately be absent (a run produced before the file was
+    guaranteed, or a first run with zero missed days / no settled
+    knn15_5d call): they are published as empty logs. Any other
     missing output — above all the calls log — is an error, not
     something to paper over with an empty file.
 
@@ -1047,10 +1122,11 @@ def publish(outputs, branch, repo_root=None):
             src = Path(src)
             dest = worktree / src.name
             if not src.exists():
-                if src.name == "missed_days.jsonl":
-                    # First run with zero missed days: no record was
-                    # ever written. Publish an empty log rather than
-                    # failing the whole run in `cp`.
+                if src.name in ("missed_days.jsonl", FOLD_HISTORY_FILE):
+                    # First run with zero missed days / no settled
+                    # knn15_5d call: no record was ever written.
+                    # Publish an empty log rather than failing the
+                    # whole run in `cp`.
                     dest.touch()
                     continue
                 raise FileNotFoundError(
@@ -1091,6 +1167,10 @@ def main(argv=None):
     parser.add_argument("--bars-dir", default="data/track-record/bars")
     parser.add_argument("--missed",
                         default="data/track-record/missed_days.jsonl")
+    parser.add_argument("--fold-history",
+                        default="data/track-record/fold-history.jsonl",
+                        help="fold-history store path (Round 22, PR "
+                             "22.2: one row per settled knn15_5d call)")
     parser.add_argument("--as-of", default=None,
                         help="YYYY-MM-DD (default: today, UTC)")
     parser.add_argument("--publish-branch", default="data/track-record")
@@ -1107,13 +1187,15 @@ def main(argv=None):
     try:
         summary = run_day(args.calls, args.out, args.bars_dir,
                           args.missed, as_of,
-                          provisional=args.provisional)
+                          provisional=args.provisional,
+                          fold_history_path=args.fold_history)
     except RefusedRunError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(summary, sort_keys=True))
     if args.publish:
-        message = publish([args.calls, args.out, args.missed],
+        message = publish([args.calls, args.out, args.missed,
+                           args.fold_history],
                           args.publish_branch)
         print(f"publish: {message or 'no changes'}")
     return 0

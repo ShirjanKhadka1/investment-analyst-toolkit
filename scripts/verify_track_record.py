@@ -8,6 +8,11 @@ must verify (see ``toolkit.decision_log.verify_chain``).
 This script checks both, oldest commit first. It is wired as a
 post-publish step in ``.github/workflows/daily-track-record.yml``.
 
+Round 22, PR 22.2: the same check serves the fold-history store
+(``--file fold-history.jsonl``) — the tip's chain is then verified
+with ``toolkit.fold_history.verify_fold_chain`` (same prev_hash
+discipline, plus the duplicate-row check) instead.
+
 Usage:
   python3 scripts/verify_track_record.py [--repo PATH]
       [--branch BRANCH] [--file PATH] [--no-fetch]
@@ -37,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from toolkit.decision_log import canonical_row_bytes, verify_chain
+from toolkit.fold_history import FOLD_HISTORY_FILE, verify_fold_chain
 
 DEFAULT_BRANCH = "data/track-record"
 # Path of the log WITHIN the data branch (the branch root holds the
@@ -118,8 +124,13 @@ def check_history(repo, branch=DEFAULT_BRANCH, path=DEFAULT_FILE,
                                     delete=False) as tmp:
         tmp.write(_file_at(repo, commits[-1], path))
         tmp_path = tmp.name
+    # Round 22, PR 22.2: the fold-history store chains the same
+    # way but is verified with its own checker (prev_hash links
+    # plus the duplicate-row check).
+    verify = (verify_fold_chain if Path(path).name == FOLD_HISTORY_FILE
+              else verify_chain)
     try:
-        for problem in verify_chain(tmp_path):
+        for problem in verify(tmp_path):
             problems.append(f"tip hash chain: {problem}")
     finally:
         Path(tmp_path).unlink(missing_ok=True)
