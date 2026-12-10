@@ -3568,6 +3568,225 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 23.2: PG/JPM punctuated-heading classifier fix — PARTIAL (PG converts and is surveyed; JPM stays UNKNOWN with the corrected reason)
+
+Protocol §23.2 (pre-registered in
+`docs/round-23-protocol.md`): the 21.1 survey left JPM and
+PG UNKNOWN for the same mechanical defect — the real
+section heading is punctuated with a period, which the
+20.1 classifier reads as a cross-reference mention. This
+round fixes the classifier in
+`scripts/fetch_annual_mda_20_1.py` only (finding 7), re-
+freezes JPM + PG from the SAME filings (accessions
+verified against the 21.1 fixtures: JPM
+0001628280-26-008131, PG 0000080424-26-000103), re-runs
+the 21.1 survey over the re-frozen fixtures, and extends
+the 22.3 body read to the two new exhibits. The 18.3
+detector is untouched, the figure/lexicon scorers are
+untouched, no frozen fixture is changed (only the two new
+2026-12-10 fixtures are added), and `guidance_for_record`
+is untouched.
+
+### The diagnosis (Step 1, before any fix was written)
+
+The pre-registered decision rule (§23.2) says a punctuated
+occurrence counts as a heading iff the punctuation is
+immediately followed by a line break and the next
+non-blank line is body prose belonging to that section.
+That condition can never fire on the frozen text: the
+flattening (`toolkit.guidance.html_to_text`) collapses
+every whitespace run to one space, so the flattened text
+carries NO line breaks at all — verified live 2026-12-10:
+0 newline characters in the JPM (1,410,406 chars), PG
+(342,715 chars) and MSFT (357,668 chars) filings. The
+implemented rule is the rule's faithful flattened-text
+equivalent: look past the heading-terminating punctuation
+("." or the closing quote U+201D) and the whitespace after
+it, and classify by what follows — a digit is a TOC page
+number, a parenthesised citation or a lower-case
+continuation is a cross-reference, an index subsection
+label is a label, and a capital-letter sentence is body
+prose. A comma, opening paren or dash after a marker is a
+mid-sentence continuation, never a heading terminator, so
+only "." and U+201D are looked past. The rule is applied
+mechanically to every occurrence of every filer, never
+tuned per filer to force a conversion.
+
+Inspected text — the exact characters following the
+punctuation, from the filings re-fetched live 2026-12-10:
+
+- PG Item 7 heading (span 112688–112773): `. Forward-
+  Looking Statements Certain statements in this report,
+  other than purely historical information, including
+  estimates, projections, ...` — genuine heading: the
+  first MD&A subsection title plus its body prose
+  (preceded by `Item 6. Intentionally Omitted. Item 7. `).
+- PG Item 7A entry (span 204568–204626): `. The
+  information required by this item is incorporated by
+  reference to the section entitled Other Information in
+  the MD&A and Note 9 to the Consolidated Financial
+  Statements. 34 The Procter & Gamble Company Item 8. ...`
+  — the genuine Item 7A boundary, bounding the MD&A's end.
+- JPM Item 7A entry (span 397253–397311): `. Refer to the
+  Market Risk Management section of Management's
+  discussion and analysis on pages 133-142 for a
+  discussion of quantitative and qualitative disclosures
+  about market risk. 33 Parts II and III Item 8. ...`
+- JPM Item 7 listing entry (span 396856–396941): `.
+  Management's discussion and analysis of financial
+  condition and results of operations, entitled
+  "Management's discussion and analysis," appears on
+  pages 46-160. ...`
+- MSFT end-marker occurrence (span 41140–41198): `”
+  (Part II, Item 7A of this Form 10-K). Readers are
+  cautioned not to place undue reliance on
+  forward-looking statements, ...` — a citation, not a
+  heading. Its real Item 7A heading is letter-spaced
+  (`ITEM 7A. QUANTITATIVE AND QUALITAT IVE DISCLOSURES
+  ABOUT MARKET RISK`) at offset 226962, followed by
+  `RISKS We are exposed to ...` body prose.
+
+### PG converts; JPM does not
+
+PG freezes 112688–204568 (91,880 chars, 0 prose guidance
+figures) and is surveyed: 0 "Forecast" tokens, 0
+"forecast" any case, 1 "outlook", 0 outlook-header
+tables, revision table no — no tabular forecast, and the
+survey outcome stays NEGATIVE (expected).
+
+JPM does NOT convert, and the diagnosis found why the
+protocol's premise was wrong: JPM's supposed start
+heading (span 243110–243195, read as a heading by the
+20.1 rule) is an Item 1 cross-reference sentence —
+`... is provided in the Management's discussion and
+analysis of financial condition and results of operations
+section of this Form 10-K ("Management's discussion and
+analysis" or "MD&A") under the heading "Business Segment
+& Corporate Results," which begins on page 46, and in
+Note 32. Competition JPMorganChase ...` — and the real
+MD&A heading is ABSENT from the flattened text: the MD&A
+body opens on page 46 with the running header `46
+JPMorgan Chase & Co./2025 Form 10-K` followed directly by
+`EXECUTIVE OVERVIEW`, no Item 7 title line printed there.
+So no end-marker occurrence exists after the true MD&A
+start either (all three precede it). The fixed rule's
+freeze attempt (243110–397253) is rejected by the 21.1
+mechanical verification — a second heading occurrence of
+the start marker, at 396856, strictly inside the span —
+so JPM stays UNKNOWN with that corrected reason. JPM is
+UNKNOWN on two independent counts; rescuing it needs a
+different extraction (e.g. Item 8 as the end marker), a
+Round 24 protocol item, not a §23.2 tweak. Forcing JPM
+would survey non-MD&A text — the 21.1 finding-6 failure
+mode — so it is not forced.
+
+MSFT stays UNKNOWN: the decision rule, applied to its
+end-marker occurrence followed by "”", does not convert
+it (a citation follows), and its real heading is
+letter-spaced, which the fixed markers do not match. JNJ
+and XOM stay UNKNOWN with their reasons unchanged. ASML
+stays UNKNOWN (20-F markers, a different defect, out of
+scope).
+
+### No-regression verification
+
+Verified live over all 12 filings before the fix was
+committed: the fixed classifier changes NO
+previously-surveyed filer's span — AAPL, SAP, NVDA, AMZN,
+GOOGL, META freeze with identical start/end spans — and
+MSFT, ASML, JNJ and XOM keep their verdicts. The only
+classification changes in all 12 filings are the four
+punctuated-heading occurrences: PG start 112688 + PG end
+204568 (mention → heading) and JPM listing entry 396856 +
+JPM Item 7A entry 397253 (mention → heading, which is
+what lets the verification reject JPM's span). The Toyota
+control still passes (4 "Forecast" tokens, 5 Table A
+rows).
+
+### The survey re-run — 5 surveyed, outcome NEGATIVE
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Revision table | Verdict |
+|---|---|---|---|---|---|---|---|
+| NVDA | 34,156 | 0 | 1 | 0 | 0 | no | no tabular forecast |
+| AMZN | 46,350 | 0 | 4 | 0 | 0 | no | no tabular forecast |
+| GOOGL | 17,531 | 0 | 0 | 0 | 0 | no | no tabular forecast |
+| META | 60,627 | 0 | 1 | 1 | 0 | no | no tabular forecast |
+| PG | 91,880 | 0 | 0 | 1 | 0 | no | no tabular forecast |
+| JPM | — | — | — | — | — | — | UNKNOWN (frozen span rejected) |
+| JNJ | — | — | — | — | — | — | UNKNOWN (start marker absent) |
+| XOM | — | — | — | — | — | — | UNKNOWN (frozen span rejected) |
+
+### The body read extends to PG — 35 chunks, figure 4/35
+
+The protocol pre-registers 40 chunk reads "if both
+land" — the expected SCORED count (8 scored exhibits ×
+5). Only PG landed, so the mechanical read is 35 chunks
+(7 scored × 5), not 40; the shortfall is JPM, recorded
+not repaired. The 22.3 rates over the same 30 chunks are
+unchanged (figure 4/30, combined 24/30, lexicon 26/30).
+
+| Exhibit | Chunk [chars] | Figure | Combined | Reason |
+|---|---|---|---|---|
+| PG | 1 [600:2600] | None | 1.0 | lexicon_only |
+| PG | 2 [2600:4600] | None | -1.0 | lexicon_only |
+| PG | 3 [4600:6600] | None | 1.0 | lexicon_only |
+| PG | 4 [6600:8600] | None | 1.0 | lexicon_only |
+| PG | 5 [8600:10600] | None | None | both_none |
+| JPM | — | — | — | UNKNOWN (frozen span rejected) |
+
+PG's 5 chunks read figure 0/5, combined 4/5, lexicon
+4/5 (chunks 1–4 lexicon-only, chunk 5 both None) — PG's
+MD&A body carries no percentage-plus-direction-word in
+the 600–10,600 window. Read rates over the 35 chunks:
+figure 4/35, combined 28/35, lexicon 30/35. There is no
+pass/fail on the rate — the published measurement is the
+win, and the verdict is PARTIAL because the
+pre-registered win condition (JPM and PG surveyed) is met
+for PG only.
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+re-run and the extended body read are reported alongside
+the 21.1/22.3 results, never merged into them — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3,
+20.1, 20.2, 20.3, 21.1, 21.2 and 22.3 verdicts are
+unchanged. The only changes in the eval output are the
+new `round_23_2` section and the run date. The ten older
+MD&A fixtures are byte-unchanged; the lexicon is
+UNCHANGED; the figure rule is UNCHANGED; the 18.3
+detector is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+Two things, both now measured rather than assumed. First,
+JPM is still unsurveyed — and the blocker is not the
+punctuation the protocol named, but the heading itself:
+the Item 7 title is never printed over JPM's MD&A body in
+the flattened text, and the classifier's "followed by
+body prose" rule still misreads an Item 1
+cross-reference as a heading (span 243110). Any fix that
+only looks at what FOLLOWS a marker cannot see that the
+marker sits inside a sentence; the next gain needs a rule
+that looks at what PRECEDES it, or a different section
+boundary altogether — a protocol decision, not a
+re-read. Second, the figure rule still reads the MD&A
+body through a single percentage-plus-direction-word per
+2,000 characters: PG's five new chunks add zero figure
+reads, and the 35-chunk figure rate (4/35) is lower than
+the 30-chunk rate (4/30) because the new exhibit carries
+no figures at all in the window. The diagnostic for why
+26 of 30 chunks did not read is Round 23.3's job, not
+this round's.
+
+### README delta-chain reconciliation (23.2)
+
+The 23.2 entry (+22) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in

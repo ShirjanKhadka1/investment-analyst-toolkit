@@ -69,6 +69,72 @@ real filings do not have):
    whole filing, in the back index, so no section-heading
    occurrence exists at all.
 
+3. Punctuated headings (finding 7, Round 23.2, protocol
+   §23.2). The 21.1 survey left JPM and PG UNKNOWN for the
+   same mechanical defect: the real section heading is
+   punctuated with a period, which finding 2's rule reads as
+   a cross-reference mention. The pre-registered decision
+   rule (§23.2) says a punctuated occurrence counts as a
+   heading iff the punctuation is immediately followed by a
+   line break and the next non-blank line is body prose
+   belonging to that section. That condition can never fire
+   on the frozen text: ``html_to_text`` collapses every
+   whitespace run to one space, so the flattened text
+   carries NO line breaks at all (verified live 2026-12-10:
+   0 "\\n" in the JPM, PG and MSFT filings). The rule
+   implemented here (``_classify_after_terminator``) is its
+   faithful flattened-text equivalent: look past the
+   heading-terminating punctuation ("." or the closing quote
+   U+201D) and the whitespace after it, and classify by what
+   follows — a digit is a TOC page number, a parenthesised
+   citation or a lower-case continuation is a cross-reference,
+   an index subsection label is a label, and a capital-letter
+   sentence is body prose. A comma, opening paren or dash
+   after a marker is a mid-sentence continuation, never a
+   heading terminator, so only "." and U+201D are looked
+   past. Diagnosis, recorded live 2026-12-10 before the fix
+   was written (exact characters following the punctuation,
+   from the re-fetched filings): PG's Item 7 heading is
+   followed by ". Forward-Looking Statements Certain
+   statements in this report, ..." (genuine heading: the
+   first MD&A subsection title + its body prose) and PG's
+   Item 7A entry by ". The information required by this item
+   is incorporated by reference to the section entitled
+   Other Information in the MD&A ..." (the genuine Item 7A
+   boundary); JPM's Item 7A entry is followed by ". Refer
+   to the Market Risk Management section ..." and JPM's Item
+   7 listing entry by ". Management's discussion and
+   analysis ..., entitled ... , appears on pages 46-160.";
+   MSFT's end-marker occurrence is followed by "\\u201d
+   (Part II, Item 7A of this Form 10-K)" — a citation, not
+   a heading (its real Item 7A heading is letter-spaced,
+   "QUANTITAT IVE", at offset 226962). Two consequences the
+   diagnosis forced, recorded not repaired: (a) JPM's
+   supposed start heading (span 243110-243195, read as a
+   heading by finding 2's rule) is an Item 1 cross-reference
+   sentence ("... is provided in the Management's discussion
+   and analysis ... section of this Form 10-K ... under the
+   heading "Business Segment & Corporate Results," which
+   begins on page 46 ..."), and the real MD&A heading is
+   ABSENT from the flattened text — the MD&A body opens on
+   page 46 with the running header "46 JPMorgan Chase &
+   Co./2025 Form 10-K" followed directly by "EXECUTIVE
+   OVERVIEW", no Item 7 title line printed there — so no
+   end-marker occurrence exists after the true MD&A start
+   either (all three precede it); the fixed rule attempts a
+   JPM freeze (243110-397253) and the 21.1 mechanical
+   verification rejects it (a second heading occurrence of
+   the start marker, at 396856, strictly inside the span),
+   so JPM stays UNKNOWN with the corrected reason — the
+   §23.2 win condition is met for PG only, not for JPM, and
+   forcing JPM would survey non-MD&A text (the finding-6
+   failure mode). (b) The rule is applied mechanically to
+   every occurrence of every filer, never tuned per filer:
+   verified live over all 12 filings, no previously-surveyed
+   filer's span changes (AAPL, SAP, NVDA, AMZN, GOOGL, META
+   identical spans) and MSFT/ASML/JNJ/XOM keep their
+   verdicts.
+
 Flattening is the same as 13.3. The frozen fixture carries
 filing provenance (form, accession, document, filed, url), the
 MD&A marker strings used, every marker occurrence with its
@@ -136,6 +202,17 @@ _NON_HEADING_FIRST_CHARS = set("0123456789\u201d\"')]},.,-"
                               "\u2013\u2014(")
 _INDEX_LABEL_RE = re.compile(r"^[A-Z]\.")
 
+# Punctuation that can TERMINATE a section heading instead of
+# continuing a cross-reference (finding 7, Round 23.2): a
+# period — PG and JPM punctuate the real section heading with
+# one — and the closing curly quote that ends a quoted title
+# (MSFT's end-marker occurrence, protocol §23.2). A comma, an
+# opening paren or a dash after a marker is a mid-sentence
+# continuation, never a heading terminator, so only these two
+# are looked past; every other punctuation first-character
+# keeps the immediate-mention behaviour above.
+_HEADING_TERMINATORS = (".", "\u201d")
+
 
 def _search_text(text):
     """Text as searched for markers: curly apostrophes mapped to
@@ -152,7 +229,13 @@ def _classify_after(text, end):
     heading unless the text after it (whitespace and U+200B
     stripped) begins with a TOC page number, a cross-reference
     continuation, or an index subsection label (see module
-    docstring, finding 2).
+    docstring, finding 2). A heading-terminating punctuation
+    mark (finding 7: "." or the closing quote U+201D) is
+    looked past: the occurrence is a heading iff what follows
+    the punctuation is body prose — a capital-letter sentence
+    — and a mention iff what follows is a page number, a
+    parenthesised citation, a lower-case continuation, or an
+    index subsection label.
     """
     rest = text[end:].lstrip(" \t\r\n\u200b")
     if not rest:
@@ -162,12 +245,45 @@ def _classify_after(text, end):
         if first.isdigit():
             return False, ("followed by a page number "
                            "(table-of-contents entry)")
+        if first in _HEADING_TERMINATORS:
+            return _classify_after_terminator(rest, first)
         return False, ("followed by "
                        f"{first!r} (cross-reference mention)")
     if _INDEX_LABEL_RE.match(rest):
         return False, ("followed by an index subsection label "
                        f"({rest[:2]!r})")
     return True, "followed by body prose"
+
+
+def _classify_after_terminator(rest, first):
+    """Classify a marker occurrence whose first following
+    character is a heading-terminating punctuation mark
+    (finding 7): look past the punctuation and the whitespace
+    after it, and classify by what follows. ``rest`` is the
+    text after the marker with leading whitespace stripped;
+    ``first`` is ``rest[0]`` ("." or U+201D)."""
+    after = rest[1:].lstrip(" \t\r\n\u200b")
+    if not after:
+        return False, (f"followed by {first!r} and nothing else "
+                       "(cross-reference mention)")
+    nxt = after[0]
+    if nxt.isdigit():
+        return False, (f"followed by {first!r} and a page number "
+                       "(table-of-contents entry)")
+    if _INDEX_LABEL_RE.match(after):
+        return False, (f"followed by {first!r} and an index "
+                       f"subsection label ({after[:2]!r})")
+    if nxt == "(":
+        return False, (f"followed by {first!r} and a "
+                       "parenthesised citation "
+                       "(cross-reference mention)")
+    if nxt.islower():
+        return False, (f"followed by {first!r} and a lower-case "
+                       "continuation (cross-reference mention)")
+    if nxt.isupper():
+        return True, (f"followed by {first!r} and body prose")
+    return False, (f"followed by {first!r} and {nxt!r} "
+                   "(cross-reference mention)")
 
 
 def _occurrences(text, marker):

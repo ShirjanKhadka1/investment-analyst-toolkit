@@ -40,6 +40,20 @@ text. The 6 scored exhibits all carry more than 10,600
 characters of frozen text, so every one of the 30 chunks
 is a full 2,000 characters.
 
+Round 23.2 extension (protocol §23.2): the fixed
+classifier converts PG, so ``run_mda_body_read`` takes an
+optional scope (``body_order`` / ``exhibit_as_of`` /
+``expected_chunks`` / ``protocol`` / ``shortfall_note``)
+and the 23.2 scope adds JPM + PG (10 exhibits, 50
+expected chunks). The defaults are the 22.3 scope above
+and the published 22.3 result never moves. PG is scored
+(91,880 frozen chars, all 5 chunks full 2,000
+characters); JPM is UNKNOWN (the fixed rule's freeze
+attempt is rejected by the 21.1 mechanical verification),
+so the mechanical read is 35 chunks, not the protocol's
+"40 chunks if both land" — the shortfall is JPM, recorded
+not repaired.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -84,6 +98,28 @@ EXHIBIT_AS_OF = {
     "META": "2026-12-09",
 }
 
+# Round 23.2 extension (protocol §23.2): the fixed
+# classifier converts PG, so the body read extends to the
+# two re-frozen exhibits — JPM (UNKNOWN: the fixed rule's
+# freeze attempt is rejected by the mechanical verification)
+# and PG (frozen 2026-12-10). The extended scope is 10
+# exhibits x 5 chunks = 50 expected; the protocol's "40
+# chunks if both land" is the expected SCORED count (8
+# scored exhibits), and the mechanical read is 35 (7
+# scored — JPM joins MSFT and ASML as UNKNOWN). The 22.3
+# scope above is the default and the published 22.3 result
+# never moves.
+BODY_ORDER_23_2 = BODY_ORDER + ("JPM", "PG")
+EXHIBIT_AS_OF_23_2 = {
+    **EXHIBIT_AS_OF,
+    "JPM": "2026-12-10",
+    "PG": "2026-12-10",
+}
+EXPECTED_CHUNKS_23_2 = 50
+SHORTFALL_NOTE_23_2 = (
+    "MSFT, ASML and JPM are UNKNOWN (MSFT and ASML in 20.1, "
+    "JPM in 21.1 as re-frozen in 23.2 — no frozen mda_text)")
+
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3
 # rule 1, carried over unchanged via 21.2).
@@ -93,11 +129,16 @@ ROOT = Path(__file__).resolve().parent.parent
 LEXICON_FIXTURE = ROOT / "examples" / "headline-sentiment-lexicon.json"
 
 
-def fixture_path(root, ticker):
-    """Frozen MD&A fixture for one surveyed exhibit."""
+def fixture_path(root, ticker, exhibit_as_of=None):
+    """Frozen MD&A fixture for one surveyed exhibit.
+
+    ``exhibit_as_of`` maps tickers to fixture dates; the
+    default is the 22.3 map. The Round 23.2 extension passes
+    the 23.2 map (JPM/PG 2026-12-10)."""
+    dates = exhibit_as_of or EXHIBIT_AS_OF
     return (Path(root) / "examples"
             / f"annual-mda-{ticker.lower()}-"
-            f"{EXHIBIT_AS_OF[ticker]}.json")
+            f"{dates[ticker]}.json")
 
 
 def extract_body_chunks(mda_text, preamble=PREAMBLE_LENGTH,
@@ -129,8 +170,10 @@ def extract_body_chunks(mda_text, preamble=PREAMBLE_LENGTH,
     return chunks
 
 
-def run_mda_body_read(root=ROOT, lexicon=None):
-    """Read the MD&A body of the 8 surveyed frozen exhibits.
+def run_mda_body_read(root=ROOT, lexicon=None, body_order=None,
+                      exhibit_as_of=None, expected_chunks=None,
+                      protocol=None, shortfall_note=None):
+    """Read the MD&A body of the surveyed frozen exhibits.
 
     ``lexicon`` is the loaded (UNCHANGED) lexicon. Per
     exhibit, in scope order: a frozen MD&A with non-empty
@@ -142,16 +185,31 @@ def run_mda_body_read(root=ROOT, lexicon=None):
     reason, and the survey continues over the rest —
     nothing is hand-filled.
 
+    ``body_order`` / ``exhibit_as_of`` / ``expected_chunks``
+    / ``protocol`` / ``shortfall_note`` default to the 22.3
+    scope; the Round 23.2 extension passes the 23.2 scope
+    (10 exhibits incl. JPM/PG, 50 expected chunks). The
+    defaults reproduce the published 22.3 result exactly.
+
     Returns the per-exhibit table (per chunk: figure,
     combined, reason) plus the read rates. The outcome is
-    ``"measured"`` when the table covers all 8 exhibits —
-    the win condition is the published measurement itself;
-    there is no pass/fail on the rate.
+    ``"measured"`` when the table covers all exhibits in
+    scope — the win condition is the published measurement
+    itself; there is no pass/fail on the rate.
     """
+    body_order = body_order or BODY_ORDER
+    exhibit_as_of = exhibit_as_of or EXHIBIT_AS_OF
+    expected_chunks = (EXPECTED_CHUNKS if expected_chunks is None
+                       else expected_chunks)
+    protocol = protocol or "docs/round-22-protocol.md §22.3"
+    if shortfall_note is None:
+        shortfall_note = (
+            "MSFT and ASML are UNKNOWN in 20.1 "
+            "(no frozen mda_text)")
     per_exhibit = []
-    for ticker in BODY_ORDER:
+    for ticker in body_order:
         exhibit = wave2_mod.load_wave2_exhibit(
-            fixture_path(root, ticker))
+            fixture_path(root, ticker, exhibit_as_of))
         base = {
             "ticker": ticker,
             "filed": exhibit["filed"],
@@ -224,19 +282,19 @@ def run_mda_body_read(root=ROOT, lexicon=None):
     n_lexicon = sum(row["n_lexicon_non_none"]
                     for row in per_exhibit)
     complete = (
-        len(per_exhibit) == len(BODY_ORDER)
+        len(per_exhibit) == len(body_order)
         and {row["ticker"] for row in per_exhibit}
-        == set(BODY_ORDER))
+        == set(body_order))
     if not complete:
         outcome = "incomplete"
         reason = (
             f"body read incomplete: {len(per_exhibit)} "
-            f"exhibit row(s), expected {len(BODY_ORDER)} "
-            f"({', '.join(BODY_ORDER)})")
+            f"exhibit row(s), expected {len(body_order)} "
+            f"({', '.join(body_order)})")
     else:
         outcome = "measured"
         reason = (
-            f"body read published for all {len(BODY_ORDER)} "
+            f"body read published for all {len(body_order)} "
             f"surveyed exhibits ({n_scored} scored, "
             f"{n_unknown} UNKNOWN with 20.1/21.1 reasons; "
             f"{n_chunks} chunk reads): figure "
@@ -244,7 +302,7 @@ def run_mda_body_read(root=ROOT, lexicon=None):
             f"{n_combined}/{n_chunks}, lexicon "
             f"{n_lexicon}/{n_chunks}")
     return {
-        "protocol": "docs/round-22-protocol.md §22.3",
+        "protocol": protocol,
         "preamble_length": PREAMBLE_LENGTH,
         "chunk_length": CHUNK_LENGTH,
         "n_chunks_per_exhibit": N_CHUNKS,
@@ -254,23 +312,23 @@ def run_mda_body_read(root=ROOT, lexicon=None):
             f"preamble (chars {PREAMBLE_LENGTH}-"
             f"{PREAMBLE_LENGTH + N_CHUNKS * CHUNK_LENGTH}) "
             f"of the frozen MD&A section"),
-        "survey_order": list(BODY_ORDER),
+        "survey_order": list(body_order),
         "sequential_note": SEQUENTIAL_NOTE,
         "per_exhibit": per_exhibit,
         "n_exhibits": len(per_exhibit),
         "n_scored": n_scored,
         "n_unknown": n_unknown,
         "n_chunks": n_chunks,
-        "expected_chunks": EXPECTED_CHUNKS,
-        "chunks_shortfall": EXPECTED_CHUNKS - n_chunks,
+        "expected_chunks": expected_chunks,
+        "chunks_shortfall": expected_chunks - n_chunks,
         "shortfall_reason": (
-            "the protocol pre-registers 40 chunk reads (8 "
-            "exhibits x 5 chunks), but only 6 exhibits have "
-            "frozen MD&A — MSFT and ASML are UNKNOWN in 20.1 "
-            "(no frozen mda_text) — so the mechanical read "
-            f"is {n_chunks} chunks; the shortfall is the "
-            "protocol's own UNKNOWN rule applied, not a "
-            "repair"),
+            f"the protocol pre-registers {expected_chunks} "
+            f"chunk reads ({len(body_order)} exhibits x "
+            f"{N_CHUNKS} chunks), but only {n_scored} exhibits "
+            f"have frozen MD&A — {shortfall_note} — so the "
+            f"mechanical read is {n_chunks} chunks; the "
+            f"shortfall is the protocol's own UNKNOWN rule "
+            f"applied, not a repair"),
         "n_figure_non_none": n_figure,
         "n_combined_non_none": n_combined,
         "n_lexicon_non_none": n_lexicon,
