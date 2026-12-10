@@ -216,7 +216,10 @@ def _load_qa():
 def test_qa_registers_the_wall_clock_gate():
     qa = _load_qa()
     names = [name for name, _gate in qa.GATES]
-    assert len(names) == 15
+    # 17 gates: the 15 originals plus the Round 24.1 split of the
+    # readme-claim generation into readme-claim-counts and
+    # readme-claim-coverage.
+    assert len(names) == 17
     assert "wall-clock" in names
     assert names.index("wall-clock") > names.index("lookahead")
     assert names.index("wall-clock") < names.index("licence")

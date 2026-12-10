@@ -13,7 +13,15 @@ Stdlib only. Runs, in order:
 This is the gate that prevents the stale "ruff clean" class of error
 from recurring: a number may only change when the generator re-runs.
 
-Usage: python3 scripts/qa_readme.py [--root REPO_ROOT]
+Regeneration normally happens here, but in `scripts/qa.py` the
+readme-claim generation is split across two earlier gates
+(readme-claim-counts and readme-claim-coverage, Round 24.1: the two
+pytest runs inside generate_status.py no longer share one 600s
+budget); `qa.py` then calls this script with --skip-generate, and
+this script refuses a status.json that those gates did not complete
+(coverage still pending) instead of checking a half-generated file.
+
+Usage: python3 scripts/qa_readme.py [--root REPO_ROOT] [--skip-generate]
 Exit 0 only when the generator runs, the number check passes, and
 every per-file count matches.
 """
@@ -30,10 +38,13 @@ PER_FILE = re.compile(r"tests/(test_[A-Za-z0-9_]+\.py)[` ]+(?:\(|, )(\d+) tests"
 
 
 def run(cmd, root):
-    # 600s hang guard. generate_status.py runs the suite twice
-    # (plain + under coverage) with the slow tests excluded
-    # (`-m "not slow"`, as in PR CI), so it fits this guard; the
-    # Round E raise to 1500s is reverted, not raised.
+    # 600s hang guard for the check steps (check_numbers.py and the
+    # collect-only run below, both seconds-scale). The status
+    # regeneration this used to guard moved to the qa.py split gates
+    # (readme-claim-counts / readme-claim-coverage), each with its
+    # own 900s per-run guard — see scripts/qa.py STATUS_PART_TIMEOUT
+    # (Round 24.1: one shared 600s budget around both pytest runs
+    # failed on main itself).
     return subprocess.run(cmd, cwd=root, capture_output=True, text=True,
                           check=False, timeout=600)
 
@@ -56,24 +67,63 @@ def collect_counts(root):
     return counts
 
 
-def main():
+def _check_completed_status(root):
+    """For --skip-generate: refuse a status.json the split gates did
+    not complete. Returns an error string, or None when the status is
+    a completed one (both halves ran in this checkout)."""
+    path = root / "status.json"
+    if not path.exists():
+        return (f"{path} missing: run the readme-claim-counts and "
+                "readme-claim-coverage gates first")
+    status = json.loads(path.read_text(encoding="utf-8"))
+    if status.get("tests_passed") is None:
+        return ("status.json has no tests_passed: run the "
+                "readme-claim-counts gate first")
+    if status.get("coverage_pending") is not False:
+        return ("status.json coverage is still pending: run the "
+                "readme-claim-coverage gate first (a half-generated "
+                "status must not be checked)")
+    if status.get("coverage_percent") is None:
+        return ("status.json coverage_percent is null: run the "
+                "readme-claim-coverage gate first")
+    return None
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",
                         default=str(Path(__file__).resolve().parent.parent))
-    root = Path(parser.parse_args().root)
+    parser.add_argument("--skip-generate", action="store_true",
+                        help="do not regenerate status.json: check the "
+                        "one the readme-claim-counts/coverage gates "
+                        "wrote (refused unless both halves ran)")
+    args = parser.parse_args(argv)
+    root = Path(args.root)
     errors = []
 
-    gen = run([sys.executable, "scripts/generate_status.py", "--root",
-               str(root), "--repo", REPO], root)
-    if gen.returncode != 0:
-        print(gen.stdout[-2000:])
-        print(gen.stderr[-2000:])
-        errors.append("generate_status.py failed; status.json is stale")
-    else:
-        status = json.loads((root / "status.json").read_text(encoding="utf-8"))
-        print(f"status.json regenerated: {status.get('tests_passed')}/"
+    if args.skip_generate:
+        problem = _check_completed_status(root)
+        if problem is not None:
+            print(f"FAIL: {problem}")
+            return 1
+        status = json.loads((root / "status.json").read_text(
+            encoding="utf-8"))
+        print(f"status.json from the split gates: "
+              f"{status.get('tests_passed')}/"
               f"{status.get('tests_total')} tests, "
               f"coverage {status.get('coverage_percent')}%")
+    else:
+        gen = run([sys.executable, "scripts/generate_status.py", "--root",
+                   str(root), "--repo", REPO], root)
+        if gen.returncode != 0:
+            print(gen.stdout[-2000:])
+            print(gen.stderr[-2000:])
+            errors.append("generate_status.py failed; status.json is stale")
+        else:
+            status = json.loads((root / "status.json").read_text(encoding="utf-8"))
+            print(f"status.json regenerated: {status.get('tests_passed')}/"
+                  f"{status.get('tests_total')} tests, "
+                  f"coverage {status.get('coverage_percent')}%")
 
     check = run([sys.executable, "scripts/check_numbers.py", "--root",
                  str(root)], root)
