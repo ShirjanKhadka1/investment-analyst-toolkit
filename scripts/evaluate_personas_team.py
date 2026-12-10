@@ -3771,6 +3771,255 @@ def main(argv=None):
         "outcome": diag_result_23_3["outcome"],
         "notes": notes_23_3,
     }
+    # --- Round 24.2: HTML-structure fix for JPM/MSFT
+    # (protocol §24.2) ---
+    # The 20.1 flattened-text classifier leaves MSFT UNKNOWN
+    # because its real Item 7A heading is split across two
+    # <span> elements in the HTML, so the flattened text reads
+    # "QUALITAT IVE" and the fixed end marker never matches
+    # it; and it leaves JPM UNKNOWN because the real MD&A
+    # heading is the short-form bold title "Management's
+    # discussion and analysis", not the Item 7 marker. The
+    # HTML-structure reader (toolkit/html_headings.py, stdlib
+    # html.parser only) reads the headings in HTML structure
+    # beside the classifier — which is NOT weakened or
+    # re-tuned — and maps them to flattened-text offsets by
+    # provenance (HTML position, verified against the block
+    # text). MSFT converts: its Item 7A heading is <p
+    # id="item_7a_quantitative_qualitative_disclos">, so the
+    # frozen span is 175712-226971 (51,259 chars) and the
+    # 20.1 survey re-run surveys it (0 "Forecast" tokens).
+    # JPM does NOT convert: its MD&A heading IS located in
+    # the HTML (the short-form bold title block, flat
+    # 434084-434120) but the Item 7A end marker has no
+    # section-heading occurrence after the true MD&A start in
+    # any representation, so no end boundary exists for a
+    # frozen span and no Item 8 substitution is made (not
+    # pre-registered) — JPM stays UNKNOWN with the corrected
+    # reason, and the pre-registered win condition (JPM AND
+    # MSFT surveyed) is met for MSFT only. The verdict is
+    # therefore "partial", not "win". Both survey re-runs
+    # stay NEGATIVE (expected — no "Forecast" tables), the
+    # Toyota control still passes in both, and no
+    # previously-surveyed filer's span or verdict changes
+    # (verified live over all 12 filings before the fix was
+    # committed). The 18.3 detector is untouched, the
+    # figure/lexicon scorers are untouched, no frozen fixture
+    # is changed (only the two new 2026-12-11 fixtures are
+    # added), and ``guidance_for_record`` is untouched.
+    survey_result_24_2 = survey_20_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_20_1.FIXTURE_AS_OF,
+                       "MSFT": "2026-12-11"},
+        protocol="docs/round-24-protocol.md §24.2")
+    survey_result_24_2b = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-11", "PG": "2026-12-10"},
+        protocol="docs/round-24-protocol.md §24.2")
+    body_result_24_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-24-protocol.md §24.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    msft_surveyed_24_2 = "MSFT" in survey_result_24_2["surveyed"]
+    jpm_surveyed_24_2 = "JPM" in survey_result_24_2b["surveyed"]
+    pg_surveyed_24_2 = "PG" in survey_result_24_2b["surveyed"]
+    complete_24_2 = (
+        survey_result_24_2["control_passes"]
+        and msft_surveyed_24_2
+        and survey_result_24_2["outcome"] == "negative"
+        and survey_result_24_2b["control_passes"]
+        and pg_surveyed_24_2
+        and survey_result_24_2b["outcome"] == "negative"
+        and body_result_24_2["complete"]
+        and body_result_24_2["outcome"] == "measured")
+    verdict_24_2 = ("win" if (complete_24_2 and jpm_surveyed_24_2)
+                    else "partial")
+    if complete_24_2:
+        reason_24_2 = (
+            f"survey re-runs complete over "
+            f"{len(survey_result_24_2['surveyed'])} MD&A "
+            f"section(s) "
+            f"({', '.join(survey_result_24_2['surveyed'])}) in "
+            f"20.1 and "
+            f"{len(survey_result_24_2b['surveyed'])} MD&A "
+            f"section(s) "
+            f"({', '.join(survey_result_24_2b['surveyed'])}) "
+            f"in 21.1 with the Toyota control passing "
+            f"({survey_result_24_2['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_24_2['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_24_2['outcome'].upper()} in both "
+            f"— {survey_result_24_2['reason']}; MSFT converted "
+            f"({survey_result_24_2['per_filer']['MSFT']['mda_chars']} "
+            f"chars, 0 'Forecast' tokens); JPM NOT surveyed — "
+            f"the Item 7A end marker has no section-heading "
+            f"occurrence after the true MD&A start in any "
+            f"representation, so the §24.2 win condition (JPM "
+            f"and MSFT surveyed) is met for MSFT only; body "
+            f"read over "
+            f"{body_result_24_2['n_chunks']} chunks: figure "
+            f"{body_result_24_2['n_figure_non_none']}/"
+            f"{body_result_24_2['n_chunks']}, combined "
+            f"{body_result_24_2['n_combined_non_none']}/"
+            f"{body_result_24_2['n_chunks']}, lexicon "
+            f"{body_result_24_2['n_lexicon_non_none']}/"
+            f"{body_result_24_2['n_chunks']}")
+    else:
+        reason_24_2 = (
+            "24.2 re-runs incomplete: "
+            f"{survey_result_24_2['reason']}; "
+            f"{survey_result_24_2b['reason']}; "
+            f"{body_result_24_2['reason']}")
+    notes_24_2 = []
+    notes_24_2.append(
+        "Diagnosis (recorded live 2026-12-10, before the fix "
+        "was written): the flattened text destroys exactly "
+        "the structure that carries the two headings. MSFT's "
+        "Item 7A heading is <p "
+        "id=\"item_7a_quantitative_qualitative_disclos\"> at "
+        "HTML offset 1661456 (block 1301 of 5420), two child "
+        "<span> elements — \"ITEM 7A. QUANTITATIVE AND "
+        "QUALITAT\" + \"IVE DISCLOSURES ABOUT MARKET RISK\" "
+        "— joined without a separator the end marker is "
+        "recovered whole, mapping to flattened span (226962, "
+        "227030); the marker proper is (226971, 227030). The "
+        "Table of Contents occurrence is <a "
+        "href=\"#item_7a_quantitative_qualitative_disclos\"> "
+        "— the link points at this element. JPM's MD&A "
+        "heading is the short-form bold title block "
+        "<div><div><span style=\"... font-size:12pt; "
+        "font-weight:700 ...\">Management's discussion and "
+        "analysis</span></div></div> at HTML offset 2059314 "
+        "(block 1911 of 26657), previous block the page "
+        "number \"45\", next block the intro paragraph, "
+        "mapping to flattened span (434084, 434120). Text "
+        "alone locates neither: MSFT's block text also "
+        "matches the Table of Contents entry, and JPM's "
+        "title text recurs as the running header on every "
+        "MD&A page (50 flattened occurrences) — so the "
+        "mapping is by HTML position (provenance), verified "
+        "against the block text, and the provenance "
+        "flattening is byte-identical to the standard "
+        "pipeline on all 12 live filings")
+    notes_24_2.append(
+        "JPM stays UNKNOWN with the corrected reason: the "
+        "MD&A heading IS located in the HTML structure — the "
+        "short-form bold title block (flat 434084-434120) — "
+        "but the full Item 7 marker never occurs as a body "
+        "heading, and the Item 7A end marker has no "
+        "section-heading occurrence after the true MD&A "
+        "start in any representation (a whitespace-"
+        "insensitive search over the whole flattened filing "
+        "finds it only at 239254, 397253, 397434, all before "
+        "434084; the only raw-HTML \"Quantitative\" "
+        "occurrences after the title block are body prose "
+        "and an XBRL tag name). Item 7A is satisfied by the "
+        "MARKET RISK MANAGEMENT subsection inside the MD&A "
+        "(flattened 715343), so no end boundary exists for a "
+        "frozen span — no span is frozen and no Item 8 "
+        "substitution is made (not pre-registered). Forcing "
+        "JPM would survey non-MD&A text — the 21.1 "
+        "finding-6 failure mode — so it is not forced")
+    notes_24_2.append(
+        "No-regression verification (live over all 12 filings, "
+        "before the fix was committed): the HTML reader "
+        "agrees with every previously-surveyed filer's "
+        "frozen span — AAPL, SAP, NVDA, AMZN, GOOGL, META "
+        "and PG freeze with identical start/end spans (PG's "
+        "punctuated headings are found in HTML structure "
+        "too: the heading block ends \"... Operations.\" "
+        "and the next block is the subsection title, which "
+        "the flattened rule reads as body prose) — and "
+        "MSFT, ASML, JNJ and XOM keep their verdicts "
+        "except for the intended MSFT conversion. ASML's "
+        "back-index entries read as mentions (the next "
+        "block is the index subsection label); JNJ's start "
+        "marker is absent (0 occurrences); XOM carries 33 "
+        "heading-shaped start blocks (running headers) with "
+        "no unique true start; GOOGL carries a second Item "
+        "7A title block at flat 221271, after its frozen "
+        "MD&A end, which does not move its span. The live "
+        "flattened runs reproduce the latest fixture per "
+        "filer exactly, 12/12")
+    notes_24_2.append(
+        "Body read (protocol §24.2): the protocol "
+        "pre-registers 40 chunk reads 'if both land' — the "
+        "expected SCORED count (8 scored exhibits x 5). Only "
+        "MSFT landed, so the mechanical read is 40 chunks (8 "
+        "scored x 5), not 50; the shortfall is ASML and JPM, "
+        "recorded not repaired. MSFT's 5 chunks read figure "
+        "0/5, combined 4/5, lexicon 4/5 (chunks 1-2 and 4-5 "
+        "lexicon-only, chunk 3 both None) — MSFT's MD&A body "
+        "carries no percentage-plus-direction-word in the "
+        "600-10,600 window. The 22.3 rates over the same 30 "
+        "chunks are unchanged (figure 4/30, combined 24/30, "
+        "lexicon 26/30); the 23.2 rates over the same 35 "
+        "chunks are unchanged (figure 4/35, combined 28/35, "
+        "lexicon 30/35); the 24.2 rates over 40 chunks are "
+        "figure 4/40, combined 32/40, lexicon 34/40")
+    round_24_2 = {
+        "verdict": verdict_24_2,
+        "reason": reason_24_2,
+        "protocol": survey_result_24_2["protocol"],
+        "fixtures": survey_result_24_2["fixtures"],
+        "toyota_fixture": survey_result_24_2["toyota_fixture"],
+        "survey_order": survey_result_24_2["survey_order"],
+        "control": survey_result_24_2["control"],
+        "control_passes": survey_result_24_2["control_passes"],
+        "per_filer": survey_result_24_2["per_filer"],
+        "unknown": survey_result_24_2["unknown"],
+        "surveyed": survey_result_24_2["surveyed"],
+        "second_filer": survey_result_24_2["second_filer"],
+        "outcome": survey_result_24_2["outcome"],
+        "survey_21_1": {
+            "protocol": survey_result_24_2b["protocol"],
+            "fixtures": survey_result_24_2b["fixtures"],
+            "survey_order": survey_result_24_2b["survey_order"],
+            "control_passes": survey_result_24_2b[
+                "control_passes"],
+            "per_filer": survey_result_24_2b["per_filer"],
+            "unknown": survey_result_24_2b["unknown"],
+            "surveyed": survey_result_24_2b["surveyed"],
+            "second_filer": survey_result_24_2b["second_filer"],
+            "outcome": survey_result_24_2b["outcome"],
+        },
+        "body": {
+            "body_definition": body_result_24_2[
+                "body_definition"],
+            "survey_order": body_result_24_2["survey_order"],
+            "per_exhibit": body_result_24_2["per_exhibit"],
+            "n_exhibits": body_result_24_2["n_exhibits"],
+            "n_scored": body_result_24_2["n_scored"],
+            "n_unknown": body_result_24_2["n_unknown"],
+            "n_chunks": body_result_24_2["n_chunks"],
+            "expected_chunks": body_result_24_2[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_24_2[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_24_2[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_24_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_24_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_24_2[
+                "n_lexicon_non_none"],
+            "figure_read_rate": body_result_24_2[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_24_2[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_24_2[
+                "lexicon_read_rate"],
+            "complete": body_result_24_2["complete"],
+            "outcome": body_result_24_2["outcome"],
+            "reason": body_result_24_2["reason"],
+        },
+        "notes": notes_24_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -4199,6 +4448,7 @@ def main(argv=None):
         "round_22_3": round_22_3,
         "round_23_2": round_23_2,
         "round_23_3": round_23_3,
+        "round_24_2": round_24_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -4751,6 +5001,51 @@ def main(argv=None):
     for note in round_23_3["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_23_3['outcome'].upper()}")
+    print(f"\nRound 24.2 HTML-structure fix for JPM/MSFT "
+          f"(re-run 20.1 + 21.1 surveys + extended body read): "
+          f"{round_24_2['verdict'].upper()} — "
+          f"{round_24_2['reason']}")
+    for ticker in round_24_2["survey_order"]:
+        surveyed = round_24_2["per_filer"].get(ticker)
+        if surveyed is None:
+            print(f"  20.1 {ticker}: UNKNOWN — "
+                  f"{round_24_2['unknown'].get(ticker)}")
+            continue
+        print(f"  20.1 {ticker}: "
+              f"{'PASS' if surveyed['passes'] else 'FAIL'} — "
+              f"{surveyed['finding']}")
+    for ticker in round_24_2["survey_21_1"]["survey_order"]:
+        surveyed = round_24_2["survey_21_1"][
+            "per_filer"].get(ticker)
+        if surveyed is None:
+            print(f"  21.1 {ticker}: UNKNOWN — "
+                  f"{round_24_2['survey_21_1']['unknown'].get(ticker)}")
+            continue
+        print(f"  21.1 {ticker}: "
+              f"{'PASS' if surveyed['passes'] else 'FAIL'} — "
+              f"{surveyed['finding']}")
+    for row in round_24_2["body"]["per_exhibit"]:
+        if row["status"] == "scored":
+            print(f"  body {row['ticker']}: figure "
+                  f"{row['n_figure_non_none']}/"
+                  f"{row['n_chunks']}, combined "
+                  f"{row['n_combined_non_none']}/"
+                  f"{row['n_chunks']}, lexicon "
+                  f"{row['n_lexicon_non_none']}/"
+                  f"{row['n_chunks']}")
+        else:
+            print(f"  body {row['ticker']}: UNKNOWN — {row['reason']}")
+    print(f"  body read rate: figure "
+          f"{round_24_2['body']['n_figure_non_none']}/"
+          f"{round_24_2['body']['n_chunks']}, combined "
+          f"{round_24_2['body']['n_combined_non_none']}/"
+          f"{round_24_2['body']['n_chunks']}, lexicon "
+          f"{round_24_2['body']['n_lexicon_non_none']}/"
+          f"{round_24_2['body']['n_chunks']} "
+          f"(expected {round_24_2['body']['expected_chunks']} chunks)")
+    for note in round_24_2["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_24_2['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")

@@ -66,6 +66,20 @@ in this script — it is a separate commit on the branch. No
 parse commit exists when the outcome is NEGATIVE, per the
 fixed selection rule.
 
+Round 24.2 re-run (protocol §24.2): the HTML-structure reader
+in ``toolkit/html_headings.py`` converts MSFT — its Item 7A
+heading is split across two ``<span>`` elements in the HTML,
+so the flattened text reads "QUALITAT IVE" and the fixed end
+marker never matches it — and the re-freeze script
+``scripts/fetch_annual_mda_24_2.py`` writes the new fixture
+dated 2026-12-11. ``run_survey`` therefore takes
+``fixture_as_of`` (default: the 20.1 map above) so the re-run
+reads the 2026-12-11 MSFT fixture while the 20.1 run —
+and its published result — never moves. JPM stays UNKNOWN
+in the 21.1 re-run (see ``survey_forecast_tables_21_1``);
+the 20.1 re-run outcome stays NEGATIVE (expected — no
+"Forecast" tables).
+
 Pure, frozen text only — NO network; the EDGAR contact email
 goes nowhere in this script (it appears in no file, and the
 survey result carries no email address — pinned by
@@ -99,15 +113,29 @@ TOYOTA_GUIDANCE_FIXTURE = (ROOT / "examples"
 SURVEY_ORDER = ("AAPL", "MSFT", "ASML", "SAP")
 AS_OF = "2026-12-08"
 
+# Frozen-fixture dates per filer (protocol §20.1): every 20.1
+# fixture is dated 2026-12-08. The Round 24.2 re-run
+# (protocol §24.2) passes fixture_as_of={"MSFT":
+# "2026-12-11"} to read the re-frozen MSFT fixture; the
+# default below is the 20.1 map, and the published 20.1
+# result never moves.
+FIXTURE_AS_OF = {ticker: AS_OF for ticker in SURVEY_ORDER}
+
 # The outlook-header evidence token: case-sensitive, whole word
 # — the "Outlook" analogue of the detector's "Forecast" token.
 OUTLOOK_TOKEN_RE = re.compile(r"\bOutlook\b")
 
 
-def fixture_path(root, ticker):
-    """Frozen MD&A fixture for one filer."""
+def fixture_path(root, ticker, fixture_as_of=None):
+    """Frozen MD&A fixture for one filer.
+
+    ``fixture_as_of`` maps tickers to fixture dates; the
+    default is the 20.1 map (every fixture 2026-12-08). The
+    Round 24.2 re-run passes the re-frozen MSFT date
+    (2026-12-11)."""
+    as_of = (fixture_as_of or FIXTURE_AS_OF).get(ticker, AS_OF)
     return (Path(root) / "examples"
-            / f"annual-mda-{ticker.lower()}-{AS_OF}.json")
+            / f"annual-mda-{ticker.lower()}-{as_of}.json")
 
 
 def outlook_header_tables(text):
@@ -146,7 +174,8 @@ def outlook_header_tables(text):
     }
 
 
-def run_survey(root=ROOT, toyota_path=TOYOTA_GUIDANCE_FIXTURE):
+def run_survey(root=ROOT, toyota_path=TOYOTA_GUIDANCE_FIXTURE,
+               fixture_as_of=None, protocol=None):
     """Run the control, then survey the frozen MD&A fixtures in
     the fixed order.
 
@@ -154,8 +183,16 @@ def run_survey(root=ROOT, toyota_path=TOYOTA_GUIDANCE_FIXTURE):
     first: if it fails, ``control_passes`` is False and the
     survey verdict is "control_failed" — the detector is broken
     and the survey stops (``main()`` exits non-zero).
+
+    ``fixture_as_of`` maps tickers to fixture dates (default:
+    the 20.1 map, every fixture 2026-12-08); the Round 24.2
+    re-run passes the re-frozen MSFT date (2026-12-11).
+    ``protocol`` names the protocol section (default: the 20.1
+    section); the 24.2 re-run passes its own.
     """
     root = Path(root)
+    fixture_as_of = fixture_as_of or FIXTURE_AS_OF
+    protocol = protocol or "docs/round-20-protocol.md §20.1"
     toyota = json.loads(Path(toyota_path).read_text(encoding="utf-8"))
     toyota_record = toyota["filers"][0]
     control = survey_18_3.survey_exhibit(
@@ -167,7 +204,7 @@ def run_survey(root=ROOT, toyota_path=TOYOTA_GUIDANCE_FIXTURE):
     second_filer = None
     if control_passes:
         for ticker in SURVEY_ORDER:
-            path = fixture_path(root, ticker)
+            path = fixture_path(root, ticker, fixture_as_of)
             if not path.exists():
                 unknown[ticker] = (
                     "live fetch failed at build time: no frozen "
@@ -221,8 +258,8 @@ def run_survey(root=ROOT, toyota_path=TOYOTA_GUIDANCE_FIXTURE):
         reason = ("no surveyed MD&A carries a tabular forecast: "
                   + "; ".join(parts))
     return {
-        "protocol": "docs/round-20-protocol.md §20.1",
-        "fixtures": {t: fixture_path(root, t).name
+        "protocol": protocol,
+        "fixtures": {t: fixture_path(root, t, fixture_as_of).name
                      for t in SURVEY_ORDER},
         "toyota_fixture": Path(toyota_path).name,
         "survey_order": list(SURVEY_ORDER),

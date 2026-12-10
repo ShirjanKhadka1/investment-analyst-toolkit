@@ -3933,6 +3933,249 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 24.2: HTML-structure fix for JPM/MSFT — PARTIAL (MSFT converts and is surveyed; JPM stays UNKNOWN with the corrected reason)
+
+Protocol §24.2 (pre-registered in
+`docs/round-24-protocol.md`): the 20.1 flattened-text
+classifier leaves JPM and MSFT UNKNOWN for defects the
+flattening itself causes — MSFT's real Item 7A heading is
+letter-spaced in the flattened text, and JPM's real MD&A
+heading is not the Item 7 marker at all. This round reads
+the HTML STRUCTURE beside the classifier — which is NOT
+weakened or re-tuned — in a new stdlib-only module
+(`toolkit/html_headings.py`, `html.parser` only, no new
+core dependency), re-freezes JPM + MSFT from the SAME
+filings (accessions verified against the 23.2/20.1
+fixtures: JPM 0001628280-26-008131, MSFT
+0001193125-26-323660), re-runs the 20.1 and 21.1 surveys
+over the re-frozen fixtures, and extends the 22.3 body
+read to the two new exhibits. The 18.3 detector is
+untouched, the figure/lexicon scorers are untouched, no
+frozen fixture is changed (only the two new 2026-12-11
+fixtures are added), and `guidance_for_record` is
+untouched.
+
+### The diagnosis (Step 1, before any fix was written)
+
+The flattened text destroys exactly the structure that
+carries the two headings: `toolkit.guidance.html_to_text`
+collapses every whitespace run to one space, so the
+flattened text carries NO line breaks at all — verified
+live 2026-12-10: 0 newline characters in the JPM, PG and
+MSFT filings — and the HTML parser that flattens the
+filing joins inline elements with no separator, so a word
+split across two `<span>` elements comes out split in
+the flattened text. No line-break rule and no
+whitespace-insensitive search of the flattened text can
+locate either heading: MSFT's block text also matches the
+Table of Contents entry, and JPM's title text recurs as
+the running header on every MD&A page (50 flattened
+occurrences). So the mapping is by HTML position
+(provenance): each block's flattened span is found by
+replaying the standard pipeline
+(`html_to_text` + `redact_contact_emails` +
+`normalize_text`) while tracking, per character, the
+HTML offset it came from, and a mapping is accepted only
+when the whitespace-insensitive form of the mapped slice
+equals the block text. The provenance replay is
+byte-identical to the standard pipeline on all 12 live
+filings.
+
+Inspected HTML — the exact structure, from the filings
+re-fetched live 2026-12-10:
+
+- MSFT Item 7A heading: `<p
+  id="item_7a_quantitative_qualitative_disclos">` at HTML
+  offset 1661456 (block 1301 of 5420), two child
+  `<span>` elements — `ITEM 7A. QUANTITATIVE AND
+  QUALITAT` + `IVE DISCLOSURES ABOUT MARKET RISK` —
+  joined without a separator the end marker is recovered
+  whole, mapping to flattened span (226962, 227030); the
+  marker proper is (226971, 227030). The Table of
+  Contents occurrence is `<a
+  href="#item_7a_quantitative_qualitative_disclos">`
+  pointing at this element — the link confirms the
+  heading structurally. Item 7's heading is the sibling
+  `<p id="item_7_managements_discussion_analysis_f">`
+  (block 683), flattened (175704, 175797); the flattened
+  classifier already found the start there
+  (175712–175797).
+- JPM MD&A heading: `<div><div><span style="...
+  font-size:12pt; font-weight:700 ...">Management's
+  discussion and analysis</span></div></div>` at HTML
+  offset 2059314 (block 1911 of 26657); previous block the
+  page number `45`, next block the intro paragraph `The
+  following is Management's discussion and analysis of
+  the financial condition and results of operations
+  ("MD&A") of JPMorganChase for the year ended December
+  31, 2025. ...`, mapping to flattened span
+  (434084, 434120). The full Item 7 marker never occurs
+  as a body heading — only the Table of Contents entry
+  (239155), the Item 1 cross-reference (243110), the Part
+  II pointer (396856) and the incorporation line
+  (396943).
+
+### MSFT converts; JPM does not
+
+MSFT freezes 175712–226971 (51,259 chars, 0 prose
+guidance figures) and is surveyed: 0 "Forecast" tokens, 1
+"forecast" any case, 1 "outlook", 0 outlook-header
+tables — no tabular forecast, and the 20.1 survey outcome
+stays NEGATIVE (expected). The frozen text starts with
+the Item 7 heading and ends `...48 PART II Item 7A ITEM
+7A. ` — the same tail shape as the PG/AAPL/META frozen
+texts, which also end `Item 7A. ` — and contains no
+`Quantitative and Qualitative`, so no non-MD&A text is
+surveyed.
+
+JPM does NOT convert, and the diagnosis found why the
+protocol's premise was wrong in a second way: the MD&A
+heading IS located in the HTML structure — the
+short-form bold title block, flat 434084–434120 — but no
+Item 7A end boundary exists after the true MD&A start in
+ANY representation: a whitespace-insensitive search over
+the whole flattened filing finds the end marker only at
+239254, 397253 and 397434, all before 434084, and the
+only raw-HTML "Quantitative" occurrences after the title
+block are body prose (`Quantitative and qualitative
+risks are assessed...`) and an XBRL tag name. Item 7A is
+satisfied by the MARKET RISK MANAGEMENT subsection
+inside the MD&A (flattened 715343). So no end boundary
+exists for a frozen span — no span is frozen and no
+Item 8 substitution is made (not pre-registered; that
+would be tuning the extraction to force a conversion).
+JPM stays UNKNOWN with that corrected reason. Forcing
+JPM would survey non-MD&A text — the 21.1 finding-6
+failure mode — so it is not forced.
+
+### No-regression verification
+
+Verified live over all 12 filings before the fix was
+committed: the HTML reader agrees with every
+previously-surveyed filer's frozen span — AAPL, SAP,
+NVDA, AMZN, GOOGL, META and PG freeze with identical
+start/end spans (PG's punctuated headings are found in
+HTML structure too: the heading block ends `...
+Operations.` and the next block is the subsection title,
+which the flattened rule reads as body prose) — and
+MSFT, ASML, JNJ and XOM keep their verdicts except for
+the intended MSFT conversion. ASML's back-index entries
+read as mentions (the next block is the index subsection
+label); JNJ's start marker is absent (0 occurrences);
+XOM carries 33 heading-shaped start blocks (running
+headers) with no unique true start; GOOGL carries a
+second Item 7A title block at flat 221271, after its
+frozen MD&A end, which does not move its span. The live
+flattened runs reproduce the latest fixture per filer
+exactly, 12/12. The Toyota control still passes (4
+"Forecast" tokens, 5 Table A rows).
+
+### The survey re-runs — MSFT surveyed, outcome NEGATIVE
+
+20.1 re-run (3 surveyed, ASML UNKNOWN):
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Revision table | Verdict |
+|---|---|---|---|---|---|---|---|
+| AAPL | 17,631 | 0 | 0 | 0 | 0 | no | no tabular forecast |
+| MSFT | 51,259 | 0 | 1 | 1 | 0 | no | no tabular forecast |
+| SAP | 86,338 | 1 | 6 | 23 | 5 | no | no tabular forecast |
+| ASML | — | — | — | — | — | — | UNKNOWN (MD&A heading absent) |
+
+21.1 re-run (5 surveyed, JNJ/JPM/XOM UNKNOWN):
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Revision table | Verdict |
+|---|---|---|---|---|---|---|---|
+| NVDA | 34,156 | 0 | 1 | 0 | 0 | no | no tabular forecast |
+| AMZN | 46,350 | 0 | 4 | 0 | 0 | no | no tabular forecast |
+| GOOGL | 17,531 | 0 | 0 | 0 | 0 | no | no tabular forecast |
+| META | 60,627 | 0 | 1 | 1 | 0 | no | no tabular forecast |
+| PG | 91,880 | 0 | 0 | 1 | 0 | no | no tabular forecast |
+| JNJ | — | — | — | — | — | — | UNKNOWN (start marker absent) |
+| JPM | — | — | — | — | — | — | UNKNOWN (no end boundary after true MD&A start) |
+| XOM | — | — | — | — | — | — | UNKNOWN (frozen span rejected) |
+
+The default 20.1 and 21.1 runs are unchanged — the
+published results never move; only the re-runs read the
+2026-12-11 fixtures.
+
+### The body read extends to MSFT — 40 chunks, figure 4/40
+
+The protocol pre-registers 40 chunk reads "if both
+land" — the expected SCORED count (8 scored exhibits ×
+5). Only MSFT landed, so the mechanical read is 40
+chunks (8 scored × 5), not 50; the shortfall is ASML
+and JPM, recorded not repaired. The 22.3 rates over the
+same 30 chunks are unchanged (figure 4/30, combined
+24/30, lexicon 26/30); the 23.2 rates over the same 35
+chunks are unchanged (figure 4/35, combined 28/35,
+lexicon 30/35).
+
+| Exhibit | Chunk [chars] | Figure | Combined | Reason |
+|---|---|---|---|---|
+| MSFT | 1 [600:2600] | None | 0.0 | lexicon_only |
+| MSFT | 2 [2600:4600] | None | -1.0 | lexicon_only |
+| MSFT | 3 [4600:6600] | None | None | both_none |
+| MSFT | 4 [6600:8600] | None | 1.0 | lexicon_only |
+| MSFT | 5 [8600:10600] | None | 1.0 | lexicon_only |
+| JPM | — | — | — | UNKNOWN (no end boundary after true MD&A start) |
+
+MSFT's 5 chunks read figure 0/5, combined 4/5, lexicon
+4/5 (chunks 1–2 and 4–5 lexicon-only, chunk 3 both
+None) — MSFT's MD&A body carries no percentage-plus-
+direction-word in the 600–10,600 window. Read rates
+over the 40 chunks: figure 4/40, combined 32/40,
+lexicon 34/40. There is no pass/fail on the rate — the
+published measurement is the win, and the verdict is
+PARTIAL because the pre-registered win condition (JPM
+and MSFT surveyed) is met for MSFT only.
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+re-runs and the extended body read are reported
+alongside the 20.1/21.1/22.3 results, never merged into
+them — and the 13.3, 14.2, 14.3, 15.1, 15.2, 15.3,
+16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2, 18.3,
+19.1, 19.2, 19.3, 20.1, 20.2, 20.3, 21.1, 21.2, 22.3,
+23.2 and 23.3 verdicts are unchanged. The only changes
+in the eval output are the new `round_24_2` section and
+the run date. The twelve older MD&A fixtures are
+byte-unchanged; the lexicon is UNCHANGED; the figure
+rule is UNCHANGED; the 18.3 detector is UNCHANGED; the
+flattened-text classifier is UNCHANGED (the HTML reader
+sits beside it, never inside it).
+
+### What still keeps this from being the most advanced, and why
+
+Two things, both now measured rather than assumed.
+First, JPM is still unsurveyed — and the blocker is
+now proven to be the END boundary, not the start: the
+start heading is located, but Item 7A has no heading
+after it in any representation, because JPM satisfies
+Item 7A with a subsection inside the MD&A rather than a
+standalone Item 7A section. Any fix needs a different
+end rule for JPM-shaped filings (e.g. the next Part II
+item, or Item 8) — a protocol decision, not a re-read,
+and it must be proven not to swallow non-MD&A text the
+way the 21.1 finding-6 failure did. Second, the figure
+rule still reads the MD&A body through a single
+percentage-plus-direction-word per 2,000 characters:
+MSFT's first chunk alone carries seven `increased N%`
+lines (`Microsoft Cloud revenue increased 27% to $214.4
+billion`, `Azure ... increased 41%`, `LinkedIn revenue
+increased 11%` ...) and still reads figure None —
+`no direction evidence: no same-title percentage change
+and no previous quarter title to compare with`. The
+diagnostic for why 36 of 40 chunks did not read is a
+later round's job, not this round's.
+
+### README delta-chain reconciliation (24.2)
+
+The 24.2 entry (+27) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in

@@ -54,6 +54,17 @@ so the mechanical read is 35 chunks, not the protocol's
 "40 chunks if both land" — the shortfall is JPM, recorded
 not repaired.
 
+Round 24.2 extension (protocol §24.2): the HTML-structure
+reader converts MSFT, so the 24.2 scope is the same 10
+exhibits with the MSFT/JPM dates updated to the 2026-12-11
+re-freeze (PG stays 2026-12-10). MSFT is scored (51,259
+frozen chars, all 5 chunks full 2,000 characters); JPM is
+UNKNOWN (no Item 7A end boundary exists after the true
+MD&A start), so the mechanical read is 40 chunks (8
+scored), not 50 — the shortfall is ASML and JPM, recorded
+not repaired. The 23.2 scope is unchanged by this
+extension.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -119,6 +130,29 @@ EXPECTED_CHUNKS_23_2 = 50
 SHORTFALL_NOTE_23_2 = (
     "MSFT, ASML and JPM are UNKNOWN (MSFT and ASML in 20.1, "
     "JPM in 21.1 as re-frozen in 23.2 — no frozen mda_text)")
+
+# Round 24.2 extension (protocol §24.2): the HTML-structure
+# reader converts MSFT, so the body read extends to the two
+# re-frozen exhibits — MSFT (frozen 2026-12-11) and JPM
+# (UNKNOWN: the Item 7A end marker has no section-heading
+# occurrence after the true MD&A start in any
+# representation, so no end boundary exists for a frozen
+# span). The scope is the same 10 exhibits as 23.2 with the
+# MSFT/JPM dates updated (PG stays 2026-12-10); the
+# mechanical read is 40 chunks (8 scored — JPM joins ASML
+# as UNKNOWN). The 22.3 scope above is the default and the
+# published 22.3 result never moves; the 23.2 scope is
+# unchanged by this extension.
+BODY_ORDER_24_2 = BODY_ORDER_23_2
+EXHIBIT_AS_OF_24_2 = {
+    **EXHIBIT_AS_OF_23_2,
+    "MSFT": "2026-12-11",
+    "JPM": "2026-12-11",
+}
+EXPECTED_CHUNKS_24_2 = 50
+SHORTFALL_NOTE_24_2 = (
+    "ASML and JPM are UNKNOWN (ASML in 20.1, JPM in 21.1 "
+    "as re-frozen in 24.2 — no frozen mda_text)")
 
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3
