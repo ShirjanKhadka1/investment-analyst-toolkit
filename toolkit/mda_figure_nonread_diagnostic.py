@@ -43,6 +43,22 @@ the gate still checks the 30 published chunks exactly.
 Counts are reported per run, never copied from the
 build-time run.
 
+Round 25.1 extension (protocol §25.1): the same
+diagnostic runs the 24.2 scope — ``run_figure_nonread_
+diagnostic`` takes the optional body-read scope
+(``body_order`` / ``exhibit_as_of`` / ``expected_chunks``
+/ ``protocol`` / ``shortfall_note``) and the published
+record to gate against (``published``, default the 22.3
+record) with its label (``gate_label``, default "22.3").
+The defaults are the 23.3 call above and are NOT
+rewritten: the 25.1 run passes the 24.2 scope, the
+published 24.2 body and gate label "24.2", and classifies
+the 40-chunk post-HTML-fix baseline — PG's and MSFT's
+chunks for the first time. The rule itself is untouched
+in 25.1: the M3 amendment records the widening as NOT
+adopted, so the diagnostic's output is a classification
+plus a documented negative result, not a re-score.
+
 The (d) sub-causes, named from the frozen rule's own
 structure (``toolkit.figure_sentiment._same_title_change``,
 channel (a) only — the sequential comparison never runs
@@ -271,6 +287,28 @@ def load_published_round_22_3(root=ROOT):
     return data["round_22_3"]
 
 
+def load_published_round_23_2_body(root=ROOT):
+    """The published 23.2 body record (35 chunks) — the
+    frozen re-eval target for the 23.2 scope, read, never
+    edited."""
+    data = json.loads(
+        (Path(root) / "docs"
+         / "personas-team-eval-results.json").read_text(
+             encoding="utf-8"))
+    return data["round_23_2"]["body"]
+
+
+def load_published_round_24_2_body(root=ROOT):
+    """The published 24.2 body record (40 chunks, the
+    post-HTML-fix baseline) — the reproduction target for
+    the 25.1 scope, read, never edited."""
+    data = json.loads(
+        (Path(root) / "docs"
+         / "personas-team-eval-results.json").read_text(
+             encoding="utf-8"))
+    return data["round_24_2"]["body"]
+
+
 def _published_chunk_map(published):
     """{(ticker, chunk): row} for every scored chunk in the
     published 22.3 record."""
@@ -393,15 +431,34 @@ def check_reproduction(rerun, published):
 
 
 def run_figure_nonread_diagnostic(root=ROOT, lexicon=None,
-                                  published=None):
-    """Re-run the 22.3 body read, gate it against the
-    published record, and classify every non-reading chunk.
+                                  published=None, body_order=None,
+                                  exhibit_as_of=None,
+                                  expected_chunks=None, protocol=None,
+                                  shortfall_note=None,
+                                  gate_label=None):
+    """Re-run the body read, gate it against the published
+    record, and classify every non-reading chunk.
 
     ``lexicon`` is the loaded (UNCHANGED) lexicon; when
     None it is loaded from the frozen fixture.
-    ``published`` is the published 22.3 record; when None
-    it is loaded from the repo's eval-results JSON. The
-    gate runs FIRST: when it fails the outcome is
+    ``published`` is the published record the gate checks
+    against; when None it is the published 22.3 record.
+    ``body_order`` / ``exhibit_as_of`` /
+    ``expected_chunks`` / ``protocol`` / ``shortfall_note``
+    select the body-read scope and are passed through to
+    ``run_mda_body_read``; they default to the 22.3 scope
+    above, so the default call reproduces the published
+    23.3 diagnostic exactly. ``gate_label`` names the
+    published record in the reason strings (default
+    "22.3"). The Round 25.1 scope passes the 24.2 scope
+    (``BODY_ORDER_24_2`` / ``EXHIBIT_AS_OF_24_2`` /
+    ``EXPECTED_CHUNKS_24_2`` / ``SHORTFALL_NOTE_24_2``)
+    with ``published`` the published 24.2 body and
+    ``gate_label`` "24.2" — the 40-chunk post-HTML-fix
+    baseline; the 23.3 defaults are NOT rewritten to
+    force 35 or 40.
+
+    The gate runs FIRST: when it fails the outcome is
     ``"reproduction_failed"``, the classification is empty
     (no per-chunk rows at all), and the reason names the
     divergence — never classify from a divergent run.
@@ -416,10 +473,19 @@ def run_figure_nonread_diagnostic(root=ROOT, lexicon=None,
         lexicon = headlines_mod.load_lexicon(LEXICON_FIXTURE)
     if published is None:
         published = load_published_round_22_3(root)
-    rerun = body_mod.run_mda_body_read(root, lexicon)
+    if protocol is None:
+        protocol = "docs/round-23-protocol.md §23.3"
+    if gate_label is None:
+        gate_label = "22.3"
+    resolved_order = body_order or body_mod.BODY_ORDER
+    rerun = body_mod.run_mda_body_read(
+        root, lexicon, body_order=body_order,
+        exhibit_as_of=exhibit_as_of,
+        expected_chunks=expected_chunks, protocol=protocol,
+        shortfall_note=shortfall_note)
     gate = check_reproduction(rerun, published)
     base = {
-        "protocol": "docs/round-23-protocol.md §23.3",
+        "protocol": protocol,
         "reproduction_gate": gate,
         "per_exhibit": [],
         "n_exhibits": 0,
@@ -467,7 +533,8 @@ def run_figure_nonread_diagnostic(root=ROOT, lexicon=None,
                 f"{bad['direction_word']!r}")
         base["reason"] = (
             "reproduction gate FAILED: the fresh body read "
-            "does not reproduce the published 22.3 reads — "
+            f"does not reproduce the published {gate_label} "
+            f"reads — "
             f"{gate['n_mismatches']} per-chunk mismatch(es) "
             f"over {gate['n_checked']} published chunks; "
             f"no classification published. {detail}")
@@ -539,9 +606,9 @@ def run_figure_nonread_diagnostic(root=ROOT, lexicon=None,
     n_unknown = sum(1 for row in per_exhibit
                     if row["status"] == "unknown")
     complete = (
-        len(per_exhibit) == len(body_mod.BODY_ORDER)
+        len(per_exhibit) == len(resolved_order)
         and {row["ticker"] for row in per_exhibit}
-        == set(body_mod.BODY_ORDER))
+        == set(resolved_order))
     base.update({
         "per_exhibit": per_exhibit,
         "n_exhibits": len(per_exhibit),
@@ -560,7 +627,7 @@ def run_figure_nonread_diagnostic(root=ROOT, lexicon=None,
             f"({n_scored} scored, {n_unknown} UNKNOWN with "
             f"20.1/21.1 reasons; {n_chunks} chunk reads, "
             f"{gate['n_new_chunks']} new since the published "
-            f"22.3 record): {n_nonreading} non-reading "
+            f"{gate_label} record): {n_nonreading} non-reading "
             f"chunks classified — (a) "
             f"{cause_counts[CAUSE_NO_TOKENS]}, (b) "
             f"{cause_counts[CAUSE_PERCENT_ONLY]}, (c) "
