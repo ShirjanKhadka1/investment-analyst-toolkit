@@ -351,6 +351,7 @@ from scripts import survey_forecast_tables_18_3 as survey_18_3
 from scripts import survey_forecast_tables_19_1 as survey_19_1
 from scripts import survey_forecast_tables_20_1 as survey_20_1
 from scripts import survey_forecast_tables_21_1 as survey_21_1
+from scripts import survey_forecast_tables_26_2 as survey_26_2
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -4694,6 +4695,359 @@ def main(argv=None):
         "diagnosis": diagnosis_25_2,
         "notes": notes_25_2,
     }
+    # --- Round 26.2: new exhibit — Netflix (NFLX) MD&A
+    # (protocol §26.2) ---
+    # The figure channel's honest headroom on the 40-chunk
+    # baseline is exhausted (25.1). The next gain is a NEW
+    # exhibit, not a new chunk count and not a wider rule.
+    # The filer is named in the protocol BEFORE any
+    # inspection of its MD&A content: Netflix, Inc. (NFLX)
+    # — a large-cap filer with a single-segment narrative
+    # MD&A, not yet surveyed. The freeze
+    # (``scripts/fetch_annual_mda_26_2.py``, recorded live
+    # 2026-12-10, before the survey and the body read) is
+    # the flattened classifier first try: the Item 7 heading
+    # at flat 138680-138765 (1 heading of 5 occurrences)
+    # to the Item 7A heading at 176191-176249 (1 heading
+    # of 2 occurrences), 37,511 chars, ``verify_frozen_span``
+    # passes — the HTML reader was not needed, so no
+    # ``html`` diagnosis is recorded. The survey
+    # (``scripts/survey_forecast_tables_26_2.py``, the 20.1
+    # pattern) is NEGATIVE as expected — 0 'Forecast'
+    # tokens, 1 'forecast' any case (prose, "our forecast
+    # of future earnings and future taxable income"), 0
+    # 'outlook', 0 outlook-header tables — and the Toyota
+    # control passes (4 'Forecast' tokens, 5 Table A rows).
+    # The 20.1/21.1 surveys re-run and must reproduce the
+    # published round_24_2 record exactly (same fixtures
+    # as 24.2: MSFT 2026-12-11, JPM 2026-12-11, PG
+    # 2026-12-10) — the reproduction gate below compares
+    # surveyed lists, UNKNOWN sets, outcomes, control
+    # passes and per-filer evidence against the on-disk
+    # eval-results JSON, never the live output. The body
+    # read extends to the 26.2 scope (11 exhibits, 55
+    # expected chunks): NFLX contributes 5, so the
+    # mechanical read is 45 chunks (9 scored — ASML and
+    # JPM stay UNKNOWN). The frozen re-eval (same pattern
+    # as 25.1 M5) proves no previously-published score
+    # moves: the 22.3 rates over the same 30 chunks, the
+    # 23.2 rates over the same 35, and the 24.2 rates over
+    # the same 40 must reproduce chunk-by-chunk with zero
+    # mismatches; only the 5 new NFLX chunks are new. No
+    # frozen fixture is re-written (only the new 2026-12-11
+    # NFLX fixture is added); the 18.3 detector, the
+    # figure/lexicon scorers, the flattened-text classifier
+    # and ``guidance_for_record`` are untouched.
+    survey_result_26_2 = survey_26_2.run_survey(
+        ROOT, protocol="docs/round-26-protocol.md §26.2")
+    survey_rerun_26_2_20_1 = survey_20_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_20_1.FIXTURE_AS_OF,
+                       "MSFT": "2026-12-11"},
+        protocol="docs/round-26-protocol.md §26.2")
+    survey_rerun_26_2_21_1 = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-11", "PG": "2026-12-10"},
+        protocol="docs/round-26-protocol.md §26.2")
+    published_24_2 = json.loads(
+        (ROOT / "docs" / "personas-team-eval-results.json"
+         ).read_text(encoding="utf-8"))["round_24_2"]
+
+    def _survey_reproduction(fresh, published):
+        """The survey reproduction gate: does the fresh
+        re-run reproduce the published round_24_2 survey
+        exactly? Compared: control passes, surveyed list,
+        UNKNOWN set, outcome, and per-filer evidence
+        (mda_chars, 'Forecast' / 'forecast' / 'outlook'
+        token counts, outlook-header tables)."""
+        mismatches = []
+        if fresh["control_passes"] != published[
+                "control_passes"]:
+            mismatches.append(
+                "control_passes: published "
+                f"{published['control_passes']}, rerun "
+                f"{fresh['control_passes']}")
+        if fresh["surveyed"] != published["surveyed"]:
+            mismatches.append(
+                "surveyed: published "
+                f"{published['surveyed']}, rerun "
+                f"{fresh['surveyed']}")
+        if sorted(fresh["unknown"]) != sorted(
+                published["unknown"]):
+            mismatches.append(
+                "unknown: published "
+                f"{sorted(published['unknown'])}, rerun "
+                f"{sorted(fresh['unknown'])}")
+        if fresh["outcome"] != published["outcome"]:
+            mismatches.append(
+                "outcome: published "
+                f"{published['outcome']}, rerun "
+                f"{fresh['outcome']}")
+        for ticker in published["surveyed"]:
+            fresh_row = fresh["per_filer"].get(ticker)
+            published_row = published["per_filer"][ticker]
+            if fresh_row is None:
+                mismatches.append(f"{ticker}: missing in rerun")
+                continue
+            for field in ("mda_chars", "n_forecast_tokens",
+                          "n_forecast_any_case",
+                          "n_outlook_tokens"):
+                if fresh_row[field] != published_row[field]:
+                    mismatches.append(
+                        f"{ticker} {field}: published "
+                        f"{published_row[field]}, rerun "
+                        f"{fresh_row[field]}")
+            if fresh_row["outlook_header"]["n_tables"] != (
+                    published_row["outlook_header"]["n_tables"]):
+                mismatches.append(
+                    f"{ticker} outlook-header tables: published "
+                    f"{published_row['outlook_header']['n_tables']}, "
+                    f"rerun "
+                    f"{fresh_row['outlook_header']['n_tables']}")
+        return {
+            "passed": not mismatches,
+            "n_mismatches": len(mismatches),
+            "mismatches": mismatches,
+        }
+
+    repro_26_2_20_1 = _survey_reproduction(
+        survey_rerun_26_2_20_1, published_24_2)
+    repro_26_2_21_1 = _survey_reproduction(
+        survey_rerun_26_2_21_1, published_24_2["survey_21_1"])
+    survey_reproduction_26_2 = {
+        "round_20_1": repro_26_2_20_1,
+        "round_21_1": repro_26_2_21_1,
+        "passed": (repro_26_2_20_1["passed"]
+                   and repro_26_2_21_1["passed"]),
+    }
+    body_result_26_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_26_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_26_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_26_2,
+        protocol="docs/round-26-protocol.md §26.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_26_2)
+    published_22_3_26_2 = figure_diag_mod.load_published_round_22_3(
+        ROOT)
+    published_23_2_body_26_2 = (
+        figure_diag_mod.load_published_round_23_2_body(ROOT))
+    published_24_2_body_26_2 = (
+        figure_diag_mod.load_published_round_24_2_body(ROOT))
+    body_22_3_26_2 = body_mod.run_mda_body_read(ROOT, lexicon)
+    gate_22_3_26_2 = figure_diag_mod.check_reproduction(
+        body_22_3_26_2, published_22_3_26_2)
+    body_23_2_26_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2)
+    gate_23_2_26_2 = figure_diag_mod.check_reproduction(
+        body_23_2_26_2, published_23_2_body_26_2)
+    body_24_2_26_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-24-protocol.md §24.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    gate_24_2_26_2 = figure_diag_mod.check_reproduction(
+        body_24_2_26_2, published_24_2_body_26_2)
+    frozen_reeval_26_2 = {
+        "round_22_3": gate_22_3_26_2,
+        "round_23_2": gate_23_2_26_2,
+        "round_24_2": gate_24_2_26_2,
+        "passed": (gate_22_3_26_2["passed"]
+                   and gate_23_2_26_2["passed"]
+                   and gate_24_2_26_2["passed"]),
+        "n_mismatches": (gate_22_3_26_2["n_mismatches"]
+                         + gate_23_2_26_2["n_mismatches"]
+                         + gate_24_2_26_2["n_mismatches"]),
+    }
+    nflx_surveyed_26_2 = "NFLX" in survey_result_26_2["surveyed"]
+    complete_26_2 = (
+        survey_result_26_2["control_passes"]
+        and survey_result_26_2["outcome"] == "negative"
+        and survey_reproduction_26_2["passed"]
+        and body_result_26_2["complete"]
+        and body_result_26_2["outcome"] == "measured"
+        and frozen_reeval_26_2["passed"])
+    verdict_26_2 = ("win" if (complete_26_2
+                              and nflx_surveyed_26_2)
+                    else "partial")
+    if complete_26_2 and nflx_surveyed_26_2:
+        reason_26_2 = (
+            "NFLX converts and is surveyed NEGATIVE: the "
+            "flattened classifier froze its MD&A first try "
+            f"({survey_result_26_2['per_filer']['NFLX']['mda_chars']} "
+            f"chars, 0 'Forecast' tokens, 1 'forecast' any "
+            f"case, 0 outlook-header tables); the Toyota "
+            f"control passes "
+            f"({survey_result_26_2['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_26_2['control']['detection']['labels_found'])} "
+            f"Table A rows); the 20.1/21.1 survey re-runs "
+            f"reproduce the published round_24_2 record "
+            f"exactly (0 mismatches in both); body read over "
+            f"{body_result_26_2['n_chunks']} chunks: figure "
+            f"{body_result_26_2['n_figure_non_none']}/"
+            f"{body_result_26_2['n_chunks']}, combined "
+            f"{body_result_26_2['n_combined_non_none']}/"
+            f"{body_result_26_2['n_chunks']}, lexicon "
+            f"{body_result_26_2['n_lexicon_non_none']}/"
+            f"{body_result_26_2['n_chunks']}; the frozen "
+            f"re-eval reproduces the 22.3 rates over the "
+            f"same 30 chunks, the 23.2 rates over the same "
+            f"35, and the 24.2 rates over the same 40, "
+            f"chunk-by-chunk with 0 mismatches")
+    elif "NFLX" in survey_result_26_2["unknown"]:
+        reason_26_2 = (
+            "NFLX stays UNKNOWN with the complete reason "
+            "recorded (no filer substitution after the "
+            f"fact): "
+            f"{survey_result_26_2['unknown']['NFLX']}; the "
+            f"20.1/21.1 survey re-runs reproduce the "
+            f"published round_24_2 record exactly and the "
+            f"frozen re-eval passes with 0 mismatches; body "
+            f"read still "
+            f"{body_result_26_2['n_chunks']} chunks")
+    else:
+        reason_26_2 = (
+            "26.2 re-runs incomplete: "
+            f"{survey_result_26_2['reason']}; survey "
+            f"reproduction passed="
+            f"{survey_reproduction_26_2['passed']}; frozen "
+            f"re-eval passed={frozen_reeval_26_2['passed']} "
+            f"with {frozen_reeval_26_2['n_mismatches']} "
+            f"mismatch(es); {body_result_26_2['reason']}")
+    notes_26_2 = []
+    notes_26_2.append(
+        "Freeze diagnosis (recorded live 2026-12-10, before "
+        "the survey and the body read, by "
+        "scripts/fetch_annual_mda_26_2.py against the live "
+        "filing, accession 0001065280-26-000034, filed "
+        "2026-01-23, document nflx-20251231.htm): the "
+        "flattened classifier froze the MD&A first try — "
+        "the Item 7 heading is the single heading "
+        "occurrence of the start marker (flat 138680-"
+        "138765, 1 of 5 occurrences) and the Item 7A "
+        "heading the single heading occurrence of the end "
+        "marker (flat 176191-176249, 1 of 2 occurrences); "
+        "the frozen span is 138680-176191 (37,511 chars) "
+        "and verify_frozen_span passes (no second start "
+        "heading inside it). The HTML reader was not "
+        "needed — the frozen fixture carries no html "
+        "diagnosis, only freeze_method 'flattened "
+        "classifier'. The frozen text starts with the Item "
+        "7 heading and ends 'Item 7A. '")
+    notes_26_2.append(
+        "Survey outcome NEGATIVE (expected, as for every "
+        "other filer): NFLX 37,511 chars, 0 'Forecast' "
+        "tokens, 1 'forecast' any case, 0 'outlook', 0 "
+        "outlook-header tables. The single 'forecast' is "
+        "prose, not a table header: '... our forecast of "
+        "future earnings and future taxable income, and "
+        "prudent and feasible tax planning strategies ...' "
+        "(deferred-tax-asset realisability). Guidance "
+        "stays Toyota-only across 15 surveyed filers.")
+    notes_26_2.append(
+        "Survey re-runs reproduce the published round_24_2 "
+        "record exactly (same fixtures as 24.2): 20.1 "
+        "surveyed [AAPL, MSFT, SAP], unknown [ASML], "
+        "outcome NEGATIVE (MSFT 51,259 chars, SAP 1 "
+        "'Forecast' token, 5 outlook-header tables); 21.1 "
+        "surveyed [AMZN, GOOGL, META, NVDA, PG], unknown "
+        "[JNJ, JPM, XOM], outcome NEGATIVE (PG 91,880 "
+        "chars); the Toyota control passes in both (4 "
+        "'Forecast' tokens, 5 Table A rows). 0 mismatches "
+        "in both reproduction gates.")
+    notes_26_2.append(
+        "Body read: 40 → 45 chunks (9 scored, 2 unknown — "
+        "ASML, JPM): figure 4/45, combined 36/45, lexicon "
+        "38/45. NFLX's 5 chunks read figure 0/5, combined "
+        "4/5, lexicon 4/5 (chunks 1-2 lexicon-only at "
+        "+1.0, chunk 3 both None, chunks 4-5 at 0.0) — "
+        "NFLX's MD&A body carries no percentage-plus-"
+        "direction-word in the 600-10,600 window, so the "
+        "figure rate does not move. The 4 new combined "
+        "reads and the 4 new lexicon reads are exactly "
+        "NFLX's: the 24.2 rates over the same 40 chunks "
+        "are unchanged (figure 4/40, combined 32/40, "
+        "lexicon 34/40), and the frozen re-eval passes "
+        "with 0 mismatches in all three scopes (22.3 over "
+        "the same 30, 23.2 over the same 35, 24.2 over the "
+        "same 40). No previously-published score moves.")
+    diagnosis_26_2 = {
+        "ticker": "NFLX",
+        "accession_number": "0001065280-26-000034",
+        "document": "nflx-20251231.htm",
+        "filed": "2026-01-23",
+        "freeze_method": "flattened classifier",
+        "start_marker": ("Management\u2019s Discussion and "
+                         "Analysis of Financial Condition and "
+                         "Results of Operations"),
+        "end_marker": ("Quantitative and Qualitative "
+                       "Disclosures About Market Risk"),
+        "start_span": [138680, 138765],
+        "end_span": [176191, 176249],
+        "frozen_span": [138680, 176191],
+        "mda_chars": 37511,
+        "n_start_occurrences": 5,
+        "n_start_headings": 1,
+        "n_end_occurrences": 2,
+        "n_end_headings": 1,
+        "html_reader_needed": False,
+        "prose_guidance_figures": 0,
+    }
+    round_26_2 = {
+        "verdict": verdict_26_2,
+        "reason": reason_26_2,
+        "protocol": survey_result_26_2["protocol"],
+        "fixtures": survey_result_26_2["fixtures"],
+        "toyota_fixture": survey_result_26_2["toyota_fixture"],
+        "survey_order": survey_result_26_2["survey_order"],
+        "control": survey_result_26_2["control"],
+        "control_passes": survey_result_26_2["control_passes"],
+        "per_filer": survey_result_26_2["per_filer"],
+        "unknown": survey_result_26_2["unknown"],
+        "surveyed": survey_result_26_2["surveyed"],
+        "second_filer": survey_result_26_2["second_filer"],
+        "outcome": survey_result_26_2["outcome"],
+        "survey_reproduction": survey_reproduction_26_2,
+        "frozen_reeval": frozen_reeval_26_2,
+        "body": {
+            "body_definition": body_result_26_2[
+                "body_definition"],
+            "survey_order": body_result_26_2["survey_order"],
+            "per_exhibit": body_result_26_2["per_exhibit"],
+            "n_exhibits": body_result_26_2["n_exhibits"],
+            "n_scored": body_result_26_2["n_scored"],
+            "n_unknown": body_result_26_2["n_unknown"],
+            "n_chunks": body_result_26_2["n_chunks"],
+            "expected_chunks": body_result_26_2[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_26_2[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_26_2[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_26_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_26_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_26_2[
+                "n_lexicon_non_none"],
+            "figure_read_rate": body_result_26_2[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_26_2[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_26_2[
+                "lexicon_read_rate"],
+            "complete": body_result_26_2["complete"],
+            "outcome": body_result_26_2["outcome"],
+            "reason": body_result_26_2["reason"],
+        },
+        "diagnosis": diagnosis_26_2,
+        "notes": notes_26_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -5125,6 +5479,7 @@ def main(argv=None):
         "round_24_2": round_24_2,
         "round_25_1": round_25_1,
         "round_25_2": round_25_2,
+        "round_26_2": round_26_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,

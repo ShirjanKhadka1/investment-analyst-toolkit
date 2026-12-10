@@ -65,6 +65,15 @@ scored), not 50 — the shortfall is ASML and JPM, recorded
 not repaired. The 23.2 scope is unchanged by this
 extension.
 
+Round 26.2 extension (protocol §26.2): the new exhibit NFLX
+converts (flattened classifier first try, 37,511 frozen
+chars), so the 26.2 scope is the same 10 exhibits as 24.2
+plus NFLX. NFLX is scored (all 5 chunks full 2,000
+characters); ASML and JPM stay UNKNOWN, so the mechanical
+read is 45 chunks (9 scored), not 55 — the shortfall is
+ASML and JPM, recorded not repaired. The 22.3, 23.2 and
+24.2 scopes are unchanged by this extension.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -151,6 +160,24 @@ EXHIBIT_AS_OF_24_2 = {
 }
 EXPECTED_CHUNKS_24_2 = 50
 SHORTFALL_NOTE_24_2 = (
+    "ASML and JPM are UNKNOWN (ASML in 20.1, JPM in 21.1 "
+    "as re-frozen in 24.2 — no frozen mda_text)")
+
+# Round 26.2 extension (protocol §26.2): the new exhibit
+# NFLX converts, so the body read extends to the one new
+# re-frozen exhibit — NFLX (frozen 2026-12-11, 37,511 chars,
+# flattened classifier first try). The scope is the same 10
+# exhibits as 24.2 plus NFLX; the mechanical read is 45
+# chunks (9 scored — ASML and JPM stay UNKNOWN). The 22.3,
+# 23.2 and 24.2 scopes are unchanged by this extension, and
+# their published results never move.
+BODY_ORDER_26_2 = BODY_ORDER_24_2 + ("NFLX",)
+EXHIBIT_AS_OF_26_2 = {
+    **EXHIBIT_AS_OF_24_2,
+    "NFLX": "2026-12-11",
+}
+EXPECTED_CHUNKS_26_2 = 55
+SHORTFALL_NOTE_26_2 = (
     "ASML and JPM are UNKNOWN (ASML in 20.1, JPM in 21.1 "
     "as re-frozen in 24.2 — no frozen mda_text)")
 
