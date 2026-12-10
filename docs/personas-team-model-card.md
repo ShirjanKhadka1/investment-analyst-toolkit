@@ -4362,6 +4362,214 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 25.2: JPM's end-boundary idea, or documented acceptance — ACCEPTED-UNKNOWN (the candidate idea is rejected with the complete evidence trail; JPM stays UNKNOWN)
+
+Protocol §25.2 (pre-registered in
+`docs/round-25-protocol.md`): the proof is complete — JPM's
+MD&A heading IS located in HTML (flat 434084–434120) but no
+Item 7A end boundary exists after the true MD&A start in any
+representation. This round investigates the ONE different
+end-boundary idea the protocol pre-registers — end the MD&A
+span at the MARKET RISK MANAGEMENT subsection heading (flat
+715343), on the premise that the MD&A narrative proper ends
+where the risk-management subsection begins — and freezes a
+span ONLY if the verifier accepts it AND the span contains
+no second heading AND the frozen text reads as the MD&A
+narrative proper. The diagnosis
+(`scripts/diagnose_jpm_mrm_25_2.py`, stdlib only, no new
+core dependency) is recorded live 2026-12-10, before any
+freeze attempt, against the SAME filing (accession
+0001628280-26-008131, verified live). The idea is REJECTED:
+no span is frozen, no fixture is re-written, and JPM stays
+UNKNOWN with the acceptance documented here and in the eval
+record (`round_25_2`, verdict `accepted-unknown` — never
+`win`). The 20.1/21.1 survey re-runs read the SAME fixtures
+as 24.2 (MSFT 2026-12-11, JPM 2026-12-11, PG 2026-12-10)
+and the body read reuses the 24.2 scope (40 chunks) — both
+reproduce the 24.2 rates exactly, which IS the
+no-regression verification.
+
+### The diagnosis (before any freeze attempt)
+
+The MARKET RISK MANAGEMENT heading is the all-caps block
+`<td>MARKET RISK MANAGEMENT</td>` (block 9347 of 26657,
+HTML offset 4789529), mapping by provenance to flattened
+span (715343, 715365); the previous block is the running
+header `JPMorgan Chase & Co./2025 Form 10-K` and the next
+block is body prose (`Market risk is the risk associated
+with the effect of changes in market factors such as
+interest and foreign exchange rates, equity and commodity
+prices, credit spreads or implied volatilities, on the
+value of assets and liabilities held for both the short and
+long term.`). The Table of Contents entry is the title-case
+`Market Risk Management` inside an `<a>` (block 1542, page
+133, flat 426479–426501) — a link, not the heading. The
+MD&A title is the short-form bold title block (block 1911,
+flat 434084–434120), as in 24.2.
+
+### What the subsection IS
+
+A subsection of the MD&A, not a sibling section that ends
+it. The MD&A's own contents listing (Table of Contents
+entries pp. 46–160) lists 24 subsections, and Market Risk
+Management is the 18th — 17 before it (Introduction p. 46,
+Executive Overview p. 47, Consolidated Results of
+Operations p. 51, Consolidated Balance Sheets and Cash
+Flows Analysis p. 55, Explanation and Reconciliation of
+the Firm's Use of Non-GAAP Financial Measures p. 59,
+Business Segment & Corporate Results p. 62, Firmwide Risk
+Management p. 83, Strategic Risk Management p. 88, Capital
+Risk Management p. 89, Liquidity Risk Management p. 100,
+Reputation Risk Management p. 108, Credit and Investment
+Risk Management p. 109, Credit Portfolio p. 111, Consumer
+Credit Portfolio p. 112, Wholesale Credit Portfolio
+p. 118, Allowance for Credit Losses p. 129, Investment
+Portfolio Risk Management p. 132) and 6 after it (Country
+Risk Management p. 143, Climate Risk Management p. 145,
+Operational Risk Management p. 146, Critical Accounting
+Estimates Used by the Firm p. 154, Accounting and Reporting
+Developments p. 158, Forward-Looking Statements p. 160).
+The MD&A runs pp. 45–160 (407,411 flattened chars,
+434084–841495); the audited financial statements begin
+p. 161. The subsection itself runs 715343–751082 (35,739
+chars, to the Country Risk Management heading).
+
+It is also part of Item 7A's OWN scope: Item 7A's body is
+a cross-reference (block 1201, flat 397313–397493) —
+`Refer to the Market Risk Management section of
+Management's discussion and analysis on pages 133-142 for
+a discussion of quantitative and qualitative disclosures
+about market risk.` — so Item 7A is satisfied BY the
+MARKET RISK MANAGEMENT subsection inside the MD&A. Ending
+the MD&A at that subsection's heading would cut the MD&A
+off before its own Item 7A disclosure, not after it.
+
+### The freeze conditions — one passes, two fail
+
+The candidate span is 434084–715343 (281,259 chars):
+
+1. `verify_frozen_span` PASSES mechanically — no second
+   start-marker heading occurs inside the span. The
+   mechanical verifier alone does NOT catch this; that is
+   exactly why the protocol's other two conditions exist.
+2. FAILS — the span contains a second heading: 17
+   TOC-listed MD&A subsections lie strictly inside it (and
+   42 all-caps blocks in total, including table labels
+   such as `ROE 32%` and `U.S.`).
+3. FAILS — the frozen text does not read as the MD&A
+   narrative proper: it ends mid-MD&A at p. 133, its last
+   text the tail of the Investment Portfolio Risk
+   Management subsection plus a page footer (`... other
+   risk events. 132 JPMorgan Chase & Co./2025 Form 10-K
+   `), and 126,152 chars of MD&A narrative follow it (to
+   the first financial-statement heading, `Consolidated
+   statements of income`, flat 841495).
+
+No span is frozen. The synthetic-first tests prove the
+evaluation is not hard-coded to reject: when a span
+contains no subsection, ends at the MD&A's end, and the
+mechanical verifier passes, all three conditions pass.
+
+### Rejected ideas (complete list)
+
+1. The Item 7A end marker via the flattened classifier
+   (20.1/21.1) — no heading occurrence after the true MD&A
+   start; the only occurrences (239254, 397253, 397434)
+   precede 434084 (proof complete, 24.2).
+2. The Item 7A end marker via HTML structure (24.2) — the
+   only heading occurrence is block 1200 at flat
+   397253–397311, before the true MD&A start, none after.
+3. Item 8 substitution — not pre-registered in 24.2 or
+   25.2; that would be tuning the extraction to force a
+   conversion.
+4. The MARKET RISK MANAGEMENT subsection heading as the
+   end boundary (25.2, the only pre-registered candidate)
+   — REJECTED by the diagnosis above: the subsection is
+   inside the MD&A (18th of 24) and part of Item 7A's own
+   scope, and the candidate span fails freeze conditions
+   (2) and (3).
+
+No other end-boundary idea was attempted — none was
+pre-registered.
+
+### The survey re-runs — unchanged, outcome NEGATIVE
+
+20.1 re-run (3 surveyed, ASML UNKNOWN):
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Revision table | Verdict |
+|---|---|---|---|---|---|---|---|
+| AAPL | 17,631 | 0 | 0 | 0 | 0 | no | no tabular forecast |
+| MSFT | 51,259 | 0 | 1 | 1 | 0 | no | no tabular forecast |
+| SAP | 86,338 | 1 | 6 | 23 | 5 | no | no tabular forecast |
+| ASML | — | — | — | — | — | — | UNKNOWN (MD&A heading absent) |
+
+21.1 re-run (5 surveyed, JNJ/JPM/XOM UNKNOWN):
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Revision table | Verdict |
+|---|---|---|---|---|---|---|---|
+| NVDA | 34,156 | 0 | 1 | 0 | 0 | no | no tabular forecast |
+| AMZN | 46,350 | 0 | 4 | 0 | 0 | no | no tabular forecast |
+| GOOGL | 17,531 | 0 | 0 | 0 | 0 | no | no tabular forecast |
+| META | 60,627 | 0 | 1 | 1 | 0 | no | no tabular forecast |
+| PG | 91,880 | 0 | 0 | 1 | 0 | no | no tabular forecast |
+| JNJ | — | — | — | — | — | — | UNKNOWN (start marker absent) |
+| JPM | — | — | — | — | — | — | UNKNOWN (no end boundary after true MD&A start) |
+| XOM | — | — | — | — | — | — | UNKNOWN (frozen span rejected) |
+
+The default 20.1 and 21.1 runs are unchanged — the
+published results never move; the re-runs read the same
+2026-12-11/2026-12-10 fixtures as 24.2. The Toyota control
+passes in both (4 "Forecast" tokens, 5 Table A rows).
+
+### The body read — still 40 chunks, figure 4/40
+
+JPM does not convert, so the body read stays at 40 chunks
+(8 scored × 5), not the protocol's 45: the shortfall is
+ASML and JPM, recorded not repaired. The rates reproduce
+24.2 chunk by chunk — figure 4/40, combined 32/40, lexicon
+34/40. The 22.3 rates over the same 30 chunks are unchanged
+(figure 4/30, combined 24/30, lexicon 26/30); the 23.2
+rates over the same 35 chunks are unchanged (figure 4/35,
+combined 28/35, lexicon 30/35).
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+re-runs and the body read are reported alongside the
+20.1/21.1/22.3 results, never merged into them — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3,
+20.1, 20.2, 20.3, 21.1, 21.2, 22.3, 23.2, 23.3 and 24.2
+verdicts are unchanged. The only changes in the eval output
+are the new `round_25_2` section and the run date. No frozen
+fixture is re-written and no new fixture is added; the
+lexicon is UNCHANGED; the figure rule is UNCHANGED; the
+18.3 detector is UNCHANGED; the flattened-text classifier
+is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+JPM is now closed as a question, not open as a hope: the
+MD&A heading is located, the Item 7A end marker has no
+heading after it, the one different end-boundary idea
+fails on the structure itself, and Item 8 substitution was
+never on the table. Any future JPM conversion needs a new
+pre-registered end rule — and the lesson of this round is
+that the mechanical verifier alone cannot be trusted to
+judge one: it passed on a 281,259-char span that holds 17
+section headings and ends mid-MD&A, so any future rule
+needs the no-second-heading and reads-as-narrative-proper
+conditions as first-class checks, not prose. The figure
+rule still reads only 4 of 40 body chunks, and guidance
+stays Toyota-only across 14 surveyed filers.
+
+### README delta-chain reconciliation (25.2)
+
+The 25.2 entry (+12) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
