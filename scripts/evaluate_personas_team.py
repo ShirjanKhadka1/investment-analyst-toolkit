@@ -356,6 +356,7 @@ from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
 from toolkit import headlines as headlines_mod
 from toolkit import mda_body_read as body_mod
+from toolkit import mda_figure_nonread_diagnostic as figure_diag_mod
 from toolkit import passage_sentiment as passage_mod
 from toolkit import personas_team
 from toolkit import table_guidance as table_guidance_mod
@@ -3685,6 +3686,91 @@ def main(argv=None):
         },
         "notes": notes_23_2,
     }
+    # --- Round 23.3: figure-rule non-read diagnostic
+    # (protocol §23.3) ---
+    # The 22.3 body read measured figure 4/30 — the figure
+    # rule is the strictest of the three. This section
+    # answers, with evidence, why 26 of 30 chunks do not
+    # read. It does NOT change the rule: the diagnostic
+    # re-chunks the frozen MD&A exactly as 22.3, re-runs the
+    # FROZEN scorers, and classifies every non-reading chunk
+    # by cause — (a) no percentage token and no direction
+    # word, (b) percentage token(s) present, no direction
+    # word, (c) direction word(s) present, no percentage
+    # token, (d) both present but the rule returns None,
+    # with the sub-cause stated (window / noise band /
+    # other). The sanity gate runs FIRST: the fresh body read
+    # must reproduce the published 22.3 reads exactly
+    # (chunk text plus all three scores per chunk, the
+    # read-rate totals, the four figure reads) before any
+    # classification is published — a failed gate yields
+    # outcome "reproduction_failed" with no classification.
+    # The win condition is the classification itself,
+    # published per chunk — the 20.1/21.1 precedent for
+    # publishing measurements as wins. There is no pass/fail
+    # on the cause split. Reported, not folded into the exit
+    # code, exactly as for 18.1/18.2/18.3/19.3/20.3/21.2/
+    # 22.3.
+    diag_result_23_3 = figure_diag_mod.run_figure_nonread_diagnostic(
+        ROOT, lexicon)
+    win_23_3 = (
+        diag_result_23_3["complete"]
+        and diag_result_23_3["outcome"] == "classified"
+    )
+    reason_23_3 = diag_result_23_3["reason"]
+    notes_23_3 = []
+    notes_23_3.append(
+        "Reproduction gate, run first: the fresh body read "
+        "reproduces the published 22.3 reads exactly — "
+        "figure 4/30, combined 24/30, lexicon 26/30, 0 "
+        "per-chunk mismatches over the 30 published chunks, "
+        "the same four figure reads (NVDA chunks 4-5: 'up "
+        "65%' and 'up 41%'; META chunks 2-3: 'increase 22%' "
+        "and 'increase 6%') — before any classification is "
+        "published")
+    notes_23_3.append(
+        "Diagnostic finding (published, not a failure): the "
+        "26 non-reading chunks split (a) 8 — no percentage "
+        "token and no direction word; (b) 0 — no chunk "
+        "carries a percentage token without a direction "
+        "word anywhere in it; (c) 15 — direction word(s) "
+        "present, no percentage token; (d) 3 — both present "
+        "but the rule returns None, all three because no "
+        "direction word sits within 3 tokens of any "
+        "percentage token (nearest: NVDA chunk 2, 10 tokens; "
+        "SAP chunk 2, 176 tokens; SAP chunk 5, 30 tokens). "
+        "No chunk fails on the magnitude band (0 below the "
+        "1% noise band), and the range guard cannot cause a "
+        "channel-(a) non-read by construction — it excludes "
+        "currency figures from attachment, and channel (a) "
+        "needs no figure")
+    notes_23_3.append(
+        "Measurement only: NO rule change in this round. A "
+        "widening, if the diagnostic justifies one, is a "
+        "Round 24 PR with its own pre-registration and a "
+        "frozen re-eval proving no previously-published "
+        "score moves except the intended conversions")
+    round_23_3 = {
+        "verdict": "win" if win_23_3 else "no edge",
+        "reason": reason_23_3,
+        "protocol": diag_result_23_3["protocol"],
+        "reproduction_gate": diag_result_23_3[
+            "reproduction_gate"],
+        "per_exhibit": diag_result_23_3["per_exhibit"],
+        "n_exhibits": diag_result_23_3["n_exhibits"],
+        "n_scored": diag_result_23_3["n_scored"],
+        "n_unknown": diag_result_23_3["n_unknown"],
+        "n_chunks": diag_result_23_3["n_chunks"],
+        "n_new_chunks": diag_result_23_3["n_new_chunks"],
+        "n_reading": diag_result_23_3["n_reading"],
+        "n_nonreading": diag_result_23_3["n_nonreading"],
+        "cause_counts": diag_result_23_3["cause_counts"],
+        "d_subcause_counts": diag_result_23_3[
+            "d_subcause_counts"],
+        "complete": diag_result_23_3["complete"],
+        "outcome": diag_result_23_3["outcome"],
+        "notes": notes_23_3,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -4112,6 +4198,7 @@ def main(argv=None):
         "round_21_2": round_21_2,
         "round_22_3": round_22_3,
         "round_23_2": round_23_2,
+        "round_23_3": round_23_3,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -4623,6 +4710,47 @@ def main(argv=None):
     for note in round_23_2["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_23_2['outcome'].upper()}")
+    print(f"\nRound 23.3 figure-rule non-read diagnostic: "
+          f"{round_23_3['verdict'].upper()} — "
+          f"{round_23_3['reason']}")
+    gate_23_3 = round_23_3["reproduction_gate"]
+    print(f"  reproduction gate: "
+          f"{'PASSED' if gate_23_3['passed'] else 'FAILED'} — "
+          f"{gate_23_3['n_mismatches']} mismatch(es) over "
+          f"{gate_23_3['n_checked']} published chunks, "
+          f"{gate_23_3['n_new_chunks']} new chunk(s)")
+    for row in round_23_3["per_exhibit"]:
+        if row["status"] == "scored":
+            print(f"  {row['ticker']}: (a) "
+                  f"{row['cause_counts']['a']}, (b) "
+                  f"{row['cause_counts']['b']}, (c) "
+                  f"{row['cause_counts']['c']}, (d) "
+                  f"{row['cause_counts']['d']}")
+            for chunk in row["chunks"]:
+                if chunk["reads"]:
+                    print(f"    chunk {chunk['chunk']}: READS — "
+                          f"figure {chunk['score_figure']}")
+                else:
+                    print(f"    chunk {chunk['chunk']}: "
+                          f"({chunk['cause']}) "
+                          f"{chunk['sub_cause']}")
+        else:
+            print(f"  {row['ticker']}: UNKNOWN — {row['reason']}")
+    print(f"  cause counts: (a) "
+          f"{round_23_3['cause_counts']['a']}, (b) "
+          f"{round_23_3['cause_counts']['b']}, (c) "
+          f"{round_23_3['cause_counts']['c']}, (d) "
+          f"{round_23_3['cause_counts']['d']} over "
+          f"{round_23_3['n_nonreading']} non-reading chunks "
+          f"(d sub-causes: window "
+          f"{round_23_3['d_subcause_counts']['window']}, "
+          f"noise band "
+          f"{round_23_3['d_subcause_counts']['noise_band']}, "
+          f"other "
+          f"{round_23_3['d_subcause_counts']['other']})")
+    for note in round_23_3["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_23_3['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
