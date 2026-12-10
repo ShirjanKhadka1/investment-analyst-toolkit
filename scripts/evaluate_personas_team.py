@@ -3474,6 +3474,217 @@ def main(argv=None):
         "outcome": body_result_22_3["outcome"],
         "notes": notes_22_3,
     }
+    # --- Round 23.2: PG/JPM punctuated-heading classifier fix
+    # (protocol §23.2) ---
+    # The 20.1 classifier is fixed (finding 7: a
+    # heading-terminating "." or closing quote U+201D is looked
+    # past, and the occurrence is a heading iff what follows
+    # the punctuation is body prose), the JPM + PG MD&A is
+    # re-frozen from the SAME filings (accessions verified
+    # against the 21.1 fixtures), the 21.1 survey is re-run
+    # over the re-frozen fixtures (JPM/PG dated 2026-12-10,
+    # the rest 2026-12-09 — the published 21.1 result never
+    # moves), and the 22.3 body read extends to the two new
+    # exhibits (10 exhibits, 50 expected chunks). PG converts:
+    # its Item 7 heading and Item 7A entry are genuine
+    # punctuated headings, so PG is surveyed (91,880 chars, 0
+    # "Forecast" tokens) and scored in the body read. JPM does
+    # NOT convert: its supposed start heading is an Item 1
+    # cross-reference sentence and the real MD&A heading is
+    # absent from the flattened text, so the fixed rule's
+    # freeze attempt is rejected by the 21.1 mechanical
+    # verification — JPM stays UNKNOWN with the corrected
+    # reason, and the pre-registered win condition (JPM AND PG
+    # surveyed) is met for PG only. The verdict is therefore
+    # "partial", not "win": the re-run and the body read are
+    # complete and published, but one half of the win
+    # condition failed, and forcing JPM would survey non-MD&A
+    # text (the 21.1 finding-6 failure mode). The survey
+    # outcome stays NEGATIVE (expected — no "Forecast"
+    # tables), the Toyota control still passes, and no
+    # previously-surveyed filer's span or verdict changes
+    # (verified live over all 12 filings before the fix was
+    # committed). MSFT stays UNKNOWN: its end-marker
+    # occurrence followed by "\\u201d" is followed by "(Part
+    # II, Item 7A of this Form 10-K)" — a citation, not a
+    # heading. The 18.3 detector is untouched, the
+    # figure/lexicon scorers are untouched, no frozen fixture
+    # is changed (only the two new 2026-12-10 fixtures are
+    # added), and ``guidance_for_record`` is untouched.
+    survey_result_23_2 = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-10", "PG": "2026-12-10"},
+        protocol="docs/round-23-protocol.md §23.2")
+    body_result_23_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2)
+    pg_surveyed_23_2 = "PG" in survey_result_23_2["surveyed"]
+    jpm_surveyed_23_2 = "JPM" in survey_result_23_2["surveyed"]
+    complete_23_2 = (
+        survey_result_23_2["control_passes"]
+        and pg_surveyed_23_2
+        and survey_result_23_2["outcome"] == "negative"
+        and body_result_23_2["complete"]
+        and body_result_23_2["outcome"] == "measured")
+    verdict_23_2 = ("win" if (complete_23_2 and jpm_surveyed_23_2)
+                    else "partial")
+    if complete_23_2:
+        reason_23_2 = (
+            f"survey re-run complete over "
+            f"{len(survey_result_23_2['surveyed'])} MD&A "
+            f"section(s) "
+            f"({', '.join(survey_result_23_2['surveyed'])}) with "
+            f"the Toyota control passing "
+            f"({survey_result_23_2['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_23_2['control']['detection']['labels_found'])} "
+            f"Table A rows); outcome "
+            f"{survey_result_23_2['outcome'].upper()} — "
+            f"{survey_result_23_2['reason']}; PG converted "
+            f"({survey_result_23_2['per_filer']['PG']['mda_chars']} "
+            f"chars, 0 'Forecast' tokens); JPM NOT surveyed — "
+            f"the fixed rule's freeze attempt was rejected by "
+            f"the mechanical verification, so the §23.2 win "
+            f"condition (JPM and PG surveyed) is met for PG "
+            f"only; body read over "
+            f"{body_result_23_2['n_chunks']} chunks: figure "
+            f"{body_result_23_2['n_figure_non_none']}/"
+            f"{body_result_23_2['n_chunks']}, combined "
+            f"{body_result_23_2['n_combined_non_none']}/"
+            f"{body_result_23_2['n_chunks']}, lexicon "
+            f"{body_result_23_2['n_lexicon_non_none']}/"
+            f"{body_result_23_2['n_chunks']}")
+    else:
+        reason_23_2 = (
+            "23.2 re-run incomplete: "
+            f"{survey_result_23_2['reason']}; "
+            f"{body_result_23_2['reason']}")
+    notes_23_2 = []
+    notes_23_2.append(
+        "Diagnosis (recorded live 2026-12-10, before the fix "
+        "was written — finding 7): the flattened text carries "
+        "NO line breaks at all (html_to_text collapses every "
+        "whitespace run to one space; 0 newline characters in "
+        "the JPM, PG and MSFT filings), so the pre-registered "
+        "rule's 'punctuation immediately followed by a line "
+        "break' can never fire on the frozen text — the "
+        "implemented rule is its faithful flattened-text "
+        "equivalent (punctuation followed by whitespace and "
+        "then body prose). Inspected text, exact characters "
+        "following the punctuation: PG Item 7 heading '. "
+        "Forward-Looking Statements Certain statements in "
+        "this report, ...' (genuine heading: first MD&A "
+        "subsection title + its body prose); PG Item 7A entry "
+        "'. The information required by this item is "
+        "incorporated by reference to the section entitled "
+        "Other Information in the MD&A ...' (genuine Item 7A "
+        "boundary); JPM Item 7A entry '. Refer to the Market "
+        "Risk Management section ... on pages 133-142 ...'; "
+        "MSFT end-marker occurrence '\u201d (Part II, Item "
+        "7A of this Form 10-K)' (a citation, not a heading — "
+        "its real Item 7A heading is letter-spaced, "
+        "'QUANTITAT IVE', at offset 226962)")
+    notes_23_2.append(
+        "JPM stays UNKNOWN with the corrected reason: the "
+        "supposed start heading (span 243110-243195) is an "
+        "Item 1 cross-reference sentence ('... is provided in "
+        "the Management's discussion and analysis ... section "
+        "of this Form 10-K ... under the heading \"Business "
+        "Segment & Corporate Results,\" which begins on page "
+        "46 ...'), and the real MD&A heading is ABSENT from "
+        "the flattened text — the MD&A body opens on page 46 "
+        "with the running header '46 JPMorgan Chase & "
+        "Co./2025 Form 10-K' followed directly by 'EXECUTIVE "
+        "OVERVIEW', no Item 7 title line printed there — so "
+        "no end-marker occurrence exists after the true MD&A "
+        "start either (all three precede it). The fixed "
+        "rule's freeze attempt (243110-397253) is rejected by "
+        "the mechanical verification (a second heading "
+        "occurrence of the start marker, at 396856, strictly "
+        "inside the span). JPM is UNKNOWN on two independent "
+        "counts; rescuing it needs a different extraction "
+        "(e.g. Item 8 as the end marker), a Round 24 protocol "
+        "item, not a §23.2 tweak")
+    notes_23_2.append(
+        "No-regression verification (live over all 12 filings, "
+        "before the fix was committed): the fixed classifier "
+        "changes NO previously-surveyed filer's span — AAPL, "
+        "SAP, NVDA, AMZN, GOOGL, META freeze with identical "
+        "start/end spans — and MSFT, ASML, JNJ and XOM keep "
+        "their verdicts (MSFT no end heading, ASML no start "
+        "heading, JNJ start marker absent, XOM span rejected "
+        "by the verification). The only classification changes "
+        "in all 12 filings are the four punctuated-heading "
+        "occurrences: PG start 112688 + PG end 204568 "
+        "(mention -> heading) and JPM listing entries 396856 "
+        "+ JPM Item 7A entry 397253 (mention -> heading, "
+        "which is what lets the verification reject JPM's "
+        "span)")
+    notes_23_2.append(
+        "Body read (protocol §23.2): the protocol "
+        "pre-registers 40 chunk reads 'if both land' — the "
+        "expected SCORED count (8 scored exhibits x 5). Only "
+        "PG landed, so the mechanical read is 35 chunks (7 "
+        "scored x 5), not 40; the shortfall is JPM, recorded "
+        "not repaired. PG's 5 chunks read figure 0/5, "
+        "combined 4/5, lexicon 4/5 (chunks 1-4 lexicon-only, "
+        "chunk 5 both None) — PG's MD&A body carries no "
+        "percentage-plus-direction-word in the 600-10,600 "
+        "window. The 22.3 rates over the same 30 chunks are "
+        "unchanged (figure 4/30, combined 24/30, lexicon "
+        "26/30); the 23.2 rates over 35 chunks are figure "
+        "4/35, combined 28/35, lexicon 30/35")
+    round_23_2 = {
+        "verdict": verdict_23_2,
+        "reason": reason_23_2,
+        "protocol": survey_result_23_2["protocol"],
+        "fixtures": survey_result_23_2["fixtures"],
+        "toyota_fixture": survey_result_23_2["toyota_fixture"],
+        "survey_order": survey_result_23_2["survey_order"],
+        "control": survey_result_23_2["control"],
+        "control_passes": survey_result_23_2["control_passes"],
+        "per_filer": survey_result_23_2["per_filer"],
+        "unknown": survey_result_23_2["unknown"],
+        "surveyed": survey_result_23_2["surveyed"],
+        "second_filer": survey_result_23_2["second_filer"],
+        "outcome": survey_result_23_2["outcome"],
+        "body": {
+            "body_definition": body_result_23_2[
+                "body_definition"],
+            "survey_order": body_result_23_2["survey_order"],
+            "per_exhibit": body_result_23_2["per_exhibit"],
+            "n_exhibits": body_result_23_2["n_exhibits"],
+            "n_scored": body_result_23_2["n_scored"],
+            "n_unknown": body_result_23_2["n_unknown"],
+            "n_chunks": body_result_23_2["n_chunks"],
+            "expected_chunks": body_result_23_2[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_23_2[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_23_2[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_23_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_23_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_23_2[
+                "n_lexicon_non_none"],
+            "figure_read_rate": body_result_23_2[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_23_2[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_23_2[
+                "lexicon_read_rate"],
+            "complete": body_result_23_2["complete"],
+            "outcome": body_result_23_2["outcome"],
+            "reason": body_result_23_2["reason"],
+        },
+        "notes": notes_23_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -3900,6 +4111,7 @@ def main(argv=None):
         "round_21_1": round_21_1,
         "round_21_2": round_21_2,
         "round_22_3": round_22_3,
+        "round_23_2": round_23_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -4377,6 +4589,40 @@ def main(argv=None):
     for note in round_22_3["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_22_3['outcome'].upper()}")
+    print(f"\nRound 23.2 PG/JPM punctuated-heading classifier fix "
+          f"(re-run 21.1 survey + extended body read): "
+          f"{round_23_2['verdict'].upper()} — "
+          f"{round_23_2['reason']}")
+    for ticker in round_23_2["survey_order"]:
+        surveyed = round_23_2["per_filer"].get(ticker)
+        if surveyed is None:
+            print(f"  {ticker}: UNKNOWN — "
+                  f"{round_23_2['unknown'].get(ticker)}")
+            continue
+        print(f"  {ticker}: {'PASS' if surveyed['passes'] else 'FAIL'} "
+              f"— {surveyed['finding']}")
+    for row in round_23_2["body"]["per_exhibit"]:
+        if row["status"] == "scored":
+            print(f"  body {row['ticker']}: figure "
+                  f"{row['n_figure_non_none']}/"
+                  f"{row['n_chunks']}, combined "
+                  f"{row['n_combined_non_none']}/"
+                  f"{row['n_chunks']}, lexicon "
+                  f"{row['n_lexicon_non_none']}/"
+                  f"{row['n_chunks']}")
+        else:
+            print(f"  body {row['ticker']}: UNKNOWN — {row['reason']}")
+    print(f"  body read rate: figure "
+          f"{round_23_2['body']['n_figure_non_none']}/"
+          f"{round_23_2['body']['n_chunks']}, combined "
+          f"{round_23_2['body']['n_combined_non_none']}/"
+          f"{round_23_2['body']['n_chunks']}, lexicon "
+          f"{round_23_2['body']['n_lexicon_non_none']}/"
+          f"{round_23_2['body']['n_chunks']} "
+          f"(expected {round_23_2['body']['expected_chunks']} chunks)")
+    for note in round_23_2["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_23_2['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
