@@ -4020,6 +4020,282 @@ def main(argv=None):
         },
         "notes": notes_24_2,
     }
+    # --- Round 25.1: figure-rule widening, against the
+    # 40-chunk baseline (protocol §25.1) ---
+    # M1–M5 in order, no shortcuts. M1: the frozen re-eval
+    # over the 40-chunk post-HTML-fix baseline, gated
+    # against the PUBLISHED round_24_2 body (read from the
+    # on-disk eval-results JSON, never the live output) —
+    # it must reproduce figure 4/40, combined 32/40,
+    # lexicon 34/40 with zero mismatches. M2: re-classify
+    # every non-reading chunk in the 40-chunk set with the
+    # 23.3 classifier — PG's and MSFT's chunks for the
+    # first time. M3: the dated amendment in
+    # docs/round-25-protocol.md, written BEFORE this
+    # commit, records the decision the measurements
+    # forced: NO widening is adopted (a documented
+    # negative result). M4: no scorer change — the
+    # diagnostic only gains the optional 24.2 scope, its
+    # 23.3 defaults unchanged. M5: the frozen re-eval
+    # proves no previously-published score moves except
+    # the intended conversions — and there are none, so
+    # the 22.3 rates over the same 30 chunks, the 23.2
+    # rates over the same 35, and the 24.2 rates over the
+    # same 40 must reproduce chunk-by-chunk with zero
+    # mismatches. The win condition is the classification
+    # plus the negative result, published as the
+    # round_25_1 record. Reported, not folded into the
+    # exit code, exactly as for 23.3/24.2.
+    published_22_3 = figure_diag_mod.load_published_round_22_3(
+        ROOT)
+    published_23_2_body = (
+        figure_diag_mod.load_published_round_23_2_body(ROOT))
+    published_24_2_body = (
+        figure_diag_mod.load_published_round_24_2_body(ROOT))
+    diag_result_25_1 = figure_diag_mod.run_figure_nonread_diagnostic(
+        ROOT, lexicon, published=published_24_2_body,
+        body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-25-protocol.md §25.1",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2,
+        gate_label="24.2")
+    body_22_3 = body_mod.run_mda_body_read(ROOT, lexicon)
+    gate_22_3 = figure_diag_mod.check_reproduction(
+        body_22_3, published_22_3)
+    body_23_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2)
+    gate_23_2 = figure_diag_mod.check_reproduction(
+        body_23_2, published_23_2_body)
+    body_24_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-24-protocol.md §24.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    gate_24_2 = figure_diag_mod.check_reproduction(
+        body_24_2, published_24_2_body)
+    frozen_reeval_25_1 = {
+        "round_22_3": gate_22_3,
+        "round_23_2": gate_23_2,
+        "round_24_2": gate_24_2,
+        "passed": (gate_22_3["passed"]
+                   and gate_23_2["passed"]
+                   and gate_24_2["passed"]),
+        "n_mismatches": (gate_22_3["n_mismatches"]
+                         + gate_23_2["n_mismatches"]
+                         + gate_24_2["n_mismatches"]),
+    }
+    # The (d) window cases and the (c) direction-only
+    # evidence, measured from the frozen 24.2-scope body
+    # read (the M5 rerun) with the 23.3 classifier — the
+    # diagnostic's rows do not carry the combined score,
+    # so the combined-read status of each (c) chunk is
+    # read here, from the same frozen chunks.
+    window_cases_25_1 = []
+    direction_only_25_1 = {
+        "n_c": 0,
+        "n_mixed_sign": 0,
+        "mixed_sign_chunks": [],
+        "n_already_combined_read": 0,
+        "combined_none_chunks": [],
+    }
+    for exhibit_25_1 in body_24_2["per_exhibit"]:
+        if exhibit_25_1["status"] != "scored":
+            continue
+        for chunk_25_1 in exhibit_25_1["chunks"]:
+            classified_25_1 = figure_diag_mod.classify_chunk(
+                chunk_25_1["chunk_text"],
+                chunk_25_1["score_figure"],
+                figure_reason=chunk_25_1["figure_reason"])
+            if classified_25_1["cause"] == "d":
+                window_cases_25_1.append({
+                    "ticker": exhibit_25_1["ticker"],
+                    "chunk": chunk_25_1["chunk"],
+                    "d_subcause": classified_25_1["d_subcause"],
+                    "percent_tokens": classified_25_1[
+                        "percent_tokens"],
+                    "direction_words": classified_25_1[
+                        "direction_words"],
+                    "nearest_direction_distance": classified_25_1[
+                        "nearest_direction_distance"],
+                    "first_direction_carrying_percent":
+                        classified_25_1[
+                            "first_direction_carrying_percent"],
+                })
+            if classified_25_1["cause"] == "c":
+                direction_only_25_1["n_c"] += 1
+                signs_25_1 = sorted(
+                    {figure_mod.DIRECTION_WORDS[word]
+                     for word in classified_25_1[
+                         "direction_words"]})
+                if len(signs_25_1) > 1:
+                    direction_only_25_1["n_mixed_sign"] += 1
+                    direction_only_25_1[
+                        "mixed_sign_chunks"].append({
+                            "ticker": exhibit_25_1["ticker"],
+                            "chunk": chunk_25_1["chunk"],
+                            "direction_words": classified_25_1[
+                                "direction_words"],
+                        })
+                if chunk_25_1["combined_score"] is not None:
+                    direction_only_25_1[
+                        "n_already_combined_read"] += 1
+                else:
+                    direction_only_25_1[
+                        "combined_none_chunks"].append(
+                            f"{exhibit_25_1['ticker']} chunk "
+                            f"{chunk_25_1['chunk']}")
+    win_25_1 = (
+        diag_result_25_1["complete"]
+        and diag_result_25_1["outcome"] == "classified"
+        and diag_result_25_1["reproduction_gate"]["passed"]
+        and frozen_reeval_25_1["passed"])
+    if win_25_1:
+        reason_25_1 = (
+            "figure-rule widening NOT adopted (protocol "
+            "§25.1 M3 amendment, 2026-12-10): the 40-chunk "
+            "classification is published — (a) "
+            f"{diag_result_25_1['cause_counts']['a']}, (b) "
+            f"{diag_result_25_1['cause_counts']['b']}, (c) "
+            f"{diag_result_25_1['cause_counts']['c']}, (d) "
+            f"{diag_result_25_1['cause_counts']['d']} over "
+            f"{diag_result_25_1['n_nonreading']} non-reading "
+            f"chunks — and the evidence admits no honest "
+            f"widening: the three window distances (10/30/176 "
+            f"tokens) admit no principled value and the "
+            f"nearest case is a false pairing (NVDA chunk 2: "
+            f"a 25% tariff rate vs an unrelated 'rise'), and "
+            f"a direction-only channel would invent both the "
+            f"magnitude and, in 4 of 17 chunks, the sign. No "
+            f"rule change, no intended conversions; the "
+            f"frozen re-eval reproduces the 22.3 rates over "
+            f"the same 30 chunks, the 23.2 rates over the "
+            f"same 35, and the 24.2 rates over the same 40, "
+            f"chunk-by-chunk with 0 mismatches")
+    else:
+        reason_25_1 = (
+            "25.1 measurement failed: "
+            f"{diag_result_25_1['reason']}; frozen re-eval "
+            f"passed={frozen_reeval_25_1['passed']} with "
+            f"{frozen_reeval_25_1['n_mismatches']} "
+            f"mismatch(es)")
+    notes_25_1 = []
+    notes_25_1.append(
+        "M1 reproduction gate, run first: the fresh body "
+        "read reproduces the published round_24_2 body "
+        "exactly — figure 4/40, combined 32/40, lexicon "
+        "34/40, 0 per-chunk mismatches over the 40 published "
+        "chunks, the same four figure reads (NVDA chunks 4-5: "
+        "'up 65%' and 'up 41%'; META chunks 2-3: 'increase "
+        "22%' and 'increase 6%'), 0 new chunks — before any "
+        "classification is published")
+    notes_25_1.append(
+        "M2 classification (published, not a failure): the "
+        "36 non-reading chunks split (a) 15 — no percentage "
+        "token and no direction word; (b) 1 — MSFT chunk 1 "
+        "carries 9 percentage tokens (27%, 84%, 17%, 28%, "
+        "11%, 18%, 41%, 5%, 12%) and no direction word "
+        "anywhere in it; (c) 17 — direction word(s) present, "
+        "no percentage token; (d) 3 — both present but the "
+        "rule returns None, all three because no direction "
+        "word sits within 3 tokens of any percentage token "
+        "(nearest: NVDA chunk 2, 10 tokens; SAP chunk 2, 176 "
+        "tokens; SAP chunk 5, 30 tokens). PG's chunks are "
+        "classified for the first time — all 5 are (a); "
+        "MSFT's chunks are classified for the first time — "
+        "(a) 2, (b) 1, (c) 2. No chunk fails on the magnitude "
+        "band (0 below the 1% noise band), and the range "
+        "guard cannot cause a channel-(a) non-read by "
+        "construction")
+    notes_25_1.append(
+        "Window widening REJECTED: the distance distribution "
+        "is 10 / 30 / 176 tokens — no cluster, no natural "
+        "break — so any threshold (10 or 30) would be chosen "
+        "from the desired count, which §25.1 forbids. And "
+        "the nearest case is a false pairing, not a "
+        "near-miss: NVDA chunk 2's '25%' is a tariff rate "
+        "('subject to a 25% tariff upon importation into the "
+        "United States') and the 'rise' 10 tokens away "
+        "belongs to a different sentence ('The recent rise "
+        "in high-quality open-source foundation models ...'). "
+        "Widening the window to 10 would score a tariff rate "
+        "as a +25% change — a wrong read, not a recovered "
+        "one. SAP chunk 5 (30 tokens) pairs outlook-table "
+        "growth figures ('Total revenue growth 10%', "
+        "'Current cloud backlog growth 29%') with 'Toward "
+        "the lower end' of a different range statement; SAP "
+        "chunk 2 (176 tokens) pairs a survey statistic ('44% "
+        "of organizations plan to invest in AI powered ERP "
+        "applications') with 'grew' describing China's "
+        "economic activity. In all three chunks the "
+        "percentage token and the direction word describe "
+        "different things. DIRECTION_WINDOW stays 3")
+    notes_25_1.append(
+        "Direction-without-figure channel REJECTED: the rule "
+        "scores sign × magnitude band of a percentage "
+        "change, so a direction word with no percentage has "
+        "no magnitude — any score (±1.0, ±0.5, first word, "
+        "majority) is invented. Four of the 17 (c) chunks "
+        "carry conflicting direction words — both +1 and -1 "
+        "in the same chunk (MSFT chunk 2: increase, "
+        "decrease, increase; AMZN chunk 3: decrease, lower, "
+        "increase, increase; AMZN chunk 5: higher, lower; "
+        "GOOGL chunk 2: higher, lower, increase ×3) — so "
+        "even the sign is undefined without inventing an "
+        "aggregation rule. And 16 of the 17 (c) chunks "
+        "already read via the combined (lexicon) channel; "
+        "the channel would add exactly one new combined read "
+        "(AAPL chunk 3, 'higher' ×5, no magnitude) — an "
+        "invented score. No direction-only channel is added")
+    notes_25_1.append(
+        "Direction-free percentage read REJECTED: the single "
+        "(b) chunk, MSFT chunk 1, carries 9 percentage "
+        "tokens and no direction word anywhere in the chunk — "
+        "a percentage with no direction word has no sign, "
+        "and any sign is invented")
+    notes_25_1.append(
+        "M5 frozen re-eval: the 22.3 rates over the same 30 "
+        "chunks (figure 4/30, combined 24/30, lexicon 26/30), "
+        "the 23.2 rates over the same 35 (figure 4/35, "
+        "combined 28/35, lexicon 30/35), and the 24.2 rates "
+        "over the same 40 (figure 4/40, combined 32/40, "
+        "lexicon 34/40) reproduce chunk-by-chunk with 0 "
+        "mismatches in each scope — no previously-published "
+        "score moves, and no intended conversions exist to "
+        "move one. The earlier verdicts (19.3/20.1/21.1/21.2/"
+        "22.3/23.2/23.3/24.1/24.2) still report unchanged")
+    round_25_1 = {
+        "verdict": "win" if win_25_1 else "no edge",
+        "outcome": "negative",
+        "diagnostic_outcome": diag_result_25_1["outcome"],
+        "protocol": diag_result_25_1["protocol"],
+        "reproduction_gate": diag_result_25_1[
+            "reproduction_gate"],
+        "frozen_reeval": frozen_reeval_25_1,
+        "per_exhibit": diag_result_25_1["per_exhibit"],
+        "n_exhibits": diag_result_25_1["n_exhibits"],
+        "n_scored": diag_result_25_1["n_scored"],
+        "n_unknown": diag_result_25_1["n_unknown"],
+        "n_chunks": diag_result_25_1["n_chunks"],
+        "n_new_chunks": diag_result_25_1["n_new_chunks"],
+        "n_reading": diag_result_25_1["n_reading"],
+        "n_nonreading": diag_result_25_1["n_nonreading"],
+        "cause_counts": diag_result_25_1["cause_counts"],
+        "d_subcause_counts": diag_result_25_1[
+            "d_subcause_counts"],
+        "complete": diag_result_25_1["complete"],
+        "no_rule_change": True,
+        "intended_conversions": [],
+        "window_cases": window_cases_25_1,
+        "direction_only_evidence": direction_only_25_1,
+        "reason": reason_25_1,
+        "notes": notes_25_1,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -4449,6 +4725,7 @@ def main(argv=None):
         "round_23_2": round_23_2,
         "round_23_3": round_23_3,
         "round_24_2": round_24_2,
+        "round_25_1": round_25_1,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -5046,6 +5323,44 @@ def main(argv=None):
     for note in round_24_2["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_24_2['outcome'].upper()}")
+    print(f"\nRound 25.1 figure-rule widening, against the "
+          f"40-chunk baseline: {round_25_1['verdict'].upper()} — "
+          f"{round_25_1['reason']}")
+    gate_25_1 = round_25_1["reproduction_gate"]
+    print(f"  M1 gate vs published round_24_2 body: "
+          f"{'PASS' if gate_25_1['passed'] else 'FAIL'} — "
+          f"{gate_25_1['n_mismatches']} mismatch(es) over "
+          f"{gate_25_1['n_checked']} published chunks, "
+          f"{gate_25_1['n_new_chunks']} new")
+    for row in round_25_1["per_exhibit"]:
+        if row["status"] == "scored":
+            print(f"  classify {row['ticker']}: "
+                  f"(a) {row['cause_counts']['a']}, "
+                  f"(b) {row['cause_counts']['b']}, "
+                  f"(c) {row['cause_counts']['c']}, "
+                  f"(d) {row['cause_counts']['d']} over "
+                  f"{row['n_nonreading']} non-reading chunks")
+        else:
+            print(f"  classify {row['ticker']}: UNKNOWN — "
+                  f"{row['reason']}")
+    print(f"  M2 cause counts: "
+          f"(a) {round_25_1['cause_counts']['a']}, "
+          f"(b) {round_25_1['cause_counts']['b']}, "
+          f"(c) {round_25_1['cause_counts']['c']}, "
+          f"(d) {round_25_1['cause_counts']['d']} over "
+          f"{round_25_1['n_nonreading']} non-reading chunks "
+          f"(window {round_25_1['d_subcause_counts']['window']}, "
+          f"noise band "
+          f"{round_25_1['d_subcause_counts']['noise_band']}, "
+          f"other {round_25_1['d_subcause_counts']['other']})")
+    frozen_25_1 = round_25_1["frozen_reeval"]
+    print(f"  M5 frozen re-eval: "
+          f"{'PASS' if frozen_25_1['passed'] else 'FAIL'} — "
+          f"{frozen_25_1['n_mismatches']} mismatch(es) across "
+          f"22.3 (30 chunks), 23.2 (35), 24.2 (40)")
+    for note in round_25_1["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_25_1['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
