@@ -3449,6 +3449,125 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 22.3: MD&A body read — WIN (the measurement is published; the body reads 4/30 on figure, 24/30 combined)
+
+Protocol §22.3 (pre-registered in
+`docs/round-22-protocol.md`): the UNCHANGED 17.1 figure
+rule (+20.3 spelled-out rule) is measured over the MD&A
+body — fixed 2,000-character chunks 1–5 after the 600-char
+preamble the 21.2 passage already read (chars 600–10,600)
+— for the 8 surveyed frozen MD&A exhibits (4 from 20.1,
+4 from 21.1). The rule is frozen: no widening, no lexicon
+change, no threshold change. The scorers are the SAME live
+ones as 19.3/21.2 (negation-aware lexicon 16.2 + unified
+figure rule 17.1, channel (a) only, combined via 18.1);
+the lexicon is UNCHANGED; the figure rule is UNCHANGED.
+Body scores are reported ALONGSIDE the passage read, never
+merged into it.
+
+### The body read — 6 scored exhibits, 30 chunks, 4 figure reads
+
+Chunking is required, not a whole-section scan: channel
+(a) returns the FIRST percentage-plus-direction-word in
+the text, so a whole-section scan over a
+17,000–86,000-character section would report whichever
+mention comes first in document order, not a body read.
+The pre-registered 40 chunk reads assume 8 frozen
+exhibits, but only 6 have frozen MD&A — MSFT and ASML
+are UNKNOWN in 20.1 (no frozen `mda_text`) — so the
+mechanical read is 30 chunks, recorded in the eval
+result, never repaired by hand-filling text. All 6 scored
+exhibits carry more than 10,600 characters, so every one
+of the 30 chunks is a full 2,000 characters.
+
+| Exhibit | Chunk [chars] | Figure | Combined | Reason |
+|---|---|---|---|---|
+| AAPL | 1 [600:2600] | None | -1.0 | lexicon_only |
+| AAPL | 2 [2600:4600] | None | 1.0 | lexicon_only |
+| AAPL | 3 [4600:6600] | None | None | both_none |
+| AAPL | 4 [6600:8600] | None | -1.0 | lexicon_only |
+| AAPL | 5 [8600:10600] | None | -1.0 | lexicon_only |
+| MSFT | — | — | — | UNKNOWN (no frozen MD&A body) |
+| SAP | 1 [600:2600] | None | 1.0 | lexicon_only |
+| SAP | 2 [2600:4600] | None | 1.0 | lexicon_only |
+| SAP | 3 [4600:6600] | None | 1.0 | lexicon_only |
+| SAP | 4 [6600:8600] | None | 1.0 | lexicon_only |
+| SAP | 5 [8600:10600] | None | 1.0 | lexicon_only |
+| ASML | — | — | — | UNKNOWN (no frozen MD&A body) |
+| NVDA | 1 [600:2600] | None | 1.0 | lexicon_only |
+| NVDA | 2 [2600:4600] | None | 0.0 | lexicon_only |
+| NVDA | 3 [4600:6600] | None | -1.0 | lexicon_only |
+| NVDA | 4 [6600:8600] | 1.0 | 1.0 | agreement |
+| NVDA | 5 [8600:10600] | 1.0 | None | component_disagreement |
+| AMZN | 1 [600:2600] | None | 1.0 | lexicon_only |
+| AMZN | 2 [2600:4600] | None | 0.0 | lexicon_only |
+| AMZN | 3 [4600:6600] | None | 1.0 | lexicon_only |
+| AMZN | 4 [6600:8600] | None | 1.0 | lexicon_only |
+| AMZN | 5 [8600:10600] | None | 1.0 | lexicon_only |
+| GOOGL | 1 [600:2600] | None | 1.0 | lexicon_only |
+| GOOGL | 2 [2600:4600] | None | -1.0 | lexicon_only |
+| GOOGL | 3 [4600:6600] | None | 1.0 | lexicon_only |
+| GOOGL | 4 [6600:8600] | None | -1.0 | lexicon_only |
+| GOOGL | 5 [8600:10600] | None | -1.0 | lexicon_only |
+| META | 1 [600:2600] | None | None | both_none |
+| META | 2 [2600:4600] | 1.0 | None | component_disagreement |
+| META | 3 [4600:6600] | 1.0 | 1.0 | agreement |
+| META | 4 [6600:8600] | None | None | both_none |
+| META | 5 [8600:10600] | None | None | both_none |
+
+The body carries direction evidence the 600-char preamble
+never did. The four figure reads are NVDA chunk 4 ("up
+65%", large), NVDA chunk 5 ("up 41%", large), META chunk 2
+("increase 22%", large) and META chunk 3 ("increase 6%",
+medium) — each the first percentage-plus-direction-word
+in its chunk, exactly as channel (a) defines it. Two of
+the four abstain on the 18.1 tie-break: NVDA chunk 5
+(lexicon 0.0 vs figure +1.0) and META chunk 2 (lexicon
+−1.0 vs figure +1.0) — the disagreement is preserved in
+the record, not hidden. The 0.0 combined scores (NVDA
+chunk 2, AMZN chunk 2) are the live lexicon's
+equal-pos-neg vote, not missing scores. Read rates over
+the 30 chunks: figure 4/30, combined 24/30, lexicon
+26/30. There is no pass/fail on the rate — the published
+measurement is the win.
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+body scores are reported alongside the passage read, never
+merged into it — and the 13.3, 14.2, 14.3, 15.1, 15.2,
+15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2,
+18.3, 19.1, 19.2, 19.3, 20.1, 20.2, 20.3, 21.1 and 21.2
+verdicts are unchanged. The only changes in the eval
+output are the new `round_22_3` section and the run date.
+The eight MD&A fixtures are byte-unchanged; the lexicon
+is UNCHANGED; the figure rule is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The body read reaches 30 chunks, but only 4 of them carry
+a figure — the rule still reads the MD&A body through a
+single percentage-plus-direction-word per 2,000
+characters, and 26 of 30 chunks score on the lexicon
+alone, which is a bag-of-words vote over prose that was
+written to be unquotable. The figure rule's blindness is
+now measured, not assumed: the body behind the heading
+does contain figures ("up 65%"), but channel (a) only
+fires when a percentage sits within 3 tokens of a
+direction word, and most MD&A percentages sit next to
+nouns, not direction words. The next gain needs either a
+new channel the protocol has not pre-registered (a
+protocol decision, not a re-read) or a different text
+source altogether — not another run of the same rule over
+the same chunks.
+
+### README delta-chain reconciliation (22.3)
+
+The 22.3 entry (+15) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
