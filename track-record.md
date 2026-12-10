@@ -23,4 +23,15 @@
 
 Per-ticker rates are reported with n and Wilson intervals; a point-estimate percentage appears only in the pooled headline, once the 100-call minimum is met.
 
+## Per rule
+
+Each rule is scored on its own settled calls only — the knn15_5d forward test is read on knn15_5d calls, never blended into the price rules'. A rule's point-estimate hit rate is shown only once that rule has 100 settled calls; below that the headline stays withheld for that rule, exactly as for the pooled headline.
+
+| Rule | Model | Naive | Buy-and-hold |
+|---|---|---|---|
+| mom20_sign | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 1 hits, 95% Wilson [3.6%, 62.4%] |
+| sma50_trend | n=8, 4 hits, 95% Wilson [21.5%, 78.5%] | n=8, 1 hits, 95% Wilson [2.2%, 47.1%] | n=8, 4 hits, 95% Wilson [21.5%, 78.5%] |
+- mom20_sign hit rate: **withheld until 100 settled calls for this rule** (currently n=5).
+- sma50_trend hit rate: **withheld until 100 settled calls for this rule** (currently n=8).
+
 Scored from the decision log on the data branch (`data/track-record`) — never edited by hand.
