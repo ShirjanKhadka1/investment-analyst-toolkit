@@ -1,0 +1,57 @@
+{
+  "symbol": "MSFT",
+  "status": "fresh",
+  "provenance": {
+    "source": "yahoo",
+    "last_date": "2026-12-10",
+    "age_days": 0,
+    "n_points": 252,
+    "stale": false
+  },
+  "scored_this_run": 1,
+  "accuracy": {
+    "n_scored": 42,
+    "direction_accuracy": 0.40476190476190477,
+    "mean_abs_error": 7.822686131691695,
+    "failure_rate": 0.5952380952380952,
+    "by_model": {
+      "naive": {
+        "n": 42,
+        "failures": 25
+      }
+    }
+  },
+  "best_model": "naive",
+  "best_mae": 7.477463495163691,
+  "beats_naive": false,
+  "ensemble_forecast": 462.65881088427443,
+  "volatility_regime": "high",
+  "anomalies": [
+    {
+      "index": 33,
+      "return": -0.09993149179840488,
+      "z": -4.58399972953838
+    },
+    {
+      "index": 158,
+      "return": 0.15506733300956488,
+      "z": 7.106032847283865
+    },
+    {
+      "index": 226,
+      "return": 0.0668150985836291,
+      "z": 3.060243631614119
+    }
+  ],
+  "performance": {
+    "label": "",
+    "volatility_regime": null,
+    "annualised_return": 0.015351680349284644,
+    "annualised_volatility": 0.34627626772910813,
+    "sharpe": 0.04433361965566252,
+    "sortino": 0.06848572655571437,
+    "max_drawdown": 0.27701734659401195,
+    "cvar_5pct": -0.04233502822489818
+  },
+  "disclaimer": "Research only. Not investment advice. No trade is made by this system."
+}
