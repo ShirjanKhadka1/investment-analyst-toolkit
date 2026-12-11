@@ -58,24 +58,30 @@ def _fake_run_factory(calls):
     return fake_run
 
 
+def _exe_name(part):
+    """Executable name without directory or suffix: _tool() resolves
+    the binary (a bare name locally, a full path on CI runners, and
+    a .exe on Windows), so compare the stem, never the raw string."""
+    return Path(part).stem
+
+
 def test_gate_tests_makes_exactly_three_run_calls(monkeypatch):
     calls = []
     monkeypatch.setattr(qa, "_run", _fake_run_factory(calls))
     assert qa.gate_tests(None) == 0
     assert len(calls) == 3
-    # 1: plain pytest, fast suite only. _tool() resolves the binary
-    # (a bare name locally, a full path on CI runners), so assert on
-    # the executable basename and the argument tail, never the path.
+    # 1: plain pytest, fast suite only. Assert on the executable
+    # stem and the argument tail, never the resolved path.
     assert calls[0][-4:] == ["tests/", "-q", "-m", "not slow"]
-    assert calls[0][-5].endswith("pytest")
+    assert _exe_name(calls[0][-5]) == "pytest"
     assert "coverage" not in " ".join(calls[0])
     # 2: coverage run of the same fast suite.
     assert calls[1][-7:] == ["run", "-m", "pytest", "tests/", "-q",
                              "-m", "not slow"]
-    assert calls[1][-8].endswith("coverage")
+    assert _exe_name(calls[1][-8]) == "coverage"
     # 3: coverage report only (seconds-scale, no test run).
     assert calls[2][-1:] == ["report"]
-    assert calls[2][-2].endswith("coverage")
+    assert _exe_name(calls[2][-2]) == "coverage"
 
 
 def test_gate_tests_fails_if_plain_run_fails(monkeypatch):
@@ -94,9 +100,10 @@ def test_gate_tests_fails_if_coverage_run_fails(monkeypatch):
 
     def fake_run(cmd, cwd=None):
         calls.append(list(cmd))
-        # The coverage binary may be a full path on CI runners;
-        # match it by basename, never by exact element.
-        if (any(part.endswith("coverage") for part in cmd)
+        # The coverage binary may be a full path on CI runners (and
+        # a .exe on Windows); match it by stem, never by exact
+        # element.
+        if (any(_exe_name(part) == "coverage" for part in cmd)
                 and "run" in cmd):
             return _Proc(1, "coverage run failed")
         return _Proc(0, "2138 passed in 200.00s")
