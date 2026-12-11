@@ -4570,6 +4570,151 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 26.2: new exhibit — Netflix (NFLX) MD&A — WIN (NFLX converts and is surveyed NEGATIVE; body read 40 → 45 chunks)
+
+Protocol §26.2 (pre-registered in
+`docs/round-26-protocol.md`): the figure channel's honest
+headroom on the 40-chunk baseline is exhausted (25.1), so
+the next gain is a NEW exhibit, not a new chunk count and
+not a wider rule. The filer is named in the protocol BEFORE
+any inspection of its MD&A content: Netflix, Inc. (NFLX) —
+a large-cap filer with a single-segment narrative MD&A, not
+yet surveyed. The freeze
+(`scripts/fetch_annual_mda_26_2.py`, stdlib only, no new
+core dependency) follows the 24.2 procedure: the flattened
+classifier first; if it fails, the HTML reader (provenance
+method); if both fail, NFLX is UNKNOWN with the reason
+recorded. No Item 8 substitution, no filer substitution
+after the fact. NFLX converts — the flattened classifier
+freezes it first try, so the HTML reader was not needed.
+The survey (`scripts/survey_forecast_tables_26_2.py`, the
+20.1 pattern) is NEGATIVE as expected, and the Toyota
+control passes. The 20.1/21.1 surveys re-run and reproduce
+the published round_24_2 record exactly (0 mismatches in
+both reproduction gates). The body read extends to the
+26.2 scope: 40 → 45 chunks, figure 4/45, combined 36/45,
+lexicon 38/45. The frozen re-eval reproduces the 22.3 rates
+over the same 30 chunks, the 23.2 rates over the same 35,
+and the 24.2 rates over the same 40, chunk-by-chunk with 0
+mismatches. The verdict is recorded in the eval record
+(`round_26_2`, verdict `win`).
+
+### The freeze diagnosis (before the survey and the body read)
+
+The most recent 10-K per the EDGAR submissions index at
+build time, filed 2026-01-23 (accession
+0001065280-26-000034, document `nflx-20251231.htm`). The
+flattened classifier freezes the MD&A first try: the Item
+7 heading is the single heading occurrence of the start
+marker (flat 138680–138765, 1 of 5 occurrences) and the
+Item 7A heading the single heading occurrence of the end
+marker (flat 176191–176249, 1 of 2 occurrences); the frozen
+span is 138680–176191 (37,511 chars) and
+`verify_frozen_span` passes (no second start heading
+inside it). The frozen text starts with the Item 7 heading
+and ends `Item 7A. `. The frozen fixture
+(`examples/annual-mda-nflx-2026-12-11.json`) carries
+`freeze_method` `flattened classifier` and no `html`
+diagnosis — the HTML reader was not invoked. The
+synthetic-first tests prove the fallback is not hard-coded
+to fail: a split Item 7A heading (the MSFT shape) and a
+split Item 7 heading both freeze via the HTML reader, a
+filing with no end boundary anywhere stays UNKNOWN with
+the reason recorded, and an end heading that precedes the
+start heading is refused.
+
+### The survey — NFLX, outcome NEGATIVE
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Verdict |
+|---|---|---|---|---|---|---|
+| NFLX | 37,511 | 0 | 1 | 0 | 0 | no tabular forecast |
+
+The single `forecast` is prose, not a table header:
+`... our forecast of future earnings and future taxable
+income, and prudent and feasible tax planning strategies
+...` (deferred-tax-asset realisability). Guidance stays
+Toyota-only across 15 surveyed filers. The Toyota control
+passes (4 "Forecast" tokens, 5 Table A rows).
+
+### The survey re-runs — reproduce 24.2 exactly
+
+| Survey | Surveyed | UNKNOWN | Outcome | Mismatches vs published 24.2 |
+|---|---|---|---|---|
+| 20.1 re-run | AAPL, MSFT, SAP | ASML | NEGATIVE | 0 |
+| 21.1 re-run | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+
+Same fixtures as 24.2 (MSFT 2026-12-11, JPM 2026-12-11,
+PG 2026-12-10). Per-filer spans and evidence reproduce
+exactly (MSFT 51,259 chars, SAP 1 "Forecast" token with 5
+outlook-header tables, PG 91,880 chars); the Toyota
+control passes in both (4 "Forecast" tokens, 5 Table A
+rows). The default 20.1 and 21.1 runs are unchanged — the
+published results never move.
+
+### The body read — 40 → 45 chunks, figure 4/45
+
+NFLX contributes 5 chunks (all full 2,000 characters), so
+the mechanical read is 45 chunks (9 scored × 5), not the
+protocol's 55: the shortfall is ASML and JPM, recorded not
+repaired.
+
+| Exhibit | Figure | Combined | Lexicon |
+|---|---|---|---|
+| NFLX chunk 1 | None | 1.0 | 1.0 |
+| NFLX chunk 2 | None | 1.0 | 1.0 |
+| NFLX chunk 3 | None | None | None |
+| NFLX chunk 4 | None | 0.0 | 0.0 |
+| NFLX chunk 5 | None | 0.0 | 0.0 |
+
+NFLX's 5 chunks read figure 0/5, combined 4/5, lexicon
+4/5 — its MD&A body carries no percentage-plus-direction
+word in the 600–10,600 window, so the figure rate does not
+move: figure 4/45, combined 36/45, lexicon 38/45. The 4
+new combined reads and the 4 new lexicon reads are exactly
+NFLX's: the 24.2 rates over the same 40 chunks are
+unchanged (figure 4/40, combined 32/40, lexicon 34/40),
+the 22.3 rates over the same 30 chunks are unchanged
+(figure 4/30, combined 24/30, lexicon 26/30), and the
+23.2 rates over the same 35 chunks are unchanged (figure
+4/35, combined 28/35, lexicon 30/35).
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+survey and the body read are reported alongside the
+20.1/21.1/22.3 results, never merged into them — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3,
+20.1, 20.2, 20.3, 21.1, 21.2, 22.3, 23.2, 23.3, 24.2,
+25.1 and 25.2 verdicts are unchanged. The only changes in
+the eval output are the new `round_26_2` section and the
+run date. No frozen fixture is re-written — only the new
+2026-12-11 NFLX fixture is added; the lexicon is
+UNCHANGED; the figure rule is UNCHANGED; the 18.3 detector
+is UNCHANGED; the flattened-text classifier is UNCHANGED.
+
+### What still keeps this from being the most advanced, and why
+
+The new exhibit lands and adds five chunks — but it adds
+no figure read: NFLX's MD&A body, like MSFT's, carries no
+percentage-plus-direction word in the 600–10,600 window,
+so the figure rule still reads only 4 of 45 body chunks.
+The exhibit proves the pipeline can absorb a new filer
+cleanly (flattened freeze first try, survey negative,
+reproduction gates at zero) without moving a single
+published score — and it also proves that more exhibits
+alone do not move the figure rate. Guidance stays
+Toyota-only across 15 surveyed filers; the next figure
+read needs the direction the prose already states (26.3),
+not another exhibit.
+
+### README delta-chain reconciliation (26.2)
+
+The 26.2 entry (+19) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
