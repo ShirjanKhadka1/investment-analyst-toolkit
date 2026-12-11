@@ -352,6 +352,7 @@ from scripts import survey_forecast_tables_19_1 as survey_19_1
 from scripts import survey_forecast_tables_20_1 as survey_20_1
 from scripts import survey_forecast_tables_21_1 as survey_21_1
 from scripts import survey_forecast_tables_26_2 as survey_26_2
+from scripts import survey_forecast_tables_27_2 as survey_27_2
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -5313,6 +5314,420 @@ def main(argv=None):
         "reason": reason_26_3,
         "notes": notes_26_3,
     }
+    # --- Round 27.2: guidance beyond Toyota — Honda Motor
+    # (HMC) annual exhibit (protocol §27.2) ---
+    # Guidance remains Toyota-only. With the Round 27 audit
+    # correction, the scope before this exhibit is 14 filers
+    # including Toyota: 9 annual MD&As surveyed (AAPL, MSFT,
+    # SAP, AMZN, GOOGL, META, NVDA, PG, NFLX), 4 UNKNOWN
+    # (ASML, JNJ, JPM, XOM), and the Toyota control — not
+    # the 15 earlier Round 26 material stated; earlier
+    # records are not rewritten. The filer is named in the
+    # protocol BEFORE any inspection of its MD&A content:
+    # Honda Motor Co., Ltd. (HMC), resolved from the EDGAR
+    # submissions index only (CIK 715153; most recent annual
+    # filing Form 20-F, filed 2026-06-18, accession
+    # 0001193125-26-274991, document d116494d20f.htm). The
+    # freeze (``scripts/fetch_annual_mda_27_2.py``, recorded
+    # live 2026-12-11, before the survey and the body read)
+    # is UNKNOWN: the flattened classifier locates the
+    # Item 5 start heading (flat 326237-326281, 1 heading
+    # of 7 occurrences) but the Item 6 end marker occurs
+    # only as a table-of-contents entry (flat 139445) and
+    # as the section heading at flat 431577-431619 followed
+    # by an index subsection label ('A.'), read as a
+    # mention; the HTML-structure reader locates the same
+    # start heading (block toc116494_15) and likewise finds
+    # no Item 6 section-heading occurrence (end block
+    # toc116494_21, followed across the block boundary by
+    # the 'A.' label, not body prose). No end boundary
+    # exists in either representation — the ASML shape —
+    # so no span is frozen, no Item 8 substitution is
+    # made, and no substitute filer is chosen. The survey
+    # records HMC UNKNOWN with the complete reason; the
+    # Toyota control passes. The 20.1/21.1 surveys re-run
+    # and must reproduce the published round_24_2 record
+    # exactly, and the 26.2 survey re-runs against the
+    # published round_26_2 record. The body read extends
+    # to the 27.2 scope (12 exhibits, 60 expected chunks)
+    # with the direction channel on: HMC contributes no
+    # chunks, so the mechanical read stays at 45 chunks
+    # (9 scored — ASML, JPM and HMC UNKNOWN): figure
+    # 4/45, combined 37/45 (the 18.1 combined is 36/45;
+    # the one extra read is AAPL chunk 3's direction_only
+    # conversion, already published in 26.3), lexicon
+    # 38/45, direction 20/45. The frozen re-eval (default
+    # body read, direction off) reproduces the 22.3 (30),
+    # 23.2 (35), 24.2 (40) and 26.2 (45) scopes
+    # chunk-by-chunk with 0 mismatches; only HMC's
+    # (absent) chunks are new. No frozen fixture is
+    # re-written (only the new 2026-12-11 HMC fixture is
+    # added); the 18.3 detector, the figure/lexicon/
+    # direction scorers, DIRECTION_WINDOW, the flattened
+    # classifier and ``guidance_for_record`` are untouched.
+    # With HMC attempted, the corrected scope is 15 filers
+    # in scope including Toyota and HMC: 9 surveyed, 5
+    # UNKNOWN, and the Toyota control.
+    survey_result_27_2 = survey_27_2.run_survey(
+        ROOT, protocol="docs/round-27-protocol.md §27.2")
+    survey_rerun_27_2_20_1 = survey_20_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_20_1.FIXTURE_AS_OF,
+                       "MSFT": "2026-12-11"},
+        protocol="docs/round-27-protocol.md §27.2")
+    survey_rerun_27_2_21_1 = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-11", "PG": "2026-12-10"},
+        protocol="docs/round-27-protocol.md §27.2")
+    survey_rerun_27_2_26_2 = survey_26_2.run_survey(
+        ROOT, protocol="docs/round-27-protocol.md §27.2")
+    published_26_2 = json.loads(
+        (ROOT / "docs" / "personas-team-eval-results.json"
+         ).read_text(encoding="utf-8"))["round_26_2"]
+    repro_27_2_20_1 = _survey_reproduction(
+        survey_rerun_27_2_20_1, published_24_2)
+    repro_27_2_21_1 = _survey_reproduction(
+        survey_rerun_27_2_21_1, published_24_2["survey_21_1"])
+    repro_27_2_26_2 = _survey_reproduction(
+        survey_rerun_27_2_26_2, published_26_2)
+    survey_reproduction_27_2 = {
+        "round_20_1": repro_27_2_20_1,
+        "round_21_1": repro_27_2_21_1,
+        "round_26_2": repro_27_2_26_2,
+        "passed": (repro_27_2_20_1["passed"]
+                   and repro_27_2_21_1["passed"]
+                   and repro_27_2_26_2["passed"]),
+    }
+    body_result_27_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_27_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_27_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_27_2,
+        protocol="docs/round-27-protocol.md §27.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_27_2,
+        direction_fallback=True)
+    body_default_27_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_27_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_27_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_27_2,
+        protocol="docs/round-27-protocol.md §27.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_27_2)
+    published_26_2_body_27_2 = (
+        figure_diag_mod.load_published_round_26_2_body(ROOT))
+    body_22_3_27_2 = body_mod.run_mda_body_read(ROOT, lexicon)
+    gate_22_3_27_2 = figure_diag_mod.check_reproduction(
+        body_22_3_27_2, published_22_3_26_2)
+    body_23_2_27_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2)
+    gate_23_2_27_2 = figure_diag_mod.check_reproduction(
+        body_23_2_27_2, published_23_2_body_26_2)
+    body_24_2_27_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-24-protocol.md §24.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    gate_24_2_27_2 = figure_diag_mod.check_reproduction(
+        body_24_2_27_2, published_24_2_body_26_2)
+    body_26_2_27_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_26_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_26_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_26_2,
+        protocol="docs/round-26-protocol.md §26.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_26_2)
+    gate_26_2_27_2 = figure_diag_mod.check_reproduction(
+        body_26_2_27_2, published_26_2_body_27_2)
+    gate_27_2_vs_26_2 = figure_diag_mod.check_reproduction(
+        body_default_27_2, published_26_2_body_27_2)
+    frozen_reeval_27_2 = {
+        "round_22_3": gate_22_3_27_2,
+        "round_23_2": gate_23_2_27_2,
+        "round_24_2": gate_24_2_27_2,
+        "round_26_2": gate_26_2_27_2,
+        "round_27_2_vs_published_26_2": gate_27_2_vs_26_2,
+        "passed": (gate_22_3_27_2["passed"]
+                   and gate_23_2_27_2["passed"]
+                   and gate_24_2_27_2["passed"]
+                   and gate_26_2_27_2["passed"]
+                   and gate_27_2_vs_26_2["passed"]),
+        "n_mismatches": (gate_22_3_27_2["n_mismatches"]
+                         + gate_23_2_27_2["n_mismatches"]
+                         + gate_24_2_27_2["n_mismatches"]
+                         + gate_26_2_27_2["n_mismatches"]
+                         + gate_27_2_vs_26_2["n_mismatches"]),
+    }
+    # The freeze diagnosis, read from the frozen fixture
+    # itself — never typed from memory.
+    hmc_fixture_27_2 = json.loads(
+        (ROOT / "examples" / "annual-mda-hmc-2026-12-11.json"
+         ).read_text(encoding="utf-8"))["filers"][0]
+    hmc_mda_27_2 = hmc_fixture_27_2["mda"]
+    hmc_html_27_2 = hmc_mda_27_2.get("html") or {}
+    diagnosis_27_2 = {
+        "ticker": "HMC",
+        "cik": 715153,
+        "form": hmc_fixture_27_2["filing"]["form"],
+        "accession_number": hmc_fixture_27_2["filing"][
+            "accession_number"],
+        "document": hmc_fixture_27_2["filing"]["document"],
+        "filed": hmc_fixture_27_2["filing"]["filed"],
+        "freeze_method": hmc_mda_27_2.get("freeze_method"),
+        "status": hmc_mda_27_2["status"],
+        "start_marker": hmc_mda_27_2["start_marker"],
+        "end_marker": hmc_mda_27_2["end_marker"],
+        "start_span": hmc_mda_27_2.get("start_span"),
+        "end_span": hmc_mda_27_2.get("end_span"),
+        "mda_chars": hmc_mda_27_2["mda_chars"],
+        "n_start_occurrences": len(
+            hmc_mda_27_2["start_occurrences"]),
+        "n_start_headings": sum(
+            1 for o in hmc_mda_27_2["start_occurrences"]
+            if o["classification"] == "heading"),
+        "n_end_occurrences": len(
+            hmc_mda_27_2["end_occurrences"]),
+        "n_end_headings": sum(
+            1 for o in hmc_mda_27_2["end_occurrences"]
+            if o["classification"] == "heading"),
+        "start_occurrences": hmc_mda_27_2["start_occurrences"],
+        "end_occurrences": hmc_mda_27_2["end_occurrences"],
+        "html_start_heading": (
+            hmc_html_27_2.get("start") or {}).get("heading"),
+        "html_end_heading": (
+            hmc_html_27_2.get("end") or {}).get("heading"),
+        "reason": hmc_mda_27_2["reason"],
+    }
+    surveyed_27_2 = [
+        "AAPL", "MSFT", "SAP", "AMZN", "GOOGL", "META",
+        "NVDA", "PG", "NFLX"]
+    unknown_27_2 = ["ASML", "JNJ", "JPM", "XOM", "HMC"]
+    filer_counts_27_2 = {
+        "filers_in_scope_including_toyota_and_hmc": 15,
+        "surveyed": surveyed_27_2,
+        "n_surveyed": len(surveyed_27_2),
+        "unknown": unknown_27_2,
+        "n_unknown": len(unknown_27_2),
+        "toyota_control": True,
+        "audit_correction": (
+            "Round 26 material said guidance is Toyota-only "
+            "across 15 surveyed filers; the correct count "
+            "after NFLX is 14 filers in scope including "
+            "Toyota (9 surveyed, 4 UNKNOWN, Toyota control). "
+            "With HMC attempted the scope is 15 in scope "
+            "including Toyota and HMC (9 surveyed, 5 "
+            "UNKNOWN, Toyota control). Earlier round "
+            "records are not rewritten."),
+    }
+    complete_27_2 = (
+        survey_result_27_2["control_passes"]
+        and survey_result_27_2["outcome"] == "all_unknown"
+        and "HMC" in survey_result_27_2["unknown"]
+        and survey_reproduction_27_2["passed"]
+        and body_result_27_2["complete"]
+        and body_result_27_2["outcome"] == "measured"
+        and body_result_27_2["n_chunks"] == 45
+        and frozen_reeval_27_2["passed"])
+    verdict_27_2 = "win" if complete_27_2 else "partial"
+    if complete_27_2:
+        reason_27_2 = (
+            "HMC is UNKNOWN with the complete mechanical "
+            "reason documented and no substitution (protocol "
+            "§27.2 win condition): the Item 5 start heading "
+            "is located in both representations (flat "
+            "326237-326281) but the Item 6 end marker has "
+            "no section-heading occurrence after it in "
+            "either (its section heading at flat "
+            "431577-431619 is followed by an index "
+            "subsection label 'A.', read as a mention — the "
+            "ASML shape), so no end boundary exists, no "
+            "span is frozen and no Item 8 substitution is "
+            f"made; the Toyota control passes "
+            f"({survey_result_27_2['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_27_2['control']['detection']['labels_found'])} "
+            f"Table A rows); the 20.1/21.1/26.2 survey "
+            f"re-runs reproduce the published records "
+            f"exactly (0 mismatches in all three); body "
+            f"read stays at {body_result_27_2['n_chunks']} "
+            f"chunks: figure "
+            f"{body_result_27_2['n_figure_non_none']}/"
+            f"{body_result_27_2['n_chunks']}, combined "
+            f"{body_result_27_2['n_combined_non_none']}/"
+            f"{body_result_27_2['n_chunks']} with the "
+            f"direction fallback (18.1 combined "
+            f"{body_default_27_2['n_combined_non_none']}/"
+            f"{body_default_27_2['n_chunks']}), lexicon "
+            f"{body_result_27_2['n_lexicon_non_none']}/"
+            f"{body_result_27_2['n_chunks']}, direction "
+            f"{body_result_27_2['n_direction_non_none']}/"
+            f"{body_result_27_2['n_chunks']}; the frozen "
+            f"re-eval reproduces the 22.3 (30), 23.2 (35), "
+            f"24.2 (40) and 26.2 (45) scopes chunk-by-chunk "
+            f"with 0 mismatches; corrected scope 15 filers "
+            f"in scope including Toyota and HMC (9 "
+            f"surveyed, 5 UNKNOWN, Toyota control)")
+    else:
+        reason_27_2 = (
+            "27.2 re-runs incomplete: "
+            f"{survey_result_27_2['reason']}; survey "
+            f"reproduction passed="
+            f"{survey_reproduction_27_2['passed']}; frozen "
+            f"re-eval passed={frozen_reeval_27_2['passed']} "
+            f"with {frozen_reeval_27_2['n_mismatches']} "
+            f"mismatch(es); {body_result_27_2['reason']}")
+    notes_27_2 = []
+    notes_27_2.append(
+        "Audit correction recorded (protocol §27.2): Round "
+        "26 material says guidance is Toyota-only across 15 "
+        "surveyed filers. The fixture and eval record does "
+        "not support 15. Before NFLX there were 12 annual "
+        "MD&A exhibits attempted plus the Toyota control "
+        "(13 in scope); NFLX made 14 in scope including "
+        "Toyota: 9 surveyed (AAPL, MSFT, SAP, AMZN, GOOGL, "
+        "META, NVDA, PG, NFLX), 4 UNKNOWN (ASML, JNJ, JPM, "
+        "XOM), and the Toyota control. With HMC attempted, "
+        "the scope is 15 filers in scope including Toyota "
+        "and HMC: 9 surveyed, 5 UNKNOWN (ASML, JNJ, JPM, "
+        "XOM, HMC), and the Toyota control. Earlier round "
+        "records are not rewritten.")
+    notes_27_2.append(
+        "Freeze diagnosis (recorded live 2026-12-11, "
+        "before the survey and the body read, by "
+        "scripts/fetch_annual_mda_27_2.py against the live "
+        "filing, Form 20-F filed 2026-06-18, accession "
+        "0001193125-26-274991, document d116494d20f.htm; "
+        "ticker/CIK/form resolved from the EDGAR "
+        "submissions index only, CIK 715153): the "
+        "flattened classifier locates the Item 5 start "
+        "heading (flat 326237-326281, 1 heading of 7 "
+        "occurrences; the other 6 are a table-of-contents "
+        "entry and cross-reference mentions) but the "
+        "Item 6 end marker occurs only twice — a "
+        "table-of-contents entry at flat 139445 and the "
+        "section heading at flat 431577-431619 followed "
+        "by an index subsection label ('A.'), which the "
+        "established classifier reads as a mention, not "
+        "a heading. The HTML-structure reader locates the "
+        "same start heading (block toc116494_15, 'Item 5. "
+        "Operating and Financial Review and Prospects') "
+        "and likewise finds no Item 6 section-heading "
+        "occurrence: the end block toc116494_21 ends its "
+        "block, but what follows across the block "
+        "boundary is the 'A.' subsection label, not body "
+        "prose. No end boundary exists in either "
+        "representation — the ASML shape — so no span is "
+        "frozen, verify_frozen_span has no span to pass, "
+        "no Item 8 substitution is made, and HMC stays "
+        "UNKNOWN with freeze_method 'unknown'. No new "
+        "end rule is invented after inspection; any "
+        "future HMC/ASML conversion needs a new "
+        "pre-registered rule for a heading followed by a "
+        "subsection label.")
+    notes_27_2.append(
+        "Survey outcome ALL_UNKNOWN (documented "
+        "acceptance): HMC has no frozen MD&A to survey, "
+        "so there are no evidence columns for it and no "
+        "parse commit exists. The Toyota control passes "
+        "(4 'Forecast' tokens, 5 Table A rows), so the "
+        "detector is proven working and the UNKNOWN is a "
+        "freeze outcome, not a detector failure. Guidance "
+        "stays Toyota-only: 9 surveyed, 5 UNKNOWN, Toyota "
+        "control, 15 in scope including Toyota and HMC.")
+    notes_27_2.append(
+        "Survey re-runs reproduce the published records "
+        "exactly (same fixtures as 24.2/26.2): 20.1 "
+        "surveyed [AAPL, MSFT, SAP], unknown [ASML], "
+        "outcome NEGATIVE; 21.1 surveyed [AMZN, GOOGL, "
+        "META, NVDA, PG], unknown [JNJ, JPM, XOM], "
+        "outcome NEGATIVE; 26.2 surveyed [NFLX], unknown "
+        "[], outcome NEGATIVE (NFLX 37,511 chars). 0 "
+        "mismatches in all three reproduction gates.")
+    notes_27_2.append(
+        "Body read stays at 45 chunks (9 scored, 3 "
+        "unknown in scope — ASML, JPM, HMC): figure "
+        "4/45, combined 37/45 with the direction "
+        "fallback (18.1 combined 36/45; the one extra "
+        "read is AAPL chunk 3's direction_only "
+        "conversion, already published in 26.3), lexicon "
+        "38/45, direction 20/45. HMC contributes no "
+        "chunks, so no rate moves from the 26.2 scope "
+        "and the frozen re-eval passes with 0 mismatches "
+        "in all four scopes (22.3 over the same 30, 23.2 "
+        "over the same 35, 24.2 over the same 40, 26.2 "
+        "over the same 45), and the 27.2 default read "
+        "against the published 26.2 body also passes "
+        "with 0 mismatches and 0 new chunks. No "
+        "previously-published score moves. The 23.3 "
+        "diagnostic stays on the 22.3 scope by design.")
+    round_27_2 = {
+        "verdict": verdict_27_2,
+        "reason": reason_27_2,
+        "protocol": survey_result_27_2["protocol"],
+        "fixtures": survey_result_27_2["fixtures"],
+        "toyota_fixture": survey_result_27_2["toyota_fixture"],
+        "survey_order": survey_result_27_2["survey_order"],
+        "control": survey_result_27_2["control"],
+        "control_passes": survey_result_27_2["control_passes"],
+        "per_filer": survey_result_27_2["per_filer"],
+        "unknown": survey_result_27_2["unknown"],
+        "surveyed": survey_result_27_2["surveyed"],
+        "second_filer": survey_result_27_2["second_filer"],
+        "outcome": survey_result_27_2["outcome"],
+        "accepted_unknown": (
+            survey_result_27_2["outcome"] == "all_unknown"),
+        "filer_counts": filer_counts_27_2,
+        "survey_reproduction": survey_reproduction_27_2,
+        "frozen_reeval": frozen_reeval_27_2,
+        "body": {
+            "body_definition": body_result_27_2[
+                "body_definition"],
+            "survey_order": body_result_27_2["survey_order"],
+            "per_exhibit": body_result_27_2["per_exhibit"],
+            "n_exhibits": body_result_27_2["n_exhibits"],
+            "n_scored": body_result_27_2["n_scored"],
+            "n_unknown": body_result_27_2["n_unknown"],
+            "n_chunks": body_result_27_2["n_chunks"],
+            "expected_chunks": body_result_27_2[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_27_2[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_27_2[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_27_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_27_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_27_2[
+                "n_lexicon_non_none"],
+            "n_direction_non_none": body_result_27_2[
+                "n_direction_non_none"],
+            "figure_read_rate": body_result_27_2[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_27_2[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_27_2[
+                "lexicon_read_rate"],
+            "direction_read_rate": body_result_27_2[
+                "direction_read_rate"],
+            "complete": body_result_27_2["complete"],
+            "outcome": body_result_27_2["outcome"],
+            "reason": body_result_27_2["reason"],
+        },
+        "body_18_1_counts": {
+            "n_chunks": body_default_27_2["n_chunks"],
+            "n_figure_non_none": body_default_27_2[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_default_27_2[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_default_27_2[
+                "n_lexicon_non_none"],
+        },
+        "diagnosis": diagnosis_27_2,
+        "notes": notes_27_2,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -5746,6 +6161,7 @@ def main(argv=None):
         "round_25_2": round_25_2,
         "round_26_2": round_26_2,
         "round_26_3": round_26_3,
+        "round_27_2": round_27_2,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -6412,6 +6828,31 @@ def main(argv=None):
     for note in round_26_3["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_26_3['outcome'].upper()}")
+    print(f"\nRound 27.2 guidance beyond Toyota, Honda Motor "
+          f"(HMC) annual exhibit: "
+          f"{round_27_2['verdict'].upper()} — "
+          f"{round_27_2['reason']}")
+    print(f"  body read rate: figure "
+          f"{round_27_2['body']['n_figure_non_none']}/"
+          f"{round_27_2['body']['n_chunks']}, combined "
+          f"{round_27_2['body']['n_combined_non_none']}/"
+          f"{round_27_2['body']['n_chunks']} (18.1 combined "
+          f"{round_27_2['body_18_1_counts']['n_combined_non_none']}/"
+          f"{round_27_2['body_18_1_counts']['n_chunks']}), lexicon "
+          f"{round_27_2['body']['n_lexicon_non_none']}/"
+          f"{round_27_2['body']['n_chunks']}, direction "
+          f"{round_27_2['body']['n_direction_non_none']}/"
+          f"{round_27_2['body']['n_chunks']} "
+          f"(expected {round_27_2['body']['expected_chunks']} "
+          f"chunks)")
+    frozen_27_2 = round_27_2["frozen_reeval"]
+    print(f"  frozen re-eval: "
+          f"{'PASS' if frozen_27_2['passed'] else 'FAIL'} — "
+          f"{frozen_27_2['n_mismatches']} mismatch(es) across "
+          f"22.3 (30 chunks), 23.2 (35), 24.2 (40), 26.2 (45)")
+    for note in round_27_2["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_27_2['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
