@@ -88,7 +88,7 @@ STATUS_REPO = "investment-analyst-toolkit"  # same repo name qa_readme.py passes
 # a run that never returns still fails within 15 minutes. A 600s
 # per-run guard was considered and rejected: it leaves ~120s on the
 # CI slow-day coverage estimate and fails the local uncontended run.
-# The guard is BELOW the outer _run timeout (1200s) by construction:
+# The guard is BELOW the outer _run timeout (1800s) by construction:
 # each split gate's only subprocess is capped here at 900s, so no
 # split gate can approach the outer guard.
 STATUS_PART_TIMEOUT = 900
@@ -104,7 +104,7 @@ def _tool(name):
 
 
 def _run(cmd, cwd=ROOT):
-    # The timeout is a hang guard, not a budget: 1200s for every gate's
+    # The timeout is a hang guard, not a budget: 1800s for every gate's
     # subprocess call. (Round E raised the readme-claim gate to 1800s
     # because the suite took ~900s; that raise is reverted — the slow
     # tests are excluded from PR CI instead. Round 24.1 raises the
@@ -112,9 +112,15 @@ def _run(cmd, cwd=ROOT):
     # the tests gate at ~660s on a slow CI day — plain run 174s +
     # coverage run ~480s + report — so 1200s leaves ~540s margin,
     # while the split readme-claim gates are bounded by their own
-    # 900s per-run guard and cannot approach it.)
+    # 900s per-run guard and cannot approach it. Round 26.1 raises
+    # the outer guard 1200s -> 1800s, measured: the coverage run
+    # reached 922s / 901s wall locally (threshold 900s crossed) while
+    # the plain run is 309s and the CI slow-day coverage estimate is
+    # ~650s — so 1800s leaves ~878s margin on the slowest single
+    # call, and stays a hang guard: finite, a never-returning run
+    # still fails within 30 minutes.)
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
-                          check=False, timeout=1200)
+                          check=False, timeout=1800)
 
 
 def gate_lint(_args):

@@ -5,7 +5,8 @@ scripts/generate_status.py runs the suite twice (plain + under coverage)
 inside one 600s budget. The fix splits the generation into two qa.py
 gates, one pytest run each, each under its own 900s hang guard
 (STATUS_PART_TIMEOUT), with the outer per-gate guard in qa.py raised to
-1200s. These tests pin only the guard behaviour: the --only modes each
+1200s in 24.1 and to 1800s in 26.1 (the coverage run measured 922s /
+901s wall against the 900s threshold). These tests pin only the guard
 run one pytest run, the coverage half refuses a missing or stale
 counts half, the default run is unchanged, and the guard values are as
 documented with the inner below the outer.
@@ -166,8 +167,8 @@ def test_guard_values_are_as_documented():
 
     # Per-run (inner) hang guard: 900s, below the outer per-gate guard.
     assert qa.STATUS_PART_TIMEOUT == 900
-    assert "timeout=1200" in inspect.getsource(qa._run)
-    assert qa.STATUS_PART_TIMEOUT < 1200
+    assert "timeout=1800" in inspect.getsource(qa._run)
+    assert qa.STATUS_PART_TIMEOUT < 1800
     # The readme-claim check steps keep their own 600s guard.
     assert "timeout=600" in inspect.getsource(qa_readme.run)
 
