@@ -63,14 +63,19 @@ def test_gate_tests_makes_exactly_three_run_calls(monkeypatch):
     monkeypatch.setattr(qa, "_run", _fake_run_factory(calls))
     assert qa.gate_tests(None) == 0
     assert len(calls) == 3
-    # 1: plain pytest, fast suite only.
-    assert calls[0][-5:] == ["pytest", "tests/", "-q", "-m", "not slow"]
-    assert "coverage" not in calls[0]
+    # 1: plain pytest, fast suite only. _tool() resolves the binary
+    # (a bare name locally, a full path on CI runners), so assert on
+    # the executable basename and the argument tail, never the path.
+    assert calls[0][-4:] == ["tests/", "-q", "-m", "not slow"]
+    assert calls[0][-5].endswith("pytest")
+    assert "coverage" not in " ".join(calls[0])
     # 2: coverage run of the same fast suite.
-    assert calls[1][-8:] == ["coverage", "run", "-m", "pytest",
-                             "tests/", "-q", "-m", "not slow"]
+    assert calls[1][-7:] == ["run", "-m", "pytest", "tests/", "-q",
+                             "-m", "not slow"]
+    assert calls[1][-8].endswith("coverage")
     # 3: coverage report only (seconds-scale, no test run).
-    assert calls[2][-2:] == ["coverage", "report"]
+    assert calls[2][-1:] == ["report"]
+    assert calls[2][-2].endswith("coverage")
 
 
 def test_gate_tests_fails_if_plain_run_fails(monkeypatch):
@@ -89,7 +94,10 @@ def test_gate_tests_fails_if_coverage_run_fails(monkeypatch):
 
     def fake_run(cmd, cwd=None):
         calls.append(list(cmd))
-        if "coverage" in cmd and "run" in cmd:
+        # The coverage binary may be a full path on CI runners;
+        # match it by basename, never by exact element.
+        if (any(part.endswith("coverage") for part in cmd)
+                and "run" in cmd):
             return _Proc(1, "coverage run failed")
         return _Proc(0, "2138 passed in 200.00s")
     monkeypatch.setattr(qa, "_run", fake_run)
