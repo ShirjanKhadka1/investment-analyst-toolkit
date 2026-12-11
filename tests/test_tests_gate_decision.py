@@ -31,13 +31,19 @@ def test_run_timeout_is_per_call_1800():
 
 def test_main_has_no_global_timeout():
     # No timeout anywhere in main(): gates run sequentially, fail-fast,
-    # and only the per-call _run guard (and the split gates' own 900s
-    # guard) can time a gate out.
+    # and only the per-call _run guard (and the split gates' own
+    # per-run guard, 900s then, 1200s since Round 27.1) can time a
+    # gate out.
     assert "timeout" not in inspect.getsource(qa.main)
 
 
-def test_status_part_timeout_is_900_below_outer():
-    assert qa.STATUS_PART_TIMEOUT == 900
+def test_status_part_timeout_is_1200_below_outer():
+    # Updated deliberately in Round 27.1: the split guard was raised
+    # 900s -> 1200s by the §27.1 decision (coverage half 1213.11s
+    # local, CI slow-day estimate ~840s — see
+    # tests/test_split_guard_decision.py). The 26.1 pin of 900 was
+    # correct for its round; it is superseded, not silently moved.
+    assert qa.STATUS_PART_TIMEOUT == 1200
     assert qa.STATUS_PART_TIMEOUT < 1800
 
 
@@ -117,7 +123,7 @@ def test_split_readme_claim_gates_pinned():
     assert by_name["readme-claim-counts"].part == "counts"
     assert by_name["readme-claim-coverage"].part == "coverage"
     # Each split gate runs one generate_status.py half under its own
-    # 900s guard — the per-run guard, not the outer 1800s one.
+    # per-run guard (1200s since Round 27.1) — not the outer 1800s.
     assert "timeout=STATUS_PART_TIMEOUT" in inspect.getsource(
         qa._status_part_gate)
 
