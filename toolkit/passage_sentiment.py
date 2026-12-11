@@ -101,7 +101,8 @@ def extract_passage(exhibit_text, span_end, length=PASSAGE_LENGTH):
     return (exhibit_text or "")[span_end:span_end + length]
 
 
-def score_passage(passage, lexicon, date="2026-01-01"):
+def score_passage(passage, lexicon, date="2026-01-01",
+                  direction_score=None):
     """Score one passage with the SAME live scorers as the
     titles — the negation-aware lexicon (16.2) and the
     unified figure rule (17.1) with ``previous_title=None``,
@@ -109,6 +110,14 @@ def score_passage(passage, lexicon, date="2026-01-01"):
     ``combine_scores``. The lexicon and the figure rule are
     UNCHANGED; this function only applies them to a passage
     string instead of a title string.
+
+    ``direction_score`` (Round 26.3, protocol §26.3) is
+    the optional sign-only direction read for the passage:
+    it is passed through to ``combine_scores``, which uses
+    it ONLY when both components are None and there is no
+    component disagreement (reason ``"direction_only"``).
+    The default None leaves the combination exactly 18.1 —
+    the 19.3/21.2 passage reads are unchanged.
 
     Returns a dict with the passage, both component scores
     (with their evidence), and the combined score with its
@@ -127,7 +136,8 @@ def score_passage(passage, lexicon, date="2026-01-01"):
     figure_score = figure_result["score"]
     combined = figure_mod.combine_scores(
         lexicon_score, figure_score,
-        figure_magnitude=figure_result["magnitude"])
+        figure_magnitude=figure_result["magnitude"],
+        direction_score=direction_score)
     return {
         "passage": passage,
         "score_lexicon_negation": lexicon_score,

@@ -4715,6 +4715,168 @@ header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
 
+## Round 26.3: direction channel — hear what the prose states — WIN (sign-only direction column; combined 32/40 → 33/40 on exactly one conversion)
+
+Protocol §26.3 (pre-registered in
+`docs/round-26-protocol.md`): the 25.1 evidence leaves
+one honest channel unbuilt — the direction words the
+prose already states. This round adds it as a SIGN-ONLY
+column and folds it into combined as a third fallback.
+It does NOT widen the figure rule (25.1 is closed) and
+does NOT score magnitudes: `DIRECTION_WORDS` is the
+fixed 12-word list, `DIRECTION_WINDOW` stays 3, and no
+direction word without a percentage gains a magnitude —
+because there is none to report, and none is invented.
+
+Rule (pre-registered, mechanical): `score_direction`
+collects every direction word in a chunk, flips negated
+ones by the exact 16.2 machinery (`direction_word_negated`,
+a negated direction word flips its sign, exactly as
+channel (a) does), reads the sign when they all agree,
+and returns None with `direction_mixed` True when they
+conflict — never forced; no direction words means None.
+`combine_scores` gains the optional third component
+`direction_score`: the triple is combined by first
+combining (lexicon, figure) per 18.1, and ONLY if that
+result is None AND there is no component disagreement
+does the direction sign supply the score (reason
+`"direction_only"`). The direction channel NEVER
+overrides a component disagreement.
+
+### The direction column — 24 chunks carry direction words, 18 read
+
+| Exhibit | Chunk | Direction sign | Direction words |
+|---|---|---|---|
+| AAPL | 2 | -1 | down |
+| AAPL | 3 | +1 | higher ×5 |
+| AAPL | 4 | +1 | higher ×7 |
+| AAPL | 5 | +1 | higher ×3, increase |
+| MSFT | 2 | — (mixed) | increase ×2, decrease |
+| MSFT | 4 | +1 | higher ×2 |
+| SAP | 1 | +1 | grew, higher |
+| SAP | 2 | +1 | grew |
+| SAP | 3 | +1 | rise |
+| SAP | 4 | +1 | rise |
+| SAP | 5 | -1 | lower |
+| NVDA | 2 | +1 | higher, rise |
+| NVDA | 3 | +1 | increase |
+| NVDA | 4 | — (mixed) | up ×10, decrease |
+| NVDA | 5 | — (mixed) | up, higher, down, lower |
+| AMZN | 1 | +1 | rise |
+| AMZN | 2 | +1 | increase ×2 |
+| AMZN | 3 | — (mixed) | decrease, lower, increase ×2 |
+| AMZN | 4 | +1 | increase ×2 |
+| AMZN | 5 | — (mixed) | higher, lower |
+| GOOGL | 2 | — (mixed) | higher, lower, increase ×3 |
+| GOOGL | 3 | +1 | increase |
+| META | 2 | +1 | increase ×6 |
+| META | 3 | +1 | increase ×2 |
+
+The other 16 chunks carry no direction word (AAPL 1;
+MSFT 1, 3, 5; NVDA 1; GOOGL 1, 4, 5; META 1, 4, 5; all
+5 PG chunks). No direction word is negated anywhere in
+the 40 chunks — the 16.2 check runs per word and flips
+nothing — so AAPL chunk 3's "higher" ×5 are all
+un-negated and its sign is +1.0 as pre-registered.
+
+### The measured rate is 18/40, not the pre-registered 20/40 — and why
+
+The pre-registered expectation was 20/40: 24 chunks
+carry direction words, 4 mixed-sign → undefined. The
+run finds 18/40 — 6 mixed, not 4. The pre-registration
+counted mixed only among the (c) chunks (MSFT 2, AMZN 3,
+AMZN 5, GOOGL 2) and missed that NVDA chunks 4 and 5,
+two of the four figure-reading chunks, are mixed-sign
+too: NVDA 4 carries "Up" ×10 plus "The gross margin
+decrease was also impacted by a $4.5 billion ...";
+NVDA 5 carries "up" and "higher" against "down" (in
+"write-down") and "lower" (in "lower of cost"). Both
+already read via combined, so the combined rate is
+unaffected. The rate is reported from the run, not
+typed, and the discrepancy is recorded here rather than
+patched over: the expectation miscounted, the mechanism
+is exactly as pre-registered.
+
+### The combined extension — exactly one conversion, and the guard holds
+
+Combined 32/40 → 33/40 on exactly one conversion: AAPL
+chunk 3, None → +1.0, reason `"direction_only"`. Every
+other combined-None chunk does not move: MSFT 3, META 1,
+META 4, META 5 and PG 5 carry no direction words, and
+the disagreement guard holds — NVDA 5 (figure +1.0 vs
+lexicon 0.0) and META 2 (figure +1.0 vs lexicon −1.0)
+stay None, and META 2 carries direction +1, which does
+not override its disagreement.
+
+### Frozen re-eval — figure and lexicon reproduce, combined moves only on AAPL 3
+
+Figure 4/40 and lexicon 34/40 reproduce chunk-by-chunk
+in all three scopes (22.3 over the same 30, 23.2 over
+the same 35, 24.2 over the same 40), with zero
+unintended moves; the four figure reads still match
+exactly. Combined moves only on AAPL chunk 3 in every
+scope (22.3: 24/30 → 25/30; 23.2: 28/35 → 29/35; 24.2:
+32/40 → 33/40). The gate is
+`check_reproduction_with_allowed_conversions`: the one
+pre-registered allowed conversion is recorded with the
+rerun value taken from the run, never typed, and any
+other mismatch — or a missing conversion — fails it.
+
+### What did not change
+
+Scores, stances and agreement rates are otherwise
+identical — the direction column is a separate addition
+to the body-read record, recorded in the `round_26_3`
+eval section — and the 13.3, 14.2, 14.3, 15.1, 15.2,
+15.3, 16.1, 16.2, 16.3, 17.1, 17.2, 17.3, 18.1, 18.2,
+18.3, 19.1, 19.2, 19.3, 20.1, 20.2, 20.3, 21.1, 21.2,
+22.3, 23.2, 23.3, 24.2, 25.1 and 25.2 verdicts are
+unchanged. The only changes in the eval output are the
+new `round_26_3` section and the run date. No frozen
+fixture is re-written; the lexicon is UNCHANGED; the
+figure rule is UNCHANGED; the 23.3 diagnostic's
+(a)–(d) classification is unchanged — it classifies the
+figure rule, which does not move.
+
+### What still keeps this from being the most advanced, and why
+
+The sentiment read now hears the direction the prose
+already states — but only its sign, and only where the
+prose agrees with itself: 6 of 24 direction-carrying
+chunks are mixed-sign and stay undefined, 16 carry no
+direction word at all, and the figure rule still reads
+only 4 of 40 body chunks. The one conversion the
+channel adds was already read by the lexicon in every
+other (c) chunk, so the honest gain from the whole
+direction vocabulary on this corpus is a single chunk.
+What would actually move the read rates is still a new
+exhibit (§26.2's job) or finer chunking, not a wider
+rule — and the direction column proves it rather than
+assuming it: the prose states a direction in 24 chunks
+and a usable one in 18. Guidance stays Toyota-only
+across 14 surveyed filers.
+
+### README delta-chain reconciliation (26.3)
+
+The 26.3 entry (+47) is appended to the chain and the
+header is regenerated from the live run. No earlier entry
+was changed — the 40-test gap before PR #67 stays recorded
+as unverifiable, exactly as 17.3 recorded it.
+
+CI fix (2026-12-11, after the first push): the 26.3 print
+block put a U+2192 arrow in the printed reason and notes.
+On Linux/macOS stdout is UTF-8 and that prints fine; on
+the Windows runners stdout is cp1252, where U+2192 is
+unrepresentable, so the eval script crashed with
+UnicodeEncodeError (exit 1) when the dossier-refresh
+runner spawned it — CI on the pushed head failed only the
+five dossier-refresh tests on windows-3.11, while M3's
+windows-3.11 job had passed. The fix replaces the arrow
+with ASCII "->" (the 20.3 convention) in the 26.3 reason
+and notes, and adds two regression tests: the printed
+strings are cp1252-encodable, and the eval script run as
+a subprocess under a cp1252 stdout exits 0.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in

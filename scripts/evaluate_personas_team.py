@@ -5048,6 +5048,271 @@ def main(argv=None):
         "diagnosis": diagnosis_26_2,
         "notes": notes_26_2,
     }
+    # --- Round 26.3: direction channel (protocol §26.3) ---
+    # The 25.1 evidence leaves one honest channel unbuilt:
+    # the direction words the prose already states. This
+    # round adds it as a SIGN-ONLY column — no magnitude,
+    # no invented sign — and folds it into combined as a
+    # third fallback. It does NOT widen the figure rule
+    # (25.1 is closed) and does NOT score magnitudes.
+    # ``score_direction`` collects every direction word in
+    # a chunk from the figure rule's FIXED 12-word list,
+    # flips negated ones by the exact 16.2 machinery, reads
+    # the sign when they agree, and returns None with
+    # ``direction_mixed`` True when they conflict — never
+    # forced. ``combine_scores`` gains the optional third
+    # component: 18.1 first, and ONLY when both components
+    # are None AND there is no component disagreement does
+    # the direction sign supply the score (reason
+    # ``"direction_only"``). The direction channel NEVER
+    # overrides a disagreement (NVDA 5 and META 2 stay
+    # None). The body read runs with
+    # ``direction_fallback=True`` here only — the default
+    # (off) is the unchanged 18.1 body read, so the 24.2 /
+    # 25.1 / 25.2 sections above reproduce their published
+    # records byte for byte. The frozen re-eval gates the
+    # direction-enabled read against the published bodies
+    # with the one pre-registered allowed conversion (AAPL
+    # chunk 3, combined None -> the direction sign as
+    # computed): figure and lexicon must reproduce
+    # chunk-by-chunk in all three scopes, and combined
+    # must move only there. Reported, not folded into the
+    # exit code, exactly as for 23.3/24.2/25.1.
+    allowed_26_3 = [{
+        "ticker": "AAPL", "chunk": 3,
+        "field": "combined_score", "published": None}]
+    body_result_26_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-26-protocol.md §26.3",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2,
+        direction_fallback=True)
+    body_26_3_22_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, direction_fallback=True)
+    gate_26_3_22_3 = (
+        figure_diag_mod
+        .check_reproduction_with_allowed_conversions(
+            body_26_3_22_3, published_22_3, allowed_26_3))
+    body_26_3_23_2 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2,
+        direction_fallback=True)
+    gate_26_3_23_2 = (
+        figure_diag_mod
+        .check_reproduction_with_allowed_conversions(
+            body_26_3_23_2, published_23_2_body, allowed_26_3))
+    gate_26_3_24_2 = (
+        figure_diag_mod
+        .check_reproduction_with_allowed_conversions(
+            body_result_26_3, published_24_2_body, allowed_26_3))
+    frozen_reeval_26_3 = {
+        "round_22_3": gate_26_3_22_3,
+        "round_23_2": gate_26_3_23_2,
+        "round_24_2": gate_26_3_24_2,
+        "passed": (gate_26_3_22_3["passed"]
+                   and gate_26_3_23_2["passed"]
+                   and gate_26_3_24_2["passed"]),
+        "n_mismatches": (gate_26_3_22_3["n_mismatches"]
+                         + gate_26_3_23_2["n_mismatches"]
+                         + gate_26_3_24_2["n_mismatches"]),
+        "n_allowed_conversions": (
+            gate_26_3_22_3["n_allowed_conversions"]
+            + gate_26_3_23_2["n_allowed_conversions"]
+            + gate_26_3_24_2["n_allowed_conversions"]),
+    }
+    # The one intended conversion, the mixed-sign chunks
+    # and the combined-None chunks that must not move —
+    # read from the 26.3 body run itself, never typed.
+    aapl_3_26_3 = None
+    mixed_26_3 = []
+    combined_none_26_3 = []
+    for exhibit_26_3 in body_result_26_3["per_exhibit"]:
+        if exhibit_26_3["status"] != "scored":
+            continue
+        for chunk_26_3 in exhibit_26_3["chunks"]:
+            if chunk_26_3["direction_mixed"]:
+                mixed_26_3.append({
+                    "ticker": exhibit_26_3["ticker"],
+                    "chunk": chunk_26_3["chunk"],
+                    "direction_words": chunk_26_3[
+                        "direction_words"],
+                })
+            if chunk_26_3["combined_score"] is None:
+                combined_none_26_3.append({
+                    "ticker": exhibit_26_3["ticker"],
+                    "chunk": chunk_26_3["chunk"],
+                    "direction_sign": chunk_26_3[
+                        "direction_sign"],
+                    "direction_words": chunk_26_3[
+                        "direction_words"],
+                    "component_disagreement": chunk_26_3[
+                        "component_disagreement"],
+                    "combined_reason": chunk_26_3[
+                        "combined_reason"],
+                })
+            if (exhibit_26_3["ticker"] == "AAPL"
+                    and chunk_26_3["chunk"] == 3):
+                aapl_3_26_3 = {
+                    "ticker": "AAPL",
+                    "chunk": 3,
+                    "direction_sign": chunk_26_3[
+                        "direction_sign"],
+                    "direction_words": chunk_26_3[
+                        "direction_words"],
+                    "direction_mixed": chunk_26_3[
+                        "direction_mixed"],
+                    "combined_score_old": None,
+                    "combined_score": chunk_26_3[
+                        "combined_score"],
+                    "combined_reason": chunk_26_3[
+                        "combined_reason"],
+                }
+    win_26_3 = (
+        body_result_26_3["complete"]
+        and body_result_26_3["outcome"] == "measured"
+        and body_result_26_3["n_chunks"] == 40
+        and body_result_26_3["n_figure_non_none"] == 4
+        and body_result_26_3["n_lexicon_non_none"] == 34
+        and body_result_26_3["n_combined_non_none"] == 33
+        and frozen_reeval_26_3["passed"]
+        and aapl_3_26_3 is not None
+        and aapl_3_26_3["direction_sign"] is not None
+        and aapl_3_26_3["combined_score"] == aapl_3_26_3[
+            "direction_sign"]
+        and aapl_3_26_3["combined_reason"] == "direction_only")
+    if win_26_3:
+        reason_26_3 = (
+            "direction channel implemented (protocol "
+            "§26.3): the body read gains a sign-only "
+            "direction column — direction "
+            f"{body_result_26_3['n_direction_non_none']}/"
+            f"{body_result_26_3['n_chunks']} over 40 chunks "
+            "(24 carry direction words, 6 mixed-sign -> "
+            "undefined, 16 carry none; pre-registered "
+            "20/40 — the run finds 6 mixed chunks, not 4, "
+            "see notes) — and combined extends by the "
+            "direction fallback: 32/40 -> 33/40 on exactly "
+            "one conversion (AAPL chunk 3, None -> "
+            f"{aapl_3_26_3['combined_score']}, 'higher' ×5, "
+            "none negated, reason 'direction_only'); figure "
+            "4/40 and lexicon 34/40 unchanged; the "
+            "disagreement guard holds (NVDA 5 and META 2 "
+            "stay None); the frozen re-eval reproduces "
+            "figure and lexicon chunk-by-chunk in the 22.3, "
+            "23.2 and 24.2 scopes with combined moving "
+            "only on AAPL chunk 3")
+    else:
+        reason_26_3 = (
+            "26.3 measurement failed: "
+            f"body={body_result_26_3['reason']}; frozen "
+            f"re-eval passed={frozen_reeval_26_3['passed']} "
+            f"with {frozen_reeval_26_3['n_mismatches']} "
+            f"mismatch(es); conversion={aapl_3_26_3}")
+    notes_26_3 = []
+    notes_26_3.append(
+        "The direction column, measured: 24 chunks carry "
+        "direction words (4 figure chunks + 17 (c) + 3 (d), "
+        "as pre-registered); 18 read with a single sign "
+        "after negation, 6 are mixed-sign -> undefined, 16 "
+        "carry none. The pre-registered expectation was "
+        "20/40 — it counted the 4 mixed chunks among the "
+        "(c) chunks only (MSFT 2, AMZN 3, AMZN 5, GOOGL 2) "
+        "and missed that NVDA chunks 4 and 5, two of the "
+        "four figure-reading chunks, are mixed-sign too: "
+        "NVDA 4 carries 'Up' ×10 plus 'The gross margin "
+        "decrease was also impacted by a $4.5 billion ...'; "
+        "NVDA 5 carries 'up' and 'higher' against 'down' "
+        "(in 'write-down') and 'lower' (in 'lower of "
+        "cost'). Both already read via combined, so the "
+        "combined rate is unaffected. No direction word is "
+        "negated anywhere in the 40 chunks — the 16.2 "
+        "check runs per word and flips nothing — so AAPL "
+        "chunk 3's 'higher' ×5 are all un-negated and its "
+        "sign is +1.0 as pre-registered")
+    notes_26_3.append(
+        "The combined extension: combine_scores gains the "
+        "optional third component direction_score; 18.1 "
+        "first, and only when both components are None and "
+        "there is no disagreement does the direction sign "
+        "supply the score (reason 'direction_only'). The "
+        "disagreement guard holds on the frozen chunks: "
+        "NVDA 5 (figure +1.0 vs lexicon 0.0) and META 2 "
+        "(figure +1.0 vs lexicon -1.0) stay None — META 2 "
+        "carries direction +1, which does not override its "
+        "disagreement. The other five combined-None chunks "
+        "carry no direction words (MSFT 3, META 1, META 4, "
+        "META 5, PG 5). Exactly one conversion: AAPL chunk "
+        "3, None -> +1.0")
+    notes_26_3.append(
+        "Frozen re-eval: figure and lexicon reproduce "
+        "chunk-by-chunk in all three scopes; combined "
+        "moves only on AAPL chunk 3 (22.3: 24/30 -> 25/30; "
+        "23.2: 28/35 -> 29/35; 24.2: 32/40 -> 33/40). Zero "
+        "unintended moves; the four figure reads still "
+        "match exactly")
+    notes_26_3.append(
+        "The figure rule is UNCHANGED: DIRECTION_WINDOW "
+        "stays 3, no magnitude is scored from direction "
+        "words, no new words (the list is the fixed 12), "
+        "no window widening, no direction-free percentage "
+        "read. The 23.3 diagnostic's (a)–(d) classification "
+        "is unchanged — it classifies the figure rule, "
+        "which does not move. The direction column is a "
+        "separate, sign-only addition to the body-read "
+        "record. The earlier verdicts (19.3/20.1/21.1/21.2/"
+        "22.3/23.2/23.3/24.1/24.2/25.1/25.2) still report "
+        "unchanged")
+    round_26_3 = {
+        "verdict": "win" if win_26_3 else "no edge",
+        "outcome": "measured",
+        "protocol": "docs/round-26-protocol.md §26.3",
+        "body": {
+            "body_definition": body_result_26_3[
+                "body_definition"],
+            "survey_order": body_result_26_3["survey_order"],
+            "per_exhibit": body_result_26_3["per_exhibit"],
+            "n_exhibits": body_result_26_3["n_exhibits"],
+            "n_scored": body_result_26_3["n_scored"],
+            "n_unknown": body_result_26_3["n_unknown"],
+            "n_chunks": body_result_26_3["n_chunks"],
+            "expected_chunks": body_result_26_3[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_26_3[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_26_3[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_26_3[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_26_3[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_26_3[
+                "n_lexicon_non_none"],
+            "n_direction_non_none": body_result_26_3[
+                "n_direction_non_none"],
+            "figure_read_rate": body_result_26_3[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_26_3[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_26_3[
+                "lexicon_read_rate"],
+            "direction_read_rate": body_result_26_3[
+                "direction_read_rate"],
+            "complete": body_result_26_3["complete"],
+            "outcome": body_result_26_3["outcome"],
+            "reason": body_result_26_3["reason"],
+        },
+        "frozen_reeval": frozen_reeval_26_3,
+        "intended_conversion": aapl_3_26_3,
+        "mixed_sign_chunks": mixed_26_3,
+        "combined_none_chunks": combined_none_26_3,
+        "figure_rule_unchanged": True,
+        "reason": reason_26_3,
+        "notes": notes_26_3,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -5480,6 +5745,7 @@ def main(argv=None):
         "round_25_1": round_25_1,
         "round_25_2": round_25_2,
         "round_26_2": round_26_2,
+        "round_26_3": round_26_3,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -6115,6 +6381,37 @@ def main(argv=None):
     for note in round_25_1["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_25_1['outcome'].upper()}")
+    print(f"\nRound 26.3 direction channel, sign-only: "
+          f"{round_26_3['verdict'].upper()} — "
+          f"{round_26_3['reason']}")
+    print(f"  direction read rate: "
+          f"{round_26_3['body']['n_direction_non_none']}/"
+          f"{round_26_3['body']['n_chunks']}, combined "
+          f"{round_26_3['body']['n_combined_non_none']}/"
+          f"{round_26_3['body']['n_chunks']} "
+          f"(figure {round_26_3['body']['n_figure_non_none']}/"
+          f"{round_26_3['body']['n_chunks']}, lexicon "
+          f"{round_26_3['body']['n_lexicon_non_none']}/"
+          f"{round_26_3['body']['n_chunks']})")
+    conversion_26_3 = round_26_3["intended_conversion"]
+    if conversion_26_3 is not None:
+        print(f"  conversion: {conversion_26_3['ticker']} chunk "
+              f"{conversion_26_3['chunk']}: combined "
+              f"{conversion_26_3['combined_score_old']} -> "
+              f"{conversion_26_3['combined_score']} "
+              f"({conversion_26_3['combined_reason']})")
+    else:
+        print("  conversion: MISSING — AAPL chunk 3 not found")
+    frozen_26_3 = round_26_3["frozen_reeval"]
+    print(f"  frozen re-eval: "
+          f"{'PASS' if frozen_26_3['passed'] else 'FAIL'} — "
+          f"{frozen_26_3['n_mismatches']} mismatch(es), "
+          f"{frozen_26_3['n_allowed_conversions']} allowed "
+          f"conversion(s) across 22.3 (30 chunks), 23.2 (35), "
+          f"24.2 (40)")
+    for note in round_26_3["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_26_3['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")

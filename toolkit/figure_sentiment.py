@@ -48,6 +48,21 @@ separate number token (so "€12 percent" is no longer a
 currency figure — a nonsense construction that occurs in no
 frozen fixture).
 
+Round 26.3 adds a SIGN-ONLY direction read
+(``score_direction``, protocol §26.3, pre-registered):
+every direction word from the FIXED list in a text,
+negated words flipped by the exact 16.2 machinery — a
+sign when they agree, None with ``direction_mixed``
+True when they conflict, None when there are none. No
+magnitude, no new words, no window change: the figure
+rule is CLOSED (25.1) and this read does not widen it.
+``combine_scores`` gains the optional third component
+``direction_score``: 18.1 first, and only when both
+components are None and there is no disagreement does
+the direction sign supply the score (reason
+``"direction_only"``). A component disagreement is
+never overridden.
+
 Rule (fixed in the protocol, mechanical, no outcome tuning):
 
 1. Figure extraction. A figure is a currency token (currency
@@ -190,6 +205,7 @@ __all__ = [
     "extract_figures",
     "magnitude_band",
     "period_type",
+    "score_direction",
     "score_title",
     "score_titles",
 ]
@@ -516,8 +532,73 @@ def magnitude_band(relative_change_pct):
     return "large"
 
 
+def score_direction(text):
+    """The sign-only direction read (Round 26, PR 26.3,
+    protocol §26.3).
+
+    Collects every direction word in ``text`` from the
+    FIXED list (``DIRECTION_WORDS``, 12 words — NO new
+    words). Negation uses the exact 16.2 machinery
+    (``direction_word_negated``): a negated direction word
+    FLIPS its sign, exactly as channel (a) does. If all
+    surviving signs agree, that sign is the read; if they
+    conflict, the sign is None with ``direction_mixed``
+    True recorded — never forced; if no direction word
+    occurs, the sign is None with ``direction_mixed``
+    False. No magnitude: a direction word with no
+    percentage has none to report, and none is invented
+    (25.1 — the figure rule is CLOSED, ``DIRECTION_WINDOW``
+    stays 3, this function does not widen it).
+
+    Returns a dict with ``direction_sign`` (+1.0 / -1.0 /
+    None), ``direction_words`` (the direction words found,
+    lowercased, in text order, duplicates kept), ``direction_mixed``
+    (bool) and ``direction_evidence`` (one entry per word:
+    word, sign after negation, negated, negation tokens,
+    char span — so the read is auditable). Pure function,
+    stdlib only.
+    """
+    text = text or ""
+    tokens = _tokenize(text)
+    kinds = [_token_kind(token) for token in tokens]
+    evidence = []
+    for token, kind in zip(tokens, kinds):
+        if kind != "word":
+            continue
+        word = token.text.lower()
+        sign = DIRECTION_WORDS.get(word)
+        if sign is None:
+            continue
+        negated, negation_tokens = direction_word_negated(
+            text, token.start)
+        if negated:
+            sign = -sign
+        evidence.append({
+            "word": word,
+            "sign": float(sign),
+            "negated": negated,
+            "negation_tokens": negation_tokens,
+            "span_start": token.start,
+            "span_end": token.end,
+        })
+    words = [entry["word"] for entry in evidence]
+    signs = {entry["sign"] for entry in evidence}
+    mixed = len(signs) > 1
+    if not evidence or mixed:
+        direction_sign = None
+    else:
+        direction_sign = next(iter(signs))
+    return {
+        "direction_sign": direction_sign,
+        "direction_words": words,
+        "direction_mixed": mixed,
+        "direction_evidence": evidence,
+    }
+
+
 def combine_scores(lexicon_score, figure_score,
-                     lexicon_magnitude=None, figure_magnitude=None):
+                     lexicon_magnitude=None, figure_magnitude=None,
+                     direction_score=None):
     """Combine the LIVE sentiment pair into one score
     (protocol §18.1, Round 18.1 — the tie-break rule).
 
@@ -538,6 +619,19 @@ def combine_scores(lexicon_score, figure_score,
        scores, both magnitudes, and ``combined_reason:
        "component_disagreement"``.
 
+    Round 26.3 (protocol §26.3) adds an OPTIONAL third
+    component, ``direction_score`` — the sign-only
+    direction read (``score_direction``). The triple is
+    combined by first combining (lexicon, figure) per 18.1
+    above, and ONLY if that result is None AND there is no
+    component disagreement does the direction sign supply
+    the score (``combined_reason: "direction_only"``). The
+    direction channel NEVER overrides a component
+    disagreement: a disagreement stays None whatever the
+    direction sign says. When ``direction_score`` is None
+    (the default) the combination is exactly 18.1 — no
+    existing caller changes behaviour.
+
     Scores are ±1.0 or None from both scorers; a 0.0 score
     (never produced by either scorer) has sign 0 and agrees
     only with another 0.0. The lexicon carries no magnitude,
@@ -545,9 +639,10 @@ def combine_scores(lexicon_score, figure_score,
     supplies one; the figure magnitude is the band
     (``"small"`` / ``"medium"`` / ``"large"`` /
     ``"undefined"``) or None. Returns a dict with the two
-    component scores and magnitudes, ``combined_score``
-    (+1.0 / -1.0 / None), ``component_disagreement`` (bool)
-    and ``combined_reason``. Pure function, stdlib only.
+    component scores and magnitudes, ``direction_score``,
+    ``combined_score`` (+1.0 / -1.0 / None),
+    ``component_disagreement`` (bool) and
+    ``combined_reason``. Pure function, stdlib only.
     """
     def _sign(score):
         if score is None:
@@ -563,11 +658,18 @@ def combine_scores(lexicon_score, figure_score,
         "figure_score": figure_score,
         "lexicon_magnitude": lexicon_magnitude,
         "figure_magnitude": figure_magnitude,
+        "direction_score": direction_score,
         "combined_score": None,
         "component_disagreement": False,
         "combined_reason": "both_none",
     }
     if lexicon_score is None and figure_score is None:
+        if direction_score is not None:
+            # Round 26.3: both components are None, so no
+            # disagreement exists to override — the
+            # direction sign supplies the score.
+            record["combined_score"] = _sign(direction_score)
+            record["combined_reason"] = "direction_only"
         return record
     if lexicon_score is None:
         record["combined_score"] = _sign(figure_score)
