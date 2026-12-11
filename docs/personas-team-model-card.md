@@ -4858,10 +4858,24 @@ across 14 surveyed filers.
 
 ### README delta-chain reconciliation (26.3)
 
-The 26.3 entry (+45) is appended to the chain and the
+The 26.3 entry (+47) is appended to the chain and the
 header is regenerated from the live run. No earlier entry
 was changed — the 40-test gap before PR #67 stays recorded
 as unverifiable, exactly as 17.3 recorded it.
+
+CI fix (2026-12-11, after the first push): the 26.3 print
+block put a U+2192 arrow in the printed reason and notes.
+On Linux/macOS stdout is UTF-8 and that prints fine; on
+the Windows runners stdout is cp1252, where U+2192 is
+unrepresentable, so the eval script crashed with
+UnicodeEncodeError (exit 1) when the dossier-refresh
+runner spawned it — CI on the pushed head failed only the
+five dossier-refresh tests on windows-3.11, while M3's
+windows-3.11 job had passed. The fix replaces the arrow
+with ASCII "->" (the 20.3 convention) in the 26.3 reason
+and notes, and adds two regression tests: the printed
+strings are cp1252-encodable, and the eval script run as
+a subprocess under a cp1252 stdout exits 0.
 
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 

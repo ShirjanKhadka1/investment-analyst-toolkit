@@ -5073,7 +5073,7 @@ def main(argv=None):
     # records byte for byte. The frozen re-eval gates the
     # direction-enabled read against the published bodies
     # with the one pre-registered allowed conversion (AAPL
-    # chunk 3, combined None → the direction sign as
+    # chunk 3, combined None -> the direction sign as
     # computed): figure and lexicon must reproduce
     # chunk-by-chunk in all three scopes, and combined
     # must move only there. Reported, not folded into the
@@ -5191,12 +5191,12 @@ def main(argv=None):
             "direction column — direction "
             f"{body_result_26_3['n_direction_non_none']}/"
             f"{body_result_26_3['n_chunks']} over 40 chunks "
-            "(24 carry direction words, 6 mixed-sign → "
+            "(24 carry direction words, 6 mixed-sign -> "
             "undefined, 16 carry none; pre-registered "
             "20/40 — the run finds 6 mixed chunks, not 4, "
             "see notes) — and combined extends by the "
-            "direction fallback: 32/40 → 33/40 on exactly "
-            "one conversion (AAPL chunk 3, None → "
+            "direction fallback: 32/40 -> 33/40 on exactly "
+            "one conversion (AAPL chunk 3, None -> "
             f"{aapl_3_26_3['combined_score']}, 'higher' ×5, "
             "none negated, reason 'direction_only'); figure "
             "4/40 and lexicon 34/40 unchanged; the "
@@ -5217,7 +5217,7 @@ def main(argv=None):
         "The direction column, measured: 24 chunks carry "
         "direction words (4 figure chunks + 17 (c) + 3 (d), "
         "as pre-registered); 18 read with a single sign "
-        "after negation, 6 are mixed-sign → undefined, 16 "
+        "after negation, 6 are mixed-sign -> undefined, 16 "
         "carry none. The pre-registered expectation was "
         "20/40 — it counted the 4 mixed chunks among the "
         "(c) chunks only (MSFT 2, AMZN 3, AMZN 5, GOOGL 2) "
@@ -5246,12 +5246,12 @@ def main(argv=None):
         "disagreement. The other five combined-None chunks "
         "carry no direction words (MSFT 3, META 1, META 4, "
         "META 5, PG 5). Exactly one conversion: AAPL chunk "
-        "3, None → +1.0")
+        "3, None -> +1.0")
     notes_26_3.append(
         "Frozen re-eval: figure and lexicon reproduce "
         "chunk-by-chunk in all three scopes; combined "
-        "moves only on AAPL chunk 3 (22.3: 24/30 → 25/30; "
-        "23.2: 28/35 → 29/35; 24.2: 32/40 → 33/40). Zero "
+        "moves only on AAPL chunk 3 (22.3: 24/30 -> 25/30; "
+        "23.2: 28/35 -> 29/35; 24.2: 32/40 -> 33/40). Zero "
         "unintended moves; the four figure reads still "
         "match exactly")
     notes_26_3.append(

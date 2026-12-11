@@ -36,6 +36,9 @@ anywhere: every test reads the committed fixtures.
 """
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -604,3 +607,62 @@ def test_eval_round_26_3_verdict_and_earlier_verdicts(tmp_path):
     assert summary["round_20_1"]["verdict"] == "win"
     assert summary["round_20_1"]["outcome"] == "negative"
     assert summary["round_19_3"]["verdict"] == "win"
+
+
+# --- Windows stdout encoding (26.3 fix) ---
+# The 26.3 print block put a U+2192 arrow ("->") in the
+# printed reason and notes. On Linux/macOS stdout is
+# UTF-8 and that prints fine; on the Windows runners
+# stdout is cp1252, where U+2192 is unrepresentable, so
+# the eval script crashed with UnicodeEncodeError (exit
+# 1) when run as a subprocess — which is exactly how
+# the dossier-refresh runner calls it. CI on the pushed
+# head failed only the five dossier-refresh tests on
+# windows-3.11 with action "failed", while M3's
+# windows-3.11 job had passed. The fix: the 26.3 reason
+# and notes use ASCII "->" (the 20.3 convention), so
+# every string the eval script prints is cp1252
+# encodable. These two tests pin that: the fast
+# invariant on the recorded strings, and the true
+# reproduction — the eval script as a subprocess under
+# a cp1252 stdout, exiting 0.
+
+def test_round_26_3_printed_strings_are_cp1252_encodable(tmp_path):
+    """The 26.3 reason and notes — the strings the print
+    block writes to stdout — encode as cp1252, the
+    Windows runner's stdout encoding. A character
+    outside cp1252 (e.g. U+2192) crashes the eval script
+    when the dossier-refresh runner spawns it on
+    Windows."""
+    from scripts import evaluate_personas_team
+
+    output = tmp_path / "personas-team-eval-results.json"
+    code = evaluate_personas_team.main(
+        ["--date", "2026-12-11", "--output", str(output)])
+    assert code == 0
+    round_26_3 = json.loads(
+        output.read_text(encoding="utf-8"))["round_26_3"]
+    printed = [round_26_3["reason"], *round_26_3["notes"]]
+    for text in printed:
+        text.encode("cp1252")
+
+
+def test_eval_script_exits_zero_under_cp1252_stdout(tmp_path):
+    """The eval script, run as a real subprocess with a
+    cp1252 stdout (the Windows runner's encoding),
+    exits 0 — the exact reproduction of the CI
+    windows-3.11 dossier-refresh failure."""
+    output = tmp_path / "personas-team-eval-results.json"
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "cp1252"
+    proc = subprocess.run(
+        [sys.executable,
+         str(ROOT / "scripts" / "evaluate_personas_team.py"),
+         "--date", "2026-12-11", "--output", str(output)],
+        capture_output=True, cwd=str(ROOT), env=env)
+    out = proc.stdout.decode("cp1252", errors="replace")
+    err = proc.stderr.decode("cp1252", errors="replace")
+    assert proc.returncode == 0, out[-2000:] + err[-2000:]
+    summary = json.loads(output.read_text(encoding="utf-8"))
+    assert summary["verdict"] == "win"
+    assert summary["round_26_3"]["verdict"] == "win"
