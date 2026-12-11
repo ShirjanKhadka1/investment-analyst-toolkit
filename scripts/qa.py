@@ -76,22 +76,25 @@ except ImportError:  # Python < 3.11: tomllib is stdlib only from 3.11.
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 STATUS_REPO = "investment-analyst-toolkit"  # same repo name qa_readme.py passes.
-# Per-run hang guard for one half of the split status regeneration
-# (Round 24.1, protocol §24.1, measured on the M2 base 2026-12-10):
-# the plain pytest run takes 111s (CI, fast day) to 235s (local VM),
-# the coverage pytest run ~260-305s (CI, fast day, derived) to ~480s
-# (CI, slow day, derived from the 1.57x plain-run slowdown; the M2
-# post-merge run proves it exceeds 410s), 888s worst direct local
-# measurement (contention-affected; ~720s uncontended). 900s clears
-# every measurement with margin on the CI numbers that bind (420s over
-# the slow-day coverage estimate) and stays a hang guard: finite, and
-# a run that never returns still fails within 15 minutes. A 600s
-# per-run guard was considered and rejected: it leaves ~120s on the
-# CI slow-day coverage estimate and fails the local uncontended run.
-# The guard is BELOW the outer _run timeout (1800s) by construction:
-# each split gate's only subprocess is capped here at 900s, so no
-# split gate can approach the outer guard.
-STATUS_PART_TIMEOUT = 900
+# Per-run hang guard for one half of the split status regeneration.
+# Round 24.1 set 900s, measured on the M2 base 2026-12-10 (plain
+# 111-235s, coverage ~260-480s CI derived, ~720s local uncontended).
+# Round 27.1 raises it 900s -> 1200s, measured on the Round 26 main
+# base 2026-12-11 (protocol §27.1 amendment): counts half 431.03s
+# wall local uncontended, coverage half 1213.11s wall — over 900s by
+# 313.11s, and over 1200s by 13.11s on that slow local day, recorded
+# plainly in the amendment — while the CI slow-day coverage estimate
+# is ~840s (slowest CI plain 298.56s x local ratio 2.81), over the
+# 720s pre-registered trigger and leaving only ~60s margin to 900s.
+# 1200s restores ~360s of estimated CI margin and stays a hang
+# guard: finite, and a run that never returns still fails within 20
+# minutes. The guard is BELOW the outer _run timeout (1800s) by
+# construction: each split gate's only subprocess is capped here at
+# 1200s, so no split gate can approach the outer guard. Watch:
+# revisit when local uncontended coverage exceeds 1200s on a
+# normal-speed day, when the CI slow-day estimate exceeds 1200s, or
+# when either half's local margin falls below 120s.
+STATUS_PART_TIMEOUT = 1200
 
 
 def _tool(name):
@@ -118,7 +121,10 @@ def _run(cmd, cwd=ROOT):
     # the plain run is 309s and the CI slow-day coverage estimate is
     # ~650s — so 1800s leaves ~878s margin on the slowest single
     # call, and stays a hang guard: finite, a never-returning run
-    # still fails within 30 minutes.)
+    # still fails within 30 minutes. Round 27.1 raises the split
+    # gates' own per-run guard 900s -> 1200s, measured — see
+    # STATUS_PART_TIMEOUT above — still below this outer guard; the
+    # outer guard itself is unchanged.)
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                           check=False, timeout=1800)
 
@@ -199,7 +205,7 @@ def _status_part_gate(part):
     """One half of the split status regeneration (Round 24.1): run a
     single generate_status.py --only half under its own hang guard.
 
-    The gate's only subprocess is capped at STATUS_PART_TIMEOUT (900s);
+    The gate's only subprocess is capped at STATUS_PART_TIMEOUT (1200s);
     a TimeoutExpired propagates to main(), which marks the gate FAIL,
     exactly as the old shared 600s guard did. The gate's part is
     recorded on the function so tests can assert which half each

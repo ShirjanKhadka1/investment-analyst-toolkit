@@ -42,7 +42,8 @@ def run(cmd, root):
     # collect-only run below, both seconds-scale). The status
     # regeneration this used to guard moved to the qa.py split gates
     # (readme-claim-counts / readme-claim-coverage), each with its
-    # own 900s per-run guard — see scripts/qa.py STATUS_PART_TIMEOUT
+    # own 1200s per-run guard (900s in
+    # Round 24.1, raised in Round 27.1) — see scripts/qa.py STATUS_PART_TIMEOUT
     # (Round 24.1: one shared 600s budget around both pytest runs
     # failed on main itself).
     return subprocess.run(cmd, cwd=root, capture_output=True, text=True,
