@@ -364,7 +364,148 @@ Win conditions:
 
 ## Amendments
 
-None yet. Any amendment after the first 26.x implementation commit
+### 2026-12-11 — §26.1 M3: the tests-gate decision is RAISE (decided by measurement)
+
+M1 and M2 are complete, measured before this amendment was written.
+M1: the guard structure is verified from the code (see below); audit
+correction 1 is CONFIRMED — the code contradicts it nowhere — so the
+decision proceeds on the per-call margins. M2: the measurements are
+below, with their contention state recorded honestly.
+
+M1 — guard structure, verified FROM THE CODE (not from any runbook's
+framing):
+
+- `scripts/qa.py` `_run`: `subprocess.run(..., timeout=1200)` at the
+  M3 base — EVERY gate's subprocess call carries its own 1200s hang
+  guard. (Raised to 1800s by this decision; see below.)
+- `gate_tests`: exactly three `_run` calls — (1) plain
+  `pytest tests/ -q -m "not slow"`, (2) `coverage run -m pytest
+  tests/ -q -m "not slow"`, (3) `coverage report` (seconds-scale,
+  no test run).
+- `_status_part_gate`: `STATUS_PART_TIMEOUT = 900`; each split
+  readme-claim gate's only subprocess is capped at 900s, below the
+  outer guard by construction. (Unchanged by this decision.)
+- `main()`: no global timeout — the word "timeout" does not appear
+  in its source. Gates run sequentially, fail-fast; only the
+  per-call `_run` guard (and the split gates' own 900s guard) can
+  time a gate out. There is no shared budget to split: each call
+  already carries its own guard.
+- Deployed `.github/workflows/test.yml` (API, main): blob SHA
+  `3496c4218a0e3163caa3ddf8fc7fa0d71c7cb801` matches the local file
+  exactly; ZERO `timeout-minutes` occurrences; the quality job runs
+  only `python scripts/qa.py`. No workflow timeout binds any gate.
+  (Side note, not a 26.1 change: the file's header comment still
+  says "NOT DEPLOYED — STAGED FILE ONLY", but the blob SHA proves
+  the deployed file IS this content. Same class as the stale
+  "600s readme-claim gate" comment already listed as a parent
+  browser action in Round 25.)
+
+M2 — measurements on the M3 base (worktree at M3 + protocol commit).
+Logs: `~/workspace/github-repos/round-10/logs/measure_261.log`
+(the first attempt's log was lost to a runtime restart that cleared
+/tmp mid-measurement; all re-runs write to the workspace, as 25.4
+did after the same loss) and `measure_261_genstatus_only.log`.
+
+- Plain pytest (`-m "not slow"`): **308.72s** pytest-internal
+  (wall ~310s) — 2138 passed, 1 skipped, 8 deselected.
+  UNCONTENDED: load 0.63 at start; the sibling builders' runs
+  started 22:59:48 / 23:00:07 UTC, after this run ended 22:57:01.
+  (25.4: 242s at 2064 tests. The suite grew to 2138 tests and the
+  machine runs slower this round; the number stands as measured.)
+- Coverage run: **two wall measurements, both over 900s** —
+  attempt 2: wall **922s** (pytest-internal 920.43s); attempt 3:
+  wall **901s** (pytest-internal 899.60s). Both: 2146 passed, 1
+  failed (the amendment pin, which fails until this amendment is
+  written — expected), 1 skipped, 8 deselected, coverage 92%.
+  Contention state: attempt 1 DISCARDED (sibling full-suite runs
+  started mid-run; killed at ~20% after ~13 min). Attempt 2 was
+  uncontended except a single-file sibling run in the final ~1–2
+  min (bounded impact, low tens of seconds at most). Attempt 3 was
+  uncontended for its first ~9 min, then a transient sibling
+  process, a single-file run, and a full sibling plain run in the
+  tail. The guard enforces wall time, and both walls exceed 900s;
+  the threshold is therefore crossed on the measurements as
+  recorded. (25.4: 730s at 2064 tests — the run grew 26% in one
+  round, tracking the plain run: coverage/plain ratio 2.98–3.02,
+  stable against 25.4's 3.02.)
+- Coverage report: **1s** wall (both attempts), TOTAL 92%
+  (13379 statements, 1079 missed).
+- Full default `generate_status.py` wall: **1177s** (post-restart
+  re-run, started 01:05:45 UTC, ended 01:25:22; counts 2143/2147
+  in that run are NOT the final counts — the builder's test edits
+  landed mid-run, so three tests were collected under mixed
+  versions; the wall stands, the counts do not. Parts cross-check:
+  plain ~309s + coverage ~910s + report ~1s ≈ 1220s, measured
+  1177s — consistent. 25.4: 960s.)
+- CI quality-job durations (Tests workflow, recent): M3 main
+  3649e35 — 1088s success (post-merge CI now ALL GREEN, 12/12
+  jobs — audit correction 8 resolved: it was in-progress at
+  protocol verification); M2 main 5baba8b — 1473s success; M1 main
+  6a6b0d4 — 1559s success (run-level "failure" was a macOS job
+  cancelled at 903s by runner capacity, quality itself success —
+  the known macOS-capacity pattern, counterparts passed); 25.3
+  push — 1473s success; 25.2 push — 1846s success (slowest);
+  25.1 push — 1017s success; 24.1 PR — 1438s success.
+- CI plain-run durations, read from the quality-job logs
+  (pytest's own "passed in Xs" line): slowest 217.48s (25.2-push,
+  2087 passed); 193.89s (M1 main); 188.70s (25.3-push, 2138
+  passed); 188.24s (M2 main); 134.99s (25.1-push). Slow/fast
+  ratio 217.48/134.99 = 1.61x (24.1: 1.57x — corroborated).
+- CI slow-day coverage estimate: **~650s** — slowest CI plain
+  217.48s × local coverage/plain ratio 2.98 (24.1's method with
+  the new numbers; 25.4's ratio gives 656s). Cross-check: the
+  slowest quality job (1846s) contains two coverage runs plus
+  every other gate, which bounds each coverage run well below
+  900s; 24.1's estimate was ~480s. NOT crossed.
+- Freshness guard: PASS. Live track-record log (data/track-record
+  branch) holds 20 distinct calls / 13 settled; docs/track-record.md
+  and the README badge at main both read n=13 settled — page
+  matches the log. 26.1 touches no track-record file.
+
+Margins (per call, to the guard that binds it):
+
+- Plain run 309s → 1200s: 891s; → 1800s: 1491s.
+- Coverage run 922s (worst measured) → 1200s: 278s; → 1800s:
+  878s. (901s → 1200s: 299s; → 1800s: 899s.)
+- Coverage report 1s → margin ~1199s / ~1799s.
+- Split readme-claim halves, to their 900s guard: counts half
+  ~309s → margin ~591s; coverage half ~901–922s → margin −1s to
+  −22s (AT / OVER the guard LOCALLY — see the finding below).
+  In CI the coverage half is ~300–650s, margin ~250–600s.
+- CI slow-day coverage estimate ~650s → 1200s: ~550s; → 1800s:
+  ~1150s.
+
+Decision: RAISE. The pre-registered threshold "coverage run >900s
+local uncontended" is crossed: two wall measurements, 922s and
+901s. The plain run (309s) and the CI slow-day coverage estimate
+(~650s) are not crossed. The per-call guard is raised 1200s →
+1800s. The raise is justified here because each call already
+carries its own guard — there is no shared budget to split, unlike
+24.1; splitting the tests gate into two gates would change gate
+names only, not the guards, so SPLIT is NOT an option. The new
+guard is finite (30 minutes) and still a hang guard: a
+never-returning run still fails within 30 minutes.
+
+Finding recorded (not fixed in this round — outside the
+pre-registered RAISE scope, which covers the `_run` timeout only):
+the 900s split guard no longer clears the LOCAL coverage run
+(24.1 measured ~720s uncontended, margin 180s; it is now
+~901–922s, margin −1s to −22s). In CI the split guard still holds
+with ~250–600s margin, and the CI margin is the operative one
+(the guard runs in CI). Locally, `qa.py --offline` is therefore
+expected to fail at the readme-claim-coverage gate with a
+TimeoutExpired; that outcome is measured and reported in M5, not
+hidden, and STATUS_PART_TIMEOUT is a Round 27 item — not raised
+here, because the pre-registered decision covers the outer
+per-call guard only and no guard value is changed to force a
+merge.
+
+Watch threshold for Round 27: revisit when the coverage run
+exceeds 1200s local uncontended, when the CI slow-day coverage
+estimate exceeds 900s, or when the split 900s guard is revisited
+(the local coverage run is already at it).
+
+Any amendment after the first 26.x implementation commit
 must be dated, written here, and must not rewrite a pre-registered
 win condition after the fact. The §26.1 M3 amendment (the tests-gate
 decision, decided by measurement) is EXPECTED before the 26.1
