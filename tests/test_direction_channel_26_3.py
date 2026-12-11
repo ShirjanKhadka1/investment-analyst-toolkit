@@ -659,7 +659,7 @@ def test_eval_script_exits_zero_under_cp1252_stdout(tmp_path):
         [sys.executable,
          str(ROOT / "scripts" / "evaluate_personas_team.py"),
          "--date", "2026-12-11", "--output", str(output)],
-        capture_output=True, cwd=str(ROOT), env=env)
+        check=False, capture_output=True, cwd=str(ROOT), env=env)
     out = proc.stdout.decode("cp1252", errors="replace")
     err = proc.stderr.decode("cp1252", errors="replace")
     assert proc.returncode == 0, out[-2000:] + err[-2000:]
