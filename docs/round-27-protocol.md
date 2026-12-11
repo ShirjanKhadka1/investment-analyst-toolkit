@@ -275,3 +275,105 @@ discipline, settlement, or the fold-history schema fails the item.
   Innovative Infinity, Open Doors, Clipboard, SwiftLynk, Mahuli
   expired roles. No consensus-earnings source is invented. The
   fold-history store is not backfilled.
+
+## Amendments
+
+### 2026-12-11 — §27.1: the split-guard decision is RAISE (decided by measurement)
+
+Measured before this amendment was written, on the Round 26 main base
+(`59d819fa`, worktree at the protocol commit `7494d89a`, which differs
+from main only by this protocol doc). No other full-suite or coverage
+run executed in parallel with these measurements.
+
+Guard structure, verified from the code before measuring:
+
+- `scripts/qa.py`: `STATUS_PART_TIMEOUT = 900`, applied as
+  `timeout=STATUS_PART_TIMEOUT` to the single subprocess in
+  `_status_part_gate`; the two split gates are
+  `readme-claim-counts` (`_status_part_gate("counts")`) and
+  `readme-claim-coverage` (`_status_part_gate("coverage")`), each
+  guarded separately — no shared 900s budget.
+- Outer `_run`: `timeout=1800` per subprocess call. `gate_tests`
+  makes exactly three `_run` calls (plain pytest, coverage run,
+  coverage report). `main()` contains no timeout at all — no global
+  guard. The deployed `.github/workflows/test.yml` (API blob SHA
+  `3496c4218a0e3163caa3ddf8fc7fa0d71c7cb801` at the base, identical to
+  the local file) carries zero `timeout-minutes`; the quality job
+  runs only `python scripts/qa.py`.
+
+Local measurements (measuring script wall clock, sequential,
+uncontended — load average 0.26 at start, no other pytest/coverage
+process running; log `logs/measure_271.log` in the round workspace):
+
+- Counts half (`generate_status.py --only counts`): **431.03s** wall
+  (09:29:27–09:36:38 UTC), 2213/2213 fast, 8 slow. Margin to 900s:
+  468.97s.
+- Coverage half (`generate_status.py --only coverage`): **1213.11s**
+  wall (09:36:38–09:56:51 UTC), coverage 92%. Margin to 900s:
+  **−313.11s — over the guard locally.** It also exceeds the
+  pre-registered 1200s raise value by 13.11s on this measurement;
+  that is recorded plainly, not rounded away. The local machine ran
+  slower this round than in Round 26.1 (counts 431.03s vs plain
+  ~309s then; coverage/plain ratio 2.81 vs 2.98–3.02 then), but the
+  decision rule binds on the measurements as recorded, and no value
+  other than the pre-registered 1200s may be substituted.
+- `status.json` after both halves is byte-identical to the base
+  (2213/2213, 92%, same date); no measurement churn is committed.
+
+CI evidence (API, Tests workflow quality jobs, most recent completed
+runs; durations from job started/completed timestamps, plain-run
+durations from the quality-job logs' pytest summary lines — the log
+line timestamps themselves are flush times and were not used):
+
+- Quality-job durations: 26.3 PR head `794dea5` 1765s success;
+  26.3 push `794dea5` 2076s success; main `d2665d7` 2114s success;
+  26.2 PR head `500f038` 1171s success; 26.2 push `500f038` 2240s
+  success (slowest); main `e69d725` 1416s success; 26.1 PR head
+  `914d8c1` 1973s success; 26.1 push `914d8c1` 1989s success.
+- CI plain-run durations from those logs: slowest **298.56s**
+  (26.2 push, 2166 passed), then 278.68s (26.3 push, 2213 passed),
+  261.49s, 248.81s, 248.49s, 232.31s, 177.66s, 159.94s.
+- CI slow-day coverage estimate by the Round 26.1 method (slowest CI
+  plain × local coverage/plain ratio): 298.56s × 2.81 ≈ **840s**.
+  That exceeds 720s (80% of the 900s guard) by ~120s, and leaves
+  only ~60s margin to 900s; against 1200s the margin is ~360s.
+  Method limits: the ratio is a single local pair of measurements on
+  a slower-than-usual local day, and the slowest CI plain came from
+  a 2166-test tree, not the current 2213; the estimate is therefore
+  approximate in both directions, but it is the pre-registered
+  method and it crosses 720s by a wide enough margin that plausible
+  ratio error does not rescue LEAVE. The counts half's CI estimate
+  is the plain run itself (~299s slowest), well under 720s.
+  Cross-check: the slowest quality job (2240s) contains two plain
+  runs, two coverage runs, and every other gate, consistent with a
+  coverage half in the high hundreds of seconds, not above 900s —
+  CI has not timed out; the margin is what has thinned.
+
+Decision: **RAISE** `STATUS_PART_TIMEOUT` from 900s to the
+pre-registered **1200s**. Both RAISE triggers fire: the coverage
+half exceeds 900s local uncontended (1213.11s), and the CI slow-day
+coverage estimate (~840s) exceeds 720s. LEAVE is therefore excluded
+by the rule. The new guard stays finite, strictly below the 1800s
+outer guard, and restores ~360s of estimated CI margin; locally it
+may still be exceeded on a slow day (1213.11s measured), which is
+recorded here rather than hidden — the guard's operative margin is
+CI's, and 1200s is the fixed value the protocol allows.
+
+SPLIT FURTHER: **unavailable**, with reason. Each half is one
+dominant subprocess (counts: the plain pytest run, plus a
+seconds-scale slow collect-only; coverage: the coverage pytest run,
+plus a seconds-scale coverage report). There is no real,
+independently bounded component inside either half whose separate
+guard would bound distinct work; splitting the single coverage run
+by test subset would change coverage semantics and the status
+generation mechanism, which is outside this item.
+
+Unchanged by this decision: the outer 1800s `_run` guard, the
+three-call `gate_tests` structure, and the workflow file.
+
+New watch threshold: revisit when local uncontended coverage
+exceeds 1200s (already true on this round's single measurement —
+the next local measurement on a normal-speed day is the test of
+whether that persists), when the CI slow-day estimate exceeds the
+split guard then in force (1200s), or when either half's local
+margin falls below 120s.
