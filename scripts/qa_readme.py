@@ -20,6 +20,10 @@ pytest runs inside generate_status.py no longer share one 600s
 budget); `qa.py` then calls this script with --skip-generate, and
 this script refuses a status.json that those gates did not complete
 (coverage still pending) instead of checking a half-generated file.
+Since Round 28.3 (REUSE) those two gates consume the tests gate's
+run artifact within one qa.py invocation instead of re-running the
+suites; the status.json they complete is identical either way, and
+this script's direct (regenerating) path is unchanged.
 
 Usage: python3 scripts/qa_readme.py [--root REPO_ROOT] [--skip-generate]
 Exit 0 only when the generator runs, the number check passes, and
@@ -45,7 +49,10 @@ def run(cmd, root):
     # own 1200s per-run guard (900s in
     # Round 24.1, raised in Round 27.1) — see scripts/qa.py STATUS_PART_TIMEOUT
     # (Round 24.1: one shared 600s budget around both pytest runs
-    # failed on main itself).
+    # failed on main itself). Since Round 28.3 REUSE the split gates
+    # consume the tests gate's run artifact within one qa.py
+    # invocation; the 1200s guard now bounds only standalone halves
+    # and is unchanged.
     return subprocess.run(cmd, cwd=root, capture_output=True, text=True,
                           check=False, timeout=600)
 
