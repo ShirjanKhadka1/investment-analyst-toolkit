@@ -90,6 +90,16 @@ and ``toolkit/knn15_5d_call.py`` is not modified (its
 (incomplete bar / unknown session state) still raises before any
 summary exists, exactly as before.
 
+Persisted run summaries (Round 28, PR 28.2; protocol §28.2):
+every completed run appends its summary dict — diagnostics
+included — as one JSON line to ``run-summaries.jsonl`` beside
+the calls file (``--summaries``), and ``publish()`` carries it
+to the data branch under the same append-only invariant as
+every other ``*.jsonl`` output. The summary dict and the
+stdout print are unchanged; a refused run appends nothing.
+``scripts/forward_clock_rollup.py`` turns the persisted
+summaries into a per-symbol blocker census, read-only.
+
 Stdlib only. Run from the repo root:
 ``python3 scripts/track_record_daily.py [--as-of YYYY-MM-DD]
 [--calls PATH] [--out PATH] [--bars-dir DIR] [--publish]``.
@@ -140,6 +150,14 @@ HORIZON_TRADING_DAYS = 5
 # commissioning log, never appended to again.
 CALLS_FILE = "calls-v2.jsonl"
 CALLS_FILE_LEGACY = "calls.jsonl"
+# The persisted run summaries (Round 28, PR 28.2): one JSON line
+# per completed run — the same summary dict printed to stdout,
+# including the 27.3 forward-clock diagnostics — appended beside
+# the calls file and published to the data branch, so blocker
+# analysis is reproducible from the repository instead of
+# surviving only in Actions job logs. Append-only like every
+# other ``*.jsonl`` output; a refused run appends nothing.
+RUN_SUMMARIES_FILE = "run-summaries.jsonl"
 # The fold-history store (Round 22, PR 22.2): one row per settled
 # knn15_5d prediction, on the same data branch as the calls log.
 # The runner appends a row when it settles a knn15_5d call (see
@@ -1000,7 +1018,8 @@ def _fetch_with_volumes_5y(symbol, kind="stock"):
 
 def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
             fetch=_fetch_with_volumes_5y, now=None, provisional=False,
-            excluded_call_ids=None, fold_history_path=None):
+            excluded_call_ids=None, fold_history_path=None,
+            summaries_path=None):
     """Run one daily step. Returns a summary dict.
 
     ``fetch`` is injectable ``(symbol, kind) -> result dict`` with a
@@ -1018,8 +1037,14 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     it (tests). ``fold_history_path`` is the fold-history store
     (Round 22, PR 22.2): the settler appends one row per settled
     knn15_5d call; it defaults to ``fold-history.jsonl`` next to
-    the calls file. All file writes stay under the given paths —
-    this function never touches git or main.
+    the calls file. ``summaries_path`` is the persisted run
+    summaries store (Round 28, PR 28.2): the built summary dict
+    is appended to it as one JSON line exactly once per completed
+    run, after settlement and logging; it defaults to
+    ``run-summaries.jsonl`` next to the calls file. A refused run
+    raises before the append and records nothing. All file writes
+    stay under the given paths — this function never touches git
+    or main.
 
     The summary reports the run start time (UTC) and, per symbol,
     the last bar date the fetch returned (incident 2 (d)). Round
@@ -1048,6 +1073,11 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     if fold_history_path is None:
         fold_history_path = calls_path.parent / FOLD_HISTORY_FILE
     fold_history_path = Path(fold_history_path)
+    # Round 28, PR 28.2: the run-summaries store lives next to
+    # the calls file unless the caller names it explicitly.
+    if summaries_path is None:
+        summaries_path = calls_path.parent / RUN_SUMMARIES_FILE
+    summaries_path = Path(summaries_path)
     calls = load_calls(calls_path)
     logged = settled = missed = 0
     provisional_logged = 0
@@ -1208,21 +1238,34 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
         symbol: (fetched[symbol][0][-1]["date"]
                  if symbol in fetched and fetched[symbol][0] else None)
         for symbol in WATCHLIST_PROFILES}
-    return {"as_of": as_of.isoformat(), "calls_logged": logged,
-            "calls_settled": settled, "missed_days": missed,
-            "provisional_logged": provisional_logged,
-            "head_hash": head_hash,
-            "run_started_utc": now.isoformat(),
-            "last_bar_date": last_bar_date,
-            # Round 27, PR 27.3: per-symbol forward-clock
-            # diagnostics, in watchlist order. Every symbol is
-            # present: fetch failures are recorded in phase 1 and
-            # every fetched symbol passes through _decide_call.
-            "forward_clock_diagnostics": {
-                symbol: diagnostics[symbol]
-                for symbol in WATCHLIST_PROFILES},
-            "n_settled": sum(1 for c in all_calls
-                             if c.get("status") == "settled")}
+    summary = {"as_of": as_of.isoformat(), "calls_logged": logged,
+               "calls_settled": settled, "missed_days": missed,
+               "provisional_logged": provisional_logged,
+               "head_hash": head_hash,
+               "run_started_utc": now.isoformat(),
+               "last_bar_date": last_bar_date,
+               # Round 27, PR 27.3: per-symbol forward-clock
+               # diagnostics, in watchlist order. Every symbol is
+               # present: fetch failures are recorded in phase 1
+               # and every fetched symbol passes through
+               # _decide_call.
+               "forward_clock_diagnostics": {
+                   symbol: diagnostics[symbol]
+                   for symbol in WATCHLIST_PROFILES},
+               "n_settled": sum(1 for c in all_calls
+                                if c.get("status") == "settled")}
+    # Round 28, PR 28.2: persist the summary as one JSON line,
+    # exactly once per completed run, after settlement and
+    # logging. The dict itself and the stdout print in main()
+    # are unchanged. A refused run raised above, before any of
+    # this, so it appends nothing. newline="\n" (as for the
+    # other JSONL logs): the published file must read
+    # identically on every OS.
+    summaries_path.parent.mkdir(parents=True, exist_ok=True)
+    with summaries_path.open("a", encoding="utf-8",
+                             newline="\n") as fh:
+        fh.write(json.dumps(summary, sort_keys=True) + "\n")
+    return summary
 
 
 def _check_publish_invariant(outputs, worktree):
@@ -1237,7 +1280,26 @@ def _check_publish_invariant(outputs, worktree):
     """
     for src in outputs:
         src = Path(src)
-        if src.suffix != ".jsonl" or not src.exists():
+        if src.suffix != ".jsonl":
+            continue
+        if not src.exists():
+            # Round 28, PR 28.2: a missing local summaries file
+            # may publish as empty only when the remote branch
+            # has no summaries rows either (genesis). If the
+            # remote already holds summary rows, a missing local
+            # file does not extend them — refuse loudly here,
+            # before anything is copied, instead of silently
+            # treating it like a never-written missed-days log.
+            if src.name == RUN_SUMMARIES_FILE:
+                remote = worktree / src.name
+                if remote.exists() and remote.read_bytes().strip():
+                    raise RuntimeError(
+                        f"publish refused: {src.name} on the data "
+                        "branch has rows but the local run has no "
+                        "summaries file — the local summaries do "
+                        "not extend the remote. Refusing to push "
+                        "(seed run-summaries.jsonl from the data "
+                        "branch before running).")
             continue
         remote = worktree / src.name
         if remote.exists():
@@ -1277,9 +1339,13 @@ def publish(outputs, branch, repo_root=None):
     Only ``missed_days.jsonl`` and ``fold-history.jsonl`` may
     legitimately be absent (a run produced before the file was
     guaranteed, or a first run with zero missed days / no settled
-    knn15_5d call): they are published as empty logs. Any other
-    missing output — above all the calls log — is an error, not
-    something to paper over with an empty file.
+    knn15_5d call): they are published as empty logs.
+    ``run-summaries.jsonl`` (Round 28, PR 28.2) may be absent only
+    at genesis — when the remote branch holds no summary rows;
+    remote rows with a missing or non-extending local file refuse
+    the publish loudly. Any other missing output — above all the
+    calls log — is an error, not something to paper over with an
+    empty file.
 
     Append-only invariant (PR 7.0, after the November 2026
     overwrite incident): before copying, every ``*.jsonl`` output
@@ -1325,6 +1391,23 @@ def publish(outputs, branch, repo_root=None):
             src = Path(src)
             dest = worktree / src.name
             if not src.exists():
+                if src.name == RUN_SUMMARIES_FILE:
+                    # Round 28, PR 28.2: publish as empty only
+                    # when the worktree (remote tip) copy holds
+                    # no summary rows. Remote rows + missing
+                    # local file = refuse loudly, never an
+                    # empty-file overwrite. (The invariant above
+                    # raises first; this check keeps the copy
+                    # loop safe on its own.)
+                    if dest.exists() and dest.read_bytes().strip():
+                        raise RuntimeError(
+                            f"publish refused: {src.name} on the "
+                            "data branch has rows but the local "
+                            "run has no summaries file — refusing "
+                            "to publish an empty summaries log "
+                            "over them.")
+                    dest.touch()
+                    continue
                 if src.name in ("missed_days.jsonl", FOLD_HISTORY_FILE):
                     # First run with zero missed days / no settled
                     # knn15_5d call: no record was ever written.
@@ -1374,6 +1457,12 @@ def main(argv=None):
                         default="data/track-record/fold-history.jsonl",
                         help="fold-history store path (Round 22, PR "
                              "22.2: one row per settled knn15_5d call)")
+    parser.add_argument("--summaries",
+                        default="data/track-record/run-summaries.jsonl",
+                        help="persisted run summaries path (Round 28, "
+                             "PR 28.2: one JSON line per completed "
+                             "run, the same summary printed to "
+                             "stdout)")
     parser.add_argument("--as-of", default=None,
                         help="YYYY-MM-DD (default: today, UTC)")
     parser.add_argument("--publish-branch", default="data/track-record")
@@ -1391,14 +1480,15 @@ def main(argv=None):
         summary = run_day(args.calls, args.out, args.bars_dir,
                           args.missed, as_of,
                           provisional=args.provisional,
-                          fold_history_path=args.fold_history)
+                          fold_history_path=args.fold_history,
+                          summaries_path=args.summaries)
     except RefusedRunError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(summary, sort_keys=True))
     if args.publish:
         message = publish([args.calls, args.out, args.missed,
-                           args.fold_history],
+                           args.fold_history, args.summaries],
                           args.publish_branch)
         print(f"publish: {message or 'no changes'}")
     return 0
