@@ -322,6 +322,17 @@ def load_published_round_24_2_body(root=ROOT):
     return data["round_24_2"]["body"]
 
 
+def load_published_round_26_2_body(root=ROOT):
+    """The published 26.2 body record (45 chunks, the
+    NFLX-extended baseline) — the frozen re-eval target for
+    the 26.2 scope, read, never edited."""
+    data = json.loads(
+        (Path(root) / "docs"
+         / "personas-team-eval-results.json").read_text(
+             encoding="utf-8"))
+    return data["round_26_2"]["body"]
+
+
 def _published_chunk_map(published):
     """{(ticker, chunk): row} for every scored chunk in the
     published 22.3 record."""

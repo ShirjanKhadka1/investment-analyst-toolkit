@@ -97,6 +97,20 @@ classifies the figure rule, which does not move. The
 direction column is recorded in the ``round_26_3`` eval
 section only.
 
+Round 27.2 extension (protocol §27.2): the new exhibit
+HMC is UNKNOWN — the Item 5 start heading is located in
+both representations (flat 326237-326281) but the Item 6
+end marker has no section-heading occurrence after it in
+either (its section heading at flat 431577-431619 is
+followed by an index subsection label 'A.', which the
+established classifier reads as a mention — the ASML
+shape), so no end boundary exists and no span is frozen.
+The 27.2 scope is the same 11 exhibits as 26.2 plus HMC;
+the mechanical read stays at 45 chunks (9 scored — ASML,
+JPM and HMC UNKNOWN), recorded not repaired. The 22.3,
+23.2, 24.2 and 26.2 scopes are unchanged by this
+extension, and their published results never move.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -204,6 +218,30 @@ EXPECTED_CHUNKS_26_2 = 55
 SHORTFALL_NOTE_26_2 = (
     "ASML and JPM are UNKNOWN (ASML in 20.1, JPM in 21.1 "
     "as re-frozen in 24.2 — no frozen mda_text)")
+
+# Round 27.2 extension (protocol §27.2): the new exhibit
+# HMC is UNKNOWN (frozen attempt 2026-12-11: the Item 5
+# start heading is located in both representations, flat
+# 326237-326281, but the Item 6 end marker has no
+# section-heading occurrence after it in either — its
+# section heading at flat 431577-431619 is followed by an
+# index subsection label 'A.', read as a mention, the ASML
+# shape — so no end boundary exists and no span is
+# frozen). The scope is the same 11 exhibits as 26.2 plus
+# HMC; the mechanical read stays at 45 chunks (9 scored —
+# ASML, JPM and HMC UNKNOWN). The 22.3, 23.2, 24.2 and
+# 26.2 scopes are unchanged by this extension, and their
+# published results never move.
+BODY_ORDER_27_2 = BODY_ORDER_26_2 + ("HMC",)
+EXHIBIT_AS_OF_27_2 = {
+    **EXHIBIT_AS_OF_26_2,
+    "HMC": "2026-12-11",
+}
+EXPECTED_CHUNKS_27_2 = 60
+SHORTFALL_NOTE_27_2 = (
+    "ASML, JPM and HMC are UNKNOWN (ASML in 20.1, JPM in "
+    "21.1 as re-frozen in 24.2, HMC in 27.2 — no frozen "
+    "mda_text)")
 
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3

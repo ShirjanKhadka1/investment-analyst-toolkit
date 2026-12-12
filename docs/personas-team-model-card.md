@@ -4877,6 +4877,216 @@ and notes, and adds two regression tests: the printed
 strings are cp1252-encodable, and the eval script run as
 a subprocess under a cp1252 stdout exits 0.
 
+## Round 27.2: guidance beyond Toyota — Honda Motor (HMC) annual exhibit — WIN (HMC UNKNOWN with the complete mechanical reason; body read stays at 45 chunks)
+
+Protocol §27.2 (pre-registered in
+`docs/round-27-protocol.md`): guidance remains
+Toyota-only, and the next gain is a new exhibit named
+before inspection. The filer is named in the protocol
+BEFORE any inspection of its MD&A content: Honda Motor
+Co., Ltd. (HMC) — a Japanese annual filer in the same
+disclosure tradition as Toyota, not yet surveyed, whose
+annual filing is expected to be a Form 20-F. No claim was
+made that its MD&A contains a forecast table; that is
+what the survey tests. No substitute filer may be chosen
+after inspection for any reason. The freeze
+(`scripts/fetch_annual_mda_27_2.py`, stdlib only, no new
+core dependency) follows the established procedure: the
+flattened classifier first; if it fails, the HTML reader
+(provenance method); if both fail, HMC is UNKNOWN with
+the exact reason recorded. No Item 8 substitution. HMC
+does not convert — both methods fail on the same
+structure, the ASML shape — and the acceptance is
+documented with the complete reason, which is the
+protocol's win condition for this outcome. The survey
+(`scripts/survey_forecast_tables_27_2.py`) records HMC
+UNKNOWN and the Toyota control passes. The 20.1/21.1/26.2
+surveys re-run and reproduce the published records
+exactly (0 mismatches in all three reproduction gates).
+The body read stays at 45 chunks: figure 4/45, combined
+37/45 with the direction fallback (36/45 under the 18.1
+combined; the one extra read is AAPL chunk 3's
+`direction_only` conversion, already published in 26.3),
+lexicon 38/45, direction 20/45. The frozen re-eval
+reproduces the 22.3 (30), 23.2 (35), 24.2 (40) and 26.2
+(45) scopes chunk-by-chunk with 0 mismatches. The
+verdict is recorded in the eval record (`round_27_2`,
+verdict `win`, outcome `all_unknown`,
+`accepted_unknown` true).
+
+### Audit correction — the surveyed-filer count
+
+Round 26 material says guidance is Toyota-only across 15
+surveyed filers. The fixture and eval record does not
+support 15. Before NFLX there were 12 annual MD&A
+exhibits attempted (AAPL, MSFT, ASML, SAP, NVDA, AMZN,
+GOOGL, META, JPM, JNJ, XOM, PG) plus the Toyota control:
+13 filers in scope. Round 25 material introduced 14 with
+no new filer, Round 26 inherited it, and NFLX then made
+the published figure 15. The correct count after NFLX is
+14 filers in scope including Toyota: 9 annual MD&As
+actually surveyed (AAPL, MSFT, SAP, AMZN, GOOGL, META,
+NVDA, PG, NFLX), 4 annual exhibits UNKNOWN (ASML, JNJ,
+JPM, XOM), and the Toyota control. With HMC attempted,
+the scope is 15 filers in scope including Toyota and
+HMC: 9 surveyed, 5 UNKNOWN (ASML, JNJ, JPM, XOM, HMC),
+and the Toyota control — surveyed and UNKNOWN counts
+stated separately, never collapsed into "15 surveyed".
+Earlier round records are not rewritten.
+
+### The freeze diagnosis (before the survey and the body read)
+
+Ticker, CIK and form were resolved from the EDGAR
+submissions index only, without inspecting MD&A content:
+HMC is CIK 715153 (HONDA MOTOR CO LTD) and the most
+recent annual filing is Form 20-F, filed 2026-06-18
+(accession 0001193125-26-274991, document
+`d116494d20f.htm`), as expected. The flattened
+classifier locates the Item 5 start heading (flat
+326237–326281, 1 heading of 7 occurrences; the other 6
+are a table-of-contents entry and cross-reference
+mentions) but the Item 6 end marker occurs only twice:
+a table-of-contents entry at flat 139445 and the section
+heading at flat 431577–431619 followed by an index
+subsection label ('A.'), which the established
+classifier reads as a mention, not a heading. The
+HTML-structure reader locates the same start heading
+(block `toc116494_15`, "Item 5. Operating and Financial
+Review and Prospects") and likewise finds no Item 6
+section-heading occurrence: the end block
+`toc116494_21` ends its block, but what follows across
+the block boundary is the 'A.' subsection label, not
+body prose. No end boundary exists for a frozen span in
+either representation, so no span is frozen,
+`verify_frozen_span` has no span to pass, no Item 8
+substitution is made, and the frozen fixture
+(`examples/annual-mda-hmc-2026-12-11.json`) carries
+`freeze_method` `unknown`, `mda_chars` 0 and the
+complete reason. This is the ASML shape: ASML's Item 6
+heading is likewise followed by 'A.'. The
+synthetic-first tests prove the procedure is not
+hard-coded to fail: a synthetic filing whose Item 6
+heading is followed by body prose freezes flattened
+first try, a split Item 6 heading and a split Item 5
+heading both freeze via the HTML reader, the exact
+inspected 'A.' shape stays UNKNOWN under both methods,
+a filing with no end boundary anywhere stays UNKNOWN,
+and an end heading that precedes the start heading is
+refused. No new end rule is invented after inspection;
+any future HMC/ASML conversion needs a new
+pre-registered rule for a heading followed by a
+subsection label, judged with the no-second-heading and
+reads-as-narrative-proper conditions the JPM round
+recorded.
+
+### The survey — HMC UNKNOWN, control passes
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Verdict |
+|---|---|---|---|---|---|---|
+| HMC | — (UNKNOWN) | — | — | — | — | no frozen MD&A to survey |
+
+There are no evidence columns for HMC and no parse
+commit exists: the detector never sees a frozen MD&A.
+The Toyota control passes (4 "Forecast" tokens, 5 Table
+A rows), so the detector is proven working and the
+UNKNOWN is a freeze outcome, not a detector failure.
+Guidance stays Toyota-only: 9 surveyed, 5 UNKNOWN,
+Toyota control, 15 in scope including Toyota and HMC.
+
+### The survey re-runs — reproduce the published records exactly
+
+| Survey | Surveyed | UNKNOWN | Outcome | Mismatches vs published |
+|---|---|---|---|---|
+| 20.1 re-run | AAPL, MSFT, SAP | ASML | NEGATIVE | 0 |
+| 21.1 re-run | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+| 26.2 re-run | NFLX | — | NEGATIVE | 0 |
+
+Same fixtures as 24.2/26.2 (MSFT 2026-12-11, JPM
+2026-12-11, PG 2026-12-10, NFLX 2026-12-11). Per-filer
+spans and evidence reproduce exactly (MSFT 51,259
+chars, SAP 1 "Forecast" token with 5 outlook-header
+tables, PG 91,880 chars, NFLX 37,511 chars); the Toyota
+control passes in all three (4 "Forecast" tokens, 5
+Table A rows). The default 20.1, 21.1 and 26.2 runs are
+unchanged — the published results never move.
+
+### The body read — stays at 45 chunks, figure 4/45
+
+HMC contributes no chunks, so the mechanical read stays
+at 45 chunks (9 scored × 5), not the 27.2 scope's 60:
+the shortfall is ASML, JPM and HMC, recorded not
+repaired.
+
+| Exhibit | Figure | Combined | Lexicon | Direction |
+|---|---|---|---|---|
+| HMC | — (UNKNOWN) | — | — | — |
+| 27.2 scope (45 chunks) | 4/45 | 37/45 | 38/45 | 20/45 |
+
+Combined is 37/45 with the direction fallback and
+36/45 under the 18.1 combined; the one extra read is
+AAPL chunk 3's `direction_only` conversion, already
+published in 26.3, not an HMC chunk. Direction reads
+20/45 on this scope (18/40 on the 24.2 scope in 26.3;
+NFLX contributes 2 direction reads, chunks 1 and 5).
+The 26.2 rates over the same 45 chunks are unchanged
+(figure 4/45, combined 36/45, lexicon 38/45), the 24.2
+rates over the same 40 are unchanged (figure 4/40,
+combined 32/40, lexicon 34/40), the 23.2 rates over the
+same 35 are unchanged (figure 4/35, combined 28/35,
+lexicon 30/35), and the 22.3 rates over the same 30 are
+unchanged (figure 4/30, combined 24/30, lexicon 26/30).
+The 23.3 diagnostic stays on the 22.3 scope by design.
+
+### What did not change
+
+Scores, stances and agreement rates are identical — the
+survey and the body read are reported alongside the
+earlier results, never merged into them — and the 13.3,
+14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3, 17.1,
+17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3, 20.1,
+20.2, 20.3, 21.1, 21.2, 22.3, 23.2, 23.3, 24.2, 25.1,
+25.2, 26.2 and 26.3 verdicts are unchanged. The only
+changes in the eval output are the new `round_27_2`
+section and the run date. No frozen fixture is
+re-written — only the new 2026-12-11 HMC fixture is
+added; the lexicon is UNCHANGED; the figure rule and
+`DIRECTION_WINDOW` are UNCHANGED; the 18.3 detector is
+UNCHANGED; the flattened-text classifier is UNCHANGED.
+No parse commit exists, because the detector did not
+pass on a frozen HMC MD&A — there is none.
+
+### What still keeps this from being the most advanced, and why
+
+The named exhibit does not land: Honda's Item 6 heading
+is followed by its 'A.' subsection, exactly the
+structure that keeps ASML UNKNOWN, so two of the three
+20-F exhibits attempted in this programme (ASML, HMC)
+fail on the same mechanical rule and only SAP converts.
+That is now a measured pattern, not an anecdote — a
+heading followed by a subsection label is the normal
+20-F shape, and the classifier's index-label rule,
+written to reject table-of-contents and index mentions,
+rejects the real heading with them. The honest next
+step is a pre-registered rule for that shape, proven
+synthetic-first and judged with the JPM round's
+conditions, not a quiet widening after inspection; this
+round deliberately does not take it. Guidance stays
+Toyota-only (9 surveyed, 5 UNKNOWN, Toyota control, 15
+in scope including Toyota and HMC), the figure rule
+still reads only 4 of 45 body chunks, and the body read
+gains no chunks from a Japanese filer in Toyota's own
+disclosure tradition — the exhibit that was supposed to
+test whether Toyota's forecast table is a tradition or
+an exception cannot be frozen by the current machinery,
+so the question stays open and is recorded as open.
+
+### README delta-chain reconciliation (27.2)
+
+The 27.2 entry (+23) is appended to the chain and the
+header is regenerated from the live run. No earlier
+entry was changed — the 40-test gap before PR #67 stays
+recorded as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
