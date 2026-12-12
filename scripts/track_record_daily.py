@@ -78,6 +78,18 @@ latest completed trading bar for that exchange (recording a missed
 day instead), and prints the run start time and each symbol's last
 bar date in the summary. See ``tests/test_track_record_incident2.py``.
 
+Forward-clock diagnostics (Round 27, PR 27.3; protocol §27.3):
+the run summary gains an additive ``forward_clock_diagnostics``
+mapping with one structured entry per watchlist symbol, recording
+from the runner's own state why that symbol's slot did or did not
+produce a ``knn15_5d`` model call (see ``FORWARD_CLOCK_REASONS``).
+Diagnostics live in the summary only — the call log, slot
+discipline, settlement, and fold-history behaviour are unchanged,
+and ``toolkit/knn15_5d_call.py`` is not modified (its
+``model_code_hash()`` therefore does not move). A refused run
+(incomplete bar / unknown session state) still raises before any
+summary exists, exactly as before.
+
 Stdlib only. Run from the repo root:
 ``python3 scripts/track_record_daily.py [--as-of YYYY-MM-DD]
 [--calls PATH] [--out PATH] [--bars-dir DIR] [--publish]``.
@@ -132,6 +144,42 @@ CALLS_FILE_LEGACY = "calls.jsonl"
 # knn15_5d prediction, on the same data branch as the calls log.
 # The runner appends a row when it settles a knn15_5d call (see
 # _settle_due_calls); this PR appends no live rows itself.
+
+
+# Forward-clock diagnostic taxonomy (Round 27, PR 27.3; protocol
+# §27.3). Every watchlist symbol's run-summary diagnostic carries
+# one of these as its ``reason`` — except ``price_rule_fallback``,
+# which is the ``outcome`` when a model abstention reason (missing
+# volumes, zero entry-bar volume, ...) is the ``reason`` and the
+# price rule then takes the slot: the two layers are recorded
+# separately (``reason`` + ``outcome`` + ``model_abstention_reason``
+# + ``fallback_rule_id``) so neither is lost. When the price rule
+# itself abstains, ``reason`` is ``price_rule_abstained`` and the
+# model abstention reason is preserved in its own field.
+FORWARD_CLOCK_REASONS = (
+    "model_call_made",
+    "open_counting_call_blocking",
+    "cooldown_not_yet_due",
+    "already_logged_that_day",
+    "stale_bars",
+    "fetch_failure",
+    "missing_volumes",
+    "missing_entry_bar_volume",
+    "zero_entry_bar_volume",
+    "fewer_than_1008_bars",
+    "model_abstention_other",
+    "price_rule_fallback",
+    "price_rule_abstained",
+)
+
+
+def _diagnostic(reason, outcome, model_abstention_reason=None,
+                fallback_rule_id=None, detail=None):
+    """One symbol's forward-clock diagnostic (summary only)."""
+    return {"reason": reason, "outcome": outcome,
+            "model_abstention_reason": model_abstention_reason,
+            "fallback_rule_id": fallback_rule_id,
+            "detail": dict(detail or {})}
 
 
 class RefusedRunError(ValueError):
@@ -391,13 +439,108 @@ def _call_due(calls, symbol, as_of, profile_key, observed_dates):
     if any(c.get("status") == "open" for c in mine):
         return False
     latest = max(_parse_day(c.get("bar_date") or c["date"]) for c in mine)
-    next_due = latest
+    return as_of >= _next_due_date(latest, profile_key, observed_dates)
+
+
+def _next_due_date(latest_bar_date, profile_key, observed_dates):
+    """First date a replacement call is due after ``latest_bar_date``.
+
+    Entry-bar date + ``HORIZON_TRADING_DAYS`` trading days — the
+    same arithmetic ``_call_due`` has always used, factored out so
+    the cooldown diagnostic reports the runner's own next-due date
+    rather than a recomputed guess.
+    """
+    next_due = latest_bar_date
     remaining = HORIZON_TRADING_DAYS
     while remaining > 0:
         next_due += timedelta(days=1)
         if is_trading_day(profile_key, next_due, observed_dates):
             remaining -= 1
-    return as_of >= next_due
+    return next_due
+
+
+def _slot_block_diagnostic(calls, symbol, as_of, profile_key,
+                           observed_dates):
+    """Diagnostic when the slot itself blocks a call, else None.
+
+    Precedence is diagnostic only (the no-log outcome is the same
+    in every branch, exactly as before): an already-logged call
+    for ``as_of`` is named first — that call is also the open
+    counting call, and "already logged that day" is the reason a
+    same-day re-run logs nothing — then an open counting call
+    (incident 2 (b)), then the 5-trading-day cooldown after the
+    latest settled counting call. Provisional and excluded calls
+    block nothing, as before.
+    """
+    existing = [c for c in calls
+                if c["symbol"] == symbol
+                and c["date"] == as_of.isoformat()
+                and not c.get("provisional")
+                and c.get("status") != "excluded"]
+    if existing:
+        call = existing[0]
+        return _diagnostic(
+            "already_logged_that_day", "no_call",
+            detail={"call_id": call.get("call_id"),
+                    "rule_id": call.get("rule_id"),
+                    "call_date": call.get("date"),
+                    "bar_date": call.get("bar_date")})
+    mine = [c for c in calls if c["symbol"] == symbol
+            and _counts_toward(c)]
+    open_calls = [c for c in mine if c.get("status") == "open"]
+    if open_calls:
+        call = max(open_calls,
+                   key=lambda c: c.get("bar_date") or c["date"])
+        return _diagnostic(
+            "open_counting_call_blocking", "no_call",
+            detail={"call_id": call.get("call_id"),
+                    "rule_id": call.get("rule_id"),
+                    "call_date": call.get("date"),
+                    "bar_date": call.get("bar_date")})
+    if mine:
+        latest = max(_parse_day(c.get("bar_date") or c["date"])
+                     for c in mine)
+        next_due = _next_due_date(latest, profile_key, observed_dates)
+        if as_of < next_due:
+            return _diagnostic(
+                "cooldown_not_yet_due", "no_call",
+                detail={"latest_bar_date": latest.isoformat(),
+                        "next_due_date": next_due.isoformat()})
+    return None
+
+
+def _model_abstention_reason(entry_bars, volumes):
+    """Why ``knn15_5d_call`` will abstain, or None if it may call.
+
+    Runner-side classifier mirroring the model's own gate order
+    (``toolkit/knn15_5d_call.py`` — deliberately NOT modified by
+    Round 27.3, so ``model_code_hash()`` does not move): volumes
+    mapping first, then the entry-bar volume, then the 1008-bar
+    training window. A symbol failing several gates records the
+    first gate the model itself would hit. A non-numeric, boolean,
+    or negative entry volume is ``model_abstention_other`` (a value
+    was supplied, but it is not a usable positive volume and it is
+    not the zero-volume FX shape). When this returns None the
+    model is actually tried; if it still abstains (P(up) == 0.5 or
+    no entry feature row), the caller records
+    ``model_abstention_other``.
+    """
+    if not isinstance(volumes, dict):
+        return "missing_volumes"
+    entry_date = entry_bars[-1][0]
+    if entry_date not in volumes:
+        return "missing_entry_bar_volume"
+    entry_volume = volumes[entry_date]
+    if isinstance(entry_volume, bool) or not isinstance(
+            entry_volume, (int, float)):
+        return "model_abstention_other"
+    if entry_volume == 0:
+        return "zero_entry_bar_volume"
+    if entry_volume < 0:
+        return "model_abstention_other"
+    if len(entry_bars) < knn15_rule.TRAINING_WINDOW_BARS:
+        return "fewer_than_1008_bars"
+    return None
 
 
 def _session_close_utc(profile_key, bar_date):
@@ -610,7 +753,12 @@ def _settle_due_calls(calls_path, calls, symbol, profile_key, bars,
 def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
                  source="unknown", now=None, provisional=False,
                  missed_path=None, volumes=None):
-    """Log one new call for ``symbol`` when due. Returns True if logged.
+    """Log one new call for ``symbol`` when due.
+
+    Returns the symbol's forward-clock diagnostic dict (Round 27,
+    PR 27.3): ``outcome`` is ``"model_call_made"``,
+    ``"price_rule_fallback"`` (a call was logged), or ``"no_call"``.
+    The diagnostic is summary-only; logging behaviour is unchanged.
 
     The direction comes from the registered rule evaluated on the
     point-in-time close slice only — with the model tried FIRST
@@ -650,14 +798,14 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
     is evaluated on the entry bars only — never on a partial bar.
     """
     observed = frozenset(b["date"] for b in bars)
-    if not _call_due(calls, symbol, as_of, profile_key, observed):
-        return False
-    existing = [c for c in calls
-                if c["symbol"] == symbol and c["date"] == as_of.isoformat()
-                and not c.get("provisional")
-                and c.get("status") != "excluded"]
-    if existing:
-        return False  # idempotent re-run: already logged today
+    # Slot discipline unchanged: _slot_block_diagnostic covers
+    # exactly the branches that used to return False here (not due
+    # — open counting call or cooldown — and the idempotent
+    # already-logged-today re-run), naming which one applied.
+    blocked = _slot_block_diagnostic(calls, symbol, as_of,
+                                     profile_key, observed)
+    if blocked is not None:
+        return blocked
     closes = [(b["date"], float(b["close"])) for b in bars]
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -712,7 +860,12 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
                 f"stale bars: latest bar {entry_date}, latest "
                 f"completed trading bar "
                 f"{expected.isoformat() if expected else 'unknown'}")
-        return False
+        return _diagnostic(
+            "stale_bars", "no_call",
+            detail={"entry_bar_date": entry_date,
+                    "latest_completed_bar_date": (
+                        expected.isoformat() if expected else None),
+                    "bars_visible": len(entry_bars)})
     rule_id, direction = direction_for(
         symbol, [c for _, c in entry_bars])
     prev_ret = _prev_5d_return(entry_bars)
@@ -721,7 +874,20 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
     # decides exactly as before. The model sees the same
     # point-in-time entry bars (never a partial bar — the entry
     # bars were cut above) and the PIT volumes for those bars.
+    # Classify the model's gate state from the same entry bars and
+    # volumes the model is about to see (runner-side; the model
+    # module is untouched). None means the model may call.
+    abstention = _model_abstention_reason(entry_bars, volumes)
+    entry_volume = (volumes.get(entry_date)
+                    if isinstance(volumes, dict) else None)
+    if isinstance(entry_volume, bool) or not isinstance(
+            entry_volume, (int, float)):
+        entry_volume = None
     model = knn15_rule.knn15_5d_call(entry_bars, volumes)
+    if model is None and abstention is None:
+        # Every supply gate passed and the model still abstained
+        # (P(up) == 0.5, or no entry feature row).
+        abstention = "model_abstention_other"
     if model is not None:
         call = {
             "date": as_of.isoformat(),
@@ -753,9 +919,22 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
             "prev_5d_return": prev_ret,
         }
         write_call(calls_path, call)
-        return True
+        return _diagnostic(
+            "model_call_made", "model_call_made",
+            detail={"entry_bar_date": entry_date,
+                    "bars_visible": len(entry_bars),
+                    "entry_volume": entry_volume,
+                    "direction": model["direction"],
+                    "p_up": model["p_up"],
+                    "provisional": is_provisional})
     if direction is None:
-        return False
+        return _diagnostic(
+            "price_rule_abstained", "no_call",
+            model_abstention_reason=abstention,
+            fallback_rule_id=rule_id,
+            detail={"entry_bar_date": entry_date,
+                    "bars_visible": len(entry_bars),
+                    "entry_volume": entry_volume})
     rule = RULES[rule_id]
     window = rule["params"]["window"]
     if rule_id == "sma50_trend":
@@ -791,7 +970,15 @@ def _decide_call(calls_path, calls, symbol, profile_key, bars, as_of,
         "prev_5d_return": prev_ret,
     }
     write_call(calls_path, call)
-    return True
+    return _diagnostic(
+        abstention, "price_rule_fallback",
+        model_abstention_reason=abstention,
+        fallback_rule_id=rule_id,
+        detail={"entry_bar_date": entry_date,
+                "bars_visible": len(entry_bars),
+                "entry_volume": entry_volume,
+                "direction": direction,
+                "provisional": is_provisional})
 
 
 def _fetch_with_volumes_5y(symbol, kind="stock"):
@@ -835,7 +1022,11 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     this function never touches git or main.
 
     The summary reports the run start time (UTC) and, per symbol,
-    the last bar date the fetch returned (incident 2 (d)).
+    the last bar date the fetch returned (incident 2 (d)). Round
+    27, PR 27.3 adds ``forward_clock_diagnostics``: one structured
+    entry per watchlist symbol (``FORWARD_CLOCK_REASONS``) naming
+    why the slot did or did not produce a knn15_5d model call —
+    additive only; every pre-existing summary field is unchanged.
     ``missed_days`` counts fetch failures; settlement misses and
     stale-bars misses are recorded in the missed-days file but not
     in that counter (the pre-existing settlement-miss convention).
@@ -869,6 +1060,7 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
     # Phase 1 — fetch everything, write nothing.
     fetched = {}
     missed_records = []
+    diagnostics = {}
     for symbol in WATCHLIST_PROFILES:
         profile_key = WATCHLIST_PROFILES[symbol]
         cache_path = bars_dir / f"{symbol}.json"
@@ -878,6 +1070,9 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
         except Exception as exc:  # noqa: BLE001 — a failed fetch is a
             # missed day, not a crash.
             missed_records.append((as_of, symbol, f"fetch failed: {exc}"))
+            diagnostics[symbol] = _diagnostic(
+                "fetch_failure", "no_call",
+                detail={"error": str(exc)})
             continue
         bars, _ = _merge_bars(
             cached["bars"] if cached else [], result["pairs"])
@@ -968,11 +1163,12 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
             fold_history_path=fold_history_path)
         calls = load_calls(calls_path)
         is_provisional = provisional_for.get(symbol, False)
-        if _decide_call(calls_path, calls, symbol, profile_key,
-                        pit_bars, as_of, source=source, now=now,
-                        provisional=is_provisional,
-                        missed_path=missed_path,
-                        volumes=pit_volumes):
+        diagnostic = _decide_call(
+            calls_path, calls, symbol, profile_key, pit_bars, as_of,
+            source=source, now=now, provisional=is_provisional,
+            missed_path=missed_path, volumes=pit_volumes)
+        diagnostics[symbol] = diagnostic
+        if diagnostic["outcome"] != "no_call":
             logged += 1
             if is_provisional:
                 provisional_logged += 1
@@ -1018,6 +1214,13 @@ def run_day(calls_path, out_path, bars_dir, missed_path, as_of,
             "head_hash": head_hash,
             "run_started_utc": now.isoformat(),
             "last_bar_date": last_bar_date,
+            # Round 27, PR 27.3: per-symbol forward-clock
+            # diagnostics, in watchlist order. Every symbol is
+            # present: fetch failures are recorded in phase 1 and
+            # every fetched symbol passes through _decide_call.
+            "forward_clock_diagnostics": {
+                symbol: diagnostics[symbol]
+                for symbol in WATCHLIST_PROFILES},
             "n_settled": sum(1 for c in all_calls
                              if c.get("status") == "settled")}
 

@@ -263,6 +263,71 @@ switch P(up).
   and the bar cannot be met on backtest rows (they do not count
   toward the 100).
 
+## Round 27, PR 27.3 — forward-clock diagnostics (§27.3)
+
+The code path is live; no model call has been logged yet. Those
+are separate facts, and until now the run summary could not tell
+"the model has not called yet" apart from "the model cannot
+call": it lost why a slot did not produce a `knn15_5d` call.
+This PR adds observability only.
+
+- **What changed:** the daily runner's run summary gains an
+  additive `forward_clock_diagnostics` mapping, one structured
+  entry per watchlist symbol (SPY, AAPL, VT, NIFTYBEES.NS, ISF.L,
+  EURUSD=X, BTC-USD), derived from the runner's own state at
+  decision time. Each entry records `reason`, `outcome`
+  (`model_call_made` | `price_rule_fallback` | `no_call`),
+  `model_abstention_reason`, `fallback_rule_id`, and a `detail`
+  mapping (entry-bar date, bars visible, entry volume, blocking
+  call, or next-due date, as applicable). Reasons:
+  `model_call_made`, `open_counting_call_blocking`,
+  `cooldown_not_yet_due`, `already_logged_that_day`,
+  `stale_bars`, `fetch_failure`, `missing_volumes`,
+  `missing_entry_bar_volume`, `zero_entry_bar_volume`,
+  `fewer_than_1008_bars`, `model_abstention_other`,
+  `price_rule_fallback` (the outcome when a model abstention
+  reason is recorded and the price rule takes the slot, with the
+  rule named in `fallback_rule_id`), and
+  `price_rule_abstained` (the model abstention reason is
+  preserved in its own field). Gate precedence mirrors the
+  model's own order — volumes mapping, entry-bar volume, then
+  the 1008-bar window — and an already-logged same-day call is
+  named before the open-call block it also causes, because that
+  is why a same-day re-run logs nothing. A refused run
+  (incomplete bar / unknown session state) still raises before
+  any summary exists.
+- **What did not change:** no call-log schema or content change,
+  no rule definition change, no slot-discipline change, no
+  settlement change, no fold-history schema change, no workflow
+  change, no live data change. This PR logs no live call.
+  `toolkit/knn15_5d_call.py` is **not modified** — the abstention
+  classifier is runner-side — so `model_code_hash()` does not
+  move while the rule version stays 1.1.0.
+- **EURUSD=X** is now diagnosable from the summary alone: its
+  entry-bar volume is zero, so every due slot records
+  `zero_entry_bar_volume` with a `mom20_sign` price-rule
+  fallback, instead of silently never receiving a model call.
+
+### Dated live state (2026-12-11, from script output)
+
+Read from the `data/track-record` branch via the GitHub API and
+counted by script on 2026-12-11 (branch tip
+`8f95f9357fcfb71a95c79bab40ed555fb2439446`, last commit
+2026-12-10T10:11:52Z; main
+`59d819fa0dd93bcb29897a531e6abb84c495eb34`):
+
+- **20 calls logged: 13 settled, 7 open.** Rule counts:
+  13 `sma50_trend`, 7 `mom20_sign`, **0 `knn15_5d`**.
+- **Fold-history store: 0 rows** (0/100 toward the calibration
+  switch bar).
+- **P(up) is still raw** (v1.1.0); no calibration switch has
+  been made or justified.
+- **No model call has been logged, and no forward edge is
+  claimed.** The headline remains withheld below 100 settled
+  calls. The forward model-call clock has not started; what has
+  started is the ability to see, per symbol and per run, exactly
+  which gate is keeping it from starting.
+
 ## What this does NOT claim
 
 - No edge is claimed forward from the v2 backtest alone. The

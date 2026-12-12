@@ -552,6 +552,12 @@ def test_track_record_runner_price_inputs_golden(monkeypatch, tmp_path):
                              tmp_path / "bars", tmp_path / "missed.jsonl",
                              _GOLDEN_AS_OF, fetch=real_fetch,
                              now=_GOLDEN_NOW_LATE)
+    # Round 27.3 (protocol §27.3) deliberately updates this exact
+    # summary dict: the summary gains the additive
+    # forward_clock_diagnostics field, and nothing else changes.
+    # The golden fetch carries no volumes, so the model abstains
+    # with missing_volumes and the price rule — below its minimum
+    # window on 5 closes (1 for BTC-USD) — abstains too.
     assert summary == {"as_of": "2026-11-06", "calls_logged": 0,
                        "calls_settled": 0, "missed_days": 0,
                        "provisional_logged": 0, "head_hash": None,
@@ -559,6 +565,23 @@ def test_track_record_runner_price_inputs_golden(monkeypatch, tmp_path):
                        "last_bar_date": {
                            symbol: ("2026-11-07" if symbol == "BTC-USD"
                                     else "2026-11-06")
+                           for symbol in _daily.WATCHLIST_PROFILES},
+                       "forward_clock_diagnostics": {
+                           symbol: {
+                               "reason": "price_rule_abstained",
+                               "outcome": "no_call",
+                               "model_abstention_reason":
+                                   "missing_volumes",
+                               "fallback_rule_id": (
+                                   "mom20_sign" if symbol in
+                                   ("EURUSD=X", "BTC-USD")
+                                   else "sma50_trend"),
+                               "detail": {
+                                   "entry_bar_date": "2026-11-06",
+                                   "bars_visible": (
+                                       1 if symbol == "BTC-USD"
+                                       else 5),
+                                   "entry_volume": None}}
                            for symbol in _daily.WATCHLIST_PROFILES},
                        "n_settled": 0}
     assert calls.read_text(encoding="utf-8") == ""
