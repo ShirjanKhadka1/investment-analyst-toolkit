@@ -53,7 +53,7 @@ jobs:
           if git ls-remote --exit-code --heads origin data/track-record >/dev/null 2>&1; then
             git fetch origin data/track-record
             mkdir -p data/track-record
-            for f in calls-v2.jsonl missed_days.jsonl fold-history.jsonl; do
+            for f in calls-v2.jsonl missed_days.jsonl fold-history.jsonl run-summaries.jsonl; do
               if git cat-file -e "origin/data/track-record:$f" 2>/dev/null; then
                 git show "origin/data/track-record:$f" > "data/track-record/$f"
               fi
