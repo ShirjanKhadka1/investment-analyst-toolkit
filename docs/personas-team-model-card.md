@@ -5087,6 +5087,267 @@ header is regenerated from the live run. No earlier
 entry was changed — the 40-test gap before PR #67 stays
 recorded as unverifiable, exactly as 17.3 recorded it.
 
+## Round 28.1: heading-plus-subsection-label freeze rule — ASML/HMC re-judged — WIN (rule encoded and separates the synthetic shapes; both filers UNKNOWN with measured R3 rejections; body read stays at 45 chunks)
+
+Protocol §28.1 (pre-registered in
+`docs/round-28-protocol.md`): guidance remains
+Toyota-only across 15 filers in scope including Toyota
+(9 surveyed, 5 UNKNOWN — ASML, JNJ, JPM, XOM, HMC — and
+the Toyota control). ASML and HMC are UNKNOWN for the
+same recorded mechanical reason: the Item 6 end heading
+(ASML: both Item 5 and Item 6 markers) is followed by an
+index subsection label ('A.'), read as a mention by both
+the flattened classifier and the HTML-structure reader.
+The recorded shapes differ in a way the current rules
+cannot see: HMC's end candidate is block
+`toc116494_21` (a `<p>` carrying a table-of-contents
+anchor id, the sibling of the accepted Item 5 heading
+block `toc116494_15`), while ASML's two candidates sit
+~1000 flattened characters apart at offsets 1338202 and
+1339205 — a back-index cross-reference listing, not a
+section. This round pre-registers a rule for that shape
+(R1–R6, thresholds fixed before any Round 28
+inspection), proves it synthetic-first, and re-judges
+the two recorded filings under it. The rule is encoded
+as a successor classifier in
+`scripts/fetch_annual_mda_28_1.py` (stdlib only, no new
+core dependency): the existing classification runs
+first, and only an occurrence that is a mention solely
+because a subsection label follows is re-judged under
+R1–R3 and R6; the freeze then applies R4 (the unchanged
+`verify_frozen_span`) and R5 span checks. The flattened
+classifier is unchanged. R6's anchor hrefs come from an
+additive `toolkit/html_headings.py` extension
+(`anchor_hrefs` per block character, `anchor_href` per
+occurrence) that changes no existing field. The
+synthetic corpus separates the genuine shape from the
+index shapes, so the rule is encoded and the Sony
+(SONY) fallback does not run. Neither filer converts:
+ASML's candidates are rejected by R3 (5 and 2 words, 0
+sentence terminators after the labels — the back-index
+listing), and HMC's end candidate passes R1, R2 and R6
+but is rejected by R3 (45 words, 1 sentence terminator,
+below the pre-registered 50 words and two terminators).
+The thresholds are not tuned after inspection. The
+survey (`scripts/survey_forecast_tables_28_1.py`)
+records both UNKNOWN with the measured reasons and the
+Toyota control passes. The regression gate re-runs the
+20.1, 21.1, 23.2, 24.2, 26.2 and 27.2 survey scopes and
+the frozen re-evaluation (22.3/23.2/24.2/26.2 scopes)
+with 0 mismatches. The body read stays at 45 chunks:
+figure 4/45, combined 37/45 with the direction fallback
+(36/45 under the 18.1 combined), lexicon 38/45,
+direction 20/45. The verdict is recorded in the eval
+record (`round_28_1`, verdict `win`, outcome
+`all_unknown`, `accepted_unknown` true).
+
+### The rule (R1–R6, fixed before inspection)
+
+A new classification path may return **heading** for a
+marker occurrence that ends its block (or ends it with a
+bare heading terminator) and whose next block begins
+with a subsection label, only when **all** of R1–R5
+hold; R6 is recorded for every candidate and rejects
+when it mismatches:
+
+- **R1 (title line):** the occurrence is outside any
+  `<a>` element and the marker ends its block, or ends
+  it with only `.` or U+201D.
+- **R2 (subsection label):** the next block's text
+  matches `^A\.\s+\S`, is at most 160 characters, and
+  contains no sentence-ending period after the label's
+  own period. Only the `A.` label qualifies; a
+  `B.`-first sequence is an index fragment.
+- **R3 (narrative follows):** the block after the label
+  is narrative prose: at least 50 whitespace-separated
+  words, at least two sentence terminators (`.` `!`
+  `?`), does not begin with a digit, and is not itself
+  a label or a marker occurrence.
+- **R4 (no second heading):** the resulting frozen span
+  passes the unchanged `verify_frozen_span`.
+- **R5 (reads as narrative proper):** the frozen span
+  is at least 5000 flattened characters and contains at
+  least 20 narrative blocks (blocks of at least 50
+  words) between the chosen start and end headings.
+- **R6 (anchor-target consistency, recorded):** if any
+  occurrence of the same marker in the document sits
+  inside an `<a>` element with an `href` fragment, the
+  candidate block's `id` must equal that fragment; if
+  no such anchor occurrence exists, R6 is vacuous and
+  the fact is recorded. A mismatch rejects.
+
+The synthetic corpus (`tests/test_annual_mda_survey_28_1.py`,
+33 tests) proves the checks separate the shapes before
+any live filing is re-judged: the genuine shape
+(heading + `A.` label + narrative, 25 narrative blocks,
+anchor-consistent) is accepted by R1–R3/R6 and freezes
+through the new path with R4 and R5 passing; the
+back-index listing is rejected by R3; label + narrative
+with a span under 5000 chars is rejected by R5; a
+second start heading inside the span is rejected by R4;
+the `B.`-first label, the over-160-char label and the
+sentence-carrying label are rejected by R2; the
+in-anchor candidate is rejected by R1 (and by the
+existing in-anchor rule before it); the anchor-target
+mismatch is rejected by R6; a label inside the heading
+block itself is rejected by R1. Existing headings and
+non-label mentions keep their existing classifications
+with no label-rule record, and the flattened classifier
+still reads a label-followed occurrence as a mention —
+the new path is HTML-only and can change only
+label-mention outcomes.
+
+### The re-judgement (recorded live 2026-12-12)
+
+The recorded filings were re-fetched live from EDGAR
+and verified against their frozen accessions before
+any fixture was written (ASML 0001628280-26-011378,
+`asml-20251231.htm`, filed 2026-02-25; HMC
+0001193125-26-274991, `d116494d20f.htm`, filed
+2026-06-18), then judged flattened first, HTML second,
+new path third. No filer substitution; no other filing
+was inspected.
+
+| Filer | Candidate | R1 | R2 | R3 | R6 | Verdict |
+|---|---|---|---|---|---|---|
+| ASML | start, block 36543 (no id) | pass | pass ('A. Operating Results', 20 chars, 0 periods) | **reject** (5 words, 0 terminators) | vacuous | mention |
+| ASML | end, block 36590 (no id) | pass | pass ('A. Directors and Senior Management', 34 chars, 0 periods) | **reject** (2 words, 0 terminators) | vacuous | mention |
+| HMC | end, block 2698 (`toc116494_21`) | pass | pass ('A. Directors and Senior Management', 34 chars, 0 periods) | **reject** (45 words, 1 terminator) | pass (fragment `toc116494_21` = candidate id) | mention |
+
+ASML is the clean separation the rule was written for:
+both candidates are title lines followed by proper
+`A.` labels, and both die on R3 because what follows
+the label is index matter (5 and 2 words, no sentence
+terminators) — the back-index cross-reference listing,
+read mechanically. R6 is vacuous for both ASML markers
+(no in-anchor occurrence carries an href fragment) and
+the fact is recorded in the fixture. HMC is the harder
+case and is recorded plainly: its Item 6 section
+plainly exists — the blocks after the 45-word
+paragraph carry 190 and 171 words of governance prose,
+the table of contents link points at the candidate
+block, and every check except R3 passes — but R3 as
+pre-registered measures the block immediately after
+the label, and that block (a 45-word paragraph with a
+single sentence terminator) does not meet the
+50-word / two-terminator minimum. Tuning R3 after
+seeing that outcome would fail the item; the threshold
+stands, HMC stays UNKNOWN with the complete measured
+reason, and a future conversion would need a newly
+pre-registered R3, not a tuned one. Neither filer
+reaches R4 or R5 — no span is built — and no Item 8
+substitution is made. The new fixtures
+(`examples/annual-mda-asml-2026-12-12.json`,
+`examples/annual-mda-hmc-2026-12-12.json`) ADD to the
+tree; the published 2026-12-08 ASML and 2026-12-11 HMC
+fixtures are untouched.
+
+### The survey — both UNKNOWN, control passes
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Verdict |
+|---|---|---|---|---|---|---|
+| ASML | — (UNKNOWN) | — | — | — | — | no frozen MD&A to survey |
+| HMC | — (UNKNOWN) | — | — | — | — | no frozen MD&A to survey |
+
+No filer converts, so there are no evidence columns
+and no parse commit exists: the detector never sees a
+frozen ASML or HMC MD&A. The Toyota control passes (4
+"Forecast" tokens, 5 Table A rows), so the detector is
+proven working and the UNKNOWNs are freeze outcomes,
+not detector failures. Guidance stays Toyota-only: 15
+filers in scope including Toyota, 9 surveyed, 5 UNKNOWN
+(ASML, JNJ, JPM, XOM, HMC), Toyota control — restated
+from the outcome, unchanged.
+
+### The regression gate — 0 mismatches in every scope
+
+| Survey scope | Surveyed | UNKNOWN | Outcome | Mismatches vs published |
+|---|---|---|---|---|
+| 20.1 re-run | AAPL, MSFT, SAP | ASML | NEGATIVE | 0 |
+| 21.1 re-run | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+| 23.2 scope | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+| 24.2 scope | (20.1 + 21.1 re-runs vs the 24.2 record) | | NEGATIVE | 0 |
+| 26.2 re-run | NFLX | — | NEGATIVE | 0 |
+| 27.2 re-run | — | HMC | ALL_UNKNOWN | 0 |
+
+The frozen re-evaluation reproduces the 22.3 (30
+chunks), 23.2 (35), 24.2 (40) and 26.2 (45) scopes
+chunk-by-chunk with 0 mismatches, and the 28.1 default
+read against the published 26.2 body passes with 0 new
+chunks. The new path changed only ASML's and HMC's
+fixtures; no previously published freeze, survey or
+score moved.
+
+### The body read — stays at 45 chunks, figure 4/45
+
+Neither re-judged filer contributes chunks, so the
+mechanical read stays at 45 chunks (9 scored × 5), not
+the 28.1 scope's 60: the shortfall is ASML, JPM and
+HMC, recorded not repaired.
+
+| Exhibit | Figure | Combined | Lexicon | Direction |
+|---|---|---|---|---|
+| ASML | — (UNKNOWN) | — | — | — |
+| HMC | — (UNKNOWN) | — | — | — |
+| 28.1 scope (45 chunks) | 4/45 | 37/45 | 38/45 | 20/45 |
+
+Combined is 37/45 with the direction fallback and
+36/45 under the 18.1 combined, unchanged from the
+27.2 scope over the same 45 chunks. The 23.3
+diagnostic stays on the 22.3 scope by design.
+
+### What did not change
+
+Scores, stances and agreement rates are identical —
+the survey and the body read are reported alongside
+the earlier results, never merged into them — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3,
+20.1, 20.2, 20.3, 21.1, 21.2, 22.3, 23.2, 23.3, 24.2,
+25.1, 25.2, 26.2, 26.3 and 27.2 verdicts are unchanged
+(the only eval-output changes are the new `round_28_1`
+section and the run date). No published fixture is
+re-written — only the two new 2026-12-12 fixtures are
+added; the lexicon is UNCHANGED; the figure rule and
+`DIRECTION_WINDOW` are UNCHANGED; the 18.3 detector is
+UNCHANGED; the flattened-text classifier is UNCHANGED;
+the 24.2 classifier is UNCHANGED (the successor calls
+it first). No parse commit exists, because no filer
+converted.
+
+### What still keeps this from being the most advanced, and why
+
+The rule works as a separator and still converts
+nobody. ASML is settled — its candidates are an index
+listing and the rule now says so mechanically, with
+measurements, instead of by the absence of a heading.
+HMC is the open wound: a real Item 6 section, an
+anchor-consistent heading, a proper `A.` label, and a
+45-word first narrative paragraph that fails a
+50-word threshold fixed in advance. The pre-registration
+did its job — nobody tuned the number to land the
+filer — but the cost is recorded too: R3 measures one
+block, and real 20-F prose sometimes opens a subsection
+with a short lead paragraph before the long ones. A
+future round could pre-register an R3 that reads the
+first two blocks after the label, or counts words
+across the label's subsection opening, and judge HMC
+again under it; this round deliberately does not.
+Guidance stays Toyota-only (15 in scope including
+Toyota, 9 surveyed, 5 UNKNOWN), the figure rule still
+reads only 4 of 45 body chunks, and whether Toyota's
+forecast table is a Japanese disclosure tradition or
+an exception stays untested — Honda's MD&A is now
+provably one pre-registered threshold away from being
+freezable, and that distance is measured, not guessed.
+
+### README delta-chain reconciliation (28.1)
+
+The 28.1 entry (+33) is appended to the chain and the
+header is regenerated from the live run. No earlier
+entry was changed — the 40-test gap before PR #67 stays
+recorded as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in

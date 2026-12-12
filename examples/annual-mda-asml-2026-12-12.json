@@ -1,0 +1,225 @@
+{
+  "as_of": "2026-12-12",
+  "filers": [
+    {
+      "as_of": "2026-12-12",
+      "filing": {
+        "accession_number": "0001628280-26-011378",
+        "document": "asml-20251231.htm",
+        "filed": "2026-02-25",
+        "form": "20-F",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "DIRECTORS, SENIOR MANAGEMENT AND EMPLOYEES",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1339247,
+            "span_start": 1339205
+          }
+        ],
+        "end_span": null,
+        "freeze_method": "unknown",
+        "html": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 36590,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24053954,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.'))"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 36543,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24022725,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.'))"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure"
+          }
+        },
+        "html_28_1": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 36590,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24053954,
+                  "in_anchor": false,
+                  "label_rule": {
+                    "accepted": false,
+                    "applicable": true,
+                    "r1": {
+                      "block_remainder": "",
+                      "block_remainder_chars": 0,
+                      "in_anchor": false,
+                      "marker_ends_block": true,
+                      "passed": true
+                    },
+                    "r2": {
+                      "matches_a_label": true,
+                      "matches_any_label": true,
+                      "next_block_chars": 34,
+                      "next_block_present": true,
+                      "next_block_text": "A. Directors and Senior Management",
+                      "passed": true,
+                      "periods_after_label": 0
+                    },
+                    "r3": {
+                      "after_block_present": true,
+                      "after_block_words": 2,
+                      "begins_with_digit": false,
+                      "is_label": false,
+                      "is_marker_occurrence": false,
+                      "passed": false,
+                      "sentence_terminators": 0
+                    },
+                    "r6": {
+                      "anchor_fragments": [],
+                      "candidate_block_id": null,
+                      "passed": true,
+                      "vacuous": true
+                    },
+                    "rejected_by": [
+                      "r3"
+                    ]
+                  },
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.')) | heading-plus-subsection-label rule (28.1) rejected by R3"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure_28_1"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 36543,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24022725,
+                  "in_anchor": false,
+                  "label_rule": {
+                    "accepted": false,
+                    "applicable": true,
+                    "r1": {
+                      "block_remainder": "",
+                      "block_remainder_chars": 0,
+                      "in_anchor": false,
+                      "marker_ends_block": true,
+                      "passed": true
+                    },
+                    "r2": {
+                      "matches_a_label": true,
+                      "matches_any_label": true,
+                      "next_block_chars": 20,
+                      "next_block_present": true,
+                      "next_block_text": "A. Operating Results",
+                      "passed": true,
+                      "periods_after_label": 0
+                    },
+                    "r3": {
+                      "after_block_present": true,
+                      "after_block_words": 5,
+                      "begins_with_digit": false,
+                      "is_label": false,
+                      "is_marker_occurrence": false,
+                      "passed": false,
+                      "sentence_terminators": 0
+                    },
+                    "r6": {
+                      "anchor_fragments": [],
+                      "candidate_block_id": null,
+                      "passed": true,
+                      "vacuous": true
+                    },
+                    "rejected_by": [
+                      "r3"
+                    ]
+                  },
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.')) | heading-plus-subsection-label rule (28.1) rejected by R3"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure_28_1"
+          }
+        },
+        "label_rule": {
+          "end": "block 36590 (id=None) rejected by R3 (R1 in_anchor=False, ends_block=True; R2 next='A. Directors and Senior Management' chars=34 periods_after_label=0; R3 words=2 terminators=0 digit=False label=False marker=False; R6 vacuous=True fragments=[] candidate_id=None)",
+          "r4": null,
+          "r5": null,
+          "start": "block 36543 (id=None) rejected by R3 (R1 in_anchor=False, ends_block=True; R2 next='A. Operating Results' chars=20 periods_after_label=0; R3 words=5 terminators=0 digit=False label=False marker=False; R6 vacuous=True fragments=[] candidate_id=None)"
+        },
+        "mda_chars": 0,
+        "reason": "Heading-plus-subsection-label rule (28.1): the Item 5 start marker has no section-heading occurrence under the successor classifier either (flattened classifier: HTML structure: the Item 5 start marker has no section-heading occurrence in the HTML structure either (flattened classifier: start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text); no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN); start label-rule candidates: block 36543 (id=None) rejected by R3 (R1 in_anchor=False, ends_block=True; R2 next='A. Operating Results' chars=20 periods_after_label=0; R3 words=5 terminators=0 digit=False label=False marker=False; R6 vacuous=True fragments=[] candidate_id=None); no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+        "start_marker": "OPERATING AND FINANCIAL REVIEW AND PROSPECTS",
+        "start_marker_matched": null,
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1338246,
+            "span_start": 1338202
+          }
+        ],
+        "start_span": null,
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "ASML"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-12; the recorded annual filing (20-F, accession 0001628280-26-011378) verified against the frozen fixture; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; headings located by the flattened classifier first, then in HTML structure via toolkit.html_headings (stdlib html.parser; inline tags joined without separator), then by the 28.1 heading-plus-subsection-label successor classifier (R1-R6, protocol \u00a728.1), and mapped to flattened-text offsets by HTML position (provenance); contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

@@ -111,6 +111,24 @@ JPM and HMC UNKNOWN), recorded not repaired. The 22.3,
 23.2, 24.2 and 26.2 scopes are unchanged by this
 extension, and their published results never move.
 
+Round 28.1 extension (protocol §28.1): ASML and HMC are
+re-judged under the pre-registered
+heading-plus-subsection-label rule (R1–R6) and neither
+converts — ASML's candidates are rejected by R3 (the
+block after each 'A.' label carries 5 and 2 words with
+0 sentence terminators: the back-index listing), and
+HMC's end candidate is rejected by R3 (the block after
+the 'A. Directors and Senior Management' label carries
+45 words with 1 sentence terminator, below R3's
+pre-registered 50 words and two terminators; R1, R2 and
+R6 all pass). The 28.1 scope is the same 12 exhibits as
+27.2 with the ASML/HMC fixture dates updated to the
+2026-12-12 re-judgement; the mechanical read stays at
+45 chunks (9 scored — ASML, JPM and HMC UNKNOWN),
+recorded not repaired. The 22.3, 23.2, 24.2, 26.2 and
+27.2 scopes are unchanged by this extension, and their
+published results never move.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -242,6 +260,34 @@ SHORTFALL_NOTE_27_2 = (
     "ASML, JPM and HMC are UNKNOWN (ASML in 20.1, JPM in "
     "21.1 as re-frozen in 24.2, HMC in 27.2 — no frozen "
     "mda_text)")
+
+# Round 28.1 extension (protocol §28.1): ASML and HMC are
+# re-judged under the heading-plus-subsection-label rule
+# (R1-R6, thresholds pre-registered) and neither converts
+# — ASML's candidates are rejected by R3 (5 and 2 words,
+# 0 sentence terminators after the 'A.' labels: the
+# back-index listing) and HMC's end candidate is
+# rejected by R3 (45 words, 1 sentence terminator after
+# the label, below R3's 50-word / two-terminator minimum;
+# R1, R2 and R6 pass). The scope is the same 12 exhibits
+# as 27.2 with the ASML/HMC fixture dates updated to the
+# 2026-12-12 re-judgement; the mechanical read stays at
+# 45 chunks (9 scored — ASML, JPM and HMC UNKNOWN). The
+# 22.3, 23.2, 24.2, 26.2 and 27.2 scopes are unchanged
+# by this extension, and their published results never
+# move.
+BODY_ORDER_28_1 = BODY_ORDER_27_2
+EXHIBIT_AS_OF_28_1 = {
+    **EXHIBIT_AS_OF_27_2,
+    "ASML": "2026-12-12",
+    "HMC": "2026-12-12",
+}
+EXPECTED_CHUNKS_28_1 = 60
+SHORTFALL_NOTE_28_1 = (
+    "ASML, JPM and HMC are UNKNOWN (ASML and HMC "
+    "re-judged under the 28.1 heading-plus-label rule "
+    "and rejected by R3, JPM in 21.1 as re-frozen in "
+    "24.2 — no frozen mda_text)")
 
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3

@@ -142,21 +142,31 @@ def _search_text(text):
 
 
 def _collapse(parts):
-    """Join a block's (text, in_anchor) parts with NO
+    """Join a block's (text, in_anchor, href) parts with NO
     separator and collapse every whitespace run to one
     space, stripped.
 
-    Returns (text, anchor_flags, raw_index) where
-    ``anchor_flags[i]`` says whether collapsed character
-    ``i`` sat inside an ``<a>`` element and ``raw_index[i]``
-    is its index in the raw joined text. A collapsed space
-    carries the anchor flag of the whitespace run's first
-    character (a space is never part of a marker, so the
-    flag there never decides a classification)."""
-    raw = "".join(text for text, _ in parts)
+    Returns (text, anchor_flags, raw_index, anchor_hrefs)
+    where ``anchor_flags[i]`` says whether collapsed
+    character ``i`` sat inside an ``<a>`` element,
+    ``raw_index[i]`` is its index in the raw joined text,
+    and ``anchor_hrefs[i]`` is the ``href`` of the ``<a>``
+    element it sat inside (None outside one; Round 28.1
+    additive extension — the heading-plus-subsection-label
+    rule's anchor-target consistency check needs the link
+    target, not just the fact of a link). A collapsed space
+    carries the anchor flag and href of the whitespace
+    run's first character (a space is never part of a
+    marker, so neither ever decides a classification).
+    Parts given as (text, in_anchor) pairs are accepted
+    with href None."""
+    raw = "".join(part[0] for part in parts)
     flags = []
-    for text, in_anchor in parts:
-        flags.extend([in_anchor] * len(text))
+    hrefs = []
+    for part in parts:
+        flags.extend([part[1]] * len(part[0]))
+        hrefs.extend(
+            [part[2] if len(part) > 2 else None] * len(part[0]))
     out = []
     mapping = []
     i = 0
@@ -177,7 +187,8 @@ def _collapse(parts):
     if out and out[-1] == " ":
         out.pop()
         mapping.pop()
-    return "".join(out), [flags[m] for m in mapping], mapping
+    return ("".join(out), [flags[m] for m in mapping], mapping,
+            [hrefs[m] for m in mapping])
 
 
 class _BlockParser(HTMLParser):
@@ -188,8 +199,14 @@ class _BlockParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self._line_offsets = line_offsets
         self._open = []
+        # Stack of open <a> hrefs (Round 28.1): the current
+        # link target for anchor-target consistency checks.
+        self._anchors = []
         self._current = None
         self.blocks = []
+
+    def _anchor_href(self):
+        return self._anchors[-1] if self._anchors else None
 
     def _pos(self):
         lineno, col = self.getpos()
@@ -198,7 +215,8 @@ class _BlockParser(HTMLParser):
     def _flush(self):
         if self._current is None:
             return
-        text, flags, mapping = _collapse(self._current["parts"])
+        text, flags, mapping, hrefs = _collapse(
+            self._current["parts"])
         if text:
             self.blocks.append({
                 "tag": self._current["tag"],
@@ -207,6 +225,7 @@ class _BlockParser(HTMLParser):
                 "html_start": self._current["html_start"],
                 "html_end": self._pos(),
                 "anchor_flags": flags,
+                "anchor_hrefs": hrefs,
                 "raw_mapping": mapping,
                 "parts": self._current["parts"],
             })
@@ -224,19 +243,23 @@ class _BlockParser(HTMLParser):
         elif tag == "br":
             if self._current is not None:
                 self._current["parts"].append(
-                    (" ", "a" in self._open))
+                    (" ", "a" in self._open, self._anchor_href()))
+        if tag == "a":
+            self._anchors.append(dict(attrs).get("href"))
         self._open.append(tag)
 
     def handle_endtag(self, tag):
         if tag in BLOCK_TAGS:
             self._flush()
+        if tag == "a" and self._anchors:
+            self._anchors.pop()
         if tag in self._open:
             self._open.remove(tag)
 
     def handle_data(self, data):
         if self._current is not None:
             self._current["parts"].append(
-                (data, "a" in self._open))
+                (data, "a" in self._open, self._anchor_href()))
 
 
 def parse_html_blocks(html_text):
@@ -249,8 +272,10 @@ def parse_html_blocks(html_text):
     whitespace collapsed), ``html_start`` / ``html_end``
     (offsets into ``html_text``), ``anchor_flags`` (per
     character of ``text``: inside an ``<a>`` element or not),
-    and ``parts`` (the raw (text, in_anchor) pieces, kept for
-    audit). Text outside any block-level element is ignored
+    ``anchor_hrefs`` (per character: the ``href`` of the
+    ``<a>`` element it sat inside, or None — Round 28.1),
+    and ``parts`` (the raw (text, in_anchor, href) pieces,
+    kept for audit). Text outside any block-level element is ignored
     (a filing's inline-XBRL header carries no headings).
     """
     line_offsets = [0]
@@ -271,10 +296,14 @@ def find_marker_occurrences(blocks, marker):
     Returns one dict per occurrence: ``block_index`` (index
     into ``blocks``), ``span_start`` / ``span_end`` (offsets
     into the block's ``text``), ``matched`` (the exact block
-    text matched), and ``in_anchor`` (True when every
+    text matched), ``in_anchor`` (True when every
     non-space character of the matched text sat inside an
     ``<a>`` element — a Table of Contents link or a
-    cross-reference link, never a section heading). No
+    cross-reference link, never a section heading), and
+    ``anchor_href`` (Round 28.1 additive: the single
+    ``href`` every non-space character of an in-anchor
+    match sat inside, or None when the match is not
+    in-anchor or spans more than one link target). No
     classification is done here: the caller classifies with
     the existing flattened-text rules plus the two
     HTML-specific rules (in-anchor is a mention; a marker
@@ -292,12 +321,22 @@ def find_marker_occurrences(blocks, marker):
             in_anchor = all(
                 flag for flag, ch in zip(flags, block["text"][start:end])
                 if not ch.isspace()) if raw else False
+            hrefs = block.get("anchor_hrefs") or []
+            distinct = {
+                hrefs[i]
+                for i in range(start, min(end, len(hrefs)))
+                if not block["text"][i].isspace()
+                and hrefs[i] is not None}
+            anchor_href = (
+                distinct.pop()
+                if in_anchor and len(distinct) == 1 else None)
             found.append({
                 "block_index": index,
                 "span_start": start,
                 "span_end": end,
                 "matched": block["text"][start:end],
                 "in_anchor": in_anchor,
+                "anchor_href": anchor_href,
             })
             start = hay.find(hay_needle, end)
     return found
