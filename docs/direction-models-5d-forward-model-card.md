@@ -328,6 +328,60 @@ counted by script on 2026-12-11 (branch tip
   started is the ability to see, per symbol and per run, exactly
   which gate is keeping it from starting.
 
+## Round 28, PR 28.2 — persisted run summaries (§28.2)
+
+The 27.3 diagnostics live in the run summary, which until now
+survived only in Actions job logs. PR 28.2 makes every
+completed run's summary a durable, append-only repository
+record: `run_day` appends the summary dict as one JSON line to
+`run-summaries.jsonl` beside the calls file (exactly once per
+completed run; a refused run appends nothing), and `publish()`
+carries it to the data branch under the same append-only
+invariant as every other `*.jsonl` output — a missing local
+summaries file publishes as empty only at genesis, and remote
+rows with a missing or non-extending local file refuse the
+publish loudly. `scripts/forward_clock_rollup.py` (read-only,
+local path, no network) turns the persisted summaries into a
+per-symbol blocker census: runs observed, counts by diagnostic
+reason and outcome, first/last run dates, and the `knn15_5d`
+model-call count. Logging behaviour is otherwise unchanged: no
+call-log schema change, no slot-discipline change, no
+settlement change, no fold-history schema change, and
+`toolkit/knn15_5d_call.py` is **not modified**, so
+`model_code_hash()` does not move. This PR logs no live call.
+
+### Dated live state (2026-12-12, from script output)
+
+Read from the `data/track-record` branch via the GitHub API
+(contents endpoint, `ref=data/track-record`) and counted by
+script on 2026-12-12 (branch tip
+`12ceb757d0a2bcb5f4876d2f5d039e580b7e4a35`, last commit
+2026-12-11T11:25:24Z; 39 rows: 23 calls, 16 settlements):
+
+- **23 calls logged: 16 settled, 7 open.** Rule counts:
+  13 `sma50_trend`, 7 `mom20_sign`, **3 `knn15_5d`**.
+- **The model-call clock started on 2026-12-11.** The three
+  `knn15_5d` calls (SPY, AAPL, VT) were logged 2026-12-11 by
+  scheduled run 48772886398 on pre-27.3 code (`59d819f`), so
+  they carry no diagnostics and why those slots produced model
+  calls is not retrospectively diagnosable. All three are open.
+- **Fold-history store: 0 rows** (0/100 toward the calibration
+  switch bar) — no `knn15_5d` call has settled yet.
+- **P(up) is still raw** (v1.1.0); no calibration switch has
+  been made or justified.
+- **No diagnosed run exists yet.** PR #119 (27.3 diagnostics)
+  merged 2026-12-12 07:57 UTC; the most recent Daily track
+  record run (workflow 417173393) at this reading is
+  48772886398, 2026-12-11 — pre-diagnostics. The first
+  diagnosed runs will be the first entries in
+  `run-summaries.jsonl` once this PR and the workflow seed
+  step land.
+- **No forward edge is claimed.** Three open model calls are
+  not evidence. The headline remains withheld below 100
+  settled calls; the only honest statement remains "backtest
+  edge, forward test running" — now with the clock running and
+  every future run's gate outcomes on the record.
+
 ## What this does NOT claim
 
 - No edge is claimed forward from the v2 backtest alone. The
@@ -344,11 +398,14 @@ counted by script on 2026-12-11 (branch tip
 
 ## What still keeps this from being the most advanced, and why
 
-- The forward clock has not started: zero knn15_5d calls are
-  logged by this PR, and the first one arrives only with the
-  next daily run after M3 merges. At one call per ticker per 5
-  trading days across at most 6 eligible tickers, 100 settled
-  knn15_5d calls is months away — the verdict cannot be rushed.
+- The forward clock started on 2026-12-11 (three knn15_5d
+  calls, all open, pre-diagnostics — see the 2026-12-12 dated
+  live state above), but at one call per ticker per 5 trading
+  days across at most 6 eligible tickers, 100 settled knn15_5d
+  calls is months away — the verdict cannot be rushed. What
+  PR 28.2 adds is that every future run's gate outcomes are
+  persisted, so the wait produces a blocker census, not just
+  elapsed time.
 - EURUSD=X can never contribute a model call (no traded
   volume), and BTC-USD contributes only while Yahoo serves, so
   the forward test is effectively 5–6 tickers, not 7.

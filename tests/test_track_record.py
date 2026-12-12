@@ -431,16 +431,25 @@ def _origin_head(origin, branch):
     return proc.stdout.strip()
 
 
-def test_publish_second_run_is_idempotent(tmp_path, monkeypatch):
-    """A second identical dispatch must publish 'no changes'.
+def test_publish_second_run_adds_only_a_summary_line(
+        tmp_path, monkeypatch):
+    """A second identical dispatch logs no duplicate calls.
 
     End-to-end publish path, second half of the story the PR #24
     test does not cover. The deployed workflow runs daily, and a
-    manual re-dispatch on the same day must not create a duplicate
-    commit or duplicate calls. Branch creation here is from HEAD
+    manual re-dispatch on the same day must not create duplicate
+    calls. Branch creation here is from HEAD
     (``git worktree add -b``), not ``--orphan`` — the branch is
     absent at the start, so publish() must still create it, with
     the track-record git identity, one commit, and a push.
+
+    Updated deliberately in Round 28, PR 28.2 (protocol §28.2):
+    every completed run now appends its summary to
+    ``run-summaries.jsonl``, so the second dispatch legitimately
+    publishes one more commit — carrying only the appended
+    summary line. The calls log stays byte-identical; the
+    idempotency this test exists to pin (no duplicate calls, no
+    rewritten rows) is unchanged and asserted below.
     """
     repo, origin = _make_git_repo(tmp_path)
     assert _main_with_fake_fetch(monkeypatch, repo, "2026-11-06") == 0
@@ -454,13 +463,32 @@ def test_publish_second_run_is_idempotent(tmp_path, monkeypatch):
         capture_output=True, text=True, check=True).stdout.strip()
     assert author == "track-record\x00track-record@users.noreply.github.com"
     head_before = _origin_head(origin, "data/track-record")
-    # Same day, same bars: run_day logs 0 new calls, publish finds
-    # no changes and must not commit again.
-    assert _main_with_fake_fetch(monkeypatch, repo, "2026-11-06") == 0
-    assert _origin_head(origin, "data/track-record") == head_before
-    assert _origin_rev_list_count(origin, "data/track-record") == 2
+    calls_before = _origin_file(origin, "data/track-record",
+                                "calls.jsonl")
     assert len(_origin_file(origin, "data/track-record",
-                            "calls.jsonl").splitlines()) == 7
+                            "run-summaries.jsonl").splitlines()) == 1
+    # Same day, same bars: run_day logs 0 new calls. Round 28,
+    # PR 28.2: the completed re-run appends its summary, so
+    # publish commits exactly that one appended line — the calls
+    # log itself is byte-identical and gains no duplicate call.
+    assert _main_with_fake_fetch(monkeypatch, repo, "2026-11-06") == 0
+    assert _origin_head(origin, "data/track-record") != head_before
+    assert _origin_rev_list_count(origin, "data/track-record") == 3
+    assert _origin_file(origin, "data/track-record",
+                        "calls.jsonl") == calls_before
+    assert len(calls_before.splitlines()) == 7
+    summaries = _origin_file(origin, "data/track-record",
+                             "run-summaries.jsonl").splitlines()
+    assert len(summaries) == 2
+    second = json.loads(summaries[1])
+    assert second["as_of"] == "2026-11-06"
+    assert second["calls_logged"] == 0
+    # The second commit touches run-summaries.jsonl only.
+    changed = subprocess.run(
+        ["git", "--git-dir", str(origin), "show", "--name-only",
+         "--format=", "data/track-record"],
+        capture_output=True, text=True, check=True).stdout.split()
+    assert changed == ["run-summaries.jsonl"]
 
 
 def test_publish_with_missed_days_publishes_nonempty_log(
