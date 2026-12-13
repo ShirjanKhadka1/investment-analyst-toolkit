@@ -3,8 +3,10 @@
 Protocol audit correction 1 retired the "gate total vs 1200s" framing:
 scripts/qa.py `_run` gives EVERY gate's subprocess call its own
 timeout (1200s at the M3 base, raised to 1800s by the Round 26.1
-decision), `gate_tests` calls `_run` three times (plain pytest,
-coverage run, coverage report), `main()` has no global timeout, and
+decision), `gate_tests` calls `_run` four times since Round 28.3
+(plain pytest, coverage run, coverage report, and the slow
+collect-only its REUSE run artifact records; three times before
+28.3), `main()` has no global timeout, and
 the deployed `.github/workflows/test.yml` carries zero
 `timeout-minutes`. The Round 26.1 decision (RAISE — recorded in the
 dated §26.1 M3 amendment in docs/round-26-protocol.md) rests on
@@ -60,6 +62,12 @@ def _fake_run_factory(calls):
         if cmd[-1] == "report":
             return _Proc(0, "Name    Stmts   Miss  Cover\n"
                          "TOTAL     100      8    92%\n")
+        if "--collect-only" in cmd:
+            # Round 28.3: gate_tests records the slow count for its
+            # run artifact via the same collect-only generate_status
+            # uses.
+            return _Proc(0, "tests/test_tiny.py::test_slow_double\n"
+                         "1/3 tests collected (2 deselected) in 0.10s")
         return _Proc(0, "2138 passed, 1 skipped, 8 deselected in 200.00s")
     return fake_run
 
@@ -71,11 +79,19 @@ def _exe_name(part):
     return Path(part).stem
 
 
-def test_gate_tests_makes_exactly_three_run_calls(monkeypatch):
+def test_gate_tests_makes_exactly_four_run_calls(monkeypatch):
+    # Updated deliberately in Round 28.3 (REUSE, protocol §28.3):
+    # gate_tests now makes a fourth _run call — the slow
+    # collect-only whose count its run artifact records so the
+    # split status gates need not re-run any suite. The 26.1 pin of
+    # three calls was correct for its round; the structure changed
+    # by the pre-registered REUSE decision, and the guard values
+    # the 26.1 decision rests on (per-call 1800s) are unchanged.
     calls = []
     monkeypatch.setattr(qa, "_run", _fake_run_factory(calls))
+    monkeypatch.setattr(qa, "_STATUS_ARTIFACT", None)
     assert qa.gate_tests(None) == 0
-    assert len(calls) == 3
+    assert len(calls) == 4
     # 1: plain pytest, fast suite only. Assert on the executable
     # stem and the argument tail, never the resolved path.
     assert calls[0][-4:] == ["tests/", "-q", "-m", "not slow"]
@@ -88,6 +104,13 @@ def test_gate_tests_makes_exactly_three_run_calls(monkeypatch):
     # 3: coverage report only (seconds-scale, no test run).
     assert calls[2][-1:] == ["report"]
     assert _exe_name(calls[2][-2]) == "coverage"
+    # 4: slow collect-only for the run artifact (Round 28.3): no
+    # test executes, and the artifact is recorded for the split
+    # status gates.
+    assert calls[3][-5:] == ["tests/", "-m", "slow",
+                             "--collect-only", "-q"]
+    assert _exe_name(calls[3][-6]) == "pytest"
+    assert qa._STATUS_ARTIFACT is not None
 
 
 def test_gate_tests_fails_if_plain_run_fails(monkeypatch):

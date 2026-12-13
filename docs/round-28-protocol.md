@@ -362,4 +362,119 @@ conditions verified on the base, fails the item.
 
 ## Amendments
 
-None yet.
+### 2026-12-12 — §28.3: guard-structure measurements and decision
+
+**Duplication verified from code (step 1).** On the protocol-commit
+tree (base `8492af1` + protocol `60c1702`):
+
+- `gate_tests` (`scripts/qa.py`) runs, via `_run` (1800s per call):
+  1. `pytest tests/ -q -m "not slow"` (binary on PATH, else
+     `python -m pytest`; locally `python -m pytest`),
+  2. `coverage run -m pytest tests/ -q -m "not slow"`,
+  3. `coverage report`.
+- `_status_part_gate("counts")` runs
+  `generate_status.py --only counts`, whose `pytest_counts` runs
+  `python -m pytest tests -q -m "not slow"` — the same plain suite —
+  plus `slow_test_count`: `python -m pytest tests -m slow
+  --collect-only -q` (collection only, no test executes).
+- `_status_part_gate("coverage")` runs
+  `generate_status.py --only coverage`, whose `_coverage_part` runs
+  `python -m coverage run -m pytest tests -q -m "not slow"` plus
+  `python -m coverage report` — the same coverage suite.
+
+One `qa.py` invocation therefore executes two plain runs and two
+coverage runs, as audit correction 4 recorded.
+
+**Measurements (step 2).** Local, sequential, uncontended, on the
+protocol-commit tree; wall times from the measuring script's
+`time.monotonic` output (log `measure_283.log`):
+
+- counts half (`--only counts`): 535.45s
+- coverage half (`--only coverage`): 1524.28s
+- `gate_tests` plain run: 556.52s (2255 passed, 1 skipped,
+  8 deselected)
+- `gate_tests` coverage run: 1528.55s; coverage report: 1.64s
+  (TOTAL 92%, 13472 statements, 1080 missed — the same total the
+  suite-driven status.json recorded)
+- slow collect-only (the extra inside the counts half): 2.36s
+
+The status halves (2059.73s combined) re-run the suites `gate_tests`
+already ran (2086.71s combined). The coverage half exceeds the
+1200s per-run guard locally by 324.28s on this slow local day,
+while the single `gate_tests` coverage run (1528.55s) sits inside
+the 1800s outer guard with 271.45s margin. A first measurement
+pass was contaminated by a full 512MB tmpfs: 142 tests failed with
+ENOSPC during the first gate-coverage measurement; the tmpfs was
+cleared, TMPDIR pointed at disk, and the measurements above were
+re-taken clean (the contaminated log is kept and the episode is
+recorded here rather than silently discarded). A runtime restart
+interrupted the clean re-measurement during the coverage half;
+step (a) had completed clean and steps (b)–(e) were resumed
+sequentially, each subprocess timed independently.
+
+**CI evidence (step 3).** Method: GitHub Actions API, Tests
+workflow (id 399375659); `GET /actions/runs/{id}/attempts/{n}/jobs`,
+quality-job durations from `started_at`/`completed_at`; the
+failing gate named from the quality job logs
+(`GET /actions/jobs/{id}/logs`). Limits: the API exposes
+step-level timestamps only and Actions log line timestamps cluster
+at flush time, so per-gate durations inside the `qa.py` step are
+not directly measurable from the API; the 1200s figure for the two
+failures is the `TimeoutExpired` message in the job log itself.
+
+| run | attempt | quality job | qa.py step | outcome |
+|---|---|---|---|---|
+| 48941191774 (27.3 push) | 1 | 3448s | 3436s | FAIL: readme-claim-coverage TimeoutExpired after 1200s |
+| 48885619454 (27.2 PR) | 1 | 3395s | 3385s | FAIL: readme-claim-coverage TimeoutExpired after 1200s |
+| 48885619454 | 2 | 2105s | 2096s | success |
+| 48946650183 | 1 | 1961s | 1952s | success |
+| 48936576467 | 1 | 2790s | 2776s | success |
+| 48879911343 | 1 | 1806s | 1797s | success |
+| 48872294538 | 1 | 2790s | 2775s | success |
+
+In both failures every earlier gate passed, including `tests` (the
+first coverage run) and `readme-claim-counts`; the failure is the
+duplicated second coverage run hitting the 1200s per-run guard.
+Successful quality jobs span 1806–2790s with the duplication in
+place.
+
+Decision: **REUSE**, per the pre-registered rule. No guard value
+changes: `STATUS_PART_TIMEOUT` stays 1200s, the outer `_run` guard
+stays 1800s, and the workflow file is untouched.
+
+Condition verification:
+
+- (a) Duplication confirmed: the code inspection above plus the
+  measurements — the status halves re-run the same suites
+  `gate_tests` already ran.
+- (b) Byte-identity: the artifact-driven `status.json` is
+  byte-identical to the suite-driven one except `generated_at`.
+  Verified by the fake-repo pinning test
+  (`test_artifact_status_byte_identical_to_suite_status`, same
+  generate_status code paths both ways) and by the real-tree proof
+  in this PR's local verification (suite-driven full
+  `generate_status.py` run vs `qa.py --only tests` artifact +
+  `--from-artifact` halves, diffed byte for byte).
+- (c) Standalone `generate_status.py` unchanged: without
+  `--from-artifact` every code path is the pre-28.3 one; the
+  existing fake-repo split tests pass unchanged, and the
+  suite-driven status.json above was produced by the standalone
+  path on the implementation tree.
+- (d) Artifact never committed: written only by `gate_tests`, only
+  on a fully passing tests gate, under `tempfile.mkdtemp` outside
+  the tree; the secrets gate scans tree + history and cannot see
+  it, and the pinning test asserts the artifact path is outside
+  the repo root.
+
+Under REUSE one `qa.py` invocation runs one plain suite and one
+coverage suite (plus the 2.36s slow collect-only the artifact
+records); the split gates write status.json from the artifact, and
+the 1200s guard now bounds only the standalone halves (no artifact
+in the invocation, e.g. `--only readme-claim-coverage`, which
+keeps today's suite-running behaviour). SPLIT was not needed and
+was not evaluated further, per the rule's ordering.
+
+**New watch threshold:** revisit when a single in-qa coverage run
+exceeds 1200s local uncontended on a normal-speed day, when the CI
+slow-day estimate for a single coverage run exceeds 1200s, or when
+any single suite run's local margin to its guard falls below 120s.
