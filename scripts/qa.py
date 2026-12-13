@@ -116,6 +116,20 @@ STATUS_REPO = "investment-analyst-toolkit"  # same repo name qa_readme.py passes
 # uncontended on a normal-speed day, when the CI slow-day estimate
 # for a single coverage run exceeds 1200s, or when any single suite
 # run's local margin to its guard falls below 120s.
+# Round 29.3 (protocol §29.3 amendment, 2026-12-13) profiled the
+# suite under that watch and decided LEAVE by the pre-registered
+# rule: fast suite 646.31s local uncontended, single coverage run
+# 1761.46s (38.54s inside the 1800s outer guard — both local watch
+# conditions tripped), top-10 slowest tests 27.81% of fast-suite
+# wall time (OPTIMISE's 40% threshold not met), and a 2-partition
+# coverage split measured 724.10s + 1055.42s = 1779.52s with
+# combined rows identical to the single run (PARTITION's 720s
+# per-partition condition unavailable: the suite's coverage work
+# exceeds 2 x 720s). Structure and guard values are unchanged; the
+# watch stays live, and the amendment records the 3-way partition
+# and repeated-eval-re-run candidates for a future pre-registered
+# item. CI quality on f5a178c measured 1561s (API check-runs), so
+# CI is not the binding constraint today; the local margin is.
 STATUS_PART_TIMEOUT = 1200
 
 # Round 28.3 REUSE: path of the run artifact gate_tests recorded in
