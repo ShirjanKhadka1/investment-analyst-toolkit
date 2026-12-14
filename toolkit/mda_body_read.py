@@ -342,6 +342,36 @@ SHORTFALL_NOTE_29_1 = (
     "JPM in 21.1 as re-frozen in 24.2 — no frozen "
     "mda_text)")
 
+# Round 30.3 extension (protocol §30.3): the named
+# exhibit Sony (SONY) is UNKNOWN (attempted
+# 2026-12-14, Form 20-F accession 0001193125-26-274893:
+# the Item 5 start heading is located, flat
+# 342865-342909, but the Item 6 end candidate is
+# rejected by R2, R3W and R6 — the block after the
+# marker is a bare 'A.' with the label text in the
+# following block, the R3W window totals 66 words with
+# no narrative block, and the contents fragment
+# 'txa28719_20' does not match the candidate block's
+# missing id — so no end boundary exists and no span
+# is frozen). The scope is the same 12 exhibits as
+# 29.1 plus SONY; the mechanical read stays at 50
+# chunks (10 scored — ASML, JPM and SONY UNKNOWN). The
+# 22.3, 23.2, 24.2, 26.2, 27.2, 28.1 and 29.1 scopes
+# are unchanged by this extension, and their published
+# results never move.
+BODY_ORDER_30_3 = BODY_ORDER_29_1 + ("SONY",)
+EXHIBIT_AS_OF_30_3 = {
+    **EXHIBIT_AS_OF_29_1,
+    "SONY": "2026-12-14",
+}
+EXPECTED_CHUNKS_30_3 = 65
+SHORTFALL_NOTE_30_3 = (
+    "ASML, JPM and SONY are UNKNOWN (ASML re-judged "
+    "under the 29.1 windowed-R3 rule and rejected by "
+    "R3W, JPM in 21.1 as re-frozen in 24.2, SONY "
+    "attempted in 30.3 and rejected by R2/R3W/R6 — "
+    "no frozen mda_text)")
+
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3
 # rule 1, carried over unchanged via 21.2).

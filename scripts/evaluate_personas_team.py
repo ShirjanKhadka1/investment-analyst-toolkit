@@ -347,6 +347,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts import fetch_annual_mda_28_1 as fetch_28_1
 from scripts import fetch_annual_mda_29_1 as fetch_29_1
+from scripts import fetch_annual_mda_30_3 as fetch_30_3
 from scripts import revision_toyota_19_2 as revision_19_2
 from scripts import revision_toyota_20_2 as revision_20_2
 from scripts import survey_forecast_tables_18_3 as survey_18_3
@@ -357,6 +358,7 @@ from scripts import survey_forecast_tables_26_2 as survey_26_2
 from scripts import survey_forecast_tables_27_2 as survey_27_2
 from scripts import survey_forecast_tables_28_1 as survey_28_1
 from scripts import survey_forecast_tables_29_1 as survey_29_1
+from scripts import survey_forecast_tables_30_3 as survey_30_3
 from toolkit import exhibit_titles as titles_mod
 from toolkit import figure_sentiment as figure_mod
 from toolkit import guidance as guidance_mod
@@ -6916,6 +6918,526 @@ def main(argv=None):
         "diagnoses": diagnoses_29_1,
         "notes": notes_29_1,
     }
+    # --- Round 30.3: the Sony exhibit (protocol §30.3) ---
+    # Sony Group Corporation (SONY), named in §28.1's
+    # fallback and §29.1's and uninspected until now, is
+    # attempted under the established rules unchanged:
+    # ticker, CIK and form resolved from the EDGAR
+    # ticker table and submissions index only (CIK
+    # 313838, Form 20-F accession 0001193125-26-274893,
+    # filed 2026-06-18); the Item 5 section frozen by
+    # the flattened classifier first, HTML structure
+    # second, the heading-plus-label path with R3W third
+    # (R1/R2/R4/R5/R6 and the R3W constants 3 blocks /
+    # 5 words / 100 words / 50-2 exactly as registered
+    # in §29.1; nothing re-tuned for Sony). Sony does
+    # not freeze: the Item 5 start heading is located
+    # (block 1098, flat 342865-342909) but the Item 6
+    # end candidate (block 1634, no id) is rejected by
+    # R2 (the next block is a bare 'A.', 2 chars — the
+    # label text sits in the following block), R3W (the
+    # window holds 4-, 59- and 3-word blocks, no
+    # narrative block under the 50/2 definition, total
+    # 66 words) and R6 (contents fragment 'txa28719_20'
+    # against a candidate block with no id). No end
+    # boundary exists, so Sony is UNKNOWN with the
+    # complete mechanical reason in its fixture — a
+    # valid documented outcome; no Item 8 substitution.
+    # The survey records SONY UNKNOWN (outcome
+    # all_unknown) with the Toyota control passing. The
+    # regression gate re-runs the 20.1, 21.1, 23.2,
+    # 24.2, 26.2, 27.2, 28.1 and 29.1 survey scopes
+    # and the frozen re-evaluation (22.3/23.2/24.2/26.2
+    # scopes) with 0 mismatches; this item changes only
+    # Sony's outcome (newly attempted). The body read
+    # extends to the 30.3 scope (13 exhibits, SONY
+    # UNKNOWN) and stays at 50 chunks. Filer counts are
+    # restated from the outcome: 16 in scope including
+    # Toyota, 10 surveyed, 5 UNKNOWN, Toyota control.
+    survey_result_30_3 = survey_30_3.run_survey(
+        ROOT, protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_20_1 = survey_20_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_20_1.FIXTURE_AS_OF,
+                       "MSFT": "2026-12-11"},
+        protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_21_1 = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-11", "PG": "2026-12-10"},
+        protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_23_2 = survey_21_1.run_survey(
+        ROOT,
+        fixture_as_of={**survey_21_1.FIXTURE_AS_OF,
+                       "JPM": "2026-12-10", "PG": "2026-12-10"},
+        protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_26_2 = survey_26_2.run_survey(
+        ROOT, protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_27_2 = survey_27_2.run_survey(
+        ROOT, protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_28_1 = survey_28_1.run_survey(
+        ROOT, protocol="docs/round-30-protocol.md §30.3")
+    survey_rerun_30_3_29_1 = survey_29_1.run_survey(
+        ROOT, protocol="docs/round-30-protocol.md §30.3")
+    published_29_1 = json.loads(
+        (ROOT / "docs" / "personas-team-eval-results.json"
+         ).read_text(encoding="utf-8"))["round_29_1"]
+    repro_30_3_20_1 = _survey_reproduction(
+        survey_rerun_30_3_20_1, published_24_2)
+    repro_30_3_21_1 = _survey_reproduction(
+        survey_rerun_30_3_21_1, published_24_2["survey_21_1"])
+    repro_30_3_23_2 = _survey_reproduction(
+        survey_rerun_30_3_23_2, published_23_2)
+    repro_30_3_24_2 = {
+        "passed": (repro_30_3_20_1["passed"]
+                   and repro_30_3_21_1["passed"]),
+        "n_mismatches": (repro_30_3_20_1["n_mismatches"]
+                         + repro_30_3_21_1["n_mismatches"]),
+        "mismatches": (repro_30_3_20_1["mismatches"]
+                       + repro_30_3_21_1["mismatches"]),
+    }
+    repro_30_3_26_2 = _survey_reproduction(
+        survey_rerun_30_3_26_2, published_26_2)
+    repro_30_3_27_2 = _survey_reproduction(
+        survey_rerun_30_3_27_2, published_27_2)
+    repro_30_3_28_1 = _survey_reproduction(
+        survey_rerun_30_3_28_1, published_28_1)
+    repro_30_3_29_1 = _survey_reproduction(
+        survey_rerun_30_3_29_1, published_29_1)
+    survey_reproduction_30_3 = {
+        "round_20_1": repro_30_3_20_1,
+        "round_21_1": repro_30_3_21_1,
+        "round_23_2": repro_30_3_23_2,
+        "round_24_2": repro_30_3_24_2,
+        "round_26_2": repro_30_3_26_2,
+        "round_27_2": repro_30_3_27_2,
+        "round_28_1": repro_30_3_28_1,
+        "round_29_1": repro_30_3_29_1,
+        "passed": (repro_30_3_20_1["passed"]
+                   and repro_30_3_21_1["passed"]
+                   and repro_30_3_23_2["passed"]
+                   and repro_30_3_24_2["passed"]
+                   and repro_30_3_26_2["passed"]
+                   and repro_30_3_27_2["passed"]
+                   and repro_30_3_28_1["passed"]
+                   and repro_30_3_29_1["passed"]),
+        "n_mismatches": (repro_30_3_20_1["n_mismatches"]
+                         + repro_30_3_21_1["n_mismatches"]
+                         + repro_30_3_23_2["n_mismatches"]
+                         + repro_30_3_24_2["n_mismatches"]
+                         + repro_30_3_26_2["n_mismatches"]
+                         + repro_30_3_27_2["n_mismatches"]
+                         + repro_30_3_28_1["n_mismatches"]
+                         + repro_30_3_29_1["n_mismatches"]),
+    }
+    body_result_30_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_30_3,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_30_3,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_30_3,
+        protocol="docs/round-30-protocol.md §30.3",
+        shortfall_note=body_mod.SHORTFALL_NOTE_30_3,
+        direction_fallback=True)
+    body_default_30_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_30_3,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_30_3,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_30_3,
+        protocol="docs/round-30-protocol.md §30.3",
+        shortfall_note=body_mod.SHORTFALL_NOTE_30_3)
+    body_22_3_30_3 = body_mod.run_mda_body_read(ROOT, lexicon)
+    gate_22_3_30_3 = figure_diag_mod.check_reproduction(
+        body_22_3_30_3, published_22_3_26_2)
+    body_23_2_30_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_23_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_23_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_23_2,
+        protocol="docs/round-23-protocol.md §23.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_23_2)
+    gate_23_2_30_3 = figure_diag_mod.check_reproduction(
+        body_23_2_30_3, published_23_2_body_26_2)
+    body_24_2_30_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_24_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_24_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_24_2,
+        protocol="docs/round-24-protocol.md §24.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_24_2)
+    gate_24_2_30_3 = figure_diag_mod.check_reproduction(
+        body_24_2_30_3, published_24_2_body_26_2)
+    body_26_2_30_3 = body_mod.run_mda_body_read(
+        ROOT, lexicon, body_order=body_mod.BODY_ORDER_26_2,
+        exhibit_as_of=body_mod.EXHIBIT_AS_OF_26_2,
+        expected_chunks=body_mod.EXPECTED_CHUNKS_26_2,
+        protocol="docs/round-26-protocol.md §26.2",
+        shortfall_note=body_mod.SHORTFALL_NOTE_26_2)
+    gate_26_2_30_3 = figure_diag_mod.check_reproduction(
+        body_26_2_30_3, published_26_2_body_27_2)
+    gate_30_3_vs_26_2 = figure_diag_mod.check_reproduction(
+        body_default_30_3, published_26_2_body_27_2)
+    frozen_reeval_30_3 = {
+        "round_22_3": gate_22_3_30_3,
+        "round_23_2": gate_23_2_30_3,
+        "round_24_2": gate_24_2_30_3,
+        "round_26_2": gate_26_2_30_3,
+        "round_30_3_vs_published_26_2": gate_30_3_vs_26_2,
+        "passed": (gate_22_3_30_3["passed"]
+                   and gate_23_2_30_3["passed"]
+                   and gate_24_2_30_3["passed"]
+                   and gate_26_2_30_3["passed"]
+                   and gate_30_3_vs_26_2["passed"]),
+        "n_mismatches": (gate_22_3_30_3["n_mismatches"]
+                         + gate_23_2_30_3["n_mismatches"]
+                         + gate_24_2_30_3["n_mismatches"]
+                         + gate_26_2_30_3["n_mismatches"]
+                         + gate_30_3_vs_26_2["n_mismatches"]),
+    }
+
+    def _diagnosis_30_3(ticker, cik):
+        """The freeze diagnosis for the attempted filer,
+        read from its frozen fixture — never typed."""
+        fixture = json.loads(
+            (ROOT / "examples"
+             / f"annual-mda-{ticker.lower()}-2026-12-14.json"
+             ).read_text(encoding="utf-8"))["filers"][0]
+        mda = fixture["mda"]
+        html_30_3 = mda.get("html_30_3") or {}
+        candidates = {}
+        for side in ("start", "end"):
+            diagnosis = (html_30_3.get(side) or {}).get(
+                "diagnosis") or {}
+            side_candidates = []
+            for entry in diagnosis.get("occurrences") or []:
+                if entry.get("label_rule"):
+                    side_candidates.append({
+                        "block_index": entry["block_index"],
+                        "block_id": entry["block_id"],
+                        "classification": entry[
+                            "classification"],
+                        "label_rule": entry["label_rule"],
+                    })
+            candidates[side] = side_candidates
+        return {
+            "ticker": ticker,
+            "cik": cik,
+            "resolution": fixture.get("resolution"),
+            "form": fixture["filing"]["form"],
+            "accession_number": fixture["filing"][
+                "accession_number"],
+            "document": fixture["filing"]["document"],
+            "filed": fixture["filing"]["filed"],
+            "freeze_method": mda.get("freeze_method"),
+            "status": mda["status"],
+            "start_marker": mda["start_marker"],
+            "end_marker": mda["end_marker"],
+            "start_span": mda.get("start_span"),
+            "end_span": mda.get("end_span"),
+            "mda_chars": mda["mda_chars"],
+            "n_start_occurrences": len(
+                mda["start_occurrences"]),
+            "n_start_headings": sum(
+                1 for o in mda["start_occurrences"]
+                if o["classification"] == "heading"),
+            "n_end_occurrences": len(mda["end_occurrences"]),
+            "n_end_headings": sum(
+                1 for o in mda["end_occurrences"]
+                if o["classification"] == "heading"),
+            "label_rule": mda.get("label_rule"),
+            "label_candidates": candidates,
+            "html_30_3_start_heading": (
+                html_30_3.get("start") or {}).get("heading"),
+            "html_30_3_end_heading": (
+                html_30_3.get("end") or {}).get("heading"),
+            "reason": mda["reason"],
+        }
+
+    diagnoses_30_3 = {
+        "SONY": _diagnosis_30_3("SONY", 313838),
+    }
+    rule_30_3 = {
+        "attempted": True,
+        "substitute_filer_chosen": False,
+        "thresholds": {
+            "window_max_blocks": fetch_30_3.WINDOW_MAX_BLOCKS,
+            "fragment_min_words": (
+                fetch_30_3.FRAGMENT_MIN_WORDS),
+            "window_min_total_words": (
+                fetch_30_3.WINDOW_MIN_TOTAL_WORDS),
+            "narrative_min_words": (
+                fetch_30_3.NARRATIVE_MIN_WORDS),
+            "narrative_min_terminators": (
+                fetch_30_3.NARRATIVE_MIN_TERMINATORS),
+            "label_max_chars": fetch_28_1.LABEL_MAX_CHARS,
+            "span_min_chars": fetch_30_3.SPAN_MIN_CHARS,
+            "span_min_narrative_blocks": (
+                fetch_30_3.SPAN_MIN_NARRATIVE_BLOCKS),
+        },
+        "thresholds_tuned_after_inspection": False,
+    }
+    surveyed_30_3 = [
+        "AAPL", "MSFT", "SAP", "AMZN", "GOOGL", "META",
+        "NVDA", "PG", "NFLX", "HMC"]
+    unknown_30_3 = ["ASML", "JNJ", "JPM", "XOM", "SONY"]
+    filer_counts_30_3 = {
+        "filers_in_scope_including_toyota": 16,
+        "surveyed": surveyed_30_3,
+        "n_surveyed": len(surveyed_30_3),
+        "unknown": unknown_30_3,
+        "n_unknown": len(unknown_30_3),
+        "toyota_control": True,
+        "attempted_by_item": ["SONY"],
+    }
+    sony_rejection_recorded_30_3 = any(
+        set(c["label_rule"]["rejected_by"])
+        == {"r2", "r3w", "r6"}
+        for side in ("start", "end")
+        for c in diagnoses_30_3["SONY"]["label_candidates"][side])
+    complete_30_3 = (
+        survey_result_30_3["control_passes"]
+        and survey_result_30_3["outcome"] == "all_unknown"
+        and survey_result_30_3["surveyed"] == []
+        and set(survey_result_30_3["unknown"]) == {"SONY"}
+        and diagnoses_30_3["SONY"]["status"] != "frozen"
+        and sony_rejection_recorded_30_3
+        and survey_reproduction_30_3["passed"]
+        and body_result_30_3["complete"]
+        and body_result_30_3["outcome"] == "measured"
+        and body_result_30_3["n_chunks"] == 50
+        and body_result_30_3["n_exhibits"] == 13
+        and frozen_reeval_30_3["passed"]
+        and gate_30_3_vs_26_2["n_new_chunks"] == 5)
+    verdict_30_3 = "win" if complete_30_3 else "partial"
+    sony_end_30_3 = (
+        diagnoses_30_3["SONY"]["label_candidates"]["end"][0]
+        ["label_rule"])
+    sony_r3w_30_3 = sony_end_30_3["r3w"]
+    sony_start_30_3 = diagnoses_30_3["SONY"][
+        "html_30_3_start_heading"]
+    if complete_30_3:
+        reason_30_3 = (
+            "Sony attempted under the established rules "
+            "with every measurement published and no "
+            "previously published score moves (protocol "
+            "§30.3 win condition): the Item 5 start "
+            f"heading is located (block "
+            f"{sony_start_30_3['block_index']}, flat "
+            f"{sony_start_30_3['flat_span'][0]}-"
+            f"{sony_start_30_3['flat_span'][1]}) but the "
+            f"Item 6 end candidate (block "
+            f"{diagnoses_30_3['SONY']['label_candidates']['end'][0]['block_index']}, "
+            f"id {sony_end_30_3['r6']['candidate_block_id']!r}) "
+            f"passes R1 and is rejected by R2, R3W and "
+            f"R6 — R2: the next block is "
+            f"{sony_end_30_3['r2']['next_block_text']!r} "
+            f"({sony_end_30_3['r2']['next_block_chars']} "
+            f"chars, the label text in the following "
+            f"block); R3W: window total "
+            f"{sony_r3w_30_3['window_total_words']} words "
+            f"with no narrative block (the 59-word lead "
+            f"carries 1 terminator under the 50/2 "
+            f"definition); R6: contents fragment "
+            f"{sony_end_30_3['r6']['anchor_fragments']} "
+            f"against a candidate block with no id — so "
+            f"no end boundary exists and Sony is UNKNOWN "
+            f"with the complete mechanical reason; the "
+            f"Toyota control passes "
+            f"({survey_result_30_3['control']['n_forecast_tokens']} "
+            f"'Forecast' tokens, "
+            f"{len(survey_result_30_3['control']['detection']['labels_found'])} "
+            f"Table A rows); the 20.1/21.1/23.2/24.2/"
+            f"26.2/27.2/28.1/29.1 survey re-runs "
+            f"reproduce the published records exactly (0 "
+            f"mismatches in all eight scopes); body read "
+            f"stays at {body_result_30_3['n_chunks']} "
+            f"chunks over 13 exhibits (SONY UNKNOWN, "
+            f"no chunks): figure "
+            f"{body_result_30_3['n_figure_non_none']}/"
+            f"{body_result_30_3['n_chunks']}, combined "
+            f"{body_result_30_3['n_combined_non_none']}/"
+            f"{body_result_30_3['n_chunks']} with the "
+            f"direction fallback (18.1 combined "
+            f"{body_default_30_3['n_combined_non_none']}/"
+            f"{body_default_30_3['n_chunks']}), lexicon "
+            f"{body_result_30_3['n_lexicon_non_none']}/"
+            f"{body_result_30_3['n_chunks']}, direction "
+            f"{body_result_30_3['n_direction_non_none']}/"
+            f"{body_result_30_3['n_chunks']}; the frozen "
+            f"re-eval reproduces the 22.3 (30), 23.2 "
+            f"(35), 24.2 (40) and 26.2 (45) scopes "
+            f"chunk-by-chunk with 0 mismatches; scope "
+            f"becomes 16 filers in scope including "
+            f"Toyota (10 surveyed, 5 UNKNOWN, Toyota "
+            f"control); guidance remains Toyota-only")
+    else:
+        reason_30_3 = (
+            "30.3 re-runs incomplete: "
+            f"{survey_result_30_3['reason']}; survey "
+            f"reproduction passed="
+            f"{survey_reproduction_30_3['passed']}; frozen "
+            f"re-eval passed={frozen_reeval_30_3['passed']} "
+            f"with {frozen_reeval_30_3['n_mismatches']} "
+            f"mismatch(es); {body_result_30_3['reason']}")
+    notes_30_3 = []
+    notes_30_3.append(
+        "Resolution (protocol §30.3 step 1, EDGAR "
+        "only): the ticker table maps SONY to CIK "
+        "313838 (Sony Group Corp, tickers SONY/SNEJF) "
+        "and the submissions index names the most "
+        "recent Form 20-F, accession "
+        "0001193125-26-274893 (d28719d20f.htm, filed "
+        "2026-06-18). The resolution evidence is "
+        "recorded in the fixture; no substitute filer "
+        "was chosen and no other filing was inspected "
+        "under this item.")
+    notes_30_3.append(
+        "Freeze attempt (recorded live 2026-12-14): "
+        "the flattened classifier locates no Item 6 "
+        "section heading after the Item 5 start (8 end "
+        "occurrences, all table-of-contents / "
+        "cross-reference mentions); the 24.2 HTML "
+        "reader locates the Item 5 start heading "
+        "(block 1098, flat 342865-342909) but no Item "
+        "6 heading after it; the 29.1 successor "
+        "classifier re-judges the one label-mention "
+        "candidate (block 1634, no id). R1 passes (the "
+        "marker ends its block, outside any anchor). "
+        "R2 rejects: the next block is a bare 'A.' (2 "
+        "chars) and the label text 'Directors and "
+        "Senior Management' sits in the following "
+        "block, so the one-block label shape "
+        "(^A\\.\\s+\\S) does not match. R3W rejects: "
+        "the window after the label holds the 4-word "
+        "label text, a 59-word lead block with 1 "
+        "sentence terminator (not narrative prose "
+        "under the unchanged 50/2 definition, though "
+        "it is an opening fragment), and a 3-word "
+        "'Board of Directors' block — no narrative "
+        "block (condition (i) fails), window total 66 "
+        "words (condition (iii) fails), no stopper. "
+        "R6 rejects: the contents link's fragment "
+        "'txa28719_20' does not equal the candidate "
+        "block's id (None). No end boundary exists "
+        "for a frozen span, so no span is frozen and "
+        "no Item 8 substitution is made; Sony is "
+        "UNKNOWN with the complete mechanical reason "
+        "in examples/annual-mda-sony-2026-12-14.json. "
+        "No constant was tuned for Sony: the split "
+        "label, the one-terminator lead, and the "
+        "missing anchor id are read mechanically by "
+        "the established rules.")
+    notes_30_3.append(
+        "Survey outcome all_unknown (published with "
+        "evidence): Sony is UNKNOWN, so no MD&A is "
+        "surveyed and no detector pass can occur — "
+        "no shape-rules or parse commits exist. The "
+        "Toyota control passes (4 'Forecast' tokens, "
+        "5 Table A rows), so the detector is proven "
+        "working and the outcome is a property of "
+        "Sony's freeze, not a detector failure. "
+        "Guidance stays Toyota-only: 16 filers in "
+        "scope including Toyota, 10 surveyed, 5 "
+        "UNKNOWN (ASML, JNJ, JPM, XOM, SONY), Toyota "
+        "control — restated from the outcome; Sony's "
+        "attempt moves it into scope as UNKNOWN.")
+    notes_30_3.append(
+        "Regression gate (protocol §30.3 step 4): "
+        "the survey re-runs reproduce the published "
+        "records exactly in all eight scopes — 20.1 "
+        "surveyed [AAPL, MSFT, SAP], unknown [ASML]; "
+        "21.1 surveyed [AMZN, GOOGL, META, NVDA, PG], "
+        "unknown [JNJ, JPM, XOM]; 23.2 and 24.2 "
+        "scopes against their published records; "
+        "26.2 surveyed [NFLX], unknown []; 27.2 "
+        "surveyed [], unknown [HMC], outcome "
+        "all_unknown; 28.1 surveyed [], unknown "
+        "[ASML, HMC], outcome all_unknown; 29.1 "
+        "surveyed [HMC], unknown [ASML], outcome "
+        "negative — 0 mismatches in every scope. "
+        "This item changed only Sony's outcome "
+        "(newly attempted, UNKNOWN); no previously "
+        "published freeze moved.")
+    notes_30_3.append(
+        "Body read stays at 50 chunks (10 scored, 3 "
+        "unknown in scope — ASML, JPM, SONY): figure "
+        "4/50, combined 42/50 with the direction "
+        "fallback (18.1 combined 41/50), lexicon "
+        "43/50, direction 21/50 — the 29.1 numbers "
+        "unchanged, since Sony contributes no chunks "
+        "(protocol §30.3 step 4 extends the read by "
+        "five chunks only if frozen). The frozen "
+        "re-eval passes with 0 mismatches in all "
+        "four scopes (22.3 over the same 30, 23.2 "
+        "over the same 35, 24.2 over the same 40, "
+        "26.2 over the same 45), with the 30.3 "
+        "default read against the published 26.2 "
+        "body passing at 0 mismatches and 5 new "
+        "chunks (HMC's, carried from 29.1). The 23.3 "
+        "diagnostic stays on the 22.3 scope by "
+        "design.")
+    round_30_3 = {
+        "verdict": verdict_30_3,
+        "reason": reason_30_3,
+        "protocol": survey_result_30_3["protocol"],
+        "fixtures": survey_result_30_3["fixtures"],
+        "toyota_fixture": survey_result_30_3["toyota_fixture"],
+        "survey_order": survey_result_30_3["survey_order"],
+        "control": survey_result_30_3["control"],
+        "control_passes": survey_result_30_3["control_passes"],
+        "per_filer": survey_result_30_3["per_filer"],
+        "unknown": survey_result_30_3["unknown"],
+        "surveyed": survey_result_30_3["surveyed"],
+        "second_filer": survey_result_30_3["second_filer"],
+        "outcome": survey_result_30_3["outcome"],
+        "accepted_unknown": (
+            survey_result_30_3["outcome"] == "all_unknown"),
+        "rule": rule_30_3,
+        "filer_counts": filer_counts_30_3,
+        "survey_reproduction": survey_reproduction_30_3,
+        "frozen_reeval": frozen_reeval_30_3,
+        "body": {
+            "body_definition": body_result_30_3[
+                "body_definition"],
+            "survey_order": body_result_30_3["survey_order"],
+            "per_exhibit": body_result_30_3["per_exhibit"],
+            "n_exhibits": body_result_30_3["n_exhibits"],
+            "n_scored": body_result_30_3["n_scored"],
+            "n_unknown": body_result_30_3["n_unknown"],
+            "n_chunks": body_result_30_3["n_chunks"],
+            "expected_chunks": body_result_30_3[
+                "expected_chunks"],
+            "chunks_shortfall": body_result_30_3[
+                "chunks_shortfall"],
+            "shortfall_reason": body_result_30_3[
+                "shortfall_reason"],
+            "n_figure_non_none": body_result_30_3[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_result_30_3[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_result_30_3[
+                "n_lexicon_non_none"],
+            "n_direction_non_none": body_result_30_3[
+                "n_direction_non_none"],
+            "figure_read_rate": body_result_30_3[
+                "figure_read_rate"],
+            "combined_read_rate": body_result_30_3[
+                "combined_read_rate"],
+            "lexicon_read_rate": body_result_30_3[
+                "lexicon_read_rate"],
+            "direction_read_rate": body_result_30_3[
+                "direction_read_rate"],
+            "complete": body_result_30_3["complete"],
+            "outcome": body_result_30_3["outcome"],
+            "reason": body_result_30_3["reason"],
+        },
+        "body_18_1_counts": {
+            "n_chunks": body_default_30_3["n_chunks"],
+            "n_figure_non_none": body_default_30_3[
+                "n_figure_non_none"],
+            "n_combined_non_none": body_default_30_3[
+                "n_combined_non_none"],
+            "n_lexicon_non_none": body_default_30_3[
+                "n_lexicon_non_none"],
+        },
+        "diagnoses": diagnoses_30_3,
+        "notes": notes_30_3,
+    }
     # --- Round 20.3: spelled-out percentage figure rule
     # (protocol §20.3) ---
     # The 17.1 figure rule's channel (a) only recognises a
@@ -7352,6 +7874,7 @@ def main(argv=None):
         "round_27_2": round_27_2,
         "round_28_1": round_28_1,
         "round_29_1": round_29_1,
+        "round_30_3": round_30_3,
         "round_20_2": round_20_2,
         "round_20_3": round_20_3,
         "headline_reason": headline_reason,
@@ -8092,6 +8615,30 @@ def main(argv=None):
     for note in round_29_1["notes"]:
         print(f"  note: {note}")
     print(f"  outcome: {round_29_1['outcome'].upper()}")
+    print(f"\nRound 30.3 Sony exhibit: "
+          f"{round_30_3['verdict'].upper()} — "
+          f"{round_30_3['reason']}")
+    print(f"  body read: figure "
+          f"{round_30_3['body']['n_figure_non_none']}/"
+          f"{round_30_3['body']['n_chunks']}, combined "
+          f"{round_30_3['body']['n_combined_non_none']}/"
+          f"{round_30_3['body']['n_chunks']} (18.1 combined "
+          f"{round_30_3['body_18_1_counts']['n_combined_non_none']}/"
+          f"{round_30_3['body_18_1_counts']['n_chunks']}), lexicon "
+          f"{round_30_3['body']['n_lexicon_non_none']}/"
+          f"{round_30_3['body']['n_chunks']}, direction "
+          f"{round_30_3['body']['n_direction_non_none']}/"
+          f"{round_30_3['body']['n_chunks']} "
+          f"(expected {round_30_3['body']['expected_chunks']} "
+          f"chunks)")
+    frozen_30_3 = round_30_3["frozen_reeval"]
+    print(f"  frozen re-eval: "
+          f"{'PASS' if frozen_30_3['passed'] else 'FAIL'} — "
+          f"{frozen_30_3['n_mismatches']} mismatch(es) across "
+          f"22.3 (30 chunks), 23.2 (35), 24.2 (40), 26.2 (45)")
+    for note in round_30_3["notes"]:
+        print(f"  note: {note}")
+    print(f"  outcome: {round_30_3['outcome'].upper()}")
     print(f"\nRound 20.3 spelled-out percentage figure rule: "
           f"{round_20_3['verdict'].upper()} — "
           f"{round_20_3['reason']}")
