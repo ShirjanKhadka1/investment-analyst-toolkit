@@ -155,9 +155,9 @@
       "headline_count": 0,
       "headline_sources": [],
       "spy_window": {
-        "base_date": "2025-12-12",
+        "base_date": "2025-12-15",
         "last_date": "2026-12-11",
-        "n_bars": 251
+        "n_bars": 250
       }
     },
     "run_id": "personas-team-asml-2026-11-27",
@@ -241,10 +241,10 @@
       },
       "etf_index": {
         "detail": {
-          "index_return_1y_pct": 3.451356478038048
+          "index_return_1y_pct": 3.607891273083319
         },
         "persona": "etf_index",
-        "reason": "SPY 1y return 3.451356478038048% \u2014 rising is constructive, falling cautious, flat neutral",
+        "reason": "SPY 1y return 3.607891273083319% \u2014 rising is constructive, falling cautious, flat neutral",
         "stance": "constructive"
       },
       "fx_macro": {
@@ -273,10 +273,10 @@
     "symbol": "ASML",
     "technical": {
       "momentum_20d_pct": -12.290932615005357,
-      "n_bars": 251,
+      "n_bars": 250,
       "price_vs_mean_20d_pct": -2.1368600427658535,
-      "rsi_14": 73.75072510993729,
-      "volatility_daily_pct": 3.175689997726495
+      "rsi_14": 74.33246337235971,
+      "volatility_daily_pct": 3.181891390551522
     },
     "verdict": "win"
   },
@@ -303,9 +303,9 @@
     "headline_count": 0,
     "headline_sources": [],
     "spy_window": {
-      "base_date": "2025-12-12",
+      "base_date": "2025-12-15",
       "last_date": "2026-12-11",
-      "n_bars": 251
+      "n_bars": 250
     }
   },
   "round_13_3": {
@@ -47723,10 +47723,10 @@
     },
     "etf_index": {
       "detail": {
-        "index_return_1y_pct": 3.451356478038048
+        "index_return_1y_pct": 3.607891273083319
       },
       "persona": "etf_index",
-      "reason": "SPY 1y return 3.451356478038048% \u2014 rising is constructive, falling cautious, flat neutral",
+      "reason": "SPY 1y return 3.607891273083319% \u2014 rising is constructive, falling cautious, flat neutral",
       "stance": "constructive"
     },
     "fx_macro": {
@@ -47756,10 +47756,10 @@
   "symbol": "AAPL",
   "technical": {
     "momentum_20d_pct": -4.573379949002076,
-    "n_bars": 251,
+    "n_bars": 250,
     "price_vs_mean_20d_pct": -3.341863777443188,
-    "rsi_14": 25.045368539043196,
-    "volatility_daily_pct": 1.5874171957921814
+    "rsi_14": 24.243818901851654,
+    "volatility_daily_pct": 1.5873951676334028
   },
   "toyota": {
     "agreement": {

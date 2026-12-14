@@ -231,7 +231,7 @@
           "ticker": "SMCI"
         }
       ],
-      "price_bars": 251,
+      "price_bars": 250,
       "price_currency": "USD",
       "reality_checker": "Pass",
       "rules_sourced_count": 4,
@@ -567,7 +567,7 @@
           "ticker": "VECO"
         }
       ],
-      "price_bars": 251,
+      "price_bars": 250,
       "price_currency": "USD",
       "reality_checker": "Pass",
       "rules_sourced_count": 4,
