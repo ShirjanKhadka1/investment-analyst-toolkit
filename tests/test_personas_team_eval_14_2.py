@@ -7,23 +7,11 @@ the 11.1/11.2/12.2 exit rule or any score, stance, agreement
 rate, or 13.3 verdict.
 """
 
-import json
-from pathlib import Path
-
-from scripts import evaluate_personas_team
-
-ROOT = Path(__file__).resolve().parent.parent
-
-
-def _run_eval(tmp_path, date="2026-12-03"):
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", date, "--output", str(output)])
-    return code, json.loads(output.read_text(encoding="utf-8"))
-
-
-def test_eval_reports_round_14_2_win_and_exits_zero(tmp_path):
-    code, summary = _run_eval(tmp_path)
+def test_eval_reports_round_14_2_win_and_exits_zero(
+        personas_team_eval):
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
     assert summary["verdict"] == "win"
     round_14_2 = summary["round_14_2"]
@@ -62,8 +50,10 @@ def test_eval_reports_round_14_2_win_and_exits_zero(tmp_path):
     assert per_filer["SAP"]["filed"] == "2026-10-26"
 
 
-def test_eval_14_2_changes_nothing_else(tmp_path):
-    _, summary = _run_eval(tmp_path)
+def test_eval_14_2_changes_nothing_else(personas_team_eval):
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    _code, summary = personas_team_eval
     # The 13.3 verdicts are unchanged: guidance grounded for 2
     # of 3, filing-item sentiment still None on all three.
     round_13_3 = summary["round_13_3"]

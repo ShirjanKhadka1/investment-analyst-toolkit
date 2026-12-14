@@ -444,20 +444,17 @@ def test_jpm_fixture_still_unknown_no_span_frozen():
 
 # --- The eval verdict ----------------------------------------
 
-def test_eval_round_25_2_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_25_2_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 25.2 verdict in a new
     round_25_2 section (ACCEPTED-UNKNOWN: the candidate
     idea is rejected with the complete evidence trail, the
     survey re-runs reproduce the 24.2 rates exactly, and
     JPM stays UNKNOWN), keeps the earlier verdicts, and
     still exits 0 on the 11.1/11.2/12.2 win rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-10", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     round_25_2 = summary["round_25_2"]
     assert round_25_2["verdict"] == "accepted-unknown"

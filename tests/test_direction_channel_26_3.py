@@ -537,7 +537,8 @@ def test_gate_fails_when_the_conversion_is_missing():
 
 # --- the eval script ---
 
-def test_eval_round_26_3_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_26_3_verdict_and_earlier_verdicts(
+        personas_team_eval):
     """The eval script reports the 26.3 verdict in a new
     round_26_3 section (win: the direction column is
     measured at 18/40 with the 20/40 expectation
@@ -547,13 +548,10 @@ def test_eval_round_26_3_verdict_and_earlier_verdicts(tmp_path):
     the published 22.3/23.2/23.3/24.2/25.1/25.2 sections
     byte-identical, keeps the earlier verdicts, and still
     exits 0 on the 11.1/11.2/12.2 win rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-11", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     round_26_3 = summary["round_26_3"]
     assert round_26_3["verdict"] == "win"
@@ -627,21 +625,19 @@ def test_eval_round_26_3_verdict_and_earlier_verdicts(tmp_path):
 # reproduction — the eval script as a subprocess under
 # a cp1252 stdout, exiting 0.
 
-def test_round_26_3_printed_strings_are_cp1252_encodable(tmp_path):
+def test_round_26_3_printed_strings_are_cp1252_encodable(
+        personas_team_eval):
     """The 26.3 reason and notes — the strings the print
     block writes to stdout — encode as cp1252, the
     Windows runner's stdout encoding. A character
     outside cp1252 (e.g. U+2192) crashes the eval script
     when the dossier-refresh runner spawns it on
     Windows."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-11", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    round_26_3 = json.loads(
-        output.read_text(encoding="utf-8"))["round_26_3"]
+    round_26_3 = summary["round_26_3"]
     printed = [round_26_3["reason"], *round_26_3["notes"]]
     for text in printed:
         text.encode("cp1252")

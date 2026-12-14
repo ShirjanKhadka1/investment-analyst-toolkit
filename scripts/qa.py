@@ -130,6 +130,30 @@ STATUS_REPO = "investment-analyst-toolkit"  # same repo name qa_readme.py passes
 # and repeated-eval-re-run candidates for a future pre-registered
 # item. CI quality on f5a178c measured 1561s (API check-runs), so
 # CI is not the binding constraint today; the local margin is.
+# Round 30.1 (protocol §30.1 amendment, 2026-12-14) took both
+# candidates by their pre-registered rules on the Round 29 main
+# base (slow local day): fast suite 762.38s, single coverage run
+# 2078.05s — 278.05s past the 1800s outer guard itself, so the
+# §29.3 watch tripped in its strongest form. PARTITION3 (a)
+# holds and (c) holds (combined coverage identical to the
+# single run, 0 differing rows), but (b) fails: the three
+# fast-duration-balanced partitions measured 439.54s / 856.00s /
+# 805.40s, because coverage overhead concentrates in the
+# eval-heavy files (inflation 1.76x vs 3.42x/3.22x against equal
+# fast loads) — PARTITION3 not adopted, structure unchanged.
+# EVAL-DEDUP (a) holds (27 in-process full-eval re-runs
+# aggregating 379.93s against the 60s floor) and is adopted:
+# tests/conftest.py computes the full personas-team evaluation
+# once per pytest process for the 25 rewired tests. No guard
+# value is raised. Post-dedup re-measurement (implementation):
+# fast suite 435.97s, single coverage run 1062.59s (737.41s inside the 1800s guard, below the 1200s trigger) — the
+# watch re-arms on those numbers: revisit partitioning under a
+# new pre-registered item when the single coverage run exceeds
+# 1200s local uncontended on a normal-speed day, when its
+# margin to the 1800s outer guard falls below 120s, or when the
+# CI slow-day estimate exceeds 1200s, with balance by
+# coverage-measured per-file durations as the recorded
+# candidate method.
 STATUS_PART_TIMEOUT = 1200
 
 # Round 28.3 REUSE: path of the run artifact gate_tests recorded in

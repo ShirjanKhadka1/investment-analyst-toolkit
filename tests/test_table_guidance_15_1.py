@@ -390,7 +390,7 @@ def test_toyota_guidance_only_event_grounded_via_table():
         "sourced", "sourced", "sourced", "sourced", "UNKNOWN"]
 
 
-def test_eval_round_15_1_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_15_1_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 15.1 verdict in a new
     round_15_1 section (win: Toyota grounded via the table,
     both cross-checks passing, prose re-run unchanged), keeps
@@ -398,13 +398,10 @@ def test_eval_round_15_1_verdict_and_earlier_verdicts(tmp_path):
     11.1/11.2/12.2 win rule. The live round_14_3 section now
     also reads grounded — it asks the same question ("Toyota
     guidance grounded?") that 15.1 answers yes."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-06", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     assert summary["toyota_verdict"] == "win"
     round_15_1 = summary["round_15_1"]

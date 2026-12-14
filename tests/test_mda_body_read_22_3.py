@@ -301,7 +301,7 @@ def test_no_email_address_in_results():
     assert "@" not in result
 
 
-def test_eval_round_22_3_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_22_3_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 22.3 verdict in a new
     round_22_3 section (win: the body-read table covers all
     8 surveyed exhibits with the read rates published — the
@@ -309,13 +309,10 @@ def test_eval_round_22_3_verdict_and_earlier_verdicts(tmp_path):
     publishing measurements as wins), keeps the earlier
     verdicts, and still exits 0 on the 11.1/11.2/12.2 win
     rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-10", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     round_22_3 = summary["round_22_3"]
     assert round_22_3["verdict"] == "win"

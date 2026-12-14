@@ -19,10 +19,11 @@ def _run_eval(tmp_path, date="2026-11-28"):
     return code, output
 
 
-def test_eval_exits_zero_and_writes_summary(tmp_path):
-    code, output = _run_eval(tmp_path)
+def test_eval_exits_zero_and_writes_summary(personas_team_eval):
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     assert summary["verdicts"] == {"headline": "win",
                                    "earnings": "win"}

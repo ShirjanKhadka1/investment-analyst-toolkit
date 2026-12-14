@@ -650,20 +650,17 @@ def test_no_email_address_in_results():
 
 # --- The eval verdict -------------------------------------------
 
-def test_eval_round_23_2_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_23_2_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 23.2 verdict in a new
     round_23_2 section (PARTIAL: the re-run and the body
     read are complete and published, but the pre-registered
     win condition — JPM and PG surveyed — is met for PG
     only), keeps the earlier verdicts, and still exits 0 on
     the 11.1/11.2/12.2 win rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-10", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     round_23_2 = summary["round_23_2"]
     assert round_23_2["verdict"] == "partial"

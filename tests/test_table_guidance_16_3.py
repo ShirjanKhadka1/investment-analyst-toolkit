@@ -367,19 +367,16 @@ def test_table_a_regression_guidance_for_record_still_table_a():
 
 # --- Wiring: the eval's round_16_3 section ----------------------
 
-def test_eval_round_16_3_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_16_3_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 16.3 verdict in a new
     round_16_3 section (win: both Table B rows parse with
     spans and both cross-checks pass), keeps the 13.3, 14.2,
     14.3, 15.1, 15.2 and 15.3 verdicts, and still exits 0 on
     the 11.1/11.2/12.2 win rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-06", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     assert summary["toyota_verdict"] == "win"
     round_16_3 = summary["round_16_3"]
