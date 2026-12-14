@@ -337,3 +337,120 @@ or weakening any test to gain speed, fails the item.
   Innovative Infinity, Open Doors, Clipboard, SwiftLynk, Mahuli
   expired roles. No consensus-earnings source is invented. The
   fold-history store is not backfilled.
+
+## Amendments
+
+### 2026-12-13 — §29.3: suite-speed profile and decision
+
+**Profile (step 1).** Measured on the protocol-commit tree (base
+`f5a178c` + protocol `73c6d77`), local, sequential, uncontended —
+no other suite or coverage run executed in parallel during the
+measurement windows (load average 0.44 at the start of the fast
+run). Wall times from the measuring scripts' `time.monotonic`
+output; per-test and per-file times script-aggregated from the
+same fast run's `--durations` output (logs `profile_293.log`,
+`partition_293.log`). Conditions, stated plainly: this was again a
+slow local day — the fast run measured 646.31s against §28.3's
+556.52s (+16%) and the coverage run 1761.46s against §28.3's
+1528.55s (+15%) on a 4-CPU machine under memory pressure from
+unrelated processes (390MB of 8GB available at measurement start).
+A slow-day measurement is still a measurement; the decision rule's
+local thresholds are applied to these numbers as recorded.
+
+- Fast suite (`pytest tests/ -q -m "not slow" --durations=0`):
+  wall 646.31s; 2312 passed, 1 skipped, 8 deselected. Durations
+  sum 635.69s across the 623 tests at or above 0.005s (6315
+  durations below 0.005s hidden by pytest).
+- Top-10 slowest tests: 179.71s combined = 27.81% of fast-suite
+  wall time (28.27% of the durations sum). The slowest are
+  `test_dossier_refresh.py` publish-path tests (26.85s, 26.71s,
+  23.50s, 23.15s), `test_personas_team_eval.py::
+  test_eval_summary_reproducible` (22.23s), then a band of ~11s
+  tests that each re-run the full personas-team evaluation
+  in-process to check one round's verdict.
+- Per-file aggregation (98 of 135 test files carry durations at or
+  above 0.005s): `test_dossier_refresh.py` 124.00s,
+  `test_personas_team_eval.py` 44.31s,
+  `test_direction_channel_26_3.py` 39.28s,
+  `test_direction_models_5d_calibrated.py` 25.79s,
+  `test_direction_models.py` 22.73s,
+  `test_personas_team_eval_14_2.py` 22.17s,
+  `test_direction_models_5d_v2.py` 21.83s; the remaining 91 files
+  are each at or below 15.19s.
+- Single coverage run (`coverage run -m pytest tests/ -q -m
+  "not slow"`): wall 1761.46s; coverage report 1.49s; TOTAL 13488
+  statements, 1080 missed, 92%. The run exceeds the 1200s watch
+  trigger by 561.46s and sits 38.54s inside the 1800s outer guard
+  locally.
+- CI reference (API check-runs on `f5a178c`): quality job
+  01:58:38Z→02:24:39Z = 1561s, success — the CI machine runs the
+  whole quality job faster than this machine runs the single
+  coverage run; per-gate durations inside the job are not
+  separable through the API (the §28.3 method limit stands).
+
+**PARTITION base measurement.** Two disjoint test-file partitions
+balanced greedily by the per-file durations above (partition 1: 49
+files, plain-durations sum 317.85s; partition 2: 86 files,
+317.84s; union = all 135 test files, intersection empty), each run
+as `coverage run --data-file=.coverage.pN -m pytest <files> -q -m
+"not slow"`, then `coverage combine`:
+
+- partition 1: 724.10s (851 passed, 3 deselected)
+- partition 2: 1055.42s (1461 passed, 1 skipped, 5 deselected)
+- combine: 0.17s; combined report TOTAL 13488 statements, 1080
+  missed, 92% — every per-file row identical to the single-run
+  report (script-compared, zero differing rows).
+
+The plain-balanced split is not coverage-balanced: coverage cost
+tracks executed toolkit lines and test count (1461 tests in
+partition 2 against 851), not plain wall time. More decisively,
+the two partition walls sum to 1779.52s — the single run's work
+plus one extra collection — so no disjoint 2-partition of this
+suite can put both partitions at or below 720s uncontended on
+this base: both at or below 720s would require a sum at or below
+1440s, 339.52s less work than the suite contains. Rebalancing
+moves seconds between the partitions; it cannot remove them.
+
+Decision: **LEAVE**, per the pre-registered rule. No guard value
+changes: `STATUS_PART_TIMEOUT` stays 1200s, the outer `_run`
+guard stays 1800s, and the workflow files are untouched.
+
+Condition verification:
+
+- PARTITION (a) holds: single coverage run 1761.46s > 1200s local
+  uncontended.
+- PARTITION (b) fails: partitions measure 724.10s and 1055.42s,
+  both above 720s, and the sum argument above shows no 2-way
+  disjoint split of this base can satisfy (b) — the condition is
+  unavailable, not merely unmet by this split.
+- PARTITION (c) holds: combined coverage equals the single run —
+  same TOTAL (13488 / 1080 / 92%) and identical per-file rows.
+  (c) without (b) does not adopt PARTITION; the rule requires all
+  three.
+- OPTIMISE (a) fails: top-10 slowest tests are 27.81% of
+  fast-suite wall time, below the 40% threshold. Suite time is
+  spread across many mid-size tests (the ~11s eval re-runs and
+  the dossier publish paths), not concentrated in ten tests.
+  OPTIMISE (b)/(c) are therefore not evaluated, and no test is
+  touched for speed.
+- LEAVE applies: neither condition set holds. The PR publishes
+  this profile, pins the unchanged structure with tests, and
+  records the watch state below.
+
+**Watch state (recorded, live):** both local watch conditions
+from the §28.3 amendment are tripped on this base — the single
+in-qa coverage run exceeds 1200s local uncontended (1761.46s) and
+its local margin to the 1800s outer guard is 38.54s, below the
+120s margin condition. CI is not the binding constraint today
+(quality 1561s on `f5a178c`, no post-REUSE timeout), but the local
+margin is nearly exhausted: at the suite's current growth, a
+slower local day crosses the 1800s outer guard. The structural
+options this round's rule excluded or could not adopt — a 3-way
+partition (each third ≈ 590s at today's work, inside 720s) and
+removing the repeated full-eval re-runs the profile exposes
+(~11s × every round's eval test) — are recorded here as
+candidates for a future pre-registered item, not adopted under
+this one: the §29.3 rule fixed 2 partitions and a 40% top-10
+threshold before measurement, and re-deciding either after seeing
+the numbers would fail the item. No guard value is raised to
+force headroom.
