@@ -1,0 +1,498 @@
+{
+  "as_of": "2026-12-13",
+  "filers": [
+    {
+      "as_of": "2026-12-13",
+      "filing": {
+        "accession_number": "0001628280-26-011378",
+        "document": "asml-20251231.htm",
+        "filed": "2026-02-25",
+        "form": "20-F",
+        "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "DIRECTORS, SENIOR MANAGEMENT AND EMPLOYEES",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1339247,
+            "span_start": 1339205
+          }
+        ],
+        "end_span": null,
+        "freeze_method": "unknown",
+        "html": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 36590,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24053954,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.'))"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 36543,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24022725,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.'))"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure"
+          }
+        },
+        "html_29_1": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 36590,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24053954,
+                  "in_anchor": false,
+                  "label_rule": {
+                    "accepted": false,
+                    "applicable": true,
+                    "r1": {
+                      "block_remainder": "",
+                      "block_remainder_chars": 0,
+                      "in_anchor": false,
+                      "marker_ends_block": true,
+                      "passed": true
+                    },
+                    "r2": {
+                      "matches_a_label": true,
+                      "matches_any_label": true,
+                      "next_block_chars": 34,
+                      "next_block_present": true,
+                      "next_block_text": "A. Directors and Senior Management",
+                      "passed": true,
+                      "periods_after_label": 0
+                    },
+                    "r3_28_1_reference": {
+                      "after_block_present": true,
+                      "after_block_words": 2,
+                      "begins_with_digit": false,
+                      "is_label": false,
+                      "is_marker_occurrence": false,
+                      "passed": false,
+                      "sentence_terminators": 0
+                    },
+                    "r3w": {
+                      "condition_i_narrative_present": false,
+                      "condition_ii_fragments_only": false,
+                      "condition_iii_window_total": false,
+                      "document_ended": false,
+                      "examined_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36592,
+                          "block_tag": "div",
+                          "block_text": "Corporate governance",
+                          "fragment_failures": [
+                            "words 2 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 2
+                        },
+                        {
+                          "begins_with_digit": true,
+                          "block_id": null,
+                          "block_index": 36593,
+                          "block_tag": "div",
+                          "block_text": "77",
+                          "fragment_failures": [
+                            "words 1 < 5",
+                            "digit-led"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 1
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36594,
+                          "block_tag": "div",
+                          "block_text": "B. Compensation",
+                          "fragment_failures": [
+                            "words 2 < 5",
+                            "label"
+                          ],
+                          "in_window": false,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": true,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 3,
+                          "sentence_terminators": 1,
+                          "stopper": true,
+                          "stopper_reasons": [
+                            "subsection-label-shaped"
+                          ],
+                          "words": 2
+                        }
+                      ],
+                      "first_narrative_block_index": null,
+                      "first_narrative_position": null,
+                      "fragment_min_words": 5,
+                      "label_block_index": 36591,
+                      "narrative_min_terminators": 2,
+                      "narrative_min_words": 50,
+                      "passed": false,
+                      "prior_block_positions": [],
+                      "stopper": {
+                        "block_index": 36594,
+                        "position": 3,
+                        "reasons": [
+                          "subsection-label-shaped"
+                        ]
+                      },
+                      "window_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36592,
+                          "block_tag": "div",
+                          "block_text": "Corporate governance",
+                          "fragment_failures": [
+                            "words 2 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 2
+                        },
+                        {
+                          "begins_with_digit": true,
+                          "block_id": null,
+                          "block_index": 36593,
+                          "block_tag": "div",
+                          "block_text": "77",
+                          "fragment_failures": [
+                            "words 1 < 5",
+                            "digit-led"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 1
+                        }
+                      ],
+                      "window_max_blocks": 3,
+                      "window_min_total_words": 100,
+                      "window_size": 2,
+                      "window_total_words": 3
+                    },
+                    "r6": {
+                      "anchor_fragments": [],
+                      "candidate_block_id": null,
+                      "passed": true,
+                      "vacuous": true
+                    },
+                    "rejected_by": [
+                      "r3w"
+                    ]
+                  },
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.')) | heading-plus-subsection-label rule with windowed R3 (29.1) rejected by R3W"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure_29_1"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 37761,
+              "n_occurrences": 1,
+              "occurrences": [
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 36543,
+                  "block_tag": "div",
+                  "classification": "mention",
+                  "html_offset": 24022725,
+                  "in_anchor": false,
+                  "label_rule": {
+                    "accepted": false,
+                    "applicable": true,
+                    "r1": {
+                      "block_remainder": "",
+                      "block_remainder_chars": 0,
+                      "in_anchor": false,
+                      "marker_ends_block": true,
+                      "passed": true
+                    },
+                    "r2": {
+                      "matches_a_label": true,
+                      "matches_any_label": true,
+                      "next_block_chars": 20,
+                      "next_block_present": true,
+                      "next_block_text": "A. Operating Results",
+                      "passed": true,
+                      "periods_after_label": 0
+                    },
+                    "r3_28_1_reference": {
+                      "after_block_present": true,
+                      "after_block_words": 5,
+                      "begins_with_digit": false,
+                      "is_label": false,
+                      "is_marker_occurrence": false,
+                      "passed": false,
+                      "sentence_terminators": 0
+                    },
+                    "r3w": {
+                      "condition_i_narrative_present": false,
+                      "condition_ii_fragments_only": false,
+                      "condition_iii_window_total": false,
+                      "document_ended": false,
+                      "examined_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36545,
+                          "block_tag": "div",
+                          "block_text": "Financial performance \u2013 Performance KPIs",
+                          "fragment_failures": [],
+                          "in_window": true,
+                          "is_fragment": true,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 5
+                        },
+                        {
+                          "begins_with_digit": true,
+                          "block_id": null,
+                          "block_index": 36546,
+                          "block_tag": "div",
+                          "block_text": "54",
+                          "fragment_failures": [
+                            "words 1 < 5",
+                            "digit-led"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 1
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36547,
+                          "block_tag": "div",
+                          "block_text": "B. Liquidity and Capital Resources",
+                          "fragment_failures": [
+                            "label"
+                          ],
+                          "in_window": false,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": true,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 3,
+                          "sentence_terminators": 1,
+                          "stopper": true,
+                          "stopper_reasons": [
+                            "subsection-label-shaped"
+                          ],
+                          "words": 5
+                        }
+                      ],
+                      "first_narrative_block_index": null,
+                      "first_narrative_position": null,
+                      "fragment_min_words": 5,
+                      "label_block_index": 36544,
+                      "narrative_min_terminators": 2,
+                      "narrative_min_words": 50,
+                      "passed": false,
+                      "prior_block_positions": [],
+                      "stopper": {
+                        "block_index": 36547,
+                        "position": 3,
+                        "reasons": [
+                          "subsection-label-shaped"
+                        ]
+                      },
+                      "window_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 36545,
+                          "block_tag": "div",
+                          "block_text": "Financial performance \u2013 Performance KPIs",
+                          "fragment_failures": [],
+                          "in_window": true,
+                          "is_fragment": true,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 5
+                        },
+                        {
+                          "begins_with_digit": true,
+                          "block_id": null,
+                          "block_index": 36546,
+                          "block_tag": "div",
+                          "block_text": "54",
+                          "fragment_failures": [
+                            "words 1 < 5",
+                            "digit-led"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 1
+                        }
+                      ],
+                      "window_max_blocks": 3,
+                      "window_min_total_words": 100,
+                      "window_size": 2,
+                      "window_total_words": 6
+                    },
+                    "r6": {
+                      "anchor_fragments": [],
+                      "candidate_block_id": null,
+                      "passed": true,
+                      "vacuous": true
+                    },
+                    "rejected_by": [
+                      "r3w"
+                    ]
+                  },
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.')) | heading-plus-subsection-label rule with windowed R3 (29.1) rejected by R3W"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure_29_1"
+          }
+        },
+        "label_rule": {
+          "end": "block 36590 (id=None) rejected by R3W (R1 in_anchor=False, ends_block=True; R2 next='A. Directors and Senior Management' chars=34 periods_after_label=0; R3W window_size=2 window_total_words=3 first_narrative_position=None condition_i=False condition_ii=False condition_iii=False stopper=block 36594 (subsection-label-shaped) document_ended=False blocks=[pos1 block 36592 words=2 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=False; pos2 block 36593 words=1 terminators=0 digit=True label=False marker=False heading=False narrative=False fragment=False; pos3 block 36594 words=2 terminators=1 digit=False label=True marker=False heading=False narrative=False fragment=False stopper(subsection-label-shaped)]; R6 vacuous=True fragments=[] candidate_id=None)",
+          "r4": null,
+          "r5": null,
+          "start": "block 36543 (id=None) rejected by R3W (R1 in_anchor=False, ends_block=True; R2 next='A. Operating Results' chars=20 periods_after_label=0; R3W window_size=2 window_total_words=6 first_narrative_position=None condition_i=False condition_ii=False condition_iii=False stopper=block 36547 (subsection-label-shaped) document_ended=False blocks=[pos1 block 36545 words=5 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=True; pos2 block 36546 words=1 terminators=0 digit=True label=False marker=False heading=False narrative=False fragment=False; pos3 block 36547 words=5 terminators=1 digit=False label=True marker=False heading=False narrative=False fragment=False stopper(subsection-label-shaped)]; R6 vacuous=True fragments=[] candidate_id=None)"
+        },
+        "mda_chars": 0,
+        "reason": "Heading-plus-subsection-label rule with windowed R3 (29.1): the Item 5 start marker has no section-heading occurrence under the successor classifier either (flattened classifier: HTML structure: the Item 5 start marker has no section-heading occurrence in the HTML structure either (flattened classifier: start marker 'OPERATING AND FINANCIAL REVIEW AND PROSPECTS' occurs 1 time(s) but never as a section heading (every occurrence is a table-of-contents / index / cross-reference mention); the MD&A section heading is absent in the flattened text); no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN); start label-rule candidates: block 36543 (id=None) rejected by R3W (R1 in_anchor=False, ends_block=True; R2 next='A. Operating Results' chars=20 periods_after_label=0; R3W window_size=2 window_total_words=6 first_narrative_position=None condition_i=False condition_ii=False condition_iii=False stopper=block 36547 (subsection-label-shaped) document_ended=False blocks=[pos1 block 36545 words=5 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=True; pos2 block 36546 words=1 terminators=0 digit=True label=False marker=False heading=False narrative=False fragment=False; pos3 block 36547 words=5 terminators=1 digit=False label=True marker=False heading=False narrative=False fragment=False stopper(subsection-label-shaped)]; R6 vacuous=True fragments=[] candidate_id=None); no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+        "start_marker": "OPERATING AND FINANCIAL REVIEW AND PROSPECTS",
+        "start_marker_matched": null,
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 1338246,
+            "span_start": 1338202
+          }
+        ],
+        "start_span": null,
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "ticker": "ASML"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-13; the recorded annual filing (20-F, accession 0001628280-26-011378) verified against the frozen fixture; MD&A section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; headings located by the flattened classifier first, then in HTML structure via toolkit.html_headings (stdlib html.parser; inline tags joined without separator), then by the 29.1 heading-plus-subsection-label successor classifier with windowed R3 (R1/R2/R3W/R4/R5/R6, protocol \u00a729.1; R3W replaces R3 on the label path only), and mapped to flattened-text offsets by HTML position (provenance); contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

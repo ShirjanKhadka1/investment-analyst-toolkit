@@ -129,6 +129,29 @@ recorded not repaired. The 22.3, 23.2, 24.2, 26.2 and
 27.2 scopes are unchanged by this extension, and their
 published results never move.
 
+Round 29.1 extension (protocol §29.1): ASML and HMC are
+re-judged under the windowed-R3 rule (R3W replaces R3
+on the heading-plus-label path only; constants 3
+blocks / 5 words / 100 words / 50/2 pre-registered).
+HMC converts — its end candidate's window holds the
+45-word lead block as an opening fragment, then
+narrative blocks of 190 and 171 words (first narrative
+at position 2, window total 406), and the span passes
+R4 and R5 (105,340 chars, 103 narrative blocks) — so
+HMC is scored and contributes its five chunks. ASML
+does not convert (the negative control): both
+candidates' windows hold only short stubs and 1-word
+digit-led page numbers before the next subsection's
+label stops the window (window totals 6 and 3 words,
+no narrative block), so ASML stays UNKNOWN with the
+measured R3W reasons. The 29.1 scope is the same 12
+exhibits as 28.1 with the ASML/HMC fixture dates
+updated to the 2026-12-13 re-judgement; the mechanical
+read is 50 chunks (10 scored — ASML and JPM UNKNOWN),
+recorded not repaired. The 22.3, 23.2, 24.2, 26.2,
+27.2 and 28.1 scopes are unchanged by this extension,
+and their published results never move.
+
 Pure functions, stdlib only (plus the live scorer
 modules). No network anywhere: every function reads
 passed-in text or committed fixtures.
@@ -288,6 +311,36 @@ SHORTFALL_NOTE_28_1 = (
     "re-judged under the 28.1 heading-plus-label rule "
     "and rejected by R3, JPM in 21.1 as re-frozen in "
     "24.2 — no frozen mda_text)")
+
+# Round 29.1 extension (protocol §29.1): ASML and HMC
+# are re-judged under the windowed-R3 rule (R3W: 3-block
+# window, 5-word fragment floor, 100-word window total;
+# constants pre-registered). HMC converts — its end
+# candidate's window holds the 45-word lead fragment,
+# then 190- and 171-word narrative blocks (total 406),
+# and the span passes R4/R5 (105,340 chars, 103
+# narrative blocks) — and is scored. ASML stays UNKNOWN
+# (the negative control: window totals 6 and 3 words,
+# no narrative block before the next subsection's label
+# stops the window). The scope is the same 12 exhibits
+# as 28.1 with the ASML/HMC fixture dates updated to
+# the 2026-12-13 re-judgement; the mechanical read is
+# 50 chunks (10 scored — ASML and JPM UNKNOWN). The
+# 22.3, 23.2, 24.2, 26.2, 27.2 and 28.1 scopes are
+# unchanged by this extension, and their published
+# results never move.
+BODY_ORDER_29_1 = BODY_ORDER_28_1
+EXHIBIT_AS_OF_29_1 = {
+    **EXHIBIT_AS_OF_28_1,
+    "ASML": "2026-12-13",
+    "HMC": "2026-12-13",
+}
+EXPECTED_CHUNKS_29_1 = 60
+SHORTFALL_NOTE_29_1 = (
+    "ASML and JPM are UNKNOWN (ASML re-judged under "
+    "the 29.1 windowed-R3 rule and rejected by R3W, "
+    "JPM in 21.1 as re-frozen in 24.2 — no frozen "
+    "mda_text)")
 
 # The sequential comparison (channel (b)) is NOT attempted
 # on body chunks — recorded, not hidden (protocol §19.3

@@ -5348,6 +5348,303 @@ header is regenerated from the live run. No earlier
 entry was changed — the 40-test gap before PR #67 stays
 recorded as unverifiable, exactly as 17.3 recorded it.
 
+## Round 29.1: windowed R3 for the heading-plus-label rule — ASML/HMC re-judged — WIN (R3W separates the synthetic corpus, ASML does not freeze, HMC converts and is surveyed NEGATIVE; body read grows to 50 chunks)
+
+Protocol §29.1 (pre-registered in
+`docs/round-29-protocol.md`): §28.1 encoded R1–R6 and
+re-judged ASML and HMC — both UNKNOWN, rejected by R3
+alone. R3 as registered measures only the block
+immediately after the label. HMC's Item 6 section
+plainly exists — its label is followed by a 45-word,
+one-terminator lead block and then 190- and 171-word
+narrative blocks — but R3 cannot see past the lead
+block. ASML's candidates are a back-index listing (5
+and 2 words, no terminators). This round pre-registers
+the question the 28.1 record left open: can "narrative
+follows" be measured over the label's subsection head —
+a small bounded window — without letting an index
+listing through? The answer is encoded as R3W in
+`scripts/fetch_annual_mda_29_1.py` (stdlib only, no new
+core dependency), replacing R3 on the
+heading-plus-label path only: R1, R2, R4, R5, and R6
+are unchanged (R1, R2, and R6 reuse the §28.1
+implementation verbatim), the flattened classifier is
+unchanged, and the successor applies the existing
+classification first, re-judging only mentions solely
+because a subsection label follows. The synthetic
+corpus separates the genuine subsection-head shape from
+the index shapes, so the rule is encoded and the Sony
+(SONY) fallback does not run. Re-judged live under it,
+HMC converts and ASML does not — the negative control
+holds. HMC's end candidate's window holds the 45-word
+lead block as an opening fragment, then narrative
+blocks of 190 and 171 words (first narrative at
+position 2, window total 406), and the span passes R4
+and R5 (105,340 chars, 103 narrative blocks), so HMC's
+MD&A freezes and is surveyed: no tabular forecast (0
+"Forecast" tokens), outcome NEGATIVE. ASML's
+candidates' windows hold only short stubs and 1-word
+digit-led page numbers before the next subsection's
+label stops the window (window totals 6 and 3 words, no
+narrative block). The constants were not tuned after
+inspection. The regression gate re-runs the 20.1,
+21.1, 23.2, 24.2, 26.2, 27.2 and 28.1 survey scopes
+and the frozen re-evaluation (22.3/23.2/24.2/26.2
+scopes) with 0 mismatches; R3W changes only HMC's
+outcome. The body read grows by HMC's five chunks to
+50: figure 4/50, combined 42/50 with the direction
+fallback (41/50 under the 18.1 combined), lexicon
+43/50, direction 21/50. The verdict is recorded in the
+eval record (`round_29_1`, verdict `win`, outcome
+`negative`).
+
+### The rule (R3W replaces R3 on the heading-plus-label path only)
+
+R1, R2, R4, R5, and R6 are unchanged from §28.1. On
+the heading-plus-label path, R3 is replaced by R3W:
+
+- **Window:** the blocks after the label block, in
+  document order, at most **3 blocks**, stopping early
+  at any block that is a heading candidate (an
+  `h1`–`h6` block, or a block carrying a marker
+  occurrence the existing classification reads as a
+  heading), a marker occurrence, or a
+  subsection-label-shaped block (`^[A-Z]\.\s`). The
+  window never crosses into the next subsection.
+- **R3W passes iff all of:**
+  - (i) at least one block in the window is narrative
+    prose by the existing definition: at least 50
+    whitespace-separated words, at least two sentence
+    terminators (`.` `!` `?`), does not begin with a
+    digit, and is not itself a label or a marker
+    occurrence;
+  - (ii) every block before that first narrative block
+    is an opening fragment: at least 5 words, not
+    digit-led, not a label, marker, or heading. A
+    short lead sentence is an opening fragment; a link
+    stub (under 5 words) is not;
+  - (iii) the window's total word count is at least
+    100 (two narrative blocks' worth of prose mass at
+    the subsection head).
+- Measured values are recorded for every candidate:
+  window size, each examined block's word/terminator
+  counts and stopper/narrative/fragment verdicts, the
+  position of the first narrative block, the three
+  condition verdicts, and the window total. The §28.1
+  R3 measurement is recorded alongside as a
+  non-deciding reference.
+
+Justification, fixed in the protocol: R3's purpose is
+"narrative follows the label". A subsection head may
+legitimately open with a one-sentence lead before its
+first full paragraph; a 3-block window tests the head
+without reaching into the body. The 50/2 narrative
+definition is the existing constant, reused unchanged.
+The 5-word fragment floor excludes link stubs. The
+100-word window total requires prose mass, not
+accumulated fragments. R4 (`verify_frozen_span`,
+no-second-heading) and R5 (span at least 5000 flattened
+characters, at least 20 narrative blocks) still guard
+the frozen span, per the JPM lessons.
+
+The synthetic corpus
+(`tests/test_annual_mda_survey_29_1.py`, 43 tests)
+proves the separation before any live filing is
+re-judged: genuine label + narrative immediately
+accepts (R3 parity — the §28.1 R3 reference also
+passes); label + 45-word lead fragment + narrative
+accepts at position 2 (the R3 reference rejects it);
+label + two fragments + narrative at position 3
+accepts; three fragments totalling 120 words with no
+narrative block reject on condition (i); narrative at
+position 4 rejects outside the window; a 3-word stub
+and a digit-led block reject on condition (ii);
+narrative only after a `B.` label rejects because the
+window stops; the ASML back-index shape (5- and 2-word
+blocks) rejects; heading-candidate and
+marker-occurrence stoppers reject; the 100-word total
+boundary is pinned (100 accepts, 99 rejects on (iii)
+alone, and a single narrative block before a `B.`
+label rejects on (iii)); the narrative boundaries
+(50/2 exact, 49 words, 50 words/1 terminator) and the
+fragment boundaries (5 words/0 terminators accepts as
+a fragment, 4 words rejects) are pinned; a
+narrative-in-window span under 5000 chars rejects by
+R5 and a second start heading by R4; R1/R2/R6 parity
+shapes (B.-first, in-anchor, anchor mismatch, long
+and sentence-carrying labels) reject as in 28.1.
+Existing headings and non-label mentions keep their
+existing classifications with no label-rule record,
+and the flattened classifier still reads a
+label-followed occurrence as a mention — the new path
+is HTML-only and can change only label-mention
+outcomes.
+
+### The re-judgement (recorded live 2026-12-13)
+
+The recorded filings were re-fetched live from EDGAR
+and verified against their frozen accessions before
+any fixture was written (ASML 0001628280-26-011378,
+`asml-20251231.htm`, filed 2026-02-25; HMC
+0001193125-26-274991, `d116494d20f.htm`, filed
+2026-06-18), then judged flattened first, HTML second,
+heading-plus-label path with R3W third. No filer
+substitution; no other filing was inspected.
+
+| Filer | Candidate | R1 | R2 | R3W | R6 | Verdict |
+|---|---|---|---|---|---|---|
+| ASML | start, block 36543 (no id) | pass | pass ('A. Operating Results', 20 chars) | **reject** (window: 5-word stub + 1-word page number '54', stopper 'B. Liquidity and Capital Resources'; total 6, no narrative) | vacuous | mention |
+| ASML | end, block 36590 (no id) | pass | pass ('A. Directors and Senior Management', 34 chars) | **reject** (window: 2-word stub + 1-word page number '77', stopper 'B. Compensation'; total 3, no narrative) | vacuous | mention |
+| HMC | end, block 2698 (`toc116494_21`) | pass | pass ('A. Directors and Senior Management', 34 chars) | **pass** (window: 45-word/1-terminator lead fragment, 190-word/7 narrative, 171-word/8 narrative; first narrative at position 2, total 406) | pass (fragment `toc116494_21` = candidate id) | heading via label rule |
+
+HMC converts. Its Item 5 start heading is located by
+the existing HTML path (block 1900, id
+`toc116494_15`, flat 326237–326281 — the same heading
+28.1 located), and the end heading via the label rule
+(flat 431577–431619). The span passes R4 (the
+unchanged `verify_frozen_span`: no second start
+heading inside it) and R5 (105,340 flattened chars,
+103 narrative blocks among 797 blocks between the
+headings), so the MD&A freezes at 105,340 chars
+(`html_structure_29_1_label_rule`). The window is what
+changed, not a threshold: the fixture records the
+§28.1 R3 reference measurement (45 words, 1
+terminator) alongside, and it still rejects under the
+old rule. ASML is the negative control, and it holds
+with room to spare: both windows stop at the next
+subsection's `B.` label with totals of 6 and 3 words —
+the back-index listing's stubs and page numbers, two
+orders of magnitude under the 100-word prose-mass
+floor, with no narrative block anywhere the window is
+allowed to look. ASML stays UNKNOWN with the complete
+R3W measurements in its fixture; no Item 8
+substitution is made. The new fixtures
+(`examples/annual-mda-asml-2026-12-13.json`,
+`examples/annual-mda-hmc-2026-12-13.json`) ADD to the
+tree; every earlier ASML/HMC fixture is untouched.
+
+### The survey — HMC surveyed, NEGATIVE; ASML UNKNOWN
+
+| Filer | MD&A chars | "Forecast" | "forecast" | "outlook" | Outlook-header tables | Verdict |
+|---|---|---|---|---|---|---|
+| ASML | — (UNKNOWN) | — | — | — | — | no frozen MD&A to survey |
+| HMC | 105,340 | 0 | 0 | 0 | 0 | no tabular forecast |
+
+HMC's frozen MD&A carries no tabular forecast: 0
+"Forecast" tokens, 0 "forecast" any case, 0 "outlook",
+0 outlook-header tables, 2 Consolidated Statements
+mentions (historical tables with period columns only),
+0 prose guidance figures. The Toyota control passes (4
+"Forecast" tokens, 5 Table A rows), so the detector is
+proven working and the NEGATIVE is a property of
+HMC's MD&A, not a detector failure. No detector pass
+occurred, so no shape-rules or parse commits exist.
+Guidance stays Toyota-only: 15 filers in scope
+including Toyota, 10 surveyed, 4 UNKNOWN (ASML, JNJ,
+JPM, XOM), Toyota control — restated from the
+outcome; HMC's conversion moves it from UNKNOWN to
+surveyed. The Japanese-disclosure-tradition question
+is now tested on the second Japanese 20-F filer in
+scope: Honda's MD&A, unlike Toyota's earnings exhibit,
+carries no forecast table at all.
+
+### The regression gate — 0 mismatches in every scope
+
+| Survey scope | Surveyed | UNKNOWN | Outcome | Mismatches vs published |
+|---|---|---|---|---|
+| 20.1 re-run | AAPL, MSFT, SAP | ASML | NEGATIVE | 0 |
+| 21.1 re-run | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+| 23.2 scope | AMZN, GOOGL, META, NVDA, PG | JNJ, JPM, XOM | NEGATIVE | 0 |
+| 24.2 scope | (20.1 + 21.1 re-runs vs the 24.2 record) | | NEGATIVE | 0 |
+| 26.2 re-run | NFLX | — | NEGATIVE | 0 |
+| 27.2 re-run | — | HMC | ALL_UNKNOWN | 0 |
+| 28.1 re-run | — | ASML, HMC | ALL_UNKNOWN | 0 |
+
+The frozen re-evaluation reproduces the 22.3 (30
+chunks), 23.2 (35), 24.2 (40) and 26.2 (45) scopes
+chunk-by-chunk with 0 mismatches, and the 29.1 default
+read against the published 26.2 body passes with 0
+mismatches and exactly HMC's 5 new chunks. R3W changed
+only HMC's outcome (UNKNOWN → frozen and surveyed);
+ASML's outcome did not move, and no previously
+published freeze, survey or score moved.
+
+### The body read — grows to 50 chunks, figure 4/50
+
+HMC contributes its five chunks, so the mechanical
+read grows to 50 chunks (10 scored × 5), not the 29.1
+scope's 60: the shortfall is ASML and JPM, recorded
+not repaired.
+
+| Exhibit | Figure | Combined | Lexicon | Direction |
+|---|---|---|---|---|
+| ASML | — (UNKNOWN) | — | — | — |
+| HMC (5 chunks) | 0/5 | 5/5 | 5/5 | 1/5 |
+| 29.1 scope (50 chunks) | 4/50 | 42/50 | 43/50 | 21/50 |
+
+Combined is 42/50 with the direction fallback and
+41/50 under the 18.1 combined: the +5 combined and
+lexicon and +1 direction over the 28.1 scope are
+exactly HMC's chunks (figure None on all five,
+lexicon non-None on all five). The 23.3 diagnostic
+stays on the 22.3 scope by design.
+
+### What did not change
+
+Scores, stances and agreement rates are identical —
+the survey and the body read are reported alongside
+the earlier results, never merged into them — and the
+13.3, 14.2, 14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3,
+17.1, 17.2, 17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3,
+20.1, 20.2, 20.3, 21.1, 21.2, 22.3, 23.2, 23.3, 24.2,
+25.1, 25.2, 26.2, 26.3, 27.2 and 28.1 verdicts are
+unchanged (the only eval-output changes are the new
+`round_29_1` section and the run date). No published
+fixture is re-written — only the two new 2026-12-13
+fixtures are added; the lexicon is UNCHANGED; the
+figure rule and `DIRECTION_WINDOW` are UNCHANGED; the
+18.3 detector is UNCHANGED; the flattened-text
+classifier is UNCHANGED; the 24.2 and 28.1 classifiers
+are UNCHANGED (the successor calls the 24.2 classifier
+first and reuses the 28.1 R1/R2/R6 implementation).
+No parse commit exists, because the detector did not
+pass on the converted filer.
+
+### What still keeps this from being the most advanced, and why
+
+The window did the job the single-block rule could
+not: it converted a real section whose head opens with
+a short lead, and it kept the index listing out by two
+orders of magnitude of prose mass, with the separation
+proven on synthetic shapes before the live re-judgement
+and the negative control holding on the real filing.
+What it did not do is find a second guidance filer.
+Honda's MD&A is now frozen, surveyed, and read — and
+it carries no forecast table, no "Forecast" token, no
+outlook header: the second Japanese 20-F filer in
+scope does not disclose guidance the way Toyota's
+earnings exhibit does, so guidance remains Toyota-only
+(15 in scope including Toyota, 10 surveyed, 4
+UNKNOWN) and the figure rule still reads only 4 of 50
+body chunks. ASML's UNKNOWN is now measured three
+ways (flattened absence, R3 rejection, R3W window
+totals of 6 and 3) and looks structural: its Item 5/6
+markers occur only in the back-index listing this
+extraction can see, so converting ASML would need a
+different pre-registered extraction idea, not a wider
+window — widening the window toward the index's
+neighbouring matter is exactly what the stopper and
+the 100-word floor exist to refuse. The remaining
+UNKNOWNs (ASML, JNJ, JPM, XOM) each need their own
+pre-registered mechanical idea; none is assumed here.
+
+### README delta-chain reconciliation (29.1)
+
+The 29.1 entry (+43) is appended to the chain and the
+header is regenerated from the live run. No earlier
+entry was changed — the 40-test gap before PR #67 stays
+recorded as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
