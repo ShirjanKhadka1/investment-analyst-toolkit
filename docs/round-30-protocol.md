@@ -325,3 +325,180 @@ prior shape-rules commit fails the item.
 ## Amendments
 
 (Appended, dated; the original text above is never rewritten.)
+
+### 2026-12-14 — §30.1: profile, partition measurement, and the PARTITION3 / EVAL-DEDUP decisions
+
+Measurements below were taken on the Round 29 main base
+(`2b6b5961fdeff4a264f71569bf10ded83e563b5c`), local, sequential,
+uncontended: the §30.2 and §30.3 builders were paused by the
+coordinator for the whole measurement window, so no other suite
+or coverage run executed in parallel. It was a slow local day by
+the suite's own yardstick (fast suite 762.38s against §29.3's
+646.31s on the Round 28 base, +18%); every number is recorded as
+measured and every verdict is taken on these numbers, not on a
+faster day's. Long measurements ran as background subprocesses
+with wall times recorded by script; no measurement was killed or
+re-run.
+
+**Step 1 — profile.** Fast suite
+`pytest tests -q -m "not slow" --durations=0`: **762.38s** wall,
+2392 passed, 1 skipped, 8 deselected (pytest-reported 761.52s).
+Per-test-file aggregation was script-derived from the same run's
+durations output (call/setup/teardown phases summed per file;
+6529 sub-0.005s phases are hidden by pytest, so the per-file sum
+is 751.06s against the 762.38s wall). Heaviest files:
+`test_dossier_refresh.py` 149.29s, `test_personas_team_eval.py`
+54.08s, `test_direction_channel_26_3.py` 46.76s,
+`test_personas_team_eval_14_2.py` 27.12s,
+`test_direction_models_5d_calibrated.py` 26.34s. Single coverage
+run `coverage run -m pytest tests -q -m "not slow"`: **2078.05s**
+wall, 2392 passed; report TOTAL 13492 statements, 1080 missed,
+92% (report itself 1.56s). The single run exceeds the 1200s
+watch trigger by 878.05s and the 1800s outer hang guard by
+278.05s: at today's local speed a single in-qa coverage run
+would be killed by its own guard, which is the condition §29.3's
+watch was set to catch.
+
+**Step 2 — eval re-run tests (by invocation rule).** Code
+inspection for in-process invocations of the full personas-team
+evaluation entry point (`scripts/evaluate_personas_team.py`
+`main()`, direct or via a same-file `_run_eval` helper) finds
+exactly 27 node ids:
+
+- `tests/test_annual_mda_survey_20_1.py::test_eval_round_20_1_verdict_and_earlier_verdicts` (13.57s)
+- `tests/test_annual_mda_survey_21_1.py::test_eval_round_21_1_verdict_and_earlier_verdicts` (13.71s)
+- `tests/test_annual_mda_survey_23_2.py::test_eval_round_23_2_verdict_and_earlier_verdicts` (13.74s)
+- `tests/test_annual_mda_survey_24_2.py::test_eval_round_24_2_verdict_and_earlier_verdicts` (13.45s)
+- `tests/test_annual_mda_survey_26_2.py::test_eval_round_26_2_verdict_and_earlier_verdicts` (13.49s)
+- `tests/test_annual_mda_survey_27_2.py::test_eval_round_27_2_verdict_and_earlier_verdicts` (13.56s)
+- `tests/test_annual_mda_survey_28_1.py::test_eval_round_28_1_verdict_and_earlier_verdicts` (13.48s)
+- `tests/test_annual_mda_survey_29_1.py::test_eval_round_29_1_verdict_and_earlier_verdicts` (13.60s)
+- `tests/test_direction_channel_26_3.py::test_eval_round_26_3_verdict_and_earlier_verdicts` (13.49s)
+- `tests/test_direction_channel_26_3.py::test_round_26_3_printed_strings_are_cp1252_encodable` (13.56s)
+- `tests/test_forecast_table_survey_18_3.py::test_eval_round_18_3_verdict_and_earlier_verdicts` (13.44s)
+- `tests/test_forecast_table_survey_19_1.py::test_eval_round_19_1_verdict_and_earlier_verdicts` (13.51s)
+- `tests/test_guidance_toyota_14_3.py::test_eval_round_14_3_now_grounded_and_13_3_unchanged` (13.45s)
+- `tests/test_jpm_mrm_25_2.py::test_eval_round_25_2_verdict_and_earlier_verdicts` (13.48s)
+- `tests/test_mda_body_read_22_3.py::test_eval_round_22_3_verdict_and_earlier_verdicts` (14.14s)
+- `tests/test_mda_figure_nonread_diagnostic_23_3.py::test_eval_round_23_3_verdict_and_earlier_verdicts` (13.48s)
+- `tests/test_mda_figure_nonread_diagnostic_25_1.py::test_eval_round_25_1_verdict_and_earlier_verdicts` (13.54s)
+- `tests/test_personas_team_eval.py::test_eval_exits_zero_and_writes_summary` (13.66s)
+- `tests/test_personas_team_eval.py::test_eval_summary_reproducible` (26.97s — two runs)
+- `tests/test_personas_team_eval.py::test_eval_exits_nonzero_when_no_agreement_rate` (13.45s)
+- `tests/test_personas_team_eval_14_2.py::test_eval_reports_round_14_2_win_and_exits_zero` (13.58s)
+- `tests/test_personas_team_eval_14_2.py::test_eval_14_2_changes_nothing_else` (13.54s)
+- `tests/test_table_guidance_15_1.py::test_eval_round_15_1_verdict_and_earlier_verdicts` (13.75s)
+- `tests/test_table_guidance_16_3.py::test_eval_round_16_3_verdict_and_earlier_verdicts` (13.65s)
+- `tests/test_table_subrows_17_2.py::test_eval_round_17_2_verdict_and_earlier_verdicts` (13.55s)
+- `tests/test_table_supplemental_2_18_2.py::test_eval_round_18_2_verdict_and_earlier_verdicts` (13.58s)
+- `tests/test_wave2_passage_sentiment_21_2.py::test_eval_round_21_2_verdict_and_earlier_verdicts` (13.51s)
+
+Aggregate duration of the 27: **379.93s**. Excluded by the
+in-process rule: `test_direction_channel_26_3.py::test_eval_script_exits_zero_under_cp1252_stdout`
+(13.82s) runs the eval script as a real subprocess by design and
+is not an in-process re-run. Two of the 27 are recorded dedup
+exceptions, left on their own runs under condition (c):
+`test_eval_summary_reproducible` asserts that two independent
+runs agree byte for byte, so a shared result would make its
+assertion vacuous; `test_eval_exits_nonzero_when_no_agreement_rate`
+patches `run_personas_team`, so its evaluation is a different
+one. The remaining 25 are the rewired set. Inspection also
+verified the rewiring is substance-preserving: `run_date` reaches
+only `summary["date"]` and the printed headers in `main()`, and
+no rewired test reads `summary["date"]`, mutates the summary, or
+compares the whole summary (script-checked), so one computation
+serves tests that previously passed different `--date` values
+without changing any asserted field.
+
+**Step 3 — 3-way partition measurement.** Three disjoint
+test-file sets balanced greedily by the step-1 per-file
+durations (heaviest file first, each to the currently lightest
+partition; union = all 138 test files): fast-duration loads
+250.36s / 250.35s / 250.35s (30 / 74 / 34 files). Coverage walls:
+**P1 439.54s** (477 passed, 2 deselected), **P2 856.00s** (1213
+passed, 3 deselected), **P3 805.40s** (702 passed, 1 skipped, 3
+deselected); partition sum 2100.94s; `coverage combine` 0.29s.
+Combined-vs-single comparison, script-compared over all 74
+report rows: **0 differing rows**, TOTAL identical (13492
+statements, 1080 missed, 92%). Partition test counts sum to the
+single run's (2392 passed, 1 skipped, 8 deselected). The walls
+diverge from the equal fast loads because coverage overhead
+concentrates in the eval-heavy files: wall/fast-load inflation
+is 1.76× for P1 (which holds the subprocess-heavy
+`test_dossier_refresh.py`), 3.42× for P2 and 3.22× for P3
+(which hold 10 and 11 files of ≥13s fast duration, mostly
+full-eval re-runs). The heavy-file placement is identical under
+every greedy tie-break (script-checked), so the divergence is a
+property of the pre-registered fast-duration balance basis on
+this base, not of a split choice.
+
+**Decisions.**
+
+- PARTITION3 (a) holds: single coverage run 2078.05s exceeds
+  the 1200s watch trigger (and the 1800s outer guard).
+- PARTITION3 (b) fails: P2 measures 856.00s and P3 805.40s,
+  above the 720s per-partition bound (by 136.00s and 85.40s).
+  The partition sum 2100.94s is below 3×720s = 2160s, so three
+  sub-720s partitions of this base exist arithmetically — but
+  not under the pre-registered balance basis: greedy balance by
+  fast-suite durations equalises fast load, and coverage walls
+  then diverge by file type as measured above. Re-balancing on
+  coverage-measured durations after seeing these walls would
+  re-decide the method post-hoc, so it is not done under §30.1.
+- PARTITION3 (c) holds: combined coverage identical to the
+  single-run coverage, 0 differing rows of 74, same TOTAL.
+- PARTITION3 (d) is not reached: the condition set fails at
+  (b), so no partitioned path is implemented and no
+  byte-identity proof is owed or claimed.
+
+  Decision: **PARTITION3 not adopted.** The single-run coverage
+  structure is unchanged; the partition measurement above is
+  published and pinned, and the watch state below records the
+  two honest future candidates: balance by coverage-measured
+  per-file durations under a new pre-registered item, and
+  re-measurement after EVAL-DEDUP (which removes most of the
+  eval-heavy coverage work that inflates P2/P3).
+
+- EVAL-DEDUP (a) holds: the 27 in-process eval re-runs
+  aggregate 379.93s, above the 60s materiality floor.
+- EVAL-DEDUP (b) is proven during implementation: a
+  session-scoped fixture in `tests/conftest.py` computes the
+  full evaluation once per pytest process for the 25 rewired
+  tests, and the implementation records the same fast-suite
+  test count, all tests passing, and coverage TOTAL plus every
+  per-file row unchanged against the step-1 single-run report
+  above, script-compared.
+- EVAL-DEDUP (c) holds by construction and is pinned by test:
+  no test is skipped, xfailed, weakened, or deleted; every
+  rewired assertion is unchanged (only the run block becomes
+  the shared fixture); the two recorded exceptions and the
+  subprocess test keep their own runs; the committed eval JSON
+  remains regenerated by re-running the evaluation script,
+  never by the fixture.
+
+  Decision: **EVAL-DEDUP** adopted.
+
+Interaction, recorded honestly: EVAL-DEDUP removes 24 of the 25
+rewired full-eval runs per process (~325s of fast-suite work at
+today's speed, and roughly three times that under coverage),
+which is most of the work that pushed P2/P3 over 720s. PARTITION3
+(b) is nevertheless judged on the base measurement as recorded
+above, per the pre-registered rule, and is not re-decided on
+post-dedup numbers. The implementation re-measures the adopted
+combination once (fast wall and single coverage wall after
+dedup) and records it in the implementation commit; the
+re-measurement verifies, it does not re-decide.
+
+**Watch state (recorded, live).** No guard value is raised:
+`STATUS_PART_TIMEOUT` stays 1200s and the outer guard stays
+1800s. After EVAL-DEDUP the single coverage run is expected back
+inside the outer guard (verified by the implementation
+re-measurement); the watch re-arms on the post-dedup numbers:
+revisit partitioning under a new pre-registered item when the
+post-dedup single coverage run exceeds 1200s local uncontended
+on a normal-speed day, when its margin to the 1800s outer guard
+falls below 120s, or when the CI slow-day estimate for a single
+coverage run exceeds 1200s — with balance by coverage-measured
+per-file durations as the recorded candidate method, since
+fast-duration balance is now measured to mis-predict coverage
+walls by file type.
