@@ -2,10 +2,10 @@
 
 > Research only, not investment advice. Every call below was logged before its outcome was known and settled after its 5-trading-day horizon. Losses stay in the record.
 
-- Calls settled (pooled): **16**
-- Pooled hit rate: **withheld until 100 settled calls** (currently n=16). Wilson interval: [38.6%, 81.5%].
-- Pooled naive baseline: n=16, 6 hits, 95% Wilson [18.5%, 61.4%]
-- Pooled buy-and-hold baseline: n=16, 5 hits, 95% Wilson [14.2%, 55.6%]
+- Calls settled (pooled): **17**
+- Pooled hit rate: **withheld until 100 settled calls** (currently n=17). Wilson interval: [41.3%, 82.7%].
+- Pooled naive baseline: n=17, 7 hits, 95% Wilson [21.6%, 64.0%]
+- Pooled buy-and-hold baseline: n=17, 5 hits, 95% Wilson [13.3%, 53.1%]
 
 **Tickers are correlated, so the pooled interval understates uncertainty:** seven tickers moving together are not seven independent trials. Read the pooled interval as a lower bound on the uncertainty, not as if the calls were independent.
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | AAPL | n=3, 1 hits, 95% Wilson [6.1%, 79.2%] | n=3, 1 hits, 95% Wilson [6.1%, 79.2%] | n=3, 1 hits, 95% Wilson [6.1%, 79.2%] |
 | BTC-USD | n=1, 1 hits, 95% Wilson [20.7%, 100.0%] | n=1, 1 hits, 95% Wilson [20.7%, 100.0%] | n=1, 0 hits, 95% Wilson [0.0%, 79.3%] |
-| EURUSD=X | n=4, 3 hits, 95% Wilson [30.1%, 95.4%] | n=4, 3 hits, 95% Wilson [30.1%, 95.4%] | n=4, 1 hits, 95% Wilson [4.6%, 69.9%] |
+| EURUSD=X | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 1 hits, 95% Wilson [3.6%, 62.4%] |
 | ISF.L | n=1, 0 hits, 95% Wilson [0.0%, 79.3%] | n=1, 0 hits, 95% Wilson [0.0%, 79.3%] | n=1, 0 hits, 95% Wilson [0.0%, 79.3%] |
 | NIFTYBEES.NS | n=1, 1 hits, 95% Wilson [20.7%, 100.0%] | n=1, 1 hits, 95% Wilson [20.7%, 100.0%] | n=1, 1 hits, 95% Wilson [20.7%, 100.0%] |
 | SPY | n=3, 2 hits, 95% Wilson [20.8%, 93.9%] | n=3, 0 hits, 95% Wilson [0.0%, 56.2%] | n=3, 1 hits, 95% Wilson [6.1%, 79.2%] |
@@ -29,9 +29,9 @@ Each rule is scored on its own settled calls only — the knn15_5d forward test 
 
 | Rule | Model | Naive | Buy-and-hold |
 |---|---|---|---|
-| mom20_sign | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 4 hits, 95% Wilson [37.6%, 96.4%] | n=5, 1 hits, 95% Wilson [3.6%, 62.4%] |
+| mom20_sign | n=6, 5 hits, 95% Wilson [43.6%, 97.0%] | n=6, 5 hits, 95% Wilson [43.6%, 97.0%] | n=6, 1 hits, 95% Wilson [3.0%, 56.4%] |
 | sma50_trend | n=11, 6 hits, 95% Wilson [28.0%, 78.7%] | n=11, 2 hits, 95% Wilson [5.1%, 47.7%] | n=11, 4 hits, 95% Wilson [15.2%, 64.6%] |
-- mom20_sign hit rate: **withheld until 100 settled calls for this rule** (currently n=5).
+- mom20_sign hit rate: **withheld until 100 settled calls for this rule** (currently n=6).
 - sma50_trend hit rate: **withheld until 100 settled calls for this rule** (currently n=11).
 
 Scored from the decision log on the data branch (`data/track-record`) — never edited by hand.
