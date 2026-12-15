@@ -1,0 +1,124 @@
+{
+  "run_at": "20261215T200930Z",
+  "symbols": {
+    "AAPL": {
+      "symbol": "AAPL",
+      "status": "fresh",
+      "provenance": {
+        "source": "yahoo",
+        "last_date": "2026-12-15",
+        "age_days": 0,
+        "n_points": 252,
+        "stale": false
+      },
+      "scored_this_run": 1,
+      "accuracy": {
+        "n_scored": 47,
+        "direction_accuracy": 0.3617021276595745,
+        "mean_abs_error": 4.07909247359009,
+        "failure_rate": 0.6382978723404256,
+        "by_model": {
+          "naive": {
+            "n": 47,
+            "failures": 30
+          }
+        }
+      },
+      "best_model": "naive",
+      "best_mae": 3.969205099438864,
+      "beats_naive": false,
+      "ensemble_forecast": 338.0502594805816,
+      "volatility_regime": "low",
+      "anomalies": [
+        {
+          "index": 40,
+          "return": -0.049981811301894274,
+          "z": -3.1984735799472674
+        },
+        {
+          "index": 131,
+          "return": -0.06117781321571136,
+          "z": -3.902763320226892
+        },
+        {
+          "index": 156,
+          "return": -0.07353864245054431,
+          "z": -4.680327068291067
+        },
+        {
+          "index": 223,
+          "return": 0.05305819883393248,
+          "z": 3.2833064818631885
+        }
+      ],
+      "performance": {
+        "label": "",
+        "volatility_regime": null,
+        "annualised_return": 0.21770405777816262,
+        "annualised_volatility": 0.252354975925696,
+        "sharpe": 0.8626897764927128,
+        "sortino": 1.2527124783204602,
+        "max_drawdown": 0.12706223591210086,
+        "cvar_5pct": -0.0355161590533558
+      },
+      "disclaimer": "Research only. Not investment advice. No trade is made by this system."
+    },
+    "MSFT": {
+      "symbol": "MSFT",
+      "status": "fresh",
+      "provenance": {
+        "source": "yahoo",
+        "last_date": "2026-12-15",
+        "age_days": 0,
+        "n_points": 252,
+        "stale": false
+      },
+      "scored_this_run": 1,
+      "accuracy": {
+        "n_scored": 47,
+        "direction_accuracy": 0.3617021276595745,
+        "mean_abs_error": 8.691032331548222,
+        "failure_rate": 0.6382978723404256,
+        "by_model": {
+          "naive": {
+            "n": 47,
+            "failures": 30
+          }
+        }
+      },
+      "best_model": "naive",
+      "best_mae": 7.608892047216022,
+      "beats_naive": false,
+      "ensemble_forecast": 437.2667833687002,
+      "volatility_regime": "high",
+      "anomalies": [
+        {
+          "index": 30,
+          "return": -0.09993149179840488,
+          "z": -4.538864442971977
+        },
+        {
+          "index": 155,
+          "return": 0.15506733300956488,
+          "z": 7.066239631206516
+        },
+        {
+          "index": 223,
+          "return": 0.0668150985836291,
+          "z": 3.049843218152251
+        }
+      ],
+      "performance": {
+        "label": "",
+        "volatility_regime": null,
+        "annualised_return": -0.0501664134695953,
+        "annualised_volatility": 0.3488103876069931,
+        "sharpe": -0.1438214435463376,
+        "sortino": -0.21974706813507044,
+        "max_drawdown": 0.27701734659401195,
+        "cvar_5pct": -0.04263660457018828
+      },
+      "disclaimer": "Research only. Not investment advice. No trade is made by this system."
+    }
+  }
+}
