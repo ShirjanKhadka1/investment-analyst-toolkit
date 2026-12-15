@@ -1,5 +1,7 @@
 """Blocker census + classification from persisted run summaries
-(Round 29, PR 29.2; protocol ``docs/round-29-protocol.md`` §29.2).
+(Round 29, PR 29.2; protocol ``docs/round-29-protocol.md`` §29.2;
+reused unchanged in Round 30, PR 30.2, for the first trading-day
+census under ``docs/round-30-protocol.md`` §30.2).
 
 Read-only. It reads a ``run-summaries.jsonl`` file (the durable
 records written by ``scripts/track_record_daily.py`` since PR
@@ -325,8 +327,22 @@ def _classify(symbol, reason, entry):
             "census fields"))
 
 
-def census(summaries):
-    """Full census dict: rollup + per-run rows + classification."""
+DEFAULT_PROTOCOL = "docs/round-29-protocol.md §29.2"
+
+
+def census(summaries, protocol=DEFAULT_PROTOCOL, since_date=None):
+    """Full census dict: rollup + per-run rows + classification.
+
+    ``protocol`` names the governing protocol section recorded
+    in the artifact (the classification rules are the §29.2
+    rules in every case; §30.2 reuses them unchanged).
+    ``since_date`` (an ISO date string), when given, adds a
+    ``since`` block counting the rows with run dates on or
+    after it and how many of those fall on US trading days —
+    the §30.2 step-1 counts, computed from the rows, never
+    typed. Every census also records the trading-day run
+    dates derived from the per-run calendar flags.
+    """
     rollup = _rollup.rollup(summaries)
     observed = _observations(summaries)
     classification = []
@@ -370,26 +386,31 @@ def census(summaries):
                        t["first_trading_day_run"], t["reason"]))
     for total in ranked_reasons:
         total["symbols"].sort()
-    return {
-        "protocol": "docs/round-29-protocol.md §29.2",
+    runs = [{
+        "as_of": s.get("as_of"),
+        "us_trading_day": (
+            _us_trading_day(s["as_of"])
+            if isinstance(s.get("as_of"), str) else None),
+        "run_started_utc": s.get("run_started_utc"),
+        "calls_logged": s.get("calls_logged"),
+        "calls_settled": s.get("calls_settled"),
+        "missed_days": s.get("missed_days"),
+        "head_hash": s.get("head_hash"),
+        "last_bar_date": s.get("last_bar_date"),
+        "forward_clock_diagnostics": (
+            s.get("forward_clock_diagnostics")),
+    } for s in summaries]
+    trading_day_dates = [r["as_of"] for r in runs
+                         if r["us_trading_day"]]
+    result = {
+        "protocol": protocol,
         "runs_observed": rollup["runs_observed"],
         "first_run_date": rollup["first_run_date"],
         "last_run_date": rollup["last_run_date"],
+        "trading_day_runs_observed": len(trading_day_dates),
+        "trading_day_run_dates": trading_day_dates,
         "rollup": rollup,
-        "runs": [{
-            "as_of": s.get("as_of"),
-            "us_trading_day": (
-                _us_trading_day(s["as_of"])
-                if isinstance(s.get("as_of"), str) else None),
-            "run_started_utc": s.get("run_started_utc"),
-            "calls_logged": s.get("calls_logged"),
-            "calls_settled": s.get("calls_settled"),
-            "missed_days": s.get("missed_days"),
-            "head_hash": s.get("head_hash"),
-            "last_bar_date": s.get("last_bar_date"),
-            "forward_clock_diagnostics": (
-                s.get("forward_clock_diagnostics")),
-        } for s in summaries],
+        "runs": runs,
         "classification": classification,
         "code_side_blockers": [{
             "symbol": c["symbol"],
@@ -406,6 +427,22 @@ def census(summaries):
                  ranked_reasons[0]["trading_day_observations"])}
             if ranked_reasons else None),
     }
+    if since_date is not None:
+        on_or_after = [r for r in runs
+                       if isinstance(r["as_of"], str)
+                       and r["as_of"] >= since_date]
+        result["since"] = {
+            "since_date": since_date,
+            "rows_on_or_after": len(on_or_after),
+            "run_dates_on_or_after": [
+                r["as_of"] for r in on_or_after],
+            "trading_day_rows_on_or_after": sum(
+                1 for r in on_or_after if r["us_trading_day"]),
+            "trading_day_run_dates_on_or_after": [
+                r["as_of"] for r in on_or_after
+                if r["us_trading_day"]],
+        }
+    return result
 
 
 def main(argv=None):
@@ -431,13 +468,24 @@ def main(argv=None):
         help="blob SHA of the fetched run-summaries.jsonl, "
              "or 'absent-404' when the file did not exist "
              "(recorded in the census fetch block)")
+    parser.add_argument(
+        "--protocol", default=DEFAULT_PROTOCOL,
+        help="governing protocol section recorded in the "
+             "census artifact (classification rules are the "
+             "§29.2 rules in every case)")
+    parser.add_argument(
+        "--since-date", default=None,
+        help="ISO date; when given, the census records how "
+             "many rows fall on or after it and how many of "
+             "those are US trading days (§30.2 step 1)")
     args = parser.parse_args(argv)
     try:
         summaries = load_summaries(args.path)
     except (ValueError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    result = census(summaries)
+    result = census(summaries, protocol=args.protocol,
+                    since_date=args.since_date)
     if (args.branch_tip or args.fetched_utc
             or args.source_sha):
         result["fetch"] = {
@@ -450,6 +498,8 @@ def main(argv=None):
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
         print(f"wrote {args.out}: runs={result['runs_observed']} "
+              f"trading_day_runs="
+              f"{result['trading_day_runs_observed']} "
               f"code_side_blockers="
               f"{len(result['code_side_blockers'])} "
               f"fix_candidate={result['fix_candidate']}")
