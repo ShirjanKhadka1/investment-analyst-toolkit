@@ -355,7 +355,7 @@ def test_main_exits_zero_on_complete_negative_survey(tmp_path):
 
 # --- Wiring: the eval's round_18_3 section ----------------------
 
-def test_eval_round_18_3_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_18_3_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval script reports the 18.3 verdict in a new
     round_18_3 section (win: the survey is complete over all
     three frozen exhibits with the Toyota control passing, and
@@ -363,13 +363,10 @@ def test_eval_round_18_3_verdict_and_earlier_verdicts(tmp_path):
     protocol's win condition names the published negative as
     meeting it), keeps the earlier verdicts, and still exits 0
     on the 11.1/11.2/12.2 win rule."""
-    from scripts import evaluate_personas_team
-
-    output = tmp_path / "personas-team-eval-results.json"
-    code = evaluate_personas_team.main(
-        ["--date", "2026-12-07", "--output", str(output)])
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, summary = personas_team_eval
     assert code == 0
-    summary = json.loads(output.read_text(encoding="utf-8"))
     assert summary["verdict"] == "win"
     assert summary["toyota_verdict"] == "win"
     round_18_3 = summary["round_18_3"]

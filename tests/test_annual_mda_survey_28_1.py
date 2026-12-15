@@ -1012,16 +1012,16 @@ def test_no_email_address_in_results():
 
 # --- The eval verdict -------------------------------------------
 
-def test_eval_round_28_1_verdict_and_earlier_verdicts(tmp_path):
+def test_eval_round_28_1_verdict_and_earlier_verdicts(personas_team_eval):
     """The eval record: round_28_1 verdict win, outcome
     all_unknown, rule encoded with no tuning, both
     diagnoses measured, regression gates passed with 0
     mismatches, body 45 chunks — and the earlier round
     verdicts unchanged."""
-    from scripts import evaluate_personas_team as eval_mod
-    output = tmp_path / "eval.json"
-    assert eval_mod.main(["--output", str(output)]) == 0
-    result = _load(output)
+    # Round 30.1 EVAL-DEDUP: the full evaluation runs once per
+    # pytest process in tests/conftest.py; assertions unchanged.
+    code, result = personas_team_eval
+    assert code == 0
     r = result["round_28_1"]
     assert r["verdict"] == "win"
     assert r["outcome"] == "all_unknown"
