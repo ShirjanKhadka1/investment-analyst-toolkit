@@ -1,0 +1,766 @@
+{
+  "as_of": "2026-12-14",
+  "filers": [
+    {
+      "as_of": "2026-12-14",
+      "filing": {
+        "accession_number": "0001193125-26-274893",
+        "document": "d28719d20f.htm",
+        "filed": "2026-06-18",
+        "form": "20-F",
+        "url": "https://www.sec.gov/Archives/edgar/data/313838/000119312526274893/d28719d20f.htm"
+      },
+      "guidance": null,
+      "mda": {
+        "end_marker": "DIRECTORS, SENIOR MANAGEMENT AND EMPLOYEES",
+        "end_marker_matched": null,
+        "end_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 203021,
+            "span_start": 202979
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 268755,
+            "span_start": 268713
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by an index subsection label ('A.')",
+            "span_end": 414320,
+            "span_start": 414278
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 519927,
+            "span_start": 519885
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '\u201d' and ')' (cross-reference mention)",
+            "span_end": 537560,
+            "span_start": 537518
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 538204,
+            "span_start": 538162
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 641724,
+            "span_start": 641682
+          },
+          {
+            "classification": "mention",
+            "matched": "Directors, Senior Management and Employees",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 658670,
+            "span_start": 658628
+          }
+        ],
+        "end_span": null,
+        "freeze_method": "unknown",
+        "html": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 14938,
+              "n_occurrences": 8,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 171,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1303326,
+                  "in_anchor": true,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "inside an <a> element (table-of-contents link / cross-reference link)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 445,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1433867,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 1634,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1872650,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.'))"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 2873,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2298771,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 3123,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2372560,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '\u201d' and ')' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 3127,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2374930,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 3651,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2608833,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 3722,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2650353,
+                  "in_anchor": false,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [
+                {
+                  "block_flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "block_id": null,
+                  "block_index": 1098,
+                  "block_tag": "p",
+                  "block_text": "Operating and Financial Review and Prospects",
+                  "flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "html_offset": 1651478,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+                }
+              ],
+              "n_blocks": 14938,
+              "n_occurrences": 5,
+              "occurrences": [
+                {
+                  "block_id": null,
+                  "block_index": 127,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1288717,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by ',' (cross-reference mention)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 159,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1299802,
+                  "in_anchor": true,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "inside an <a> element (table-of-contents link / cross-reference link)"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 470,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1446671,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "block_flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "block_id": null,
+                  "block_index": 1098,
+                  "block_tag": "p",
+                  "classification": "heading",
+                  "flat_error": null,
+                  "flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "html_offset": 1651478,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+                },
+                {
+                  "block_id": null,
+                  "block_index": 1099,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1651807,
+                  "in_anchor": false,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by '\u201d' and a lower-case continuation (cross-reference mention)"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": {
+              "block_flat_span": [
+                342865,
+                342909
+              ],
+              "block_id": null,
+              "block_index": 1098,
+              "block_tag": "p",
+              "block_text": "Operating and Financial Review and Prospects",
+              "flat_span": [
+                342865,
+                342909
+              ],
+              "html_offset": 1651478,
+              "matched": "Operating and Financial Review and Prospects",
+              "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+            },
+            "source": "html_structure"
+          }
+        },
+        "html_30_3": {
+          "end": {
+            "diagnosis": {
+              "headings": [],
+              "n_blocks": 14938,
+              "n_occurrences": 8,
+              "occurrences": [
+                {
+                  "anchor_href": "#txa28719_20",
+                  "block_id": null,
+                  "block_index": 171,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1303326,
+                  "in_anchor": true,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "inside an <a> element (table-of-contents link / cross-reference link)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 445,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1433867,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 1634,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1872650,
+                  "in_anchor": false,
+                  "label_rule": {
+                    "accepted": false,
+                    "applicable": true,
+                    "r1": {
+                      "block_remainder": "",
+                      "block_remainder_chars": 0,
+                      "in_anchor": false,
+                      "marker_ends_block": true,
+                      "passed": true
+                    },
+                    "r2": {
+                      "matches_a_label": false,
+                      "matches_any_label": false,
+                      "next_block_chars": 2,
+                      "next_block_present": true,
+                      "next_block_text": "A.",
+                      "passed": false,
+                      "periods_after_label": 0
+                    },
+                    "r3_28_1_reference": {
+                      "after_block_present": true,
+                      "after_block_words": 4,
+                      "begins_with_digit": false,
+                      "is_label": false,
+                      "is_marker_occurrence": false,
+                      "passed": false,
+                      "sentence_terminators": 0
+                    },
+                    "r3w": {
+                      "condition_i_narrative_present": false,
+                      "condition_ii_fragments_only": false,
+                      "condition_iii_window_total": false,
+                      "document_ended": false,
+                      "examined_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1636,
+                          "block_tag": "p",
+                          "block_text": "Directors and Senior Management",
+                          "fragment_failures": [
+                            "words 4 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 4
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1637,
+                          "block_tag": "p",
+                          "block_text": "Set forth below are the current members of the Board of Directors and Corporate Executive Officers of Sony Group Corporation (the \u201cCorporation\u201d), their responsibility as a director or officer, date of",
+                          "fragment_failures": [],
+                          "in_window": true,
+                          "is_fragment": true,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 1,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 59
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1638,
+                          "block_tag": "p",
+                          "block_text": "Board of Directors",
+                          "fragment_failures": [
+                            "words 3 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 3,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 3
+                        }
+                      ],
+                      "first_narrative_block_index": null,
+                      "first_narrative_position": null,
+                      "fragment_min_words": 5,
+                      "label_block_index": 1635,
+                      "narrative_min_terminators": 2,
+                      "narrative_min_words": 50,
+                      "passed": false,
+                      "prior_block_positions": [],
+                      "stopper": null,
+                      "window_blocks": [
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1636,
+                          "block_tag": "p",
+                          "block_text": "Directors and Senior Management",
+                          "fragment_failures": [
+                            "words 4 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 1,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 4
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1637,
+                          "block_tag": "p",
+                          "block_text": "Set forth below are the current members of the Board of Directors and Corporate Executive Officers of Sony Group Corporation (the \u201cCorporation\u201d), their responsibility as a director or officer, date of",
+                          "fragment_failures": [],
+                          "in_window": true,
+                          "is_fragment": true,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 2,
+                          "sentence_terminators": 1,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 59
+                        },
+                        {
+                          "begins_with_digit": false,
+                          "block_id": null,
+                          "block_index": 1638,
+                          "block_tag": "p",
+                          "block_text": "Board of Directors",
+                          "fragment_failures": [
+                            "words 3 < 5"
+                          ],
+                          "in_window": true,
+                          "is_fragment": false,
+                          "is_heading_candidate": false,
+                          "is_label": false,
+                          "is_marker_occurrence": false,
+                          "is_narrative": false,
+                          "position": 3,
+                          "sentence_terminators": 0,
+                          "stopper": false,
+                          "stopper_reasons": [],
+                          "words": 3
+                        }
+                      ],
+                      "window_max_blocks": 3,
+                      "window_min_total_words": 100,
+                      "window_size": 3,
+                      "window_total_words": 66
+                    },
+                    "r6": {
+                      "anchor_fragments": [
+                        "txa28719_20"
+                      ],
+                      "candidate_block_id": null,
+                      "passed": false,
+                      "vacuous": false
+                    },
+                    "rejected_by": [
+                      "r2",
+                      "r3w",
+                      "r6"
+                    ]
+                  },
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "marker ends its block but what follows across the block boundary is not body prose (followed by an index subsection label ('A.')) | heading-plus-subsection-label rule with windowed R3 (29.1) rejected by R2, R3W, R6"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 2873,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2298771,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 3123,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2372560,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '\u201d' and ')' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 3127,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2374930,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 3651,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2608833,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 3722,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 2650353,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Directors, Senior Management and Employees",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": null,
+            "source": "html_structure_30_3"
+          },
+          "start": {
+            "diagnosis": {
+              "headings": [
+                {
+                  "block_flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "block_id": null,
+                  "block_index": 1098,
+                  "block_tag": "p",
+                  "block_text": "Operating and Financial Review and Prospects",
+                  "flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "html_offset": 1651478,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose",
+                  "via_label_rule": false
+                }
+              ],
+              "n_blocks": 14938,
+              "n_occurrences": 5,
+              "occurrences": [
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 127,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1288717,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by ',' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": "#txa28719_14",
+                  "block_id": null,
+                  "block_index": 159,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1299802,
+                  "in_anchor": true,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "inside an <a> element (table-of-contents link / cross-reference link)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 470,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1446671,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by '.' and '\u201d' (cross-reference mention)"
+                },
+                {
+                  "anchor_href": null,
+                  "block_flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "block_id": null,
+                  "block_index": 1098,
+                  "block_tag": "p",
+                  "classification": "heading",
+                  "flat_error": null,
+                  "flat_span": [
+                    342865,
+                    342909
+                  ],
+                  "html_offset": 1651478,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose"
+                },
+                {
+                  "anchor_href": null,
+                  "block_id": null,
+                  "block_index": 1099,
+                  "block_tag": "p",
+                  "classification": "mention",
+                  "html_offset": 1651807,
+                  "in_anchor": false,
+                  "label_rule": null,
+                  "matched": "Operating and Financial Review and Prospects",
+                  "reason": "followed by '\u201d' and a lower-case continuation (cross-reference mention)"
+                }
+              ],
+              "provenance_matches_pipeline": true
+            },
+            "heading": {
+              "block_flat_span": [
+                342865,
+                342909
+              ],
+              "block_id": null,
+              "block_index": 1098,
+              "block_tag": "p",
+              "block_text": "Operating and Financial Review and Prospects",
+              "flat_span": [
+                342865,
+                342909
+              ],
+              "html_offset": 1651478,
+              "label_rule": null,
+              "matched": "Operating and Financial Review and Prospects",
+              "reason": "marker ends its block (title line), outside any <a> element, and what follows across the block boundary is body prose",
+              "via_label_rule": false
+            },
+            "source": "html_structure_30_3"
+          }
+        },
+        "label_rule": {
+          "end": "block 1634 (id=None) rejected by R2, R3W, R6 (R1 in_anchor=False, ends_block=True; R2 next='A.' chars=2 periods_after_label=0; R3W window_size=3 window_total_words=66 first_narrative_position=None condition_i=False condition_ii=False condition_iii=False stopper=none document_ended=False blocks=[pos1 block 1636 words=4 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=False; pos2 block 1637 words=59 terminators=1 digit=False label=False marker=False heading=False narrative=False fragment=True; pos3 block 1638 words=3 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=False]; R6 vacuous=False fragments=['txa28719_20'] candidate_id=None)",
+          "r4": null,
+          "r5": null,
+          "start": "no label-rule candidate"
+        },
+        "mda_chars": 0,
+        "reason": "Heading-plus-subsection-label rule with windowed R3 (29.1 machinery, applied under 30.3): the Item 5 start heading IS located (flat 342865-342909) but the Item 6 end marker has no section-heading occurrence after it under the successor classifier either (flattened classifier: HTML structure: the Item 5 start heading IS located in the HTML structure (flat 342865-342909) but the Item 6 end marker has no section-heading occurrence after it in any representation (flattened classifier: end marker 'DIRECTORS, SENIOR MANAGEMENT AND EMPLOYEES' occurs 8 time(s) but never as a section heading after the MD&A start (every occurrence is a table-of-contents / cross-reference mention); the next section's heading is absent in the flattened text); no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN); end label-rule candidates: block 1634 (id=None) rejected by R2, R3W, R6 (R1 in_anchor=False, ends_block=True; R2 next='A.' chars=2 periods_after_label=0; R3W window_size=3 window_total_words=66 first_narrative_position=None condition_i=False condition_ii=False condition_iii=False stopper=none document_ended=False blocks=[pos1 block 1636 words=4 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=False; pos2 block 1637 words=59 terminators=1 digit=False label=False marker=False heading=False narrative=False fragment=True; pos3 block 1638 words=3 terminators=0 digit=False label=False marker=False heading=False narrative=False fragment=False]; R6 vacuous=False fragments=['txa28719_20'] candidate_id=None); no end boundary exists for a frozen span \u2014 no span is frozen and no Item 8 substitution is made (not pre-registered); the filer stays UNKNOWN",
+        "start_marker": "OPERATING AND FINANCIAL REVIEW AND PROSPECTS",
+        "start_marker_matched": "Operating and Financial Review and Prospects",
+        "start_occurrences": [
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by ',' (cross-reference mention)",
+            "span_end": 201239,
+            "span_start": 201195
+          },
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by a page number (table-of-contents entry)",
+            "span_end": 202814,
+            "span_start": 202770
+          },
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by '.' and '\u201d' (cross-reference mention)",
+            "span_end": 276670,
+            "span_start": 276626
+          },
+          {
+            "classification": "heading",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by body prose",
+            "span_end": 342909,
+            "span_start": 342865
+          },
+          {
+            "classification": "mention",
+            "matched": "Operating and Financial Review and Prospects",
+            "reason": "followed by '\u201d' and a lower-case continuation (cross-reference mention)",
+            "span_end": 343118,
+            "span_start": 343074
+          }
+        ],
+        "start_span": [
+          342865,
+          342909
+        ],
+        "status": "unknown"
+      },
+      "mda_text": null,
+      "resolution": {
+        "cik": 313838,
+        "error": null,
+        "expected_form": "20-F",
+        "filing": {
+          "accession_number": "0001193125-26-274893",
+          "document": "d28719d20f.htm",
+          "filed": "2026-06-18"
+        },
+        "registrant_name": "Sony Group Corp",
+        "source": "EDGAR ticker table (www.sec.gov/files/company_tickers.json) and submissions index (data.sec.gov/submissions)",
+        "ticker": "SONY",
+        "tickers": [
+          "SONY",
+          "SNEJF"
+        ]
+      },
+      "ticker": "SONY"
+    }
+  ],
+  "source": "EDGAR Archives (www.sec.gov), fetched 2026-12-14; ticker, CIK and form resolved from the EDGAR ticker table and submissions index only (20-F, accession 0001193125-26-274893); Item 5 (Operating and Financial Review and Prospects) section only, plain text via toolkit.guidance.html_to_text + redact_contact_emails + normalize_text; headings located by the flattened classifier first, then in HTML structure via toolkit.html_headings (stdlib html.parser; inline tags joined without separator), then by the 29.1 heading-plus-subsection-label successor classifier with windowed R3 (R1/R2/R3W/R4/R5/R6, protocol \u00a729.1, applied unchanged under \u00a730.3), and mapped to flattened-text offsets by HTML position (provenance); contact email addresses redacted at record time ([email redacted] \u2014 the secrets gate forbids email addresses in the tree); spans are offsets into the stored mda_text"
+}

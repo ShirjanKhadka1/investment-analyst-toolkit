@@ -5645,6 +5645,231 @@ header is regenerated from the live run. No earlier
 entry was changed — the 40-test gap before PR #67 stays
 recorded as unverifiable, exactly as 17.3 recorded it.
 
+## Round 30.3: next guidance exhibit — Sony (SONY) — WIN (Sony attempted under the established rules and UNKNOWN with the complete mechanical reason; body read stays at 50 chunks)
+
+Protocol §30.3 (pre-registered in
+`docs/round-30-protocol.md`): Sony Group Corporation
+(SONY) was named in §28.1's fallback and again in
+§29.1's, and remained uninspected — no Sony filing had
+been fetched, frozen, or surveyed under any round.
+§29.1's R3W converted HMC (the ASML negative control
+holds) and HMC surveyed NEGATIVE, so guidance remains
+Toyota-only across 10 surveyed filers with 4 UNKNOWN
+(ASML, JNJ, JPM, XOM). This round attempts Sony — a
+foreign private issuer filing on Form 20-F — under the
+now-established rules, unchanged: ticker, CIK and form
+resolved from the EDGAR ticker table and submissions
+index only; the Item 5 section (Operating and
+Financial Review and Prospects) frozen by the
+flattened classifier first, HTML structure second, the
+heading-plus-subsection-label path with R3W third
+(R1/R2/R4/R5/R6 and the R3W constants 3 blocks / 5
+words / 100 words / 50–2 exactly as registered in
+§29.1; nothing re-tuned for Sony). No substitute filer
+may be chosen after inspection. Sony does not freeze:
+the Item 5 start heading is located (block 1098, flat
+342865–342909) but the Item 6 end candidate (block
+1634, no id) is rejected by R2, R3W and R6 with every
+measurement published, so Sony is UNKNOWN — a valid
+documented outcome; no Item 8 or financial-statements
+substitution is made. The survey records SONY UNKNOWN
+(outcome `all_unknown`) with the Toyota control
+passing, and no shape-rules or parse commits exist.
+The regression gate re-runs the 20.1, 21.1, 23.2,
+24.2, 26.2, 27.2, 28.1 and 29.1 survey scopes and the
+frozen re-evaluation (22.3/23.2/24.2/26.2 scopes) with
+0 mismatches; this item changes only Sony's outcome
+(newly attempted). The body read extends to 13
+exhibits and stays at 50 chunks (Sony contributes
+none): figure 4/50, combined 42/50 with the direction
+fallback (41/50 under the 18.1 combined), lexicon
+43/50, direction 21/50. The verdict is recorded in the
+eval record (`round_30_3`, verdict `win`, outcome
+`all_unknown`).
+
+### Resolution and the freeze attempt
+
+Resolution (EDGAR only): the ticker table maps SONY
+to CIK 313838 (Sony Group Corp, tickers SONY/SNEJF)
+and the submissions index names the most recent Form
+20-F, accession 0001193125-26-274893
+(`d28719d20f.htm`, filed 2026-06-18). The resolution
+evidence is recorded in the fixture
+(`examples/annual-mda-sony-2026-12-14.json`); no
+substitute filer was chosen and no other filing was
+inspected under this item.
+
+The freeze runs in `scripts/fetch_annual_mda_30_3.py`
+(stdlib only, no new core dependency), reusing the
+§29.1 machinery verbatim — the successor classifier,
+R3W, the label-rule evaluation and the heading
+locator — with R4 (the unchanged `verify_frozen_span`)
+and the unchanged R5 span constants, so no constant
+can drift. Measured on the live filing (14,938 HTML
+blocks, provenance flattening identical to the
+pipeline):
+
+- **Item 5 start:** 5 occurrences; block 1098 is a
+  section heading by the existing HTML path (the
+  marker ends its block and body prose follows), flat
+  342865–342909. The start boundary exists.
+- **Item 6 end:** 8 occurrences, none a section
+  heading after the start. The one label-rule
+  candidate is block 1634 (no id) — the filing's Item
+  6 heading position, read as a mention solely
+  because a subsection label follows. R1 passes (the
+  marker ends its block, outside any anchor). **R2
+  rejects:** the next block is a bare `A.` (2 chars)
+  and the label text ("Directors and Senior
+  Management") sits in the following block, so the
+  registered one-block label shape (`^A\.\s+\S`) does
+  not match — Sony's HTML splits the label across two
+  blocks. **R3W rejects:** the window after the label
+  holds the 4-word label text (not an opening
+  fragment — under the 5-word floor), a 59-word lead
+  block with 1 sentence terminator (an opening
+  fragment, but not narrative prose under the
+  unchanged 50/2 definition), and a 3-word "Board of
+  Directors" block — no narrative block (condition
+  (i) fails), window total 66 words (condition (iii)
+  fails), no stopper. **R6 rejects:** the table of
+  contents link's fragment `txa28719_20` does not
+  equal the candidate block's id (None). The §28.1 R3
+  reference (4 words, 0 terminators) also rejects,
+  recorded as a non-deciding reference.
+
+With no end boundary, no span is frozen and R4/R5 are
+never reached (recorded as null in the fixture). The
+flattened classifier's reason agrees mechanically:
+the end marker occurs 8 times but never as a section
+heading after the MD&A start. No constant was tuned
+for Sony: the split label, the one-terminator lead,
+and the missing anchor id are read by the established
+rules exactly as registered — each rejection is a
+different rule reading a different measured fact, and
+the candidate would need all three to change shape
+before it could freeze.
+
+The synthetic corpus
+(`tests/test_annual_mda_survey_30_3.py`, 19 tests)
+pins the shapes before the fixture is judged: the
+Sony shape (split label + 59-word one-terminator lead
++ anchor mismatch) rejects by R2, R3W and R6 with the
+measured window (4/59/3 words, total 66) and stays
+UNKNOWN through the full freeze; the split label alone
+rejects by R2 even with narrative prose after it; a
+59-word one-terminator lead with a one-block label
+accepts at position 2 (the HMC shape — the lead alone
+is not the rejection); the genuine shape freezes via
+the 30.3 recording with R4/R5 passing; the stubbed
+fetch resolves and records the accession, freezes the
+genuine shape, stays UNKNOWN on the Sony shape, and
+records a documented non-attempt when no 20-F
+resolves. The frozen fixture pins every measured
+value above; the survey, regression re-runs, body
+read and eval record are pinned from script output;
+no test touches the network, and the EDGAR contact
+email appears in no committed file (pinned by
+`test_no_email_address_in_fixture` and
+`test_no_email_address_in_results`).
+
+### Survey, regression gate, and body read
+
+The survey (`scripts/survey_forecast_tables_30_3.py`)
+runs the unchanged 18.3 detector with the Toyota
+control: the control passes (4 "Forecast" tokens, 5
+Table A rows), SONY is UNKNOWN with the fixture's
+measured reason, outcome `all_unknown` — no MD&A is
+surveyed, so no detector pass can occur and no
+shape-rules or parse commits exist. Guidance stays
+Toyota-only: 16 filers in scope including Toyota, 10
+surveyed, 5 UNKNOWN (ASML, JNJ, JPM, XOM, SONY),
+Toyota control — restated from the outcome; Sony's
+attempt moves it into scope as UNKNOWN.
+
+The regression gate (protocol §30.3 step 4) re-runs
+the 20.1, 21.1, 23.2, 24.2, 26.2, 27.2, 28.1 and 29.1
+survey scopes against their published records — 0
+mismatches in all eight scopes — and the frozen
+re-evaluation reproduces the 22.3 (30 chunks), 23.2
+(35), 24.2 (40) and 26.2 (45) scopes chunk-by-chunk
+with 0 mismatches, the 30.3 default read against the
+published 26.2 body passing at 0 mismatches with 5
+new chunks (HMC's, carried from 29.1). Only Sony's
+outcome changed; no previously published freeze moved.
+
+The body read extends to the 30.3 scope (13 exhibits:
+the 29.1 twelve plus SONY, UNKNOWN) and stays at 50
+chunks — protocol §30.3 step 4 extends the read by
+five chunks only if frozen. The numbers are the 29.1
+numbers unchanged:
+
+| scope | figure | combined | lexicon | direction |
+|---|---|---|---|---|
+| 30.3 scope (50 chunks) | 4/50 | 42/50 | 43/50 | 21/50 |
+
+(18.1 combined 41/50 without the direction fallback;
+expected 65 chunks, shortfall 15 — ASML, JPM and SONY
+UNKNOWN.) The 22.3, 23.2, 24.2, 26.2, 27.2, 28.1 and
+29.1 scopes are unchanged by this extension, and
+their published results never move. The survey and
+the body read are reported alongside the earlier
+results, never merged into them — and the 13.3, 14.2,
+14.3, 15.1, 15.2, 15.3, 16.1, 16.2, 16.3, 17.1, 17.2,
+17.3, 18.1, 18.2, 18.3, 19.1, 19.2, 19.3, 20.1, 20.2,
+20.3, 21.1, 21.2, 22.3, 23.2, 23.3, 24.2, 25.1, 25.2,
+26.2, 26.3, 27.2, 28.1 and 29.1 verdicts are
+unchanged (the only eval-output changes are the new
+`round_30_3` section and the run date). No published
+fixture is re-written — only the new 2026-12-14 Sony
+fixture is added; the lexicon is UNCHANGED; the
+figure rule and `DIRECTION_WINDOW` are UNCHANGED; the
+18.3 detector is UNCHANGED; the flattened-text
+classifier is UNCHANGED; the 24.2, 28.1 and 29.1
+classifiers are UNCHANGED (the 30.3 fetch reuses the
+29.1 successor machinery verbatim). No parse commit
+exists, because Sony did not freeze.
+
+### What still keeps this from being the most advanced, and why
+
+Sony was the last named, uninspected candidate, and
+the established rules read it cleanly — which is
+itself the finding: the freeze machinery now converts
+or rejects on measured facts that are easy to state,
+and Sony fails on three independent ones. Its Item 6
+heading is real and its Item 5 start is located; what
+blocks the freeze is presentation, not absence: the
+`A.` label is split across two HTML blocks, the
+subsection head's lead sentence carries one terminator
+in 59 words with no second narrative block inside the
+3-block window, and the heading block carries no id
+for the contents link to match. Any one of those
+shapes, alone, the rules already handle (a
+one-terminator lead converted HMC; a missing id is
+vacuous when no contents link exists); together they
+leave no end boundary the registered rules can use.
+Converting Sony would need a new pre-registered
+mechanical idea — for example a split-label rule
+joining a bare `A.` block to its following text block
+— judged against the ASML negative control before
+adoption, exactly as R3W was; tuning R2, R3W or R6
+after seeing Sony's measurements is what this round
+refuses to do. Guidance therefore remains Toyota-only
+across 16 filers in scope (10 surveyed, 5 UNKNOWN),
+and the figure rule still reads only 4 of 50 body
+chunks. The remaining UNKNOWNs (ASML, JNJ, JPM, XOM,
+SONY) each need their own pre-registered mechanical
+idea; none is assumed here, and figure-channel work
+on the 50-chunk read remains the Round 31 candidate
+the §30.3 audit named.
+
+### README delta-chain reconciliation (30.3)
+
+The 30.3 entry (+19) is appended to the chain and the
+header is regenerated from the live run. No earlier
+entry was changed — the 40-test gap before PR #67 stays
+recorded as unverifiable, exactly as 17.3 recorded it.
+
 ## Round 20.2: column-count-agnostic sum checks + spacing-tolerant FX premise — WIN (the revision table is recomputed; the outcome is complete)
 
 Protocol §20.2 (pre-registered in
