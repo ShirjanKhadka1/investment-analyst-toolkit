@@ -46,7 +46,8 @@ _FIXTURES = {
 }
 
 
-def _fake_fetchers(as_of=AS_OF, break_aapl=False):
+def _fake_fetchers(as_of=AS_OF, break_aapl=False,
+                   no_edge_personas=False):
     """Fake fetchers returning the committed recordings.
 
     Each writes its (possibly relabelled) recording into the
@@ -54,6 +55,14 @@ def _fake_fetchers(as_of=AS_OF, break_aapl=False):
     contract the real fetchers have. ``break_aapl`` empties the
     AAPL companyfacts, so the dossier eval fails on the AAPL
     half (the failure path, published with its exact reason).
+    ``no_edge_personas`` empties the AAPL headlines, so the
+    personas eval completes with a genuine NO EDGE verdict
+    (headline half: no in-window headline) and a parseable
+    output — the shape runs 49261428585 and 49333640122
+    produced on 2026-12-14 (dossier WIN, personas NO EDGE).
+    Emptying companyfacts instead crashes the dossier eval
+    (ValueError, no output), which §31.1 classifies as a
+    fault, not a verdict.
     """
     def _make(name):
         def fetch(requested_as_of, dated_dir):
@@ -63,6 +72,8 @@ def _fake_fetchers(as_of=AS_OF, break_aapl=False):
             recording["as_of"] = requested_as_of
             if name == "aapl" and break_aapl:
                 recording["edgar_facts"] = {}
+            if name == "headlines_aapl" and no_edge_personas:
+                recording["headlines"] = []
             out = dated_dir / _refresh.FILENAME[name].format(
                 as_of=requested_as_of)
             out.write_text(json.dumps(recording, indent=2,
@@ -92,9 +103,11 @@ def test_first_run_records_and_wins(tmp_path):
     summary = _run(out)
     assert summary["action"] == "recorded"
     assert summary["dossier_eval"] == {"exit_code": 0,
-                                        "verdict": "win"}
+                                        "verdict": "win",
+                                        "classification": "verdict"}
     assert summary["personas_eval"] == {"exit_code": 0,
-                                         "verdict": "win"}
+                                         "verdict": "win",
+                                         "classification": "verdict"}
     dated = out / AS_OF
     for name in ("aapl", "asml", "market", "headlines_aapl",
                  "headlines_asml"):
@@ -138,26 +151,79 @@ def test_multi_run_writes_second_dated_dir(tmp_path):
     assert _snapshot(out / AS_OF) == first_dir
 
 
-def test_eval_failure_is_published_with_reason(tmp_path):
-    """A broken AAPL recording fails the dossier eval: the run is
-    a failure, the summary names the failing eval, and main()
-    maps a failed action to exit 1."""
+def test_no_edge_verdict_is_recorded_and_passes(tmp_path):
+    """Round 31 (§31.1): a NO EDGE verdict is a measurement
+    result, not a refresh failure. The emptied AAPL headlines
+    make the personas eval return a genuine NO EDGE verdict
+    (exit 1 standalone, parseable output) while the dossier
+    eval wins: the refresh records both verdicts, publishes
+    them, and main() exits 0. Before §31.1 this exact shape
+    failed runs 49261428585 and 49333640122 after they had
+    already published."""
     out = tmp_path / "refresh"
-    summary = _run(out, break_aapl=True)
-    assert summary["action"] == "failed"
-    assert "dossier eval" in summary["reason"]
-    assert summary["dossier_eval"]["exit_code"] != 0
-    assert (out / AS_OF / "refresh-summary.json").exists()
-    # main() maps the failed action to exit 1 (fetchers swapped
-    # in-process; the CLI entry point itself is exercised, not
-    # the network).
+    summary = _run(out, no_edge_personas=True)
+    assert summary["personas_eval"]["verdict"] == "no edge"
+    assert summary["personas_eval"]["exit_code"] == 1
+    assert summary["personas_eval"]["classification"] == "verdict"
+    assert summary["dossier_eval"]["verdict"] == "win"
+    assert summary["dossier_eval"]["classification"] == "verdict"
+    assert summary["action"] == "recorded"
+    assert "NO EDGE" in summary["reason"]
+    dated = out / AS_OF
+    assert (dated / "personas-team-eval-results.json").exists()
+    assert (dated / "dossier-eval-results.json").exists()
+    assert (dated / "refresh-summary.json").exists()
+    # main() exits 0: the refresh succeeded and recorded the
+    # verdict (fetchers swapped in-process; the CLI entry
+    # point itself is exercised, not the network).
     original_fetchers = _refresh._default_fetchers
     _refresh._default_fetchers = lambda: _fake_fetchers(
-        as_of=AS_OF, break_aapl=True)
+        as_of=AS_OF, no_edge_personas=True)
+    try:
+        assert _refresh.main(["--out", str(out), "--as-of", AS_OF]) == 0
+    finally:
+        _refresh._default_fetchers = original_fetchers
+
+
+def test_eval_fault_is_published_with_reason(tmp_path):
+    """Round 31 (§31.1): a genuine eval fault still fails
+    loudly. A simulated personas-eval crash (exit 2, no
+    verdict line, a partial output file written) makes the
+    run a failure: the summary names the fault, the partial
+    file is removed so no stale result is published as
+    fresh, and main() maps the failed action to exit 1."""
+    out = tmp_path / "refresh"
+    original_run_eval = _refresh._run_eval
+
+    def crashing_run_eval(script, args):
+        if script == _refresh.PERSONAS_EVAL:
+            output = Path(args[args.index("--output") + 1])
+            output.write_text('{"partial": ', encoding="utf-8")
+            return 2, "unknown", "Traceback (most recent call last):"
+        return original_run_eval(script, args)
+
+    _refresh._run_eval = crashing_run_eval
+    try:
+        summary = _run(out)
+    finally:
+        _refresh._run_eval = original_run_eval
+    assert summary["action"] == "failed"
+    assert "personas team eval fault" in summary["reason"]
+    assert summary["personas_eval"]["classification"] == "fault"
+    assert summary["dossier_eval"]["classification"] == "verdict"
+    dated = out / AS_OF
+    assert not (dated / "personas-team-eval-results.json").exists()
+    assert (dated / "dossier-eval-results.json").exists()
+    assert (dated / "refresh-summary.json").exists()
+    # main() maps the failed action to exit 1.
+    original_fetchers = _refresh._default_fetchers
+    _refresh._default_fetchers = lambda: _fake_fetchers(as_of=AS_OF)
+    _refresh._run_eval = crashing_run_eval
     try:
         assert _refresh.main(["--out", str(out), "--as-of", AS_OF]) == 1
     finally:
         _refresh._default_fetchers = original_fetchers
+        _refresh._run_eval = original_run_eval
 
 
 def test_cli_help_runs(tmp_path):
