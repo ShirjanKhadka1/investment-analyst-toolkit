@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-18",
+  "cik": 320193,
+  "company_name": "Apple Inc.",
+  "derived_from": "examples/real-aapl-2026-11-27.json (10.2 EDGAR submissions recording, fetched 2026-11-28 by scripts/fetch_real_aapl_dossier.py; the submissions index for dates <= as_of is append-only, so this recording holds the identical in-window set a live re-fetch would)",
+  "forms": [
+    "8-K",
+    "6-K"
+  ],
+  "freshness_days": 30,
+  "headlines": [],
+  "source": "EDGAR submissions (data.sec.gov)",
+  "ticker": "AAPL"
+}
