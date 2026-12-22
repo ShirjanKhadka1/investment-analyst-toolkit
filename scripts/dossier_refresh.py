@@ -31,10 +31,18 @@ What one run does, in order:
    (``scripts/evaluate_dossier.py`` and
    ``scripts/evaluate_personas_team.py``, with their
    ``--*-fixture`` overrides) and write their outputs into the
-   dated directory. Both must exit 0 (WIN) for the refresh to
-   count as WIN; a failing eval is published with its exact
-   reason and the run exits 1 — the failure is recorded, not
-   hidden.
+   dated directory. Each eval run is classified verdict or
+   fault (Round 31, protocol §31.1): a verdict — WIN or
+   NO EDGE, with a parseable output file and a consistent
+   exit code — is a measurement result, recorded and
+   published, and the refresh passes; a fault (no verdict,
+   missing or unparseable output, inconsistent exit code, a
+   crash) is published with its exact reason and the run
+   exits 1 — the failure is recorded, not hidden, and no
+   stale or partial eval result is left as a fresh one. The
+   eval scripts' standalone exit semantics are unchanged
+   (exit 1 on NO EDGE when run directly); the refresh
+   consumes verdicts and does not inherit eval exit codes.
 5. Write ``refresh-summary.json`` into the dated directory
    (deterministic: no wall-clock timestamps, so a no-op run
    produces no diff).
@@ -275,6 +283,39 @@ def _run_eval(script, args):
     return code, verdict, output
 
 
+def _classify_eval(code, verdict, output_path):
+    """Classify one eval run as ``verdict`` or ``fault`` (§31.1).
+
+    Returns ``(classification, detail)``. A verdict is a
+    measurement result: the VERDICT line parsed to ``win`` or
+    ``no edge``, the output file exists and parses as JSON,
+    and the exit code is consistent with the verdict under the
+    evals' standing semantics (0 with win, 1 with no edge).
+    Anything else is a fault — the eval produced no
+    measurement — and the detail names the measured reason.
+    """
+    output_path = Path(output_path)
+    if verdict not in ("win", "no edge"):
+        return "fault", (f"no parseable verdict (parsed "
+                         f"{verdict!r}, exit {code})")
+    if not output_path.exists():
+        return "fault", (f"verdict {verdict!r} but output file "
+                         f"{output_path.name} is missing "
+                         f"(exit {code})")
+    try:
+        json.loads(output_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        return "fault", (f"verdict {verdict!r} but output file "
+                         f"{output_path.name} does not parse: "
+                         f"{exc} (exit {code})")
+    consistent = ((code == 0 and verdict == "win")
+                  or (code == 1 and verdict == "no edge"))
+    if not consistent:
+        return "fault", (f"exit code {code} inconsistent with "
+                         f"verdict {verdict!r}")
+    return "verdict", f"verdict {verdict!r} (exit {code})"
+
+
 def _write_summary(dated_dir, summary):
     (Path(dated_dir) / "refresh-summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n",
@@ -382,7 +423,14 @@ def run_refresh(out_dir, as_of=None, fetchers=None, now=None):
             if path.is_file():
                 shutil.copy(path, dated_dir / path.name)
 
-    # Phase 2 — run both evals against the fresh recordings.
+    # Phase 2 — run both evals against the fresh recordings
+    # and classify each run verdict or fault (§31.1). A
+    # verdict (win or no edge) is a measurement result: the
+    # refresh records it and passes. A fault fails the run
+    # loudly, and no stale or partial eval file is left in
+    # the dated directory as a fresh result.
+    dossier_output = dated_dir / "dossier-eval-results.json"
+    personas_output = dated_dir / "personas-team-eval-results.json"
     dossier_code, dossier_verdict, _dossier_out = _run_eval(
         DOSSIER_EVAL,
         ["--aapl-fixture", dated_dir / FILENAME["aapl"].format(
@@ -390,7 +438,7 @@ def run_refresh(out_dir, as_of=None, fetchers=None, now=None):
          "--asml-fixture", dated_dir / FILENAME["asml"].format(
             as_of=as_of),
          "--date", run_date,
-         "--output", dated_dir / "dossier-eval-results.json"])
+         "--output", dossier_output])
     personas_code, personas_verdict, _personas_out = _run_eval(
         PERSONAS_EVAL,
         ["--aapl-fixture", dated_dir / FILENAME["aapl"].format(
@@ -404,23 +452,40 @@ def run_refresh(out_dir, as_of=None, fetchers=None, now=None):
          "--headlines-asml-fixture",
          dated_dir / FILENAME["headlines_asml"].format(as_of=as_of),
          "--date", run_date,
-         "--output", dated_dir / "personas-team-eval-results.json"])
-    dossier_eval = {"exit_code": dossier_code, "verdict": dossier_verdict}
+         "--output", personas_output])
+    dossier_class, dossier_detail = _classify_eval(
+        dossier_code, dossier_verdict, dossier_output)
+    personas_class, personas_detail = _classify_eval(
+        personas_code, personas_verdict, personas_output)
+    dossier_eval = {"exit_code": dossier_code,
+                    "verdict": dossier_verdict,
+                    "classification": dossier_class}
     personas_eval = {"exit_code": personas_code,
-                     "verdict": personas_verdict}
-    win = dossier_code == 0 and personas_code == 0
-    if win:
+                     "verdict": personas_verdict,
+                     "classification": personas_class}
+    if dossier_class == "verdict" and personas_class == "verdict":
         action, reason = "recorded", (
             "fresh recording for "
-            f"{as_of}: dossier eval WIN, personas team eval WIN")
+            f"{as_of}: dossier eval {dossier_verdict.upper()}, "
+            f"personas team eval {personas_verdict.upper()} "
+            "(both verdicts recorded; a no-edge verdict is a "
+            "measurement result, not a refresh failure)")
     else:
         failed = []
-        if dossier_code != 0:
-            failed.append(f"dossier eval exit {dossier_code} "
-                          f"({dossier_verdict})")
-        if personas_code != 0:
-            failed.append(f"personas team eval exit {personas_code} "
-                          f"({personas_verdict})")
+        for name, classification, detail, output_path in (
+                ("dossier eval", dossier_class, dossier_detail,
+                 dossier_output),
+                ("personas team eval", personas_class,
+                 personas_detail, personas_output)):
+            if classification != "fault":
+                continue
+            note = f"{name} fault: {detail}"
+            if output_path.exists():
+                output_path.unlink()
+                note += (f"; removed {output_path.name} so no "
+                         "stale or partial result is published "
+                         "as fresh")
+            failed.append(note)
         action, reason = "failed", "; ".join(failed)
     summary = {"as_of": as_of, "run_date": run_date,
                "action": action, "reason": reason,
@@ -585,6 +650,10 @@ def main(argv=None):
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(summary, indent=2, sort_keys=True))
+    # §31.1: exit 0 when the refresh recorded verdicts (win
+    # or no edge) or no-oped; exit 1 only on a fault or fetch
+    # failure. Publishing happens either way, so a fault
+    # reaches the data branch with its reason.
     exit_code = 0
     if summary["action"] == "failed":
         exit_code = 1
