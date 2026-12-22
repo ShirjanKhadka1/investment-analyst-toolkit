@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/ShirjanKhadka1/investment-analyst-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/ShirjanKhadka1/investment-analyst-toolkit/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Track record: n=16 settled](https://img.shields.io/badge/track--record-n%3D16%20settled-lightgrey)](docs/track-record.md)
+[![Track record: n=21 settled](https://img.shields.io/badge/track--record-n%3D21%20settled-lightgrey)](docs/track-record.md)
 [![M8ven Score](https://m8ven.ai/badge/mcp/shirjankhadka1-investment-analyst-toolkit-x7r1ve?v=6e83bc6046d2b99e27e0a85346128542)](https://m8ven.ai/mcp/shirjankhadka1-investment-analyst-toolkit-x7r1ve?s=readme)
 
 **One command, no keys, no installs beyond Python 3.10+, a result in under 60 seconds:**
@@ -461,7 +461,7 @@ Reflections (`append_reflection`) are read by the Portfolio Manager
 agent before its next run on the same symbol; the format is
 documented in `toolkit/decision_log/SCHEMA.md`.
 
-> **Track record: n=16 settled — hit rate withheld until 100
+> **Track record: n=21 settled — hit rate withheld until 100
 > settled calls (95% Wilson interval [38.6%, 81.5%]), average
 > alpha -0.0069, Brier score 0.2500, wins 10 / losses 6.** See
 > [`docs/track-record.md`](docs/track-record.md), regenerated from

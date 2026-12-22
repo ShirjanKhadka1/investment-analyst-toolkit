@@ -562,5 +562,101 @@
     "run_at": "20261214T152840Z",
     "report": "reports/daily/archive/MSFT/20261214T152840Z.md",
     "summary": "reports/daily/archive/MSFT/20261214T152840Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261215T200930Z",
+    "report": "reports/daily/archive/AAPL/20261215T200930Z.md",
+    "summary": "reports/daily/archive/AAPL/20261215T200930Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261215T200930Z",
+    "report": "reports/daily/archive/MSFT/20261215T200930Z.md",
+    "summary": "reports/daily/archive/MSFT/20261215T200930Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261216T121245Z",
+    "report": "reports/daily/archive/AAPL/20261216T121245Z.md",
+    "summary": "reports/daily/archive/AAPL/20261216T121245Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261216T121245Z",
+    "report": "reports/daily/archive/MSFT/20261216T121245Z.md",
+    "summary": "reports/daily/archive/MSFT/20261216T121245Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261217T070124Z",
+    "report": "reports/daily/archive/AAPL/20261217T070124Z.md",
+    "summary": "reports/daily/archive/AAPL/20261217T070124Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261217T070124Z",
+    "report": "reports/daily/archive/MSFT/20261217T070124Z.md",
+    "summary": "reports/daily/archive/MSFT/20261217T070124Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261218T062457Z",
+    "report": "reports/daily/archive/AAPL/20261218T062457Z.md",
+    "summary": "reports/daily/archive/AAPL/20261218T062457Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261218T062457Z",
+    "report": "reports/daily/archive/MSFT/20261218T062457Z.md",
+    "summary": "reports/daily/archive/MSFT/20261218T062457Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261219T060140Z",
+    "report": "reports/daily/archive/AAPL/20261219T060140Z.md",
+    "summary": "reports/daily/archive/AAPL/20261219T060140Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261219T060140Z",
+    "report": "reports/daily/archive/MSFT/20261219T060140Z.md",
+    "summary": "reports/daily/archive/MSFT/20261219T060140Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261220T060121Z",
+    "report": "reports/daily/archive/AAPL/20261220T060121Z.md",
+    "summary": "reports/daily/archive/AAPL/20261220T060121Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261220T060121Z",
+    "report": "reports/daily/archive/MSFT/20261220T060121Z.md",
+    "summary": "reports/daily/archive/MSFT/20261220T060121Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261221T070322Z",
+    "report": "reports/daily/archive/AAPL/20261221T070322Z.md",
+    "summary": "reports/daily/archive/AAPL/20261221T070322Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261221T070322Z",
+    "report": "reports/daily/archive/MSFT/20261221T070322Z.md",
+    "summary": "reports/daily/archive/MSFT/20261221T070322Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261222T072737Z",
+    "report": "reports/daily/archive/AAPL/20261222T072737Z.md",
+    "summary": "reports/daily/archive/AAPL/20261222T072737Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261222T072737Z",
+    "report": "reports/daily/archive/MSFT/20261222T072737Z.md",
+    "summary": "reports/daily/archive/MSFT/20261222T072737Z.json"
   }
 ]
