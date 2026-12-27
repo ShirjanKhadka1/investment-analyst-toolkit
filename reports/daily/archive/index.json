@@ -706,5 +706,17 @@
     "run_at": "20261226T070640Z",
     "report": "reports/daily/archive/MSFT/20261226T070640Z.md",
     "summary": "reports/daily/archive/MSFT/20261226T070640Z.json"
+  },
+  {
+    "symbol": "AAPL",
+    "run_at": "20261227T065839Z",
+    "report": "reports/daily/archive/AAPL/20261227T065839Z.md",
+    "summary": "reports/daily/archive/AAPL/20261227T065839Z.json"
+  },
+  {
+    "symbol": "MSFT",
+    "run_at": "20261227T065839Z",
+    "report": "reports/daily/archive/MSFT/20261227T065839Z.md",
+    "summary": "reports/daily/archive/MSFT/20261227T065839Z.json"
   }
 ]
