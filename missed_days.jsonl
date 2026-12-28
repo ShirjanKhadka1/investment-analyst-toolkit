@@ -40,3 +40,6 @@
 {"date": "2026-12-19", "reason": "stale bars: latest bar 2026-12-17, latest completed trading bar 2026-12-18", "symbol": "SPY"}
 {"date": "2026-12-19", "reason": "stale bars: latest bar 2026-12-17, latest completed trading bar 2026-12-18", "symbol": "AAPL"}
 {"date": "2026-12-19", "reason": "stale bars: latest bar 2026-12-17, latest completed trading bar 2026-12-18", "symbol": "VT"}
+{"date": "2026-12-28", "reason": "no bar on settlement date 2026-12-28", "symbol": "SPY"}
+{"date": "2026-12-28", "reason": "no bar on settlement date 2026-12-28", "symbol": "AAPL"}
+{"date": "2026-12-28", "reason": "no bar on settlement date 2026-12-28", "symbol": "VT"}
