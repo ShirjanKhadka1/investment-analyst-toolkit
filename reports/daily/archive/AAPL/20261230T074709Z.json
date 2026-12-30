@@ -1,0 +1,62 @@
+{
+  "symbol": "AAPL",
+  "status": "fresh",
+  "provenance": {
+    "source": "yahoo",
+    "last_date": "2026-12-29",
+    "age_days": 1,
+    "n_points": 251,
+    "stale": false
+  },
+  "scored_this_run": 1,
+  "accuracy": {
+    "n_scored": 62,
+    "direction_accuracy": 0.3709677419354839,
+    "mean_abs_error": 3.8002967424485106,
+    "failure_rate": 0.6290322580645161,
+    "by_model": {
+      "naive": {
+        "n": 62,
+        "failures": 39
+      }
+    }
+  },
+  "best_model": "naive",
+  "best_mae": 3.8031734890407987,
+  "beats_naive": false,
+  "ensemble_forecast": 345.4178424172256,
+  "volatility_regime": "low",
+  "anomalies": [
+    {
+      "index": 30,
+      "return": -0.049981811301894274,
+      "z": -3.1817292490364975
+    },
+    {
+      "index": 121,
+      "return": -0.06117781321571136,
+      "z": -3.879839390716793
+    },
+    {
+      "index": 146,
+      "return": -0.07353864245054431,
+      "z": -4.650580617347504
+    },
+    {
+      "index": 213,
+      "return": 0.05305819883393248,
+      "z": 3.243178198137803
+    }
+  ],
+  "performance": {
+    "label": "",
+    "volatility_regime": null,
+    "annualised_return": 0.2634527301891626,
+    "annualised_volatility": 0.2545887960103185,
+    "sharpe": 1.0348166703238775,
+    "sortino": 1.5131850297390619,
+    "max_drawdown": 0.12706223591210086,
+    "cvar_5pct": -0.0355161590533558
+  },
+  "disclaimer": "Research only. Not investment advice. No trade is made by this system."
+}
