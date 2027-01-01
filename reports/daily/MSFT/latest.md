@@ -1,15 +1,15 @@
 # Autonomous Research Update — MSFT
 
-Run: 20261231T074945Z | Status: FRESH
+Run: 20270101T075948Z | Status: FRESH
 
-Source: yahoo | Last date: 2026-12-30 (1 days old) | Points: 251
+Source: yahoo | Last date: 2026-12-31 (1 days old) | Points: 251
 
-Best predictive model (walk-forward MAE): naive (MAE 7.2704, beats naive: False)
+Best predictive model (walk-forward MAE): naive (MAE 7.2597, beats naive: False)
 
-Ensemble forecast (next step): 464.2959 (inverse_walk_forward_mae)
+Ensemble forecast (next step): 461.9529 (inverse_walk_forward_mae)
 
-Volatility regime: high | Anomalies flagged: 2
+Volatility regime: high | Anomalies flagged: 3
 
-Performance: {'label': '', 'volatility_regime': None, 'annualised_return': 0.015574060688821693, 'annualised_volatility': 0.3534215222502358, 'sharpe': 0.044066531629600836, 'sortino': 0.06799260478941632, 'max_drawdown': 0.2704396217390262, 'cvar_5pct': -0.04263660457018828}
+Performance: {'label': '', 'volatility_regime': None, 'annualised_return': 0.02723439690014873, 'annualised_volatility': 0.3528783654230646, 'sharpe': 0.07717785947998686, 'sortino': 0.11933189272873458, 'max_drawdown': 0.2702132796628277, 'cvar_5pct': -0.04263660457018828}
 
 *Research only. Not investment advice. No trade is made by this system.*
